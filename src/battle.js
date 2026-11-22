@@ -627,21 +627,25 @@ window.G = window.G || {};
     // the wild one's own task, picked to teach him: the step above his own or one he has found hard, more often from
     // the topic he misses most (brain.teach). An older brain without it gives a step above in the last topic.
     function teachTask() {
-      if (!(brain && brain.teach)) return stretchTask(S.lastPower || wildC.power);
+      if (!(brain && brain.teach)) return stretchTask(S.lastPower || wildC.power, true);
       for (var tries = 0; tries < 8; tries++) {
         var task = null;
         try { task = brain.teach({ today: today }); } catch (e) { console.error('brain.teach', e); }
         if (task && task.ui && task.ui !== 'breathe' && !seen(task)) return task;
       }
-      return stretchTask(S.lastPower || wildC.power);
+      return stretchTask(S.lastPower || wildC.power, true);
     }
-    // one step above his level, same topic: the super hit. It never moves his level.
-    function stretchTask(power) {
+    function canSuper() {
+      try { return !(brain && brain.canStretch) || brain.canStretch(S.lastPower || wildC.power); } catch (e) { console.error('brain.canStretch', e); return true; }
+    }
+    // one step above his level, same topic: the super hit. It never moves his level. show: the wild one works it (its
+    // own turn), so a step he has not been shown yet will do (slice 8); a task he answers must be from a step he knows.
+    function stretchTask(power, show) {
       var hard = topics();
       if (hard.indexOf(power) < 0) power = pick(hard);
       for (var tries = 0; tries < 8; tries++) {
         var task = null;
-        try { task = brain && brain.stretch ? brain.stretch({ power: power }) : brain && brain.next ? brain.next({ power: power, today: today }) : null; } catch (e) { console.error('brain.stretch', e); }
+        try { task = brain && brain.stretch ? brain.stretch({ power: power, show: !!show }) : brain && brain.next ? brain.next({ power: power, today: today }) : null; } catch (e) { console.error('brain.stretch', e); }
         if (task && task.ui && task.ui !== 'breathe' && !seen(task)) return task;
       }
       return null;
@@ -679,9 +683,15 @@ window.G = window.G || {};
     }
 
     async function turn() {
+      // slice 8: when he knows no step in any topic that is on (only Engelsk on in class 0, say), the wild one takes
+      // its turn first and shows him one, so his first task is never one he has not seen
+      var needs = false;
+      try { needs = !!(brain && brain.needsShow && brain.needsShow()); } catch (e) { console.error('brain.needsShow', e); }
+      if (needs) { await wildTurn(); if (S.dead || S.wLife <= 0 || me().life <= 0) return; }
       // three right in a row: the wild one is dizzy and he may try a super hit on a harder task
       var superTry = false;
-      if (S.streak >= RULES.streak) { S.streak = 0; superTry = await superOffer(); }
+      // (slice 8: not offered while the step above is one the wild one has not shown him yet)
+      if (S.streak >= RULES.streak) { S.streak = 0; if (canSuper()) superTry = await superOffer(); }
       var task = superTry ? stretchTask(S.lastPower || wildC.power) : null;
       if (superTry && !task) superTry = false;
       if (!task) task = nextTask();
@@ -977,6 +987,8 @@ window.G = window.G || {};
       W.wrap.classList.remove('is-thinking');
       S.ui.show(sol);
       S.ui.el.classList.add('is-right');
+      // slice 8: he has now seen a task of this step worked, solved right with its steps: he may get it himself
+      try { if (brain && brain.shown) brain.shown(task); } catch (e) { console.error('brain.shown', e); }
       sfx('right'); mark(W, true);
       call(W.m, 'hop');
       await w(750);
@@ -1314,6 +1326,8 @@ window.G = window.G || {};
         if (res === 'won' && taken) {
           pic.classList.add('is-away', 'is-bye');
           el('span', 'bt-bye', ICON.wave, pic);
+          // slice 9: said every time it waves goodbye, so he hears why (the line and its clip are camp.js's fr.oneADay)
+          say(t('fr.oneADay'));
         }
       }
       // his own tasks in the order he met them: a green tick for one he got right by himself, a soft question mark for

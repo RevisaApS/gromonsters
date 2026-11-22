@@ -40,6 +40,13 @@
   // the class 0 games a new class 0 player visits early (introVisits), in the order he visits them: the slice 4 pack,
   // and Natur og teknik's arrow steps before the legs (the wild one's own turn tends to show the legs, the step above n01)
   var MEET0 = { tal: PACK4.tal, ord: PACK4.ord, natur: ['n06', 'n04'] };
+  // Slice 8: a new player starts with these topics switched off; a grown-up turns them on (setup step 3, the parent page)
+  var START_OFF = ['engelsk', 'natur'];
+  // Slice 8, "the wild one shows first": in a topic placed from class 0 or 1 (SHOW_UPTO), he never gets a task from a
+  // step he has not met until the wild one has worked one task of that step in front of him (st.sh, brain.shown)
+  var SHOW_UPTO = 1;
+  // ... except, for a brand new player, the step he starts on in these topics (his very first battle has to start somewhere)
+  var START_KNOWN = ['tal', 'ord'];
 
   function content() { return G.Content || {}; }
   function fullLadder(power) { var c = content()[power]; return c && c.steps ? c.steps : []; }
@@ -211,7 +218,7 @@
     var grade = clamp(opts.grade | 0, 0, 5);
     var seed = opts.seed != null ? opts.seed : (Date.now() ^ Math.floor(Math.random() * 1e9));
     var lang = LANGS.indexOf(opts.lang) >= 0 ? opts.lang : 'da';
-    var st = { v: 1, pv: PV, s4: 1, rng: seed >>> 0, n: 0, grade: grade, lang: lang, p: {}, off: [], cb: [], rc: [], hj: { m: 0, t: {}, rc: [] } };
+    var st = { v: 1, pv: PV, s4: 1, s8: 1, rng: seed >>> 0, n: 0, grade: grade, lang: lang, p: {}, off: START_OFF.slice(), sh: {}, cb: [], rc: [], hj: { m: 0, t: {}, rc: [] } };
     HARD.forEach(function (p) { st.p[p] = freshPower(p, grade, lang); });
     TOPICS.forEach(function (t) { st.hj.t[t] = 0; });
     // A new class 0 player meets each game of the class 0 pack early (slice 4, pass mark point 1): one visit to each
@@ -269,6 +276,28 @@
       introVisits(st, p, steps.filter(function (s, i) { return i < P.si && PACK4[p].indexOf(s.id) >= 0 && !(P.c && P.c[s.id]); }).map(function (s) { return s.id; }), 1, 2, true);
     });
     st.s4 = 1;
+  }
+
+  // Slice 8: a save from before "the wild one shows first" keeps its place. Every step it has met counts as shown, and
+  // so does the step it stands on in a topic it has played (he got there by playing); the rest waits for a showing.
+  // Its topic switches are left as they are.
+  function migrate8(st) {
+    st.sh = st.sh && typeof st.sh === 'object' ? st.sh : {};
+    HARD.forEach(function (p) {
+      var P = st.p[p]; if (!P) return;
+      var sh = st.sh[p] = st.sh[p] || {};
+      Object.keys(P.c || {}).forEach(function (id) { if (P.c[id] > 0) sh[id] = 1; });
+      if (P.a > 0 && P.sid) sh[P.sid] = 1;
+    });
+    st.s8 = 1;
+  }
+  // a brand new player: the step he starts on in Tal and Ord counts as known, so his very first battle has a task
+  function startKnown(st) {
+    st.sh = st.sh || {};
+    START_KNOWN.forEach(function (p) {
+      var P = st.p[p], id = P ? sidOf(p, P.si, st.lang) : null;
+      if (id && gradeOf(st, p) <= SHOW_UPTO) (st.sh[p] = st.sh[p] || {})[id] = 2;
+    });
   }
 
   function create(saved, opts) {
@@ -342,7 +371,11 @@
       if (all.length && all.every(function (p) { return st.off.indexOf(p) >= 0; })) st.off = st.off.filter(function (p) { return all.indexOf(p) < 0; });
     }
     settle();
-    if (saved && saved.v === 1 && saved.p && !st.s4) migrate4(st);
+    var wasSaved = !!(saved && saved.v === 1 && saved.p);
+    if (wasSaved && !st.s4) migrate4(st);
+    if (wasSaved && !st.s8) migrate8(st);
+    if (!wasSaved) startKnown(st);
+    if (!st.sh || typeof st.sh !== 'object') st.sh = {};
     // the topics a battle may use: those of this game language that are on. At least one is always on: when every
     // topic of the language is off (a switch of game language can do that), all of them count as on.
     function active() {
@@ -350,6 +383,37 @@
       return on.length ? on : all;
     }
     function lad(p) { return ladder(p, st.lang); }
+
+    /* Slice 8, "the wild one shows first". In a topic placed from class 0 or 1 he knows a step when he has met it, or
+       when the wild one has shown him a task of it (brain.shown), or when it is a new player's starting step in Tal or
+       Ord. He is never served a step he does not know; the wild one's turn shows the next one first (pending). */
+    function gated(p) { return gradeOf(st, p) <= SHOW_UPTO; }
+    function knows(p, id) {
+      if (!gated(p)) return true;
+      var P = st.p[p];
+      return ((P && P.c && P.c[id]) || 0) > 0 || !!(st.sh[p] && st.sh[p][id]);
+    }
+    // the known step nearest to index si: at it or below first, then above; -1 when he knows no step of the topic
+    function knownNear(p, si) {
+      var steps = lad(p), i;
+      for (i = Math.min(si, steps.length - 1); i >= 0; i--) if (knows(p, steps[i].id)) return i;
+      for (i = si + 1; i < steps.length; i++) if (knows(p, steps[i].id)) return i;
+      return -1;
+    }
+    // the step the wild one must show before he can go on in a topic: his own step when he does not know it yet, else a
+    // due visit to a new game (introVisits) that he does not know; null when nothing waits
+    function pending(p) {
+      if (!gated(p)) return null;
+      var steps = lad(p), P = st.p[p], own = steps[P.si];
+      if (own && !knows(p, own.id)) return own;
+      for (var i = 0; i < st.cb.length; i++) {
+        var c = st.cb[i];
+        if (c.p !== p || !c.intro || st.n < c.at || knows(p, c.s)) continue;
+        var f = stepById(p, c.s);
+        if (f) return f.step;
+      }
+      return null;
+    }
 
     var rng = new Rng(st.rng);
     var U = makeU(rng);
@@ -410,6 +474,8 @@
         var found = stepById(power, c.s);
         // a visit to a step he has met already is not needed, nor a visit ahead (intro 1) to a step he has reached
         if (!found || (c.intro && ((st.p[power].c || {})[c.s] || 0) > 0) || (c.intro === 1 && found.index <= st.p[power].si)) { st.cb.splice(i, 1); i--; continue; }
+        // slice 8: a step he does not know waits until the wild one has shown it
+        if (!knows(power, c.s)) continue;
         var t = c.kind === 'sib' ? fresh1(power, found.step, c.id, isEasy(power, found.step)) : build(power, found.step, c.k);
         if (!t) { st.cb.splice(i, 1); i--; continue; }
         // a saved miss whose params now build another question (a step's list of things grew or changed since the
@@ -478,6 +544,16 @@
         // a topic that is off, or one this game does not have, gives way to one that is on
         var on = active();
         if (on.indexOf(power) < 0) power = on.indexOf('tal') >= 0 && HARD.indexOf(power) < 0 ? 'tal' : U.pick(on);
+        // slice 8: a topic where he knows no step yet gives way to one where he does, until the wild one has shown it.
+        // When he knows nothing in any topic that is on (a grown-up left only Engelsk on, or moved him to a new class),
+        // the battle lets the wild one show a step first (brain.needsShow). Only a caller that skips that (none in the
+        // game) lands on the last resort: his own step in the asked topic, marked 3 so it can be told apart.
+        var can = function (p) { return lad(p).length && knownNear(p, st.p[p].si) >= 0; };
+        if (!can(power)) {
+          var alt = on.filter(can);
+          if (alt.length) power = U.pick(alt);
+          else if (lad(power).length) (st.sh[power] = st.sh[power] || {})[lad(power)[st.p[power].si].id] = 3;
+        }
         var steps = lad(power);
         if (!steps.length) throw new Error('Brain: no content for ' + power);
         var P = st.p[power];
@@ -486,6 +562,8 @@
         if (!t) {
           var si = P.si;
           if (P.pl >= PLACE && si > 0 && U.chance(REVIEW)) si = U.int(Math.max(0, si - 5), si - 1);
+          // slice 8: his own step (or a review step he skipped on his way up) not shown yet: the known step nearest to it
+          if (!knows(power, steps[si].id)) si = knownNear(power, si);
           t = fresh1(power, steps[si], null, isEasy(power, steps[si]));
           // the rule of a kind of task is said the first times he meets it, then only the short question
           if (t.intro && ((P.c || {})[steps[si].id] || 0) < INTRO) t.say = t.intro + ' ' + t.say;
@@ -497,11 +575,14 @@
       },
       // One step above where he is, from the easy half of that step. Used for the wild one's own tasks and the
       // super hit. It counts nothing: no placement, no step movement, no comeback.
+      // A task he answers (the super hit) is only from a step he knows (slice 8): null when the step above has not been
+      // shown yet. o.show: the wild one works it in front of him (its own turn), so any step will do.
       stretch: function (o) {
         o = o || {};
         var on = active(), power = on.indexOf(o.power) >= 0 ? o.power : U.pick(on), steps = lad(power);
         if (!steps.length) return null;
         var si = Math.min(steps.length - 1, st.p[power].si + 1);
+        if (!o.show && !knows(power, steps[si].id)) { st.rng = rng.s; return null; }
         var t = fresh1(power, steps[si], null, true);
         if (t) { t.stretch = true; remember(t); }
         st.rng = rng.s;
@@ -515,6 +596,12 @@
         o = o || {};
         var powers = active();
         if (!powers.length) return null;
+        // slice 8: a step he is about to get and has never seen comes first (class 0 and 1): the wild one shows it
+        var waits = powers.filter(function (p) { return lad(p).length && pending(p); });
+        if (waits.length) {
+          var wp = U.pick(waits), ws = pending(wp), wt = fresh1(wp, ws, null, true);
+          if (wt) { wt.stretch = true; wt.teach = 'next'; remember(wt); st.rng = rng.s; return wt; }
+        }
         var weights = powers.map(function (p) { return 1 + TEACH_WEIGHT * missRate(p); });
         var roll = U.r() * weights.reduce(function (a, b) { return a + b; }, 0), power = powers[powers.length - 1];
         for (var i = 0; i < powers.length; i++) { roll -= weights[i]; if (roll < 0) { power = powers[i]; break; } }
@@ -532,6 +619,25 @@
         st.rng = rng.s;
         return t;
       },
+      // Slice 8: the wild one has worked this task in front of him, solved right with its steps (the battle calls this
+      // at the end of the wild one's turn). From now on he may get tasks of its step.
+      shown: function (task) {
+        if (!task || HARD.indexOf(task.power) < 0 || !stepById(task.power, task.step)) return false;
+        (st.sh[task.power] = st.sh[task.power] || {})[task.step] = 1;
+        return true;
+      },
+      // For tests and the parent page: whether he may get tasks of a step now, and what the wild one must show first.
+      knows: function (power, stepId) { return HARD.indexOf(power) >= 0 && knows(power, stepId); },
+      // Slice 8: true when he knows no step in any topic that is on: the wild one must show one before he gets a task
+      needsShow: function () {
+        return !active().some(function (p) { return lad(p).length && knownNear(p, st.p[p].si) >= 0; });
+      },
+      // whether a super hit (stretch without show) can be had in a topic now: the step above is one he knows
+      canStretch: function (power) {
+        var steps = active().indexOf(power) >= 0 ? lad(power) : [];
+        return !steps.length || knows(power, steps[Math.min(steps.length - 1, st.p[power].si + 1)].id);
+      },
+      pending: function (power) { var s = HARD.indexOf(power) >= 0 && lad(power).length ? pending(power) : null; return s ? s.id : null; },
       // For the parent page and tests: how the wild one's topics are weighted right now.
       teachWeights: function () {
         var out = {};
@@ -1493,7 +1599,7 @@
     }
   }
 
-  var api = { create: create, verify: verify, check: check, LANGS: LANGS, POWERS: HARD, topicsFor: topicsFor, _solveEq: solveEq, _speak: speak, _fmt: fmtNum, _walkTo: walkTo };
+  var api = { START_OFF: START_OFF, SHOW_UPTO: SHOW_UPTO, create: create, verify: verify, check: check, LANGS: LANGS, POWERS: HARD, topicsFor: topicsFor, _solveEq: solveEq, _speak: speak, _fmt: fmtNum, _walkTo: walkTo };
   G.Brain = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

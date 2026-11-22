@@ -10,12 +10,16 @@
 
    What is never sent: the question text, the words he spells, anything spoken, any picture or sound, anything typed
    but the name. Rows are built from named fields picked here (fromTask), never by copying a task, and every value in
-   `data` must pass slim(): numbers, true/false and short tokens without spaces. Free text never reaches a row.
+   `data` must pass slim(): numbers, true/false and short tokens without spaces. Free text reaches a row only in the
+   two grown-up kinds of slice 9 (FREE): `feedback` (data.text, a note from the grown-ups' page, at most 1000
+   characters) and `voice_flag` (data.line, a recorded sentence flagged on voice.html, at most 300).
 
    On only when the page carries window.GROMONSTERS_SYNC = { url, key, version } (publish.py writes it into the published
    page; a plain local run has none and sends nothing). Off with ?fast=1 (the robot players and first-loss.cjs),
    ?profile=new (every test run's throwaway player, the finger player too), ?nolog=1, and when the grown-ups' switch
    "Send spilledata" is off (G.settings.playData). Off means nothing queues and nothing leaves the tablet.
+   A link with ?nolog=1 (slice 8, for the teachers) also turns that switch off on the tablet and saves it (nologSettle),
+   so a later visit without the ending sends nothing either. A grown-up can turn it back on on the parent page.
    Rows from localhost, or with ?test=1, are marked test = true.
 
    The game never waits for it. Rows wait on the tablet (localStorage, at most 2000, the oldest dropped) and go in
@@ -38,7 +42,10 @@ window.G = window.G || {};
   var ADOPT_MS = 30000;   // a visit's copy with no heartbeat for this long belongs to a visit that is gone
   var BEAT_MS = 5000;
   var TOKEN = /^[A-Za-z0-9_.:+-]{1,40}$/;
-  var KINDS = ['open', 'close', 'battle_start', 'answer', 'watch', 'battle_end', 'friend', 'growth', 'step', 'setup', 'error', 'stall'];
+  var KINDS = ['open', 'close', 'battle_start', 'answer', 'watch', 'battle_end', 'friend', 'growth', 'step', 'setup', 'error', 'stall', 'feedback', 'voice_flag'];
+  // slice 9: the only rows that carry free text, each in one named field, written by a grown-up: a note from the
+  // grown-ups' page ("Skriv til Steve") and a voice line flagged on voice.html. Everything else still goes through slim().
+  var FREE = { feedback: { field: 'text', max: 1000 }, voice_flag: { field: 'line', max: 300 } };
   var TOPICS = ['tal', 'ord', 'logik', 'engelsk', 'natur', 'hjerte'];
   var HEART = ['feel', 'help', 'breathe', 'grit', 'team'];
 
@@ -82,6 +89,18 @@ window.G = window.G || {};
       return out;
     }
     return undefined;
+  }
+  // Free text for the FREE fields: NFC, no control or invisible characters (a new line stays), no lone surrogates,
+  // at most `max` characters as Postgres counts them. '' when nothing is left.
+  function cleanText(v, max) {
+    var s = typeof v === 'string' ? v : '';
+    try { s = s.normalize('NFC'); } catch (e) { /* keep as is */ }
+    s = s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '')
+      .replace(/\r\n?/g, '\n')
+      .replace(/[^\S\n]+/g, ' ')
+      .replace(/(?!\n)[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '')
+      .replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    return Array.from(s).slice(0, max).join('').trim();
   }
   function oneOf(v, list) { return list.indexOf(v) >= 0 ? v : undefined; }
   function stepId(v) { return typeof v === 'string' && /^[a-z]{1,2}\d{1,3}$|^h[ABC]$/.test(v) ? v : undefined; }
@@ -245,6 +264,12 @@ window.G = window.G || {};
       try {
         if (dead || !allowed() || KINDS.indexOf(kind) < 0) return null;
         var d = slim(data || {}) || {};
+        var free = FREE[kind];
+        if (free) {
+          var tx = cleanText(data && data[free.field], free.max);
+          if (!tx) return null; // an empty note is not sent
+          d[free.field] = tx;
+        }
         d.tablet = tablet; d.visit = visit; d.ms = Math.round(perf());
         var p = cleanName(as != null ? as : who()) || '-';
         var row = { id: uuid(), player: p, kind: kind, happened_at: new Date(now()).toISOString(), game_version: version, test: test, data: d };
@@ -296,7 +321,25 @@ window.G = window.G || {};
     };
   }
 
-  G.Playlog = { create: create, cleanName: cleanName, slim: slim, fromTask: fromTask, KINDS: KINDS, MAX_QUEUE: MAX_QUEUE, BATCH: BATCH };
+  // Slice 8: a visit with ?nolog=1 turns the grown-ups' switch off and saves it. settings: G.settings; save: G.save;
+  // storage: the tablet's localStorage. Like turning the switch off on the parent page, rows still waiting on the
+  // tablet from earlier visits are thrown away, so turning it on again later never sends them. Returns true when it
+  // changed the switch.
+  function nologSettle(search, settings, save, storage) {
+    var q = new URLSearchParams(search || '');
+    if (q.get('nolog') !== '1' || !settings) return false;
+    try {
+      var keys = [];
+      for (var i = 0; storage && i < storage.length; i++) { var k = storage.key(i); if (k && k.indexOf(STORE + '.') === 0) keys.push(k); }
+      keys.forEach(function (k) { storage.removeItem(k); });
+    } catch (e) { /* storage blocked: nothing waits there either */ }
+    if (settings.playData === false) return false;
+    settings.playData = false;
+    try { if (typeof save === 'function') save(); } catch (e) { /* storage blocked: off for this visit anyway */ }
+    return true;
+  }
+
+  G.Playlog = { create: create, nologSettle: nologSettle, cleanName: cleanName, cleanText: cleanText, FREE: FREE, slim: slim, fromTask: fromTask, KINDS: KINDS, MAX_QUEUE: MAX_QUEUE, BATCH: BATCH };
   if (typeof module !== 'undefined' && module.exports) { module.exports = G.Playlog; return; }
 
   // ---------------- in the page ----------------
@@ -304,6 +347,7 @@ window.G = window.G || {};
     if (!G.profile) return '-';
     return cleanName(G.profile.name) || '#' + ((G.slot | 0) + 1);
   }
+  try { nologSettle(location.search, G.settings, G.save, (function () { try { return window.localStorage; } catch (e) { return null; } })()); } catch (e) { /* never stops the game */ }
   var log;
   try {
     log = create({

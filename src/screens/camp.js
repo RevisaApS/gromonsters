@@ -41,8 +41,8 @@ window.G = window.G || {};
   });
 
   G.i18n.add({
-    da: { 'fr.head': 'Dagens ven', 'fr.say': 'Vælg dagens ven.', 'fr.pick': 'Vælg', 'card.grows': 'Ved {n} vokser {name}', 'card.becomes': 'Ved {n} bliver {name} til {next}' },
-    en: { 'fr.head': "Today's friend", 'fr.say': "Pick today's friend.", 'fr.pick': 'Pick', 'card.grows': 'At {n} {name} grows', 'card.becomes': 'At {n} {name} becomes {next}' }
+    da: { 'fr.head': 'Dagens ven', 'fr.say': 'Vælg dagens ven.', 'fr.pick': 'Vælg', 'fr.oneADay': 'Du kan få én ny ven om dagen.', 'card.grows': 'Ved {n} vokser {name}', 'card.becomes': 'Ved {n} bliver {name} til {next}' },
+    en: { 'fr.head': "Today's friend", 'fr.say': "Pick today's friend.", 'fr.pick': 'Pick', 'fr.oneADay': 'You can get one new friend a day.', 'card.grows': 'At {n} {name} grows', 'card.becomes': 'At {n} {name} becomes {next}' }
   });
 
   // leaf pads in stage pixels, measured on camp.webp: x = centre, feet = where the feet stand, size = host square
@@ -336,12 +336,13 @@ window.G = window.G || {};
     var row = G.el('div', 'fr-row');
     ids.forEach(function (id) {
       var c = G.creatures[id], card = G.el('div', 'fr-card' + (c.power ? ' pow-' + c.power : ''));
+      card.dataset.id = id;
       var host = G.el('div', 'fr-host'); card.appendChild(host);
       card.appendChild(G.el('div', 'fr-name h', c.name));
       if (c.power) card.appendChild(G.el('span', 'fr-pow', G.powers[c.power].icon));
       var b = G.el('button', 'btn btn-gold fr-btn', G.icon('paw') + '<span>' + G.t('fr.pick') + '</span>');
       b.dataset.act = 'befriend-' + id;
-      G.tap(b, function () { closeOverlay(); befriend(id); }, 'pick');
+      G.tap(b, function () { chooseFriend(id, row); }, 'pick');
       card.appendChild(b);
       row.appendChild(card);
       card._h = G.Creature.mount(host, id, { interactive: true });
@@ -354,8 +355,31 @@ window.G = window.G || {};
     G.tap(x, closeOverlay); G.tap(veil, closeOverlay, 'none');
     G.say(G.t('fr.say'));
   }
-  async function befriend(id) {
+  // Slice 8: the pick is made at once; the cards he did not pick go to sleep until tomorrow (greyed, the moon and the
+  // small sun, G.sleepMark), and the first time ever one short line says why. Then the pick closes and he celebrates.
+  async function chooseFriend(id, row) {
+    if (!S || S.root.classList.contains('celebrating')) return;
     var r = G.pickFriend(id); if (!r || !S) return;
+    var my = G.screenId;
+    S.root.classList.add('celebrating');
+    var asleep = 0;
+    [].forEach.call(row.children, function (card) {
+      if (card.dataset.id === id) { card.classList.add('is-picked'); if (card._h) card._h.happy(); return; }
+      asleep++;
+      if (card._h) card._h.sleep();
+      G.sleepMark(card);
+      // slice 9: a tap on a sleeping card says why it sleeps (no words on screen)
+      G.tap(card, function () { G.say(G.t('fr.oneADay'), { skip: true }); }, 'none');
+    });
+    row.parentNode.classList.add('is-chosen');
+    if (asleep && G.profile && !G.profile.oneADay) { G.profile.oneADay = 1; G.save(); G.say(G.t('fr.oneADay')); }
+    await G.wait(asleep ? 2000 : 350);
+    if (my !== G.screenId || !S) return;
+    closeOverlay();
+    befriend(id, r);
+  }
+  async function befriend(id, picked) {
+    var r = picked || G.pickFriend(id); if (!r || !S) return;
     var my = G.screenId;
     function on() { return my === G.screenId && !!S; }
     S.root.classList.add('celebrating');

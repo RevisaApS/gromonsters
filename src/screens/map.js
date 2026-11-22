@@ -104,6 +104,8 @@ window.G = window.G || {};
           inner.appendChild(G.picture(id, seen ? '' : 'shadow'));
           if (c && c.power) inner.appendChild(G.el('span', 'sb-pow', G.powers[c.power].icon));
           if (beat) inner.appendChild(G.el('span', 'sb-beat', G.icon('check')));
+          // slice 8: once today's friend is picked, one he beat can not be a friend before tomorrow: it sleeps until then
+          if (beat && G.friendToday()) G.sleepMark(b);
           b.insertAdjacentHTML('beforeend', G.kraftPill(G.wildKraft(id), 'sb-kraft'));
           G.tap(b, function () { meet(id); });
           layer.appendChild(b);

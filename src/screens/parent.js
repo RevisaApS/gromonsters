@@ -37,11 +37,23 @@ window.G = window.G || {};
   G.i18n.add({
     da: { 'pa.players': 'Spillere', 'pa.del': 'Slet spiller', 'pa.delQ': 'Slet {name}? Hele spillet for denne spiller forsvinder.', 'pa.delYes': 'Ja, slet', 'pa.delNo': 'Nej',
       'pa.aiVoice': 'Den danske stemme er lavet med AI.', 'pa.playing': 'Spiller nu',
-      'pa.data': 'Send spilledata', 'pa.dataNote': 'Navn, tid og rigtige svar. Aldrig hvad der står eller bliver sagt.' },
+      'pa.data': 'Send spilledata', 'pa.dataNote': 'Navn, tid og rigtige svar, og beskeder du skriver til Steve.' },
     en: { 'pa.players': 'Players', 'pa.del': 'Delete player', 'pa.delQ': 'Delete {name}? Everything in this game will be gone.', 'pa.delYes': 'Yes, delete', 'pa.delNo': 'No',
       'pa.aiVoice': 'The Danish voice is made with AI.', 'pa.playing': 'Playing now',
-      'pa.data': 'Send play data', 'pa.dataNote': 'Name, time and right answers. Never what is written or said.' }
+      'pa.data': 'Send play data', 'pa.dataNote': 'Name, time and right answers, and notes you write to Steve.' }
   });
+  // slice 9: "Skriv til Steve", a note from a grown-up to the play data (kind feedback), and the listening page
+  G.i18n.add({
+    da: { 'pa.write': 'Skriv til Steve', 'pa.fbHead': 'Skriv til Steve', 'pa.fbIntro': 'Ros, fejl, noget der var svært eller sjovt. Steve læser alt.',
+      'pa.fbPh': 'Din besked', 'pa.fbSend': 'Send', 'pa.fbThanks': 'Tak! Beskeden er sendt.', 'pa.fbOff': '"Send spilledata" er slået fra under Indstillinger, så beskeder kan ikke sendes.',
+      'pa.fbNoSync': 'Denne udgave af spillet sender ikke beskeder.', 'pa.fbWho': 'Sendes som {name}, sammen med spilledata.',
+      'pa.voicePage': 'Hør stemmen', 'pa.voiceNote': 'Alle sætninger stemmen siger. Tryk "Lyder forkert" ved en, der lyder forkert.' },
+    en: { 'pa.write': 'Write to Steve', 'pa.fbHead': 'Write to Steve', 'pa.fbIntro': 'Praise, bugs, something hard or fun. Steve reads everything.',
+      'pa.fbPh': 'Your note', 'pa.fbSend': 'Send', 'pa.fbThanks': 'Thank you! The note is sent.', 'pa.fbOff': '"Send play data" is off under Settings, so notes can not be sent.',
+      'pa.fbNoSync': 'This copy of the game does not send notes.', 'pa.fbWho': 'Sent as {name}, with the play data.',
+      'pa.voicePage': 'Hear the voice', 'pa.voiceNote': 'Every sentence the voice says. Tap "Sounds wrong" on one that sounds wrong.' }
+  });
+  var FB_MAX = 1000;
   var S = null;
   var NAME_MAX = 12;
   var esc = function (s) { return G.esc ? G.esc(s) : String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
@@ -135,7 +147,7 @@ window.G = window.G || {};
       var chips = G.el('div', 'lv-chips pa-chips');
       for (var g = 0; g <= 5; g++) (function (g) {
         var lb = G.gradeLabel(g);
-        var c = G.el('button', 'lv-chip num' + (g === tp.grade ? ' on' : ''), lb.big + '<small>.</small>');
+        var c = G.el('button', 'lv-chip num' + (g === tp.grade ? ' on' : '') + (g === (p.grade | 0) ? ' is-mine' : ''), G.classChip(g));
         c.type = 'button'; c.dataset.act = 'start-' + pw + '-' + g; c.setAttribute('aria-label', G.tx(P.name) + ': ' + lb.full);
         G.tap(c, function () {
           ex = { pw: pw, g: g, n: g === tp.grade && ex.pw === pw && ex.g === g ? ex.n + 1 : 0 };
@@ -331,6 +343,49 @@ window.G = window.G || {};
     body.appendChild(box);
   }
 
+  // slice 9: a note to Steve. It becomes one play data row (kind feedback, data.text), under the player who is open.
+  function writeTab(body) {
+    var box = G.el('div', 'fb-box');
+    box.appendChild(G.el('div', 'fb-head h', G.t('pa.fbHead')));
+    box.appendChild(G.el('div', 'set-note fb-intro', G.t('pa.fbIntro')));
+    var off = G.settings.playData === false, noSync = !(G.playlog && G.playlog.on);
+    var area = G.el('textarea', 'fb-text'); area.maxLength = FB_MAX; area.rows = 5; area.dataset.act = 'feedback-text';
+    area.placeholder = G.t('pa.fbPh'); area.setAttribute('aria-label', G.t('pa.fbPh')); area.spellcheck = true;
+    var foot = G.el('div', 'fb-foot'), count = G.el('span', 'fb-count num', '0 / ' + FB_MAX), status = G.el('div', 'fb-status');
+    var send = G.el('button', 'btn btn-gold fb-send is-off', G.icon('check') + '<span>' + G.t('pa.fbSend') + '</span>');
+    send.type = 'button'; send.dataset.act = 'feedback-send';
+    function text() { return area.value.trim(); }
+    area.addEventListener('input', function () {
+      if (area.value.length > FB_MAX) area.value = area.value.slice(0, FB_MAX);
+      count.textContent = area.value.length + ' / ' + FB_MAX;
+      send.classList.toggle('is-off', !text() || off || noSync);
+      status.textContent = ''; status.className = 'fb-status';
+    });
+    G.tap(send, function () {
+      if (off || noSync || !text()) return;
+      var row = null;
+      try { row = G.playlog.log('feedback', { text: area.value.slice(0, FB_MAX) }); } catch (e) { console.error(e); }
+      if (!row) return;
+      try { if (G.playlog.flush) G.playlog.flush(); } catch (e) { /* it goes with the next batch */ }
+      area.value = ''; count.textContent = '0 / ' + FB_MAX; send.classList.add('is-off');
+      status.textContent = G.t('pa.fbThanks'); status.className = 'fb-status is-done';
+    });
+    if (off || noSync) {
+      area.disabled = true; box.classList.add('is-off');
+      status.textContent = G.t(off ? 'pa.fbOff' : 'pa.fbNoSync'); status.className = 'fb-status is-off';
+    } else foot.appendChild(G.el('span', 'set-note fb-who', esc(G.t('pa.fbWho', { name: G.profileName(G.profile, G.slot) }))));
+    box.appendChild(area);
+    foot.appendChild(count); foot.appendChild(send);
+    box.appendChild(foot); box.appendChild(status);
+    // the listening page: every recorded sentence, with "Lyder forkert" (voice.html, a page of its own)
+    var vo = G.el('div', 'fb-voice');
+    var link = G.el('a', 'btn fb-voice-link', G.icon('speaker') + '<span>' + G.t('pa.voicePage') + '</span>');
+    link.href = 'voice.html' + (/[?&]test=1(&|$)/.test(location.search) ? '?test=1' : ''); link.dataset.act = 'voice-page';
+    vo.appendChild(link);
+    vo.appendChild(G.el('div', 'set-note', G.t('pa.voiceNote')));
+    body.appendChild(box); body.appendChild(vo);
+  }
+
   function page(root, tab) {
     root.querySelectorAll('.pa-page').forEach(function (n) { n.remove(); });
     var pg = G.el('div', 'pa-page'); root.appendChild(pg);
@@ -341,7 +396,7 @@ window.G = window.G || {};
     if (manage) head.appendChild(G.el('div', 'pa-who h', G.t('pa.players')));
     else head.appendChild(G.el('div', 'pa-who h', esc(G.profileName(G.profile, G.slot)) + '<small>' + G.gradeLabel(G.profile.grade).full + '</small>'));
     var tabs = G.el('div', 'pa-tabs');
-    (manage ? [] : [['learn', 'pa.learn'], ['settings', 'pa.settings'], ['players', 'pa.players'], ['test', 'pa.test']]).forEach(function (t) {
+    (manage ? [] : [['learn', 'pa.learn'], ['settings', 'pa.settings'], ['players', 'pa.players'], ['write', 'pa.write'], ['test', 'pa.test']]).forEach(function (t) {
       var b = G.el('button', 'pa-tab' + (t[0] === tab ? ' on' : ''), G.t(t[1])); b.dataset.act = 'tab-' + t[0];
       G.tap(b, function () { page(root, t[0]); });
       tabs.appendChild(b);
@@ -352,6 +407,7 @@ window.G = window.G || {};
     if (tab === 'learn') learnTab(body, function () { page(root, 'learn'); });
     else if (tab === 'settings') settingsTab(body, function () { page(root, 'settings'); });
     else if (tab === 'players') playersTab(root, body, function () { page(root, 'players'); });
+    else if (tab === 'write') writeTab(body);
     else testTab(body);
   }
 

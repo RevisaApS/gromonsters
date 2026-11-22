@@ -547,6 +547,21 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .set-range{width:100%;height:64px;accent-color:var(--aur-2)}
 .set-extra{font-size:22px;min-height:64px;align-self:flex-start}
 .set-extra.done{filter:saturate(.3)}
+/* slice 9: "Skriv til Steve" (in the upper half: the tablet keyboard covers the lower half) and the listening page link */
+.fb-box{width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.fb-head{font-size:34px;color:#fff}
+.fb-text{height:200px;border-radius:16px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:600 22px/1.3 var(--body);padding:12px 16px;resize:none;user-select:text;-webkit-user-select:text}
+.fb-box.is-off .fb-text{opacity:.5}
+.fb-foot{display:flex;align-items:center;gap:16px}
+.fb-who{flex:1}
+.fb-count{margin-left:auto;color:var(--paper-dim);font-size:18px}
+.fb-send{min-height:72px;font-size:24px}
+.fb-status{min-height:28px;font-size:21px;font-weight:800}
+.fb-status.is-done{color:#7ee08a}
+.fb-status.is-off{color:var(--soft)}
+.fb-voice{width:760px;margin:22px auto 0;display:flex;align-items:center;gap:18px;padding-top:18px;border-top:2px solid var(--line)}
+.fb-voice-link{flex:none;font-size:22px;text-decoration:none}
+.fb-voice-link svg{width:26px;height:26px}
 .test-box{width:620px;margin:20px auto 0;display:flex;flex-direction:column;gap:18px;align-items:stretch}
 .test-note{padding:14px 18px;border-radius:var(--r-m);background:rgba(255,181,97,.15);border:2px dashed var(--soft);color:var(--soft);font-size:20px}
 .test-day{font-family:var(--body);font-weight:800;font-size:24px;text-align:center}
@@ -632,7 +647,15 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .lv-ico svg{width:26px;height:26px}
 .lv-chips{display:flex;gap:10px}
 .lv-chip{flex:1;height:72px;border-radius:20px;border:4px solid var(--ink);background:#27376f;color:#cfd8ff;font-size:34px;font-family:var(--display);cursor:pointer;box-shadow:0 5px 0 #101a40}
-.lv-chip small{font-size:.7em}
+.lv-chip small{font-size:.6em}
+/* slice 9: a chip reads "1. kl." and his own class has a small gold dot */
+.lv-chip{position:relative;white-space:nowrap;padding:0 4px}
+.lv-chip.is-mine::after{content:'';position:absolute;right:6px;top:6px;width:10px;height:10px;border-radius:50%;background:#ffd34d;border:1.5px solid var(--ink)}
+/* slice 9: the fine-tuning (step 3) is behind a quiet button for grown-ups on the class screen */
+.setup-adults{position:absolute;right:44px;bottom:40px;min-height:64px;padding:0 22px;font-size:21px;gap:8px;background:rgba(16,26,64,.55);color:#cfd8ff;
+  border:2px solid rgba(207,216,255,.35);box-shadow:none;opacity:.85}
+.setup-adults svg{width:22px;height:22px}
+.setup-adults.on{background:#cfd8ff;color:var(--ink);border-color:#fff;opacity:1}
 .lv-chip.on{background:var(--pow);color:var(--ink);transform:translateY(3px);box-shadow:0 2px 0 #101a40,0 0 0 4px #fff}
 .lv-ex{position:absolute;left:640px;right:44px;top:150px;height:336px;border-radius:28px;padding:16px 18px;overflow:hidden;display:flex;flex-direction:column;gap:10px;--pow:var(--tal)}
 .lv-ex.pow-ord{--pow:var(--ord)}.lv-ex.pow-logik{--pow:var(--logik)}.lv-ex.pow-engelsk{--pow:var(--engelsk)}.lv-ex.pow-natur{--pow:var(--natur)}
@@ -698,3 +721,26 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 /* camp and map: the slot at the top middle; the map's is only shown, not tapped */
 .today-slot.tm{position:absolute;left:640px;top:24px;margin-left:-52px;width:104px;height:104px;cursor:pointer;z-index:6}
 .map-today.tm{cursor:default;pointer-events:none;z-index:9}
+/* slice 8: each topic's on/off switch in setup step 3 (Engelsk and Natur og teknik start off) */
+.lv-head{display:flex;align-items:center;gap:12px}
+.lv-head .lv-topic{flex:1;min-width:0}
+.lv-switch{flex:none;flex-wrap:nowrap;gap:4px;margin-bottom:6px}
+.lv-switch .seg-btn{min-height:40px;min-width:58px;padding:0 10px;justify-content:center;font-size:18px;border-radius:12px;border-width:3px}
+.lv-rows.n5 .lv-switch{margin-bottom:4px}
+.lv-rows.n5 .lv-switch .seg-btn{min-height:36px;font-size:17px}
+.lv-row.is-off .lv-chips,.lv-row.is-off .lv-topic{opacity:.42}
+.lv-row.nope{animation:wobble .35s}
+/* slice 8: asleep until tomorrow (G.sleepMark): greyed, the moon (asleep) and the small sun (tomorrow) */
+.zz-mark{position:absolute;left:-12px;top:-14px;display:flex;align-items:center;gap:0;pointer-events:none;z-index:4}
+.zz-moon,.zz-sun{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;background:#1b2550;border:3px solid var(--ink);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.zz-sun{width:38px;height:38px;margin-left:-8px;margin-top:22px;background:#2b3a78}
+.zz-moon svg{width:80%;height:80%}.zz-sun svg{width:86%;height:86%}
+.fr-card.is-asleep{border-color:#3a4570;box-shadow:none}
+.fr-card.is-asleep .fr-host,.fr-card.is-asleep .fr-name,.fr-card.is-asleep .fr-pow{filter:grayscale(1) brightness(.6);transition:filter .5s}
+.fr-pick.is-chosen .fr-btn{visibility:hidden}
+.fr-card.is-picked{box-shadow:0 0 0 5px var(--good),0 0 28px rgba(88,224,122,.55)}
+.sight-bubble.is-asleep .sb-in .pic,.sight-bubble.is-asleep .sb-pow{filter:grayscale(1) brightness(.62)}
+.sight-bubble.is-asleep .sb-in{animation-duration:4.4s}
+.sight-bubble.is-asleep .sb-beat{display:none}
+.sight-bubble.second.is-asleep .zz-mark{left:-16px;top:-16px}
+.sight-bubble.second .zz-moon{width:40px;height:40px}.sight-bubble.second .zz-sun{width:30px;height:30px;margin-top:18px}

@@ -39,6 +39,11 @@ window.G = window.G || {};
     if (G.lang === 'en') return { big: String(g), small: 'grade', full: 'Grade ' + g };
     return { big: String(g), small: 'klasse', full: g + '. klasse' };
   };
+  // slice 9: a class chip for grown-ups' screens, so "1" reads as a class and not as a score: "1. kl." or "Gr. 1"
+  G.classChip = function (g) {
+    if (G.lang === 'en') return '<small>Gr. </small>' + g;
+    return g + '<small>. kl.</small>';
+  };
 
   // ---------- saved data ----------
   function defaults() { return { lang: 'da', music: 0.6, musicOn: true, sfx: 0.8, voice: true, still: false, playData: true }; }
@@ -737,6 +742,22 @@ window.G = window.G || {};
   };
   var TM_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.2 15 3.2 8.9A4.6 4.6 0 0112 6.6a4.6 4.6 0 018.8 2.3c0 6.1-8.8 11.6-8.8 11.6z" fill="currentColor" stroke="#0b1430" stroke-width="1.9" stroke-linejoin="round"/></svg>';
   var TM_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.2 15.6A7.4 7.4 0 0 1 8.2 5.2a7.4 7.4 0 1 0 9 10.4z" fill="#ffd34d" stroke="#0b1430" stroke-width="1.6" stroke-linejoin="round"/><path d="M17.6 4.2l.8 1.7 1.8.3-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.3z" fill="#fff6c9"/></svg>';
+  /* Slice 8, "one new Gromonster a day, shown": a wild one he can not make his friend today sleeps until tomorrow. Its
+     picture is greyed and gets two small marks in the same picture language as today's mark: the moon (asleep) and a
+     small sun (tomorrow). No words. G.sleepMark(host) adds them to host (a friend card at camp, a bubble on the map). */
+  var ZZ_SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#0b1430" stroke-width="1.5" stroke-linejoin="round">' +
+    '<path d="M12 1.6l1.7 3.4h-3.4zM12 22.4l-1.7-3.4h3.4zM1.6 12l3.4-1.7v3.4zM22.4 12l-3.4 1.7v-3.4zM4.6 4.6l3.6 1.2-2.4 2.4zM19.4 19.4l-3.6-1.2 2.4-2.4zM19.4 4.6l-1.2 3.6-2.4-2.4zM4.6 19.4l1.2-3.6 2.4 2.4z" fill="#ffb93d"/>' +
+    '<circle cx="12" cy="12" r="5.4" fill="#ffd34d"/></g></svg>';
+  G.sleepMark = function (host) {
+    if (!host || host.querySelector('.zz-mark')) return host;
+    host.classList.add('is-asleep');
+    var m = G.el('span', 'zz-mark');
+    m.appendChild(G.el('span', 'zz-moon', TM_MOON));
+    m.appendChild(G.el('span', 'zz-sun', ZZ_SUN));
+    m.setAttribute('aria-hidden', 'true');
+    host.appendChild(m);
+    return host;
+  };
   G.todayMark = function (host, o) {
     o = o || {};
     var state = o.state === 'filled' || o.state === 'ready' ? o.state : 'open';

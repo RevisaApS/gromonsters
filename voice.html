@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<script>window.GROMONSTERS_SYNC = {"url": "https://anqbpwtmudqraboqqpsp.supabase.co", "key": "sb_publishable_D3ucGSB5F-5N8UdWj76_dw_I8F_dB_4", "version": "69a2454"};</script>
+<meta name="theme-color" content="#0b1430">
+<title>Gromonsters: hør stemmen</title>
+<link rel="icon" type="image/png" sizes="192x192" href="assets/ui/icon-192.png">
+<link rel="stylesheet" href="css/tokens.css">
+<!-- Slice 9 (../slice-9.md): the listening page for grown-ups, linked from the grown-ups' page ("Hør stemmen") and never
+     shown to a child. Every sentence in assets/voice/da/index.json, a search box, a play button, and "Lyder forkert",
+     which sends one play data row of kind voice_flag with the sentence (data.line). The sender is the game's own
+     src/playlog.js with the same settings: publish.py writes the database address and the publishable key into this
+     page as it does into index.html, a plain local run has none and sends nothing, and the grown-ups' switch
+     "Send spilledata" (saved on the tablet with the game) is respected. Rows from localhost or ?test=1 are test rows. -->
+<style>
+  html,body{height:auto;min-height:100%;overflow:auto;user-select:text;-webkit-user-select:text;background:var(--night-1)}
+  .vp{max-width:1100px;margin:0 auto;padding:24px 32px 60px}
+  .vp-top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .vp-top h1{margin:0;font-family:var(--display);font-size:40px;color:#fff;flex:1}
+  .vp-back{color:var(--paper-dim);font-size:20px;text-decoration:none;border:2px solid var(--line);border-radius:999px;padding:12px 22px}
+  .vp-note{color:var(--paper-dim);font-size:19px;line-height:1.35;margin:10px 0 18px}
+  .vp-note.is-off{color:var(--soft)}
+  .vp-search{display:flex;gap:14px;align-items:center;position:sticky;top:0;background:var(--night-1);padding:10px 0;z-index:2}
+  .vp-search input{flex:1;height:64px;border-radius:16px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:700 24px var(--body);padding:0 18px}
+  .vp-count{color:var(--paper-dim);font-size:19px;min-width:150px;text-align:right}
+  .vp-list{list-style:none;margin:0;padding:0}
+  .vp-row{display:flex;align-items:center;gap:14px;padding:8px 6px;border-bottom:1px solid var(--line)}
+  .vp-row[hidden]{display:none}
+  .vp-row.is-playing{background:rgba(93,242,176,.10)}
+  .vp-text{flex:1;font-size:22px;line-height:1.25;color:#fff}
+  .vp-en{display:inline-block;font-size:14px;font-weight:800;color:var(--ink);background:var(--engelsk);border-radius:6px;padding:1px 6px;margin-right:8px;vertical-align:2px}
+  .vp-btn{flex:none;min-height:56px;min-width:56px;border-radius:14px;border:3px solid var(--ink);background:var(--night-4);color:#fff;font:800 18px var(--body);cursor:pointer;padding:0 16px}
+  .vp-play{width:64px;padding:0;font-size:22px}
+  .vp-flag{background:#5a2a3a}
+  .vp-flag[disabled]{opacity:.45;cursor:default}
+  .vp-flag.is-sent{background:var(--good-d);opacity:1}
+  .vp-empty{color:var(--paper-dim);font-size:20px;padding:20px 6px}
+</style>
+</head>
+<body>
+<div class="vp">
+  <div class="vp-top"><h1>Hør stemmen</h1><a class="vp-back" href="index.html" data-act="voice-back">Tilbage til spillet</a></div>
+  <p class="vp-note">Alle sætninger, som stemmen siger i spillet. Tryk ▶ for at høre en. Lyder den forkert (et forkert ord, en mærkelig udtale), så tryk "Lyder forkert". Så får Steve sætningen og optager den igen.</p>
+  <p class="vp-note" id="vp-state" hidden></p>
+  <div class="vp-search"><input id="vp-q" type="search" placeholder="Søg i sætningerne" aria-label="Søg i sætningerne" autocomplete="off" data-act="voice-search"><span class="vp-count num" id="vp-count"></span></div>
+  <ul class="vp-list" id="vp-list"></ul>
+</div>
+<script>
+  // what the game's sender needs from the page: the grown-ups' switch as the game saved it (gromonsters.v1), and a name
+  // for the "screen" of the open row. No player is open here, so rows carry player "-".
+  window.G = window.G || {};
+  (function () {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('gromonsters.v1') || 'null'); } catch (e) { saved = null; }
+    G.settings = (saved && saved.settings) || {};
+    G.current = function () { return 'voice'; };
+  })();
+</script>
+<script src="src/playlog.js"></script>
+<script>
+(function () {
+  'use strict';
+  var DIR = 'assets/voice/da/';
+  var list = document.getElementById('vp-list'), q = document.getElementById('vp-q'), count = document.getElementById('vp-count'), state = document.getElementById('vp-state');
+  var log = G.playlog, off = G.settings.playData === false, noSync = !(log && log.on);
+  if (off || noSync) {
+    state.hidden = false; state.className = 'vp-note is-off';
+    state.textContent = off ? '"Send spilledata" er slået fra på spillets side for voksne, så "Lyder forkert" sender intet.' : 'Denne udgave af siden sender intet, så "Lyder forkert" er slået fra.';
+  }
+  var rows = [], audio = null, playing = null;
+  function norm(s) { return String(s || '').toLowerCase().replace(/\s+/g, ' '); }
+  function play(r) {
+    try { if (audio) { audio.pause(); audio = null; } } catch (e) { /* gone */ }
+    if (playing) playing.el.classList.remove('is-playing');
+    playing = r; r.el.classList.add('is-playing');
+    audio = new Audio(DIR + r.file);
+    audio.addEventListener('ended', function () { if (playing === r) { r.el.classList.remove('is-playing'); playing = null; } });
+    var p = audio.play(); if (p && p.catch) p.catch(function (e) { console.warn('could not play', r.file, e && e.name); });
+  }
+  function flag(r, b) {
+    if (off || noSync || r.sent) return;
+    var row = null;
+    try { row = log.log('voice_flag', { line: r.line, file: r.file }); } catch (e) { console.error(e); }
+    if (!row) return;
+    try { log.flush(); } catch (e) { /* it goes with the next batch */ }
+    r.sent = true; b.disabled = true; b.classList.add('is-sent'); b.textContent = 'Sendt, tak';
+  }
+  function build(index) {
+    Object.keys(index).sort(function (a, b) { return a.replace(/^\[en\] /, '').localeCompare(b.replace(/^\[en\] /, ''), 'da'); }).forEach(function (line, i) {
+      var file = index[line];
+      if (typeof file !== 'string' || !/^[A-Za-z0-9_.-]+\.mp3$/.test(file)) return;
+      var r = { line: line, file: file, key: norm(line), sent: false };
+      var li = document.createElement('li'); li.className = 'vp-row'; li.dataset.i = String(rows.length);
+      var pb = document.createElement('button'); pb.type = 'button'; pb.className = 'vp-btn vp-play'; pb.textContent = '▶'; pb.setAttribute('aria-label', 'Afspil'); pb.dataset.act = 'voice-play';
+      var tx = document.createElement('span'); tx.className = 'vp-text';
+      var en = /^\[en\] /.test(line);
+      if (en) { var tag = document.createElement('span'); tag.className = 'vp-en'; tag.textContent = 'EN'; tx.appendChild(tag); }
+      tx.appendChild(document.createTextNode(en ? line.slice(5) : line));
+      var fb = document.createElement('button'); fb.type = 'button'; fb.className = 'vp-btn vp-flag'; fb.textContent = 'Lyder forkert'; fb.dataset.act = 'voice-flag';
+      if (off || noSync) fb.disabled = true;
+      pb.addEventListener('click', function () { play(r); });
+      fb.addEventListener('click', function () { flag(r, fb); });
+      li.appendChild(pb); li.appendChild(tx); li.appendChild(fb);
+      r.el = li; rows.push(r); list.appendChild(li);
+    });
+    filter();
+  }
+  function filter() {
+    var k = norm(q.value.trim()), n = 0;
+    rows.forEach(function (r) { var show = !k || r.key.indexOf(k) >= 0; r.el.hidden = !show; if (show) n++; });
+    count.textContent = n === rows.length ? rows.length + ' sætninger' : n + ' af ' + rows.length;
+    var empty = list.querySelector('.vp-empty');
+    if (!n && !empty) { empty = document.createElement('li'); empty.className = 'vp-empty'; empty.textContent = 'Ingen sætning passer.'; list.appendChild(empty); }
+    else if (n && empty) empty.remove();
+  }
+  q.addEventListener('input', filter);
+  fetch(DIR + 'index.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(build).catch(function (e) {
+    console.error('voice index', e);
+    state.hidden = false; state.className = 'vp-note is-off'; state.textContent = 'Listen over sætninger kunne ikke hentes.';
+  });
+  window.VoicePage = { rows: function () { return rows.length; }, shown: function () { return rows.filter(function (r) { return !r.el.hidden; }).length; } };
+})();
+</script>
+</body>
+</html>
