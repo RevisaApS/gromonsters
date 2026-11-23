@@ -84,14 +84,14 @@
           prompt: p.m === 'num' ? tx({ da: 'Tænd {n}', sv: 'Tänd {n}', no: 'Tenn {n}', en: 'Light {n}' }, L, p)
             : tx({ da: 'Tænd lige så mange', sv: 'Tänd lika många', no: 'Tenn like mange', en: 'Light the same number' }, L),
           say: p.m === 'num' ? light
-            : tx({ da: 'Tæl billederne. Tænd lige så mange stjerner.', sv: 'Räkna bilderna. Tänd lika många stjärnor.', no: 'Tell bildene. Tenn like mange stjerner.', en: 'Count the pictures. Light the same number of stars.' }, L),
+            : tx({ da: 'Tænd lige så mange stjerner.', sv: 'Tänd lika många stjärnor.', no: 'Tenn like mange stjerner.', en: 'Light the same number of stars.' }, L),
           visual: vis,
           fill: { total: 10, need: p.n, shape: 'dots' },
           how: [
             H(U, L, one.replace(/\.$/, ': ') + v.s + '.', { type: 'dots', n: p.n, emoji: p.m === 'pic' ? EMO[p.e] : undefined }, one + ' ' + v.s + '.'),
             H(U, L, stop + ' ' + light, big(p.n), stop + ' ' + light)
           ],
-          praise: tx({ da: 'Ja! Du talte én ad gangen.', sv: 'Rätt! Du räknade en i taget.', no: 'Riktig! Du talte én om gangen.', en: 'Right! You counted one at a time.' }, L),
+          praise: L === 'da' ? U.pick(['Flot!', 'Ja!', 'Super!']) : tx({ da: 'Ja!', sv: 'Rätt!', no: 'Riktig!', en: 'Right!' }, L),
           key: { type: 'fillcount' }
         };
       }

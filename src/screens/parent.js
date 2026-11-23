@@ -53,6 +53,14 @@ window.G = window.G || {};
       'pa.fbNoSync': 'This copy of the game does not send notes.', 'pa.fbWho': 'Sent as {name}, with the play data.',
       'pa.voicePage': 'Hear the voice', 'pa.voiceNote': 'Every sentence the voice says. Tap "Sounds wrong" on one that sounds wrong.' }
   });
+  G.i18n.add({
+    da: { 'pa.offline': 'Uden net', 'pa.offReady': 'Klar. Spillet kan spilles uden net, med stemme og billeder.',
+      'pa.offWorking': 'Henter til brug uden net: {done} af {total}. Hold spillet åbent med net.',
+      'pa.offPartial': 'Ikke klar endnu. Åbn spillet med net, og vent til der står Klar.' },
+    en: { 'pa.offline': 'Without a network', 'pa.offReady': 'Ready. The game plays without a network, with voice and pictures.',
+      'pa.offWorking': 'Saving for use without a network: {done} of {total}. Keep the game open with a network.',
+      'pa.offPartial': 'Not ready yet. Open the game with a network and wait until it says Ready.' }
+  });
   var FB_MAX = 1000;
   var S = null;
   var NAME_MAX = 12;
@@ -255,6 +263,22 @@ window.G = window.G || {};
     var dr = row(G.t('pa.data'), dataSw); dr.classList.add('is-line');
     dr.appendChild(G.el('div', 'set-note', G.t('pa.dataNote')));
     a.appendChild(dr); // the left column has room under the daily limit; the right one is full
+    // without a network (2026-11-22): whether every picture and voice clip is on the tablet yet (src/install.js)
+    // The row is hidden while the state is 'none' (a local run, or the list not fetched yet) and shows as soon as it changes,
+    // so a grown-up who opened the page early still sees it reach Klar.
+    if (G.install && G.install.offline) {
+      var offNote = G.el('div', 'set-note set-offline');
+      var or = row(G.t('pa.offline'), offNote); or.classList.add('is-line');
+      var showOff = function () {
+        var o = G.install.offline();
+        or.style.display = o.state === 'none' ? 'none' : '';
+        offNote.textContent = o.state === 'ready' ? G.t('pa.offReady') : o.state === 'working' ? G.t('pa.offWorking', { done: o.done, total: o.total }) : G.t('pa.offPartial');
+        offNote.dataset.state = o.state;
+      };
+      showOff();
+      var stopOff = G.install.onChange(function () { if (!offNote.isConnected) { stopOff(); return; } showOff(); });
+      b.appendChild(or); // the right column has room under Mindre bevægelse
+    }
     cols.appendChild(a); cols.appendChild(b);
     body.appendChild(cols);
   }

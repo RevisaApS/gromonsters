@@ -62,13 +62,17 @@ self.addEventListener('fetch', function (e) {
   var url;
   try { url = new URL(req.url); } catch (er) { return; }
   if (url.origin !== self.location.origin) return;
+  // src/install.js keeps every file of offline.json itself; storing those here too would write each one twice
+  var kept = req.headers.get('X-Gromonsters-Keep') === '1';
   e.respondWith(fetch(req).then(function (res) {
-    if (res && res.ok && res.type === 'basic') {
+    if (!kept && res && res.ok && res.type === 'basic') {
       var copy = res.clone();
       caches.open(CACHE).then(function (c) { return c.put(req, copy); }).catch(function () { /* storage full: play on */ });
     }
     return res;
   }, function () {
+    // a file src/install.js is keeping must come from the network: an older copy from here would be recorded as new
+    if (kept) return Response.error();
     return caches.open(CACHE).then(function (c) { return c.match(req, { ignoreSearch: true }); }).then(function (hit) { return hit || Response.error(); });
   }));
 });

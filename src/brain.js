@@ -21,7 +21,7 @@
   var OLDER_LAST = { natur: 1 };   // topics whose older children start on the last step (startIndex)
   var PLACE = 12;         // placement answers per power (placement also ends when the child reaches his own class)
   var EASY = 2;           // the first times a step is met, its numbers come from the easy half of its range
-  var INTRO = 2;          // a task's rule sentence (task.intro) is spoken only the first times its step is met
+  var INTRO = 1;          // a task's rule sentence (task.intro) is spoken only the first time its step is met (2 until the play review of 2026-11-22)
   var SURE = 0.85;        // share of his last ten answers in a topic right on the first try that counts as "he has proved himself"
   var HOT = 8;            // this many first-try rights in a row in a topic: he is under his level, so the next step up is two steps
   var PV = 2;             // placement version: saves made before the gentle start are placed again while still early
@@ -648,7 +648,11 @@
         var H = content().hjerte;
         if (!H) throw new Error('Brain: no heart content');
         var band = st.grade <= 1 ? 'A' : st.grade <= 3 ? 'B' : 'C';
-        var all = H.moments.filter(function (m) { return m.band === band; });
+        // a moment about the wild one's feeling only when it has a picture in that feeling (o.moods, Steve 2026-11-22)
+        var moods = o && Array.isArray(o.moods) ? o.moods : [];
+        var may = function (m) { return !m.mood || moods.indexOf(m.mood) >= 0; };
+        var all = H.moments.filter(function (m) { return m.band === band && may(m); });
+        if (!all.length) all = H.moments.filter(function (m) { return !m.mood; });
         var fresh = all.filter(function (m) { return st.hj.rc.indexOf(m.id) < 0; });
         if (!fresh.length) fresh = all;
         var min = Infinity;

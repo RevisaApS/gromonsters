@@ -213,6 +213,8 @@ window.G = window.G || {};
     // a line that waits and is no longer needed (he answered the task before its question was read) is not said.
     // A line already being spoken is never touched.
     unsay: function (text) { if (waiting && waiting.text === text) { waiting = null; stats.unsaid++; } },
+    // is this line being spoken now, or waiting its turn (so a flow does not ask for it a second time)
+    saying: function (text) { return !!((cur && !cur.done && cur.text === text) || (waiting && waiting.text === text)); },
     // is the voice on at all (a flow that waits for it must not wait when nothing will be said)
     on: function () { return !!(G.settings && G.settings.voice && !G.fast); },
     // resolves when nothing is being spoken and nothing waits, or after maxMs

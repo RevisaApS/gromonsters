@@ -579,6 +579,23 @@
     M: ['🐭', '🌙', '🐜', '🥛'], N: ['👃', '🔑'], O: ['🧀'], R: ['🚀', '🤖'], S: ['🌞', '🐍', '🥄', '☁️'],
     T: ['🍅', '🐯', '🥁', '🚂'], U: ['🦉', '🐺'], V: ['🌋'], 'Æ': ['🍎', '🥚'], 'Ø': ['👂', '🦅']
   };
+  // Pictures with a second common name a child may say, and that name's first letter. In the secret word task that
+  // letter is never among the tiles when the picture is shown (a play review: the rabbit read as "hare" spelled HAT).
+  var OTHER_NAME = {
+    '🐰': 'H',   // kanin: hare
+    '🐑': 'L',   // får: lam
+    '🐺': 'H',   // ulv: hund
+    '🦅': 'F',   // ørn: fugl
+    '🦉': 'F',   // ugle: fugl
+    '🐭': 'R',   // mus: rotte
+    '🐸': 'T',   // frø: tudse
+    '🥛': 'G',   // mælk: glas
+    '🦈': 'F',   // haj: fisk
+    '🐬': 'F',   // delfin: fisk
+    '🐍': 'O',   // slange: orm
+    '🐱': 'M',   // kat: mis
+    '🐷': 'S'    // gris: svin
+  };
   // Secret words: real short words with a picture, spelled only with letters above (never q, w, x or z), and with
   // no silent letter (so not "and" or "hund").
   var SECRET = [['🐱', 'kat'], ['🐮', 'ko'], ['🐭', 'mus'], ['🌞', 'sol'], ['🏠', 'hus'], ['🚌', 'bus'], ['🎩', 'hat'],
@@ -616,7 +633,7 @@
         ui: 'beats', prompt: t0('beatP', L), say: t0('beatS', L) + ' ' + name, intro: t0('beatI', L),
         visual: null,
         beats: { emoji: p.e, n: n, max: 6, says: [name] },
-        how: [H(parts.join(' – '), big(parts.join(' – ')), t0('beatH1', L)), H(String(n), { type: 'dots', n: n, emoji: '🥁' }, 'Det er ' + n + '.')],
+        how: [H(parts.join(' – '), big(parts.join(' – ')), name + ' ' + t0('beatH1', L)), H(String(n), { type: 'dots', n: n, emoji: '🥁' }, 'Det er ' + n + '.')],
         praise: U.pick(PRAISE0),
         key: { type: 'beats', lang: L }
       };
@@ -637,7 +654,7 @@
       var ch = U.choice({ emoji: p.r }, p.x.map(function (e) { return { emoji: e }; }), 3);
       var tn = picName(p.t, L), rn = picName(p.r, L);
       return {
-        ui: 'match', prompt: t0('rpP', L), say: tn + ' ' + t0('rpP', L), intro: t0('rpI', L),
+        ui: 'match', prompt: t0('rpP', L), say: [tn, t0('rpP', L)].concat(ch.options.map(function (o) { return picName(o.emoji, L); })).join(' '), intro: t0('rpI', L),
         visual: null,
         match: { target: p.t, pieces: ch.options.map(function (o) { return { emoji: o.emoji, say: picName(o.emoji, L) }; }), correct: ch.correct, says: [tn].concat(ch.options.map(function (o) { return picName(o.emoji, L); })) },
         how: [H(tx(T.rhymeH0, L), { type: 'emoji', emoji: p.t }), H(tx(T.rhymeH, L, { w: cap(wordOf(p.t, L)), r: wordOf(p.r, L) }), { type: 'seq', items: [p.t, p.r] }, tn + ' ' + rn + ' De ender på samme lyd.')],
@@ -654,11 +671,13 @@
       // one picture per letter, never the secret word's own picture, never the same picture twice
       var used = [s[0]], pics = [];
       for (var i = 0; i < ls.length; i++) {
-        var pool = (LETTER_PICS[ls[i]] || []).filter(function (e) { return used.indexOf(e) < 0; });
+        // and never a picture whose other name starts with one of the word's letters (that letter is a tile)
+        var pool = (LETTER_PICS[ls[i]] || []).filter(function (e) { return used.indexOf(e) < 0 && ls.indexOf(OTHER_NAME[e]) < 0; });
         if (!pool.length) return null;
         var e = U.pick(pool); used.push(e); pics.push(e);
       }
-      var fill = 'ABDEFGHKLMNORSTUVÆØ'.split('').filter(function (c) { return ls.indexOf(c) < 0; });
+      var avoid = pics.map(function (e) { return OTHER_NAME[e]; });
+      var fill = 'ABDEFGHKLMNORSTUVÆØ'.split('').filter(function (c) { return ls.indexOf(c) < 0 && avoid.indexOf(c) < 0; });
       return { e: s[0], pics: pics, x: U.sample(fill, ls.length <= 2 ? 2 : 3) };
     },
     key: function (p) { return p.e + ':' + p.pics.join(''); },
@@ -668,11 +687,13 @@
       var ls = letters(w);
       if (ls.length !== p.pics.length || ls.length < 2 || ls.length > 4) return null;
       for (var i = 0; i < ls.length; i++) { var pw = wordOf(p.pics[i], L); if (!pw || up(pw.charAt(0)) !== ls[i]) return null; }
+      var tiles = ls.concat(p.x);
+      if (p.pics.some(function (e) { return OTHER_NAME[e] && tiles.indexOf(OTHER_NAME[e]) >= 0; })) return null;
       var names = p.pics.map(function (e) { return picName(e, L); });
       return {
         ui: 'secret', prompt: t0('swP', L), say: t0('swP', L) + '. ' + names[0], intro: t0('swI', L),
         visual: null,
-        secret: { pics: p.pics, word: up(w), target: p.e, tiles: U.shuffle(ls.concat(p.x)), says: names.concat(picName(p.e, L)) },
+        secret: { pics: p.pics, word: up(w), target: p.e, tiles: U.shuffle(tiles), says: names.concat(picName(p.e, L)) },
         how: [H(t0('swH1', L), { type: 'seq', items: p.pics }), H(ls.join(' ') + ' = ' + cap(w), { type: 'emoji', emoji: p.e }, t0('swH2', L) + ' ' + picName(p.e, L))],
         praise: U.pick(PRAISE0),
         key: { type: 'secret', lang: L }
@@ -690,7 +711,7 @@
   var kit = { spellTask: spellTask, H: H, big: big, cap: cap, up: up, letters: letters, close: close, spLetters: spLetters, wordOf: wordOf, LI: LI };
   var api = { steps: steps, lex: LEX, kit: kit, rhymes: RHYMES, compounds: COMPOUNDS, opposites: { da: OPP.da, sv: OPP.sv, no: OPP.no, en: OPP.en.concat(OPP_HARD_EN) },
     classes: CLASSES, sentences: SENTENCES, words: words,
-    beats: BEATS, rhymePics: RHYME_PICS, letterPics: LETTER_PICS, secret: SECRET, vowels: vowels };
+    beats: BEATS, rhymePics: RHYME_PICS, letterPics: LETTER_PICS, otherName: OTHER_NAME, secret: SECRET, vowels: vowels };
   G.Content.ord = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

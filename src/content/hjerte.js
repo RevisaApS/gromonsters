@@ -14,6 +14,7 @@
   var M = [];
   function m(id, topic, e, s, p, w, o) { M.push({ id: id, band: id.charAt(0), topic: topic, ui: 'choice', e: e, s: s, p: p, w: w, o: o }); }
   function br(id, e, s, p, w, b) { M.push({ id: id, band: id.charAt(0), topic: 'breathe', ui: 'breathe', e: e, s: s, p: p, w: w, b: b }); }
+  function mood(id, feeling) { M.forEach(function (x) { if (x.id === id) x.mood = feeling; }); }
   function L4(da, sv, no, en) { return { da: da, sv: sv, no: no, en: en }; }
 
   /* ---------------- band A: grades 0 to 1 ---------------- */
@@ -32,6 +33,10 @@
     L4('Hvordan har Gromonsteret det?', 'Hur känner den sig?', 'Hvordan har den det?', 'How does it feel?'),
     L4('Man gemmer sig tit, når man bliver bange.', 'När man gömmer sig för en smäll är man ofta rädd.', 'Når man gjemmer seg for et smell, er man ofte redd.', 'When you hide from a loud bang, you often feel scared.'),
     [['😨', L4('Bange', 'Rädd', 'Redd', 'Scared')], ['😄', L4('Glad', 'Glad', 'Glad', 'Happy')], ['😴', L4('Træt', 'Trött', 'Trøtt', 'Sleepy')]]);
+  // A01 and A03 ask how the wild one feels: the friendship task shows a painted picture of it in that feeling, and a wild
+  // one without that picture never gets the story (Steve, 2026-11-22; brain.heart, o.moods; keys 'mood:<id>:<mood>')
+  mood('A01', 'sad');
+  mood('A03', 'scared');
   m('A04', 'help', '🤕',
     L4('En dreng falder i skolegården og slår knæet.', 'En pojke ramlar på skolgården och slår i knät.', 'En gutt faller i skolegården og slår kneet.', 'A boy falls over in the playground and hurts his knee.'),
     L4('Hvad kan du gøre?', 'Vad kan du göra?', 'Hva kan du gjøre?', 'What can you do?'),
@@ -247,6 +252,7 @@
     var scene = fill(mo.s[lang], lang, opts.name), prompt = mo.p[lang], why = fill(mo.w[lang], lang, opts.name);
     var t = { id: 'hjerte.' + mo.id, power: 'hjerte', step: 'h' + mo.band, grade: opts.grade != null ? opts.grade : 0, ui: mo.ui, prompt: prompt,
       visual: { type: 'scene', emoji: mo.e, text: scene }, how: [{ text: why, say: why, visual: null }], key: { type: 'heart', topic: mo.topic } };
+    if (mo.mood) t.visual.mood = mo.mood;
     if (mo.ui === 'breathe') {
       t.say = scene;
       t.breathe = { breaths: mo.b.breaths, inMs: mo.b.inMs, outMs: mo.b.outMs };

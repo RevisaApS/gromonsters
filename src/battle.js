@@ -14,7 +14,7 @@ window.G = window.G || {};
     da: {
       'b.appears': 'En vild {name} dukker op!', 'b.breakShield': 'Knus skjoldet med dine kræfter!', 'b.super': 'Super!', 'b.idk': 'Ved ikke',
       'b.strike': 'Kraftslag', 'b.strikeReady': 'Dit kraftslag er klar! Tryk på det når du vil.', 'b.shows': '{name} viser dig hvordan', 'b.follow': 'Følg lyset',
-      'b.thatsIt': 'Sådan der!', 'b.wildTurn': '{name} angriber!', 'b.calm': '{name} er faldet til ro. Vis den at du er en ven.',
+      'b.thatsIt': 'Flot!', 'b.wildTurn': '{name} angriber!', 'b.calm': '{name} er faldet til ro. Vis den at du er en ven.',
       'b.heartIntro': 'Skjoldet er væk! Nu skal den lære at stole på dig.', 'b.kinder': 'Prøv det mest venlige svar.', 'b.friend': '{name} er blevet din ven!',
       'b.trained': 'Flot træning!', 'b.bye': 'Vi ses!', 'b.slip': '{name} smutter væk. Den kommer igen i morgen.',
       'b.slipTrain': '{name} trænger til en pause. I kan træne igen senere.', 'b.newFriend': 'Ny ven!', 'b.nextTime': 'Det lykkes næste gang!',
@@ -243,6 +243,7 @@ window.G = window.G || {};
     hit: 0.20,        // his hit, as a share of his fighter's full life
     wildHit: 0.10,    // the wild one's hit, as a share of its full life. It always lands: the wild one is never wrong
     superHit: 2,      // a super hit does double
+    helpHit: 0.05,    // an answer given after help: a quarter of his hit (Steve, 2026-11-22: every task moves the bar; a child who is never right still loses an even battle with one fighter alone, but with two or three on the team he outlasts a wild one of his own power, slowly: Steve accepted this, 2026-11-22)
     introLife: 0.80,  // the first wild one is a little shorter
     streak: 3         // first-try rights in a row that earn the super hit offer
   };
@@ -558,7 +559,8 @@ window.G = window.G || {};
     home.addEventListener('click', function () { sfx('tap'); askQuit(); });
 
     /* ---- the task on screen ---- */
-    function openTask(task, sol, kind) {
+    // opt.quiet: the task opens without its instruction being asked for (the caller decides whether to say it)
+    function openTask(task, sol, kind, opt) {
       // praise belongs to the task that earned it: it fades as the next instruction appears
       if (lineEl.classList.contains('is-praise')) { clearTimeout(lineTimer); lineEl.classList.remove('is-on'); }
       if (S.ui) S.ui.destroy();
@@ -581,8 +583,19 @@ window.G = window.G || {};
         fighter: me().id   // the one fighting now walks the arrow grid (after a step-in it is not team[0])
       });
       if (!still()) { taskHost.classList.remove('rise-in'); void taskHost.offsetWidth; taskHost.classList.add('rise-in'); }
-      say(task.say || task.prompt);
+      if (!(opt && opt.quiet)) say(sayOf(task, kind));
     }
+    // what the task says. In the help the rule sentence a first meeting starts with (task.intro) is left out: he has just
+    // been shown how, so only the short instruction comes back (play review 2026-11-22)
+    function sayOf(task, kind) {
+      var s = task.say || task.prompt;
+      if (kind === 'help' && task.intro && s && s.indexOf(task.intro + ' ') === 0) s = s.slice(task.intro.length + 1);
+      return s;
+    }
+    // a line that waits its turn and is no longer needed (its task is answered) is not said; one being spoken ends its line
+    function unsay(text) { try { if (G.voice && G.voice.unsay) G.voice.unsay(text); } catch (e) { /* voice is optional */ } }
+    // is this line being spoken now or waiting its turn
+    function saying(text) { try { return !!(G.voice && G.voice.saying && G.voice.saying(text)); } catch (e) { return false; } }
     function check(task, a) {
       var r = null;
       try { if (brain && brain.check) r = brain.check(task, a); } catch (e) { console.error('brain.check', e); }
@@ -710,7 +723,7 @@ window.G = window.G || {};
       clearPointer();
       var secs = secsSince(asked);
       // he answered before the voice got to the question: it is no longer read out
-      try { if (G.voice && G.voice.unsay) G.voice.unsay(task.say || task.prompt); } catch (e) { /* voice is optional */ }
+      unsay(task.say || task.prompt);
       var res = inp.kind === 'answer' ? check(task, inp.value) : null;
       // one row per task he answers: right on the first try, or shown how (a miss or "?")
       plogTask('answer', task, { first_try: !!(res && res.ok), shown: !(res && res.ok), idk: inp.kind !== 'answer', secs: secs, super: superTry, hinted: hinted || undefined });
@@ -737,6 +750,10 @@ window.G = window.G || {};
       else record(task, false, true);
       panel.classList.remove('is-super');
       S.sparks += 1; sparksFly(1);
+      // what he did with help still hits, small: a quarter of a normal hit (a missed super try too)
+      await strikeAnim(P, W, { damage: part(me().lifeMax, RULES.helpHit), quick: true });
+      hud();
+      await w(450);
     }
 
     async function superOffer() {
@@ -829,6 +846,7 @@ window.G = window.G || {};
       if (!wild) P.wrap.classList.add('is-teach');
       call(who.m, 'hop');
       howDots.innerHTML = '';
+      var lastVis = null;
       var dots = steps.map(function () { return el('span', 'bt-dot', null, howDots); });
       for (var i = 0; i < steps.length; i++) {
         var st = steps[i];
@@ -841,6 +859,14 @@ window.G = window.G || {};
         howVis.innerHTML = '';
         var sv = st.visual && st.visual.type ? st.visual : null;
         if (sv && sv.type === 'big' && String(sv.text).trim() === String(st.text || '').trim()) sv = null; // say it once, not twice
+        // never text alone: the picture before stays (the dots stay while "3" is said), or the task's own picture
+        // (the apple while "æb – le" is clapped). Play review 2026-11-22.
+        if (sv) lastVis = sv;
+        else {
+          sv = lastVis || howPic(task);
+          // a picture of a number stays only for that same number: four dots never stand beside "4 + 1 = 5"
+          if (sv && sv.type === 'dots' && String(sv.n) !== String(st.text || '').trim()) sv = null;
+        }
         how.classList.toggle('has-vis', !!sv);
         if (sv) G.TaskUI.visual(howVis, sv, { fighter: wild ? wildC.id : me().id });
         howVis.classList.remove('is-anim'); void howVis.offsetWidth; howVis.classList.add('is-anim');
@@ -856,6 +882,12 @@ window.G = window.G || {};
       P.wrap.classList.remove('is-teach');
     }
 
+    // the task's own picture, for a help step that has none of its own
+    function howPic(task) {
+      if (task.visual && /^(emoji|dots|seq)$/.test(task.visual.type)) return task.visual;
+      if (task.beats && task.beats.emoji) return { type: 'emoji', emoji: task.beats.emoji };
+      return null;
+    }
     // "b", "u", "s": each letter lights up as the voice says it, then the whole word with its picture
     async function spellHow(task, wild) {
       var word = String(task.spell.word), letters = word.split(''), lang = (task.key && task.key.lang) || G.lang;
@@ -899,7 +931,7 @@ window.G = window.G || {};
     }
 
     async function helped(task, sol) {
-      var tries = 0;
+      var tries = 0, again = false, said = sayOf(task, 'help');
       await spoken();
       setPhase('help');
       openTask(task, sol, 'help');
@@ -918,13 +950,19 @@ window.G = window.G || {};
         setPhase('busy');
         await w(500);
         setPhase('help');
-        openTask(task, sol, 'help');
+        // a miss in the help opens the task again, but its instruction is said again at most once, and never while it is
+        // still being said or waits its turn (one short instruction per task, spoken once; play review 2026-11-22)
+        openTask(task, sol, 'help', { quiet: true });
+        if (!again && !saying(said)) { again = true; say(said); }
         if (tries >= 2) auto = true;
       }
+      // solved: the instruction no longer waits for its turn, so the game does not sit on a solved screen
+      unsay(said);
       setPhase('busy');
       S.ui.lock(); S.ui.el.classList.add('is-right');
       sfx('right');
       line(t('b.thatsIt'), 1500, 'is-praise');
+      say(t('b.thatsIt'), { skip: true }); // a child who cannot read hears it too (play review 2026-11-22)
       call(P.m, 'hop');
       await w(800);
     }
@@ -1144,7 +1182,9 @@ window.G = window.G || {};
       await w(mode === 'intro' ? 3000 : 2200);
       await spoken();
       var task = null;
-      try { task = brain && brain.heart ? brain.heart({ today: today, name: wildC.name }) : null; } catch (e) { console.error('brain.heart', e); }
+      // the feelings this wild one has a painted picture of: only those stories may ask how it feels
+      var moodPre = 'mood:' + wildC.id + ':', moods = Object.keys(G.PICS || {}).filter(function (k) { return k.indexOf(moodPre) === 0; }).map(function (k) { return k.slice(moodPre.length); });
+      try { task = brain && brain.heart ? brain.heart({ today: today, name: wildC.name, moods: moods }) : null; } catch (e) { console.error('brain.heart', e); }
       if (!task || !task.ui) { W.wrap.classList.remove('is-dizzy'); return; }
       S.task = task; S.solution = solutionFor(task); S.heartWhy = null;
       showStory(task);
@@ -1152,7 +1192,9 @@ window.G = window.G || {};
       var first = true, firstOk = false, asked = Date.now();
       for (;;) {
         setPhase('heart');
-        openTask(task, first ? null : S.solution, 'heart');
+        // a retry opens the task again without reading the whole story again: the kinder choice glows, and the
+        // speaker button still reads it on a tap (one short instruction, spoken once; play review 2026-11-22)
+        openTask(task, first ? null : S.solution, 'heart', { quiet: !first });
         var inp = await waitInput();
         if (S.dead) throw DEAD;
         var res = inp.kind === 'answer' ? check(task, inp.value) : null;
@@ -1191,7 +1233,9 @@ window.G = window.G || {};
     // the heart moment's picture, big on the stage between the two
     function showStory(task) {
       var v = task.visual || {}, id = String(task.id || '').replace(/^hjerte\./, ''), u = null, cls = 'is-scene';
-      if (G.PICS && G.PICS['scene:' + id]) u = BASE + G.PICS['scene:' + id];
+      var moodKey = v.mood ? 'mood:' + wildC.id + ':' + v.mood : null;
+      if (moodKey && G.PICS && G.PICS[moodKey]) u = BASE + G.PICS[moodKey];
+      else if (G.PICS && G.PICS['scene:' + id]) u = BASE + G.PICS['scene:' + id];
       else if (v.text && wildC.name && String(v.text).indexOf(wildC.name) >= 0) { u = BASE + 'assets/creatures/' + wildC.id + '.webp'; cls = 'is-wild'; }
       else if (v.emoji && G.TaskUI.pic) { u = G.TaskUI.pic(v.emoji); cls = 'is-thing'; }
       story.innerHTML = '';
