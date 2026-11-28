@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Gromonsters: et sjovt spil, der styrker din faglighed i skolen</title>
+<title>Gromonsters: et sjovt spil, der styrker dit barns faglighed i skolen</title>
 <meta name="description" content="Gromonsters er et dansk læringsspil for børn i 0. til 3. klasse. En tidlig udgave, gratis for de første familier.">
 <link rel="icon" type="image/png" href="img/icon-192.png">
 <link rel="preload" href="fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -47,17 +47,40 @@ section{padding-block:72px}
 :focus-visible{outline:3px solid var(--sea);outline-offset:4px;border-radius:8px}
 
 /* hero */
-.hero{position:relative;color:#fff;background:var(--night) url(img/hero.jpg) center bottom/cover no-repeat;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,20,48,.5) 0%,rgba(11,20,48,.42) 50%,rgba(11,20,48,.7) 100%)}
+.hero{position:relative;color:#fff;background:var(--night);overflow:hidden}
+.hero-bg{position:absolute;inset:0;background:url(img/hero.jpg) center bottom/cover no-repeat;transform-origin:30% 100%;animation:hero-drift 40s ease-in-out infinite alternate}
+.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,20,48,.5) 0%,rgba(11,20,48,.42) 50%,rgba(11,20,48,.7) 100%)}
+/* the moving parts, borrowed from the game's title screen: a slow drift, a northern light, stars that blink, and the three starters floating */
+.hero-aurora{position:absolute;left:-10%;right:-10%;top:-8%;height:62%;mix-blend-mode:screen;pointer-events:none;filter:blur(38px);opacity:.5;
+  background:radial-gradient(60% 55% at 30% 30%,rgba(93,242,176,.55),transparent 70%),radial-gradient(50% 50% at 72% 22%,rgba(69,200,255,.5),transparent 70%),radial-gradient(40% 45% at 52% 55%,rgba(167,123,255,.4),transparent 70%);
+  animation:hero-aurora 16s ease-in-out infinite alternate}
+.hero-stars{position:absolute;inset:0 0 35% 0;pointer-events:none;background-repeat:repeat;animation:hero-twinkle 3.6s ease-in-out infinite}
+.hero-stars.a{background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 38% 62%,#fff 60%,transparent),radial-gradient(2px 2px at 64% 28%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 86% 74%,#fff 60%,transparent),radial-gradient(1.6px 1.6px at 52% 86%,#fff 60%,transparent);background-size:420px 300px}
+.hero-stars.b{background-image:radial-gradient(1.4px 1.4px at 22% 44%,#cfe6ff 60%,transparent),radial-gradient(2px 2px at 48% 12%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 74% 58%,#cfe6ff 60%,transparent),radial-gradient(1.6px 1.6px at 92% 22%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 6% 82%,#fff 60%,transparent);background-size:530px 360px;animation-duration:5.2s;animation-delay:-2.1s}
+.hero-comet{position:absolute;top:12%;left:58%;width:150px;height:2px;border-radius:2px;pointer-events:none;opacity:0;
+  background:linear-gradient(90deg,transparent,#fff);transform:rotate(18deg);animation:hero-comet 11s ease-in 3s infinite}
+.hero-team{position:absolute;right:max(24px,calc(50% - 520px));bottom:clamp(70px,13vw,175px);display:flex;align-items:flex-end;gap:0;pointer-events:none}
+.hero-team img{width:clamp(110px,15vw,190px);height:auto;margin-left:-22px;filter:drop-shadow(0 14px 16px rgba(0,0,0,.45));animation:hero-float 3.4s ease-in-out infinite}
+.hero-team img:nth-child(2){width:clamp(130px,18vw,230px);animation-duration:3.9s;animation-delay:-1.3s;z-index:1}
+.hero-team img:nth-child(3){animation-duration:3.1s;animation-delay:-2.2s}
+.logo{animation:hero-float 6s ease-in-out infinite}
+@keyframes hero-drift{0%{transform:scale(1.04) translateX(0)}100%{transform:scale(1.1) translateX(-16px)}}
+@keyframes hero-aurora{0%{transform:translateX(-4%) scaleY(1);opacity:.38}100%{transform:translateX(5%) scaleY(1.18);opacity:.62}}
+@keyframes hero-twinkle{0%,100%{opacity:.95}50%{opacity:.25}}
+@keyframes hero-comet{0%{opacity:0;translate:0 0}2%{opacity:1}9%{opacity:0;translate:-340px -110px}100%{opacity:0;translate:-340px -110px}}
+@keyframes hero-float{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-12px) rotate(.8deg)}}
 .hero .wrap{position:relative;padding-block:40px clamp(120px,21vw,270px)}
 .logo{width:min(420px,78%);margin:0 0 44px -6px}
-.hero .kicker{color:var(--gold)}
-.hero h1{font-size:clamp(34px,6.2vw,62px);font-weight:700;margin:16px 0 20px;max-width:17ch;text-shadow:0 2px 18px rgba(0,0,0,.45)}
-.hero .lead{max-width:56ch;color:#e6ecff;margin-bottom:32px}
+.hero h1{font-size:clamp(34px,6.2vw,62px);font-weight:700;margin:0 0 20px;max-width:17ch;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.hero .lead{max-width:48ch;color:#e6ecff;margin-bottom:32px}
 .cta{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px}
 .cta .link{color:#fff}
-.facts{display:flex;flex-wrap:wrap;gap:10px;margin:36px 0 0;padding:0;list-style:none}
-.facts li{padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);font-size:15px;font-weight:800}
+@media (max-width:980px){
+  .hero-team{position:relative;right:auto;bottom:auto;justify-content:center;margin:34px 0 -10px;padding-left:22px}
+  .hero-team img,.hero-team img:nth-child(2){width:min(30%,150px)}
+  .hero .wrap{padding-bottom:clamp(110px,26vw,220px)}
+}
+@media (prefers-reduced-motion:reduce){.hero-bg,.hero-aurora,.hero-stars,.hero-comet,.hero-team img,.logo{animation:none}}
 
 /* press release body */
 .release .dateline{color:var(--ink-soft);font-weight:800}
@@ -153,22 +176,25 @@ footer.site p{margin:0 0 6px}
 <body>
 
 <header class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-aurora" aria-hidden="true"></div>
+  <div class="hero-stars a" aria-hidden="true"></div>
+  <div class="hero-stars b" aria-hidden="true"></div>
+  <div class="hero-comet" aria-hidden="true"></div>
   <div class="wrap">
     <img class="logo" src="img/logo.webp" alt="Gromonsters" width="1100" height="291">
-    <p class="kicker">Testudgave · gratis · november 2026</p>
-    <h1>Et sjovt spil, der styrker din faglighed i skolen</h1>
-    <p class="lead">Gromonsters er et dansk læringsspil til børn på 6 til 9 år. Barnet samler små væsner på en ø, og de vokser kun, når barnet regner, staver og tænker sig om.</p>
+    <h1>Et sjovt spil, der styrker dit barns faglighed i skolen</h1>
+    <p class="lead">Barnet samler og udvikler små væsner (Gromonsters) ved at løse sjove faglige opgaver fra 0. til 3. klasse.</p>
     <div class="cta">
       <a class="btn" href="https://revisaaps.github.io/gromonsters/">
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5v15l13-7.5z" fill="currentColor"/></svg>Start spillet</a>
       <a class="link" href="#start">Sådan kommer I i gang</a>
     </div>
-    <ul class="facts">
-      <li>0. til 3. klasse</li>
-      <li>Læser alt højt på dansk</li>
-      <li>Ingen reklamer eller køb</li>
-      <li>Virker også uden net</li>
-    </ul>
+    <div class="hero-team" aria-hidden="true">
+      <img src="img/narli.webp" alt="" width="900" height="900">
+      <img src="img/kulli.webp" alt="" width="900" height="900">
+      <img src="img/mosli.webp" alt="" width="900" height="900">
+    </div>
   </div>
 </header>
 
@@ -188,27 +214,27 @@ footer.site p{margin:0 0 6px}
         </div>
       </div>
       <div class="step">
-        <div class="shot"><img src="img/wild-turn.jpg" alt="Det vilde Gromonster har løst en opgave, og barnet skal vurdere, om svaret er rigtigt." loading="lazy" width="1100" height="688"></div>
+        <div class="shot"><img src="img/wild-turn.jpg" alt="Modstanderen Boblo har løst en opgave om, hvilken ting der ikke hører til, og det rigtige svar er markeret." loading="lazy" width="1100" height="688"></div>
         <div>
           <span class="num">2</span>
-          <h3>Så er barnet dommer</h3>
-          <p>Det vilde Gromonster løser en lidt sværere opgave og tænker højt. Barnet afgør, om svaret er rigtigt, og ser næste trin, før det selv skal prøve.</p>
+          <h3>Modstanderen viser, hvordan man gør</h3>
+          <p>Så er det modstanderens tur. Den løser en lidt sværere opgave og viser hvert trin. Sådan lærer barnet at løse sværere opgaver, før det selv skal prøve.</p>
         </div>
       </div>
       <div class="step">
         <div class="shot"><img src="img/map.jpg" alt="Kortet over øen med lejren, Koralbugten og områder, der stadig er låst." loading="lazy" width="1100" height="688"></div>
         <div>
           <span class="num">3</span>
-          <h3>Holdet vokser af rigtige svar</h3>
-          <p>Holdet får kun kraft af svar, der er rigtige i første forsøg. Kraft kan ikke købes. Når holdet er stærkt nok, åbner et nyt område på øen.</p>
+          <h3>Hver sejr giver power</h3>
+          <p>En kamp tager cirka fem minutter, og hver sejr giver én power. Barnet kan træne, så meget det vil, men kan højst fange én ny Gromonster om dagen. Når holdet har power nok, åbner et nyt område på øen.</p>
         </div>
       </div>
       <div class="step">
         <div class="shot"><img src="img/heart.jpg" alt="En lille historie i spillet: en pige står alene og kigger på, mens andre leger. Barnet vælger, hvad man kan gøre." loading="lazy" width="1100" height="688"></div>
         <div>
           <span class="num">4</span>
-          <h3>Og så handler det om at være en god ven</h3>
-          <p>Når kampen er vundet, får barnet en lille historie om følelser og venskab. Her står en pige alene og kigger på. Hvad kan du gøre?</p>
+          <h3>Kun en god ven fanger en Gromonster</h3>
+          <p>Det er ikke nok at vinde kampen. Barnet skal også vise, at det er en god ven. Først da kommer den nye Gromonster med på holdet.</p>
         </div>
       </div>
     </div>
@@ -225,7 +251,7 @@ footer.site p{margin:0 0 6px}
   <div class="wrap narrow">
     <p class="kicker">Hvorfor jeg lavede det</p>
     <blockquote>
-      “Mine to drenge finder selv tabletten frem hver dag. Jeg ville gerne have, at de minutter også hjalp dem i skolen. Så jeg lavede det spil, jeg selv savnede.”
+      “Vi har en travl hverdag, hvor det kan være svært at nå at øve det faglige ved siden af skolen. Mine drenge elsker at spille, men jeg er ikke fan af usunde platforme som Roblox. Derfor lavede jeg Gromonsters, der gør det sjovt at lære nyt, og som de kan spille, mens vi for eksempel laver aftensmad.”
       <footer>Steven, far til to og manden bag Gromonsters</footer>
     </blockquote>
     <p>Spillet er en testudgave, som kun få familier har prøvet. Det er gratis, og jeres ærlige mening hjælper mig mest. Vis gerne siden til barnets lærer.</p>
