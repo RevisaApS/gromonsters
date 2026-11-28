@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gromonsters: hvordan gik det?</title>
+<link rel="icon" type="image/png" href="../img/icon-192.png">
+<script>window.GROMONSTERS_SYNC = {"url": "https://anqbpwtmudqraboqqpsp.supabase.co", "key": "sb_publishable_D3ucGSB5F-5N8UdWj76_dw_I8F_dB_4", "version": "6861412"};</script>
+<link rel="stylesheet" href="../feedback.css">
+<script src="../feedback.js" defer></script>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap">
+    <a href="../"><img class="logo" src="../img/logo.webp" alt="Gromonsters" width="1100" height="291"></a>
+    <p class="kicker">Til forældre</p>
+    <h1>Hvordan gik det med Gromonsters?</h1>
+    <p class="lead">Det tager to minutter. Ærlige svar hjælper mest.</p>
+    <p class="lead">Svar kun på det, I har lyst til.</p>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+
+<form id="fb" data-page="foraeldre" data-player="foraelder" data-msg-empty="Skriv eller vælg mindst én ting, før I sender." data-msg-fail="Det lykkedes ikke at sende lige nu. Jeres svar er her stadig, så prøv igen om lidt." novalidate>
+
+  <section class="block" data-part="answers">
+    <div class="field">
+      <span class="q" id="l-q1">Hvilken klasse går barnet i?</span>
+      <div class="chips" data-key="q1" role="group" aria-labelledby="l-q1">
+        <button type="button" class="chip" data-value="0" aria-pressed="false">0.</button>
+        <button type="button" class="chip" data-value="1" aria-pressed="false">1.</button>
+        <button type="button" class="chip" data-value="2" aria-pressed="false">2.</button>
+        <button type="button" class="chip" data-value="3" aria-pressed="false">3.</button>
+        <button type="button" class="chip" data-value="andet" aria-pressed="false">Andet</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="q" id="l-q2">Hvad syntes barnet om spillet?</span>
+      <div class="chips" data-key="q2" role="group" aria-labelledby="l-q2">
+        <button type="button" class="chip" data-value="1" aria-pressed="false">Kedeligt</button>
+        <button type="button" class="chip" data-value="2" aria-pressed="false">Lidt kedeligt</button>
+        <button type="button" class="chip" data-value="3" aria-pressed="false">Okay</button>
+        <button type="button" class="chip" data-value="4" aria-pressed="false">Sjovt</button>
+        <button type="button" class="chip" data-value="5" aria-pressed="false">Vildt sjovt</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="q" id="l-q3">Hvor meget har barnet spillet?</span>
+      <div class="chips" data-key="q3" role="group" aria-labelledby="l-q3">
+        <button type="button" class="chip" data-value="once" aria-pressed="false">Én gang</button>
+        <button type="button" class="chip" data-value="few" aria-pressed="false">Et par gange</button>
+        <button type="button" class="chip" data-value="daily" aria-pressed="false">Næsten hver dag</button>
+      </div>
+    </div>
+    <div class="field"><label for="q4">Hvad var det sjoveste?</label><textarea id="q4" data-key="q4" maxlength="2000"></textarea></div>
+    <div class="field"><label for="q5">Hvad var svært eller forvirrende?</label><textarea id="q5" data-key="q5" maxlength="2000"></textarea></div>
+    <div class="field">
+      <span class="q" id="l-q6">Passede opgaverne til barnet?</span>
+      <div class="chips" data-key="q6" role="group" aria-labelledby="l-q6">
+        <button type="button" class="chip" data-value="too_easy" aria-pressed="false">For lette</button>
+        <button type="button" class="chip" data-value="right" aria-pressed="false">Passende</button>
+        <button type="button" class="chip" data-value="too_hard" aria-pressed="false">For svære</button>
+      </div>
+    </div>
+    <div class="field"><label for="q7">Stødte I på fejl?</label><textarea id="q7" data-key="q7" maxlength="2000"></textarea></div>
+    <div class="field"><label for="q8">Hvad mangler der, for at I ville bruge spillet hver uge?</label><textarea id="q8" data-key="q8" maxlength="2000"></textarea></div>
+    <div class="field"><label for="q9">Har I spørgsmål til os?</label><textarea id="q9" data-key="q9" maxlength="2000"></textarea></div>
+  </section>
+
+  <section class="block" data-part="about">
+    <h2>Om jer</h2>
+    <p class="note">Kun hvis I vil.</p>
+    <div class="two">
+      <div class="field"><label for="name">Fornavn</label><input id="name" type="text" data-key="name" maxlength="2000" autocomplete="given-name"></div>
+      <div class="field">
+        <label for="email">E-mail</label>
+        <small id="h-email">Kun hvis I vil have svar.</small>
+        <input id="email" type="email" data-key="email" maxlength="2000" autocomplete="email" aria-describedby="h-email">
+      </div>
+    </div>
+  </section>
+
+  <section class="send">
+    <p>Svarene gemmes i Stevens database. De bruges kun til at gøre spillet bedre, deles ikke med nogen og slettes, hvis I beder om det. Skriv ikke barnets fulde navn.</p>
+    <div class="row"><button class="btn" id="fb-send" type="submit">Send</button></div>
+    <p class="msg" id="fb-msg" role="status" hidden></p>
+  </section>
+
+</form>
+
+<section class="block thanks" id="fb-thanks" hidden>
+  <h2 tabindex="-1">Tak! Steven læser alt.</h2>
+  <p>Jeres svar er sendt.</p>
+  <p><a class="link" href="../">Tilbage til Gromonsters</a></p>
+</section>
+
+</div>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <p><strong>Gromonsters</strong> · Lavet af Steven, far til to · Revisa ApS · Testudgave, november 2026</p>
+  </div>
+</footer>
+
+</body>
+</html>
