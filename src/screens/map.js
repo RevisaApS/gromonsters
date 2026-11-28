@@ -4,7 +4,7 @@ window.G = window.G || {};
   'use strict';
   var G = window.G;
   G.i18n.add({
-    da: { 'map.nothing': 'Her er ingen at træne med endnu', 'map.hint': 'Tryk på et Gromonster for at møde det.', 'map.camp': 'Lejren', 'map.train': 'Træn', 'map.team': 'Holdets kraft' },
+    da: { 'map.nothing': 'Her er ingen at træne med endnu', 'map.hint': 'Tryk på et Gromonster for at møde det.', 'map.camp': 'Lejren', 'map.train': 'Træn', 'map.team': 'Holdets power' },
     en: { 'map.nothing': 'Nobody to train with here yet', 'map.hint': 'Tap a Gromonster to meet it.', 'map.camp': 'Camp', 'map.train': 'Train', 'map.team': 'Team power' }
   });
   // share of the 1536 x 1024 picture -> stage pixels (cover: 1280 x 853, 26.7 px cut top and bottom)

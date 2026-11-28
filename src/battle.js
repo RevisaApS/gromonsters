@@ -23,7 +23,7 @@ window.G = window.G || {};
       'b.energy': 'Energi', 'b.charge': 'Kraft', 'b.home': 'Hjem', 'b.holdOn': '{name} klarer den!', 'b.heal': 'Du huskede det! +1 energi', 'b.feelToo': 'Sådan kan man også have det.', 'b.addedDex': 'Nu er den i din Gromodex',
       'b.plusXp': '+1 styrke', 'b.xpTeam': '+{n} styrke til holdet', 'b.level': 'Level {n}', 'b.team': 'Dit hold',
       'b.judge': 'Er det rigtigt?', 'b.superAsk': 'Superslag?', 'b.goodEye': 'Godt set!', 'b.yes': 'Rigtigt', 'b.no': 'Forkert', 'b.showMe': 'Vis mig',
-      'b.tryAgain': 'Prøv igen', 'b.life': 'Liv', 'b.kraft': 'Kraft', 'b.superYes': 'Superslag', 'b.superNo': 'Nej tak', 'b.xpGain': '+{n} kraft', 'b.turnOf': '{name}s tur', 'b.thinks': '{name} tænker', 'b.marks': '{a} af {b} rigtige selv'
+      'b.tryAgain': 'Prøv igen', 'b.life': 'Liv', 'b.kraft': 'Power', 'b.superYes': 'Superslag', 'b.superNo': 'Nej tak', 'b.xpGain': '+{n} power', 'b.turnOf': '{name}s tur', 'b.thinks': '{name} tænker', 'b.marks': '{a} af {b} rigtige selv'
     },
     en: {
       'b.appears': 'A wild {name} appears!', 'b.breakShield': 'Break its shield with your powers!', 'b.super': 'Super!', 'b.idk': "I don't know",
@@ -1016,8 +1016,13 @@ window.G = window.G || {};
       S.robotSent = false;
       setPhase('watch');
       W.wrap.classList.add('is-thinking');
-      // the question is on screen and is not read out again (Steve's play notes 4); his own hear-again tap still reads it
+      // its question is read out once, then a short pause, so he knows what it is solving before it thinks
+      // (Steve, 2026-11-23: with no voice-over a child who cannot read did not know the question). The arrow skips ahead.
+      // A tap on the arrow while it is read skips the thinking too (beatWait marks S.thinkSkip).
       S.watchSay = task.say || task.prompt;
+      S.thinkSkip = false;
+      say(S.watchSay);
+      await beatWait(S.watchSay, G.fast ? { min: 125, pause: 75 } : { min: 1500, pause: 900 });   // G.fast: the robot players
       // how it thinks, one small step at a time, on the task itself; the old how is the fallback
       if (!(await thinkTurn(task, sol))) await showHow(task, { wild: true });
       setPhase('busy');
@@ -1076,7 +1081,7 @@ window.G = window.G || {};
       if (!beats.length || !S.ui || !S.ui.el) return false;
       var stepId = task.step || task.id, first = !(watched[stepId] > 0), pace = G.Think.PACE[first ? 'first' : 'later'];
       var root = S.ui.el, vbox = root.querySelector('.tk-vis'), kept = null, lit = [], spokenN = 0;
-      S.thinkSkip = false;
+      // S.thinkSkip is cleared before its question is read (wildTurn), so a tap during the question skips here too
       R.classList.add('is-thinkturn');
       root.classList.add('is-thinking');
       var t0 = nowMs();

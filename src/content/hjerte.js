@@ -13,6 +13,7 @@
   // m(id, band, topic, sceneEmoji, scene, prompt, why, options[[emoji, {da,sv,no,en}]...]) ; breathe moments have b instead of options
   var M = [];
   function m(id, topic, e, s, p, w, o) { M.push({ id: id, band: id.charAt(0), topic: topic, ui: 'choice', e: e, s: s, p: p, w: w, o: o }); }
+  // the breathing moments were taken out on 2026-11-23 (Steve: delete the one where you tap to breathe in and out)
   function br(id, e, s, p, w, b) { M.push({ id: id, band: id.charAt(0), topic: 'breathe', ui: 'breathe', e: e, s: s, p: p, w: w, b: b }); }
   function mood(id, feeling) { M.forEach(function (x) { if (x.id === id) x.mood = feeling; }); }
   function L4(da, sv, no, en) { return { da: da, sv: sv, no: no, en: en }; }
@@ -49,16 +50,6 @@
     L4('Med lidt hjælp kan Gromonsteret selv nå bærret.', 'Med din hjälp når den bäret själv.', 'Med din hjelp når den bæret selv.', 'With your help, it can reach the berry itself.'),
     [['🙌', L4('Løfte Gromonsteret op', 'Lyfta upp den', 'Løfte den opp', 'Lift it up')], ['😋', L4('Spise bærret selv', 'Äta bäret själv', 'Spise bæret selv', 'Eat the berry yourself')],
       ['🚶', L4('Gå videre', 'Gå vidare', 'Gå videre', 'Walk on')]]);
-  br('A06', '😌',
-    L4('{Wild} er stadig lidt bange. Lad os trække vejret roligt sammen.', '{Wild} är fortfarande lite orolig. Andas lugnt tillsammans med den.', '{Wild} er fortsatt litt urolig. Pust rolig sammen med den.', '{Wild} is still a little restless. Breathe slowly with it.'),
-    L4('Træk vejret sammen', 'Andas tillsammans', 'Pust sammen', 'Breathe together'),
-    L4('Når du trækker vejret langsomt, falder kroppen til ro.', 'Långsamma andetag gör kroppen lugn.', 'Langsomme pust gjør kroppen rolig.', 'Slow breaths help your body calm down.'),
-    { breaths: 3, inMs: 3000, outMs: 4000 });
-  br('A07', '💓',
-    L4('Puha, dit hjerte banker hurtigt efter kampen. Lad os trække vejret helt roligt.', 'Ditt hjärta slår snabbt efter striden. Vi andas lugnt.', 'Hjertet ditt slår fort etter kampen. Vi puster rolig.', "Your heart is beating fast after the battle. Let's breathe slowly."),
-    L4('Træk vejret roligt', 'Andas lugnt', 'Pust rolig', 'Breathe slowly'),
-    L4('Når du puster langsomt ud, falder hjertet til ro.', 'När du andas ut långsamt lugnar hjärtat sig.', 'Når du puster sakte ut, roer hjertet seg.', 'When you breathe out slowly, your heart calms down.'),
-    { breaths: 3, inMs: 3000, outMs: 4000 });
   m('A08', 'grit', '👟',
     L4('Du kan ikke binde dine snørebånd endnu. Det driller.', 'Du kan inte knyta skorna än. Det är knepigt.', 'Du klarer ikke å knyte skoene ennå. Det er vanskelig.', "You can't tie your shoes yet. It is tricky."),
     L4('Hvad kan du sige til dig selv?', 'Vad kan du säga till dig själv?', 'Hva kan du si til deg selv?', 'What can you tell yourself?'),
@@ -118,16 +109,6 @@
     L4('Når man har ondt, har man brug for at hvile. Og det er rart, at nogen passer på en.', 'När något gör ont behöver man vila och någon som tar hand om en.', 'Når noe gjør vondt, trenger man ro og noen som passer på en.', 'When something hurts, you need rest and someone to look after you.'),
     [['💚', L4('Lade det hvile og passe på det', 'Låta den vila och ta hand om den', 'La den hvile og passe på den', 'Let it rest and look after it')],
       ['🏃', L4('Lege fangeleg med det', 'Leka kull med den', 'Leke sisten med den', 'Play tag with it')], ['🚶', L4('Lade det være alene', 'Lämna den ensam', 'La den være alene', 'Leave it on its own')]]);
-  br('B06', '😤',
-    L4('Du er sur, fordi du tabte spillet. Lad os trække vejret dybt 3 gange.', 'Du är arg för att spelet gick dåligt. Ta tre lugna andetag.', 'Du er sint fordi spillet gikk dårlig. Ta tre rolige pust.', 'You are cross because the game went badly. Take three calm breaths.'),
-    L4('Træk vejret roligt', 'Andas lugnt', 'Pust rolig', 'Breathe calmly'),
-    L4('Når du trækker vejret roligt, får du tid til at tænke, før du gør noget.', 'Lugna andetag ger dig tid att tänka innan du gör något.', 'Rolige pust gir deg tid til å tenke før du gjør noe.', 'Calm breaths give you time to think before you act.'),
-    { breaths: 3, inMs: 4000, outMs: 5000 });
-  br('B07', '😌',
-    L4('{Wild} ryster stadig efter kampen. Lad os trække vejret langsomt sammen.', '{Wild} darrar fortfarande efter striden. Andas långsamt tillsammans med den.', '{Wild} skjelver fortsatt etter kampen. Pust sakte sammen med den.', '{Wild} is still shaking after the battle. Breathe slowly with it.'),
-    L4('Træk vejret sammen', 'Andas tillsammans', 'Pust sammen', 'Breathe together'),
-    L4('Når du er rolig, falder Gromonsteret også til ro.', 'När du är lugn blir den också lugn.', 'Når du er rolig, blir den også rolig.', 'When you are calm, it calms down too.'),
-    { breaths: 3, inMs: 4000, outMs: 5000 });
   m('B08', 'grit', '📝',
     L4('Gangestykkerne er svære i dag. Du har allerede lavet 3 fejl.', 'Gångertabellerna är svåra i dag, och du har gjort tre fel.', 'Gangestykkene er vanskelige i dag, og du har gjort tre feil.', 'The times tables are hard today, and you made three mistakes.'),
     L4('Hvad kan du sige til dig selv?', 'Vad kan du säga till dig själv?', 'Hva kan du si til deg selv?', 'What can you tell yourself?'),
@@ -188,16 +169,6 @@
     [['🥪', L4('Dele din madpakke med ham', 'Dela med dig av din mat', 'Dele litt av maten din', 'Share some of your food')],
       ['🤷', L4('Sige at han må huske den næste gang', 'Säga att han får komma ihåg den nästa gång', 'Si at han må huske den neste gang', 'Tell him to remember it next time')],
       ['🙈', L4('Lade som om du ikke ser det', 'Låtsas att du inte ser det', 'Late som du ikke ser det', 'Pretend you did not notice')]]);
-  br('C06', '📝',
-    L4('I morgen skal du til prøve, og du har sommerfugle i maven. Træk vejret langsomt.', 'I morgon är det prov, och det pirrar i magen. Andas långsamt.', 'I morgen er det prøve, og det kribler i magen. Pust sakte.', 'There is a test tomorrow, and your tummy feels fizzy. Breathe slowly.'),
-    L4('Træk vejret langsomt', 'Andas långsamt', 'Pust sakte', 'Breathe slowly'),
-    L4('Når du puster længere ud end ind, falder kroppen til ro.', 'När du andas ut längre än du andas in, lugnar kroppen sig.', 'Når du puster lenger ut enn inn, roer kroppen seg.', 'Breathing out for longer than you breathe in helps your body calm down.'),
-    { breaths: 4, inMs: 4000, outMs: 6000 });
-  br('C07', '😠',
-    L4('{Wild} brummer stadig af vrede. Vis, hvordan man trækker vejret roligt.', '{Wild} är fortfarande arg. Visa den hur man andas lugnt.', '{Wild} er fortsatt sint. Vis den hvordan man puster rolig.', '{Wild} is still angry. Show it how to breathe calmly.'),
-    L4('Vis hvordan man gør', 'Visa den lugnet', 'Vis den roen', 'Show it how'),
-    L4('Når du selv er rolig, hjælper du andre med at falde til ro.', 'Du kan hjälpa andra att lugna sig genom att själv vara lugn.', 'Du kan hjelpe andre å roe seg ved selv å være rolig.', 'You can help others calm down by staying calm yourself.'),
-    { breaths: 4, inMs: 4000, outMs: 6000 });
   m('C08', 'grit', '🧠',
     L4('Du har prøvet en svær opgave 3 gange. Det er ikke lykkedes endnu.', 'Du har försökt med en svår uppgift tre gånger utan att lyckas.', 'Du har prøvd en vanskelig oppgave tre ganger uten å få det til.', 'You have tried a hard task three times without getting it.'),
     L4('Hvad er det klogeste at gøre?', 'Vad är klokast?', 'Hva er lurest?', 'What is the wisest thing to do?'),
