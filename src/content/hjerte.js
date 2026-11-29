@@ -7,7 +7,7 @@
   var G = W.G = W.G || {};
   G.Content = G.Content || {};
 
-  var WILD = { da: 'det vilde Gromonster', sv: 'den vilda', no: 'den ville', en: 'the wild one' };
+  var WILD = { da: 'det vilde GroMonster', sv: 'den vilda', no: 'den ville', en: 'the wild one' };
   var OR = { da: 'eller', sv: 'eller', no: 'eller', en: 'or' };
 
   // m(id, band, topic, sceneEmoji, scene, prompt, why, options[[emoji, {da,sv,no,en}]...]) ; breathe moments have b instead of options
@@ -21,7 +21,7 @@
   /* ---------------- band A: grades 0 to 1 ---------------- */
   m('A01', 'feel', '😢',
     L4('{Wild} kan ikke finde sin ven og hænger med hovedet.', '{Wild} hittar inte sin vän. Den tittar ner i marken.', '{Wild} finner ikke vennen sin. Den ser ned i bakken.', "{Wild} can't find its friend. It is looking at the ground."),
-    L4('Hvordan har Gromonsteret det?', 'Hur känner den sig?', 'Hvordan har den det?', 'How does it feel?'),
+    L4('Hvordan har GroMonsteret det?', 'Hur känner den sig?', 'Hvordan har den det?', 'How does it feel?'),
     L4('Når man savner en ven, bliver man ked af det.', 'När man saknar en vän blir man ledsen.', 'Når man savner en venn, blir man lei seg.', 'When you miss a friend, you feel sad.'),
     [['😢', L4('Ked af det', 'Ledsen', 'Lei seg', 'Sad')], ['😄', L4('Glad', 'Glad', 'Glad', 'Happy')], ['😠', L4('Vred', 'Arg', 'Sint', 'Angry')]]);
   m('A02', 'feel', '🚲',
@@ -31,7 +31,7 @@
     [['😄', L4('Glad', 'Glad', 'Glad', 'Happy')], ['😨', L4('Bange', 'Rädd', 'Redd', 'Scared')], ['😢', L4('Ked af det', 'Ledsen', 'Lei seg', 'Sad')]]);
   m('A03', 'feel', '💥',
     L4('Pludselig lyder der et stort brag. {Wild} gemmer sig bag en sten.', 'Det hörs en hög smäll. {Wild} gömmer sig bakom en sten.', 'Det kommer et høyt smell. {Wild} gjemmer seg bak en stein.', 'There is a loud bang. {Wild} hides behind a rock.'),
-    L4('Hvordan har Gromonsteret det?', 'Hur känner den sig?', 'Hvordan har den det?', 'How does it feel?'),
+    L4('Hvordan har GroMonsteret det?', 'Hur känner den sig?', 'Hvordan har den det?', 'How does it feel?'),
     L4('Man gemmer sig tit, når man bliver bange.', 'När man gömmer sig för en smäll är man ofta rädd.', 'Når man gjemmer seg for et smell, er man ofte redd.', 'When you hide from a loud bang, you often feel scared.'),
     [['😨', L4('Bange', 'Rädd', 'Redd', 'Scared')], ['😄', L4('Glad', 'Glad', 'Glad', 'Happy')], ['😴', L4('Træt', 'Trött', 'Trøtt', 'Sleepy')]]);
   // A01 and A03 ask how the wild one feels: the friendship task shows a painted picture of it in that feeling, and a wild
@@ -47,8 +47,8 @@
   m('A05', 'help', '🍓',
     L4('{Wild} vil gerne have et bær, men det hænger for højt.', '{Wild} vill ha ett bär, men det sitter för högt.', '{Wild} vil ha et bær, men det henger for høyt.', '{Wild} wants a berry, but it hangs too high.'),
     L4('Hvad kan du gøre?', 'Vad kan du göra?', 'Hva kan du gjøre?', 'What can you do?'),
-    L4('Med lidt hjælp kan Gromonsteret selv nå bærret.', 'Med din hjälp når den bäret själv.', 'Med din hjelp når den bæret selv.', 'With your help, it can reach the berry itself.'),
-    [['🙌', L4('Løfte Gromonsteret op', 'Lyfta upp den', 'Løfte den opp', 'Lift it up')], ['😋', L4('Spise bærret selv', 'Äta bäret själv', 'Spise bæret selv', 'Eat the berry yourself')],
+    L4('Med lidt hjælp kan GroMonsteret selv nå bærret.', 'Med din hjälp når den bäret själv.', 'Med din hjelp når den bæret selv.', 'With your help, it can reach the berry itself.'),
+    [['🙌', L4('Løfte GroMonsteret op', 'Lyfta upp den', 'Løfte den opp', 'Lift it up')], ['😋', L4('Spise bærret selv', 'Äta bäret själv', 'Spise bæret selv', 'Eat the berry yourself')],
       ['🚶', L4('Gå videre', 'Gå vidare', 'Gå videre', 'Walk on')]]);
   m('A08', 'grit', '👟',
     L4('Du kan ikke binde dine snørebånd endnu. Det driller.', 'Du kan inte knyta skorna än. Det är knepigt.', 'Du klarer ikke å knyte skoene ennå. Det er vanskelig.', "You can't tie your shoes yet. It is tricky."),
@@ -89,7 +89,7 @@
     [['😞', L4('Skuffet', 'Besviken', 'Skuffet', 'Disappointed')], ['😊', L4('Stolt', 'Stolt', 'Stolt', 'Proud')], ['😨', L4('Bange', 'Rädd', 'Redd', 'Scared')]]);
   m('B02', 'feel', '🏊',
     L4('{Wild} har øvet sig længe og svømmer nu over hele søen.', '{Wild} har övat länge och simmar nu över hela sjön.', '{Wild} har øvd lenge og svømmer nå over hele vannet.', '{Wild} practised for ages and can now swim across the whole lake.'),
-    L4('Hvordan har Gromonsteret det?', 'Hur känner den sig?', 'Hvordan har den det?', 'How does it feel?'),
+    L4('Hvordan har GroMonsteret det?', 'Hur känner den sig?', 'Hvordan har den det?', 'How does it feel?'),
     L4('Når man har øvet sig længe og endelig kan det, bliver man stolt.', 'När man har övat och äntligen kan, blir man stolt.', 'Når man har øvd og endelig får det til, blir man stolt.', 'When you practise and finally can do it, you feel proud.'),
     [['😊', L4('Stolt', 'Stolt', 'Stolt', 'Proud')], ['😠', L4('Vred', 'Arg', 'Sint', 'Angry')], ['😞', L4('Skuffet', 'Besviken', 'Skuffet', 'Disappointed')]]);
   m('B03', 'feel', '🎤',

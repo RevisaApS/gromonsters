@@ -95,10 +95,12 @@ window.G = window.G || {};
     },
     dots: function (box, v, o) {
       var n = Math.max(0, v.n | 0), em = v.emoji, cell = 100, s = '', W, H, cnt = 0;
+      // tight: the pictures fill more of each place (a growing pattern's groups and its answer cards, 2026-11-29)
+      var esz = v.tight || (o && o.tight) ? 80 : 66;
       function thing(x, y, on) {
         if (!on) return '<circle class="vd-off" cx="' + x + '" cy="' + y + '" r="30" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.22)" stroke-width="4" stroke-dasharray="7 8"/>';
         var k = cnt++;
-        if (em) return '<g class="vd-on" style="--i:' + k + '">' + emoSvg(em, x, y, 66) + '</g>';
+        if (em) return '<g class="vd-on" style="--i:' + k + '">' + emoSvg(em, x, y, esz) + '</g>';
         return '<g class="vd-on" style="--i:' + k + '"><circle cx="' + x + '" cy="' + y + '" r="34" fill="url(#vdg)" stroke="#0b1430" stroke-width="5"/><circle cx="' + (x - 10) + '" cy="' + (y - 12) + '" r="9" fill="rgba(255,255,255,.7)"/></g>';
       }
       var defs = '<defs><radialGradient id="vdg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc93c"/><stop offset="1" stop-color="#e08a00"/></radialGradient></defs>';
@@ -158,7 +160,7 @@ window.G = window.G || {};
       items.forEach(function (it) {
         var gap = String(it) === '?', rep = gap ? null : repeatOf(it);
         var c = el('div', 'vs-it' + (gap ? ' is-gap' : '') + (isEmoji(it) ? ' is-emo' : ' num') + (rep ? ' is-group' : ''), null, row);
-        if (rep) VIS.dots(c, { n: rep.n, emoji: rep.e, cols: packCols(rep.n) });
+        if (rep) VIS.dots(c, { n: rep.n, emoji: rep.e, cols: packCols(rep.n), tight: true });
         else if (!gap && isEmoji(it) && picUrl(it)) c.innerHTML = emoHtml(it, 'vs-pic'); else c.textContent = String(it);
         if (!isEmoji(it) && !gap) c.classList.add(lenClass(it));
       });
@@ -301,6 +303,15 @@ window.G = window.G || {};
     if (parts.length < 2) return null;
     for (var i = 1; i < parts.length; i++) if (parts[i] !== parts[0]) return null;
     return { e: parts[0], n: parts.length };
+  }
+  // A row of pictures to find the pattern in (logik), drawn bigger (play review 2026-11-29: side by side the pictures were
+  // 32 px on a 1280 x 800 tablet): 'stack' for single pictures (the row across the whole task, the choices under it),
+  // 'grow' for a growing pattern's groups (side by side, a wider row, the groups drawn tight). Numbers keep their look.
+  function seqKind(task) {
+    var v = task && task.visual, items = v && v.type === 'seq' && task.ui === 'choice' ? (v.items || []) : [];
+    var pics = items.filter(function (x) { return String(x) !== '?' && isEmoji(x); });
+    if (!pics.length) return '';
+    return pics.some(function (x) { return !!repeatOf(x); }) ? 'grow' : 'stack';
   }
   function isEmoji(s) { return /[←-⯿☀-➿\uD83C-\uDBFF]/.test(String(s)) && !/^[\w\s?+\-−=.,:]+$/.test(String(s)); }
   function fracSvg(n, d, shape, cellCls) {
@@ -495,6 +506,7 @@ window.G = window.G || {};
 
   function choiceUI(area, task, api) {
     var c = task.choice || {}, opts = c.options || [], n = opts.length, cols = c.cols || (n === 4 && opts.some(function (o) { return o.visual; }) ? 2 : n);
+    var grow = seqKind(task) === 'grow';
     // long labels (heart moments, riddles) become tall full-width rows: picture left, words right, big enough to read
     // cards he hears (English words, choice.speak) get the same rows, each with its own speaker
     var rows = (c.speak || opts.some(function (o) { return o.label != null && String(o.label).length > 14; })) && !opts.some(function (o) { return o.visual; });
@@ -506,7 +518,8 @@ window.G = window.G || {};
       if (rows) holder = el('div', 'ch-rowwrap', null, grid);
       var card = el('button', 'ch-card', null, holder);
       card.type = 'button'; card.dataset.act = 'opt-' + i;
-      if (o.visual) visual(el('div', 'ch-vis', null, card), o.visual, { small: true });
+      // a growing pattern's answers are groups like the row's: drawn the same tight way
+      if (o.visual) visual(el('div', 'ch-vis', null, card), o.visual, { small: true, tight: grow });
       if (o.emoji && !rows) card.insertAdjacentHTML('beforeend', emoHtml(o.emoji, 'ch-emo'));
       if (rows) {
         if (o.label != null && o.label !== '') txt('div', 'ch-rowlbl', o.label, card);
@@ -1524,7 +1537,8 @@ window.G = window.G || {};
 
   function render(host, task, opts) {
     opts = opts || {};
-    var root = el('div', 'tk tk-' + task.ui + ' pow-' + (task.power || 'tal'), null, host);
+    var sk = seqKind(task);   // a picture pattern: tk-stack or tk-grow (seqKind)
+    var root = el('div', 'tk tk-' + task.ui + ' pow-' + (task.power || 'tal') + (sk ? ' tk-' + sk : ''), null, host);
     var killers = [];
     var api = {
       locked: false,
@@ -1559,6 +1573,8 @@ window.G = window.G || {};
       answer: function (ans) { if (!api.locked) ui.answer(ans); },
       // someone else's answer, filled in and locked: the wild one's attempt that the child judges
       show: function (ans) { try { if (ui.show) ui.show(ans); } catch (e) { console.error('TaskUI.show', e); } api.locked = true; root.classList.add('is-locked', 'is-shown'); clearHand(root); },
+      // his own picks put back, and the task stays open: the right ones he had before a miss in the help
+      keep: function (ans) { try { if (ui.show && !api.locked) ui.show(ans); } catch (e) { console.error('TaskUI.keep', e); } },
       destroy: function () { killers.forEach(function (f) { f(); }); api.locked = true; root.remove(); }
     };
   }

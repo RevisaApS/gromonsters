@@ -23,16 +23,16 @@ window.G = window.G || {};
     C('lovi', 'Løvi', 'forest', 'leaf', 'logik', { kraft: 6 }),
     C('elko', 'Elko', 'forest', 'leaf', 'ord', { kraft: 8 }),
     C('kvisti', 'Kvisti', 'forest', 'leaf', 'tal', { kraft: 10 }),
-    C('glodi', 'Glødi', 'volcano', 'fire', 'tal', { kraft: 20 }),
-    C('gnisti', 'Gnisti', 'volcano', 'fire', 'logik', { kraft: 28 }),
-    C('rimo', 'Rimo', 'snow', 'water', 'ord', { kraft: 45 }),
-    C('kobbi', 'Kobbi', 'snow', 'water', 'tal', { kraft: 60 }),
-    C('lunni', 'Lunni', 'sky', 'plain', 'ord', { kraft: 200 }),
-    C('tordi', 'Tordi', 'sky', 'plain', 'logik', { kraft: 250 }),
-    C('glimra', 'Glimra', 'cave', 'plain', 'logik', { hover: true, kraft: 130 }),
-    C('krysto', 'Krysto', 'cave', 'plain', 'tal', { kraft: 160 }),
-    C('paddo', 'Paddo', 'swamp', 'leaf', 'ord', { kraft: 80 }),
-    C('lygti', 'Lygti', 'swamp', 'water', 'tal', { kraft: 100 })
+    C('glodi', 'Glødi', 'volcano', 'fire', 'tal', { kraft: 14 }),
+    C('gnisti', 'Gnisti', 'volcano', 'fire', 'logik', { kraft: 18, appears: 38 }),
+    C('rimo', 'Rimo', 'snow', 'water', 'ord', { kraft: 22 }),
+    C('kobbi', 'Kobbi', 'snow', 'water', 'tal', { kraft: 27, appears: 55 }),
+    C('lunni', 'Lunni', 'sky', 'plain', 'ord', { kraft: 50 }),
+    C('tordi', 'Tordi', 'sky', 'plain', 'logik', { kraft: 55, appears: 108 }),
+    C('glimra', 'Glimra', 'cave', 'plain', 'logik', { hover: true, kraft: 42 }),
+    C('krysto', 'Krysto', 'cave', 'plain', 'tal', { kraft: 46, appears: 92 }),
+    C('paddo', 'Paddo', 'swamp', 'leaf', 'ord', { kraft: 32 }),
+    C('lygti', 'Lygti', 'swamp', 'water', 'tal', { kraft: 37, appears: 75 })
   ];
   G.creatures = {};
   list.forEach(function (c) { G.creatures[c.id] = c; });
@@ -40,20 +40,24 @@ window.G = window.G || {};
   G.DEX_ORDER = ['mosli', 'kulli', 'narli', 'crabbi', 'boblo', 'ondi', 'lovi', 'elko', 'kvisti', 'glodi', 'gnisti', 'rimo', 'kobbi', 'lunni', 'tordi', 'glimra', 'krysto', 'paddo', 'lygti'];
 
   // need: the team power that opens the region (the team's power added up). Opened regions stay open.
-  // Power is 1 for a new friend and one more per battle won, so a region opens after about that many wins.
-  // The steps grow (Steve, 2026-11-15: 10 for the first, 50 for the next): 10, 50, 120, 220, 350, 500. The wild ones of a
-  // region are about as strong as the best fighter of a team that has just opened it.
+  // Power is 1 for a new friend and one more per battle won, and team power grows about 4 a day at four battles a day.
+  // Re-paced 2026-11-29 (Steve's answer to long-run question 1): a new wild one about every second day, so the 16 last
+  // about a month. A region opens with its first wild one; its second has its own mark (`appears`, team power) and shows
+  // about two days later. Needs 10, 30, 45, 65, 85, 100 (was 10, 50, 120, 220, 350, 500; Steve's 10 for the forest stays).
+  // A wild one's power is about half its mark: the strongest on the team has more than that even when the wins are spread
+  // (the long-run random robot's best fighter has about two thirds of team power). Pacing counts wins, not days: a child
+  // who plays more than four battles a day meets them sooner (there is no clock).
   function R(id, da, sv, no, en, weather, need, x, y) {
     return { id: id, name: { da: da, sv: sv, no: no, en: en }, bg: 'arena-' + id, weather: weather, need: need, x: x, y: y };
   }
   G.regions = {
     bay: R('bay', 'Koralbugten', 'Korallviken', 'Korallbukta', 'Coral Bay', 'bubbles', 0, 0.33, 0.77),
     forest: R('forest', 'Gammelskoven', 'Gammelskogen', 'Gammelskogen', 'The Old Forest', 'leaves', 10, 0.16, 0.42),
-    volcano: R('volcano', 'Glødebjerget', 'Glödberget', 'Glødeberget', 'Ember Mountain', 'embers', 50, 0.26, 0.20),
-    snow: R('snow', 'Sneryggen', 'Snöryggen', 'Snøryggen', 'Snowridge', 'snow', 120, 0.52, 0.14),
-    swamp: R('swamp', 'Lysmosen', 'Lysmyren', 'Lysmyra', 'Glowmoss Marsh', 'fireflies', 220, 0.69, 0.71),
-    cave: R('cave', 'Krystalgrotten', 'Kristallgrottan', 'Krystallgrotten', 'The Crystal Cave', 'crystals', 350, 0.83, 0.46),
-    sky: R('sky', 'Skybuerne', 'Molnbågarna', 'Skybuene', 'The Cloud Arches', 'clouds', 500, 0.80, 0.20)
+    volcano: R('volcano', 'Glødebjerget', 'Glödberget', 'Glødeberget', 'Ember Mountain', 'embers', 30, 0.26, 0.20),
+    snow: R('snow', 'Sneryggen', 'Snöryggen', 'Snøryggen', 'Snowridge', 'snow', 45, 0.52, 0.14),
+    swamp: R('swamp', 'Lysmosen', 'Lysmyren', 'Lysmyra', 'Glowmoss Marsh', 'fireflies', 65, 0.69, 0.71),
+    cave: R('cave', 'Krystalgrotten', 'Kristallgrottan', 'Krystallgrotten', 'The Crystal Cave', 'crystals', 85, 0.83, 0.46),
+    sky: R('sky', 'Skybuerne', 'Molnbågarna', 'Skybuene', 'The Cloud Arches', 'clouds', 100, 0.80, 0.20)
   };
   G.CAMP_SPOT = { x: 0.52, y: 0.44 };
 

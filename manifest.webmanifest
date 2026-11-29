@@ -1,7 +1,7 @@
 {
   "id": "./index.html",
-  "name": "Gromonsters",
-  "short_name": "Gromonsters",
+  "name": "GroMonsters",
+  "short_name": "GroMonsters",
   "description": "Et læringsspil for børn på 6 til 9 år.",
   "lang": "da",
   "start_url": "./index.html",

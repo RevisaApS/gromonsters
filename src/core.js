@@ -320,10 +320,15 @@ window.G = window.G || {};
     p = p || G.profile; if (!p) return null;
     return G.regionOrder().filter(function (r) { return !G.unlocked(r, p); })[0] || null;
   };
-  // open every region, in order, that the team's power reaches now; returns the ones that just opened
+  // open every region, in order, that the team's power reaches now; returns the ones that just opened.
+  // It also keeps the highest team power reached (p.peak), so a wild one that has shown on the map stays when a swap
+  // makes the team weaker, the way an opened region stays open (2026-11-29). Called after every win, swap and load.
   G.openRegions = function (p) {
     p = p || G.profile; if (!p) return [];
     var tk = G.teamKraft(p), out = [], r;
+    if (tk > (p.peak | 0)) p.peak = tk;
+    // a save from before p.peak: the regions it has open say the team was at least that strong once
+    (p.opened || []).forEach(function (o) { var n = G.regions[o] && G.regions[o].need; if (n > (p.peak | 0)) p.peak = n; });
     while ((r = G.nextRegion(p)) && G.regions[r].need <= tk) { p.opened.push(r); out.push(r); }
     return out;
   };
@@ -335,12 +340,16 @@ window.G = window.G || {};
     if (!p.dayLog || p.dayLog.day !== d) { p.dayLog = { day: d, beaten: [], friend: null }; G.save(); }
     return p.dayLog;
   };
-  // the wild ones on the map now: every one in an open region that is not a friend yet, the weakest first
+  // the wild ones on the map now: every one in an open region that is not a friend yet, the weakest first.
+  // A wild one with its own mark (`appears`, data/creatures.js) shows once team power has reached it (now or before,
+  // p.peak), and one he has met in a battle stays, so a weaker team after a swap never hides one (2026-11-29, question 1).
   G.wildOnMap = function (regionId, p) {
     p = p || G.profile; if (!p) return [];
+    var tk = Math.max(G.teamKraft(p), p.peak | 0);
     return G.wildIds().filter(function (id) {
       var c = G.creatures[id];
-      return (!regionId || c.region === regionId) && G.unlocked(c.region, p) && !G.isCaught(id, p);
+      return (!regionId || c.region === regionId) && G.unlocked(c.region, p) && !G.isCaught(id, p) &&
+        (!c.appears || tk >= c.appears || !!p.dex[id]);
     }).sort(function (a, b) { return G.wildKraft(a) - G.wildKraft(b); });
   };
   G.beatenToday = function (id) { var dl = G.ensureDaily(); return !!dl && dl.beaten.indexOf(id) >= 0; };

@@ -11,7 +11,7 @@ window.G = window.G || {};
       'camp.done': 'Du er færdig for i dag. Flot klaret!', 'camp.train': 'Du kan stadig træne på kortet.',
       'camp.limit': 'Nu er det tid til en pause. Vi ses i morgen!', 'camp.band': 'Et nyt lys er tændt på himlen!', 'camp.unlocked': '{place} er åbnet på kortet!',
       'camp.evolved': '{a} blev til {b}!', 'camp.friend': '{name} bor i lejren nu!', 'camp.joined': '{name} er med på dit hold nu!',
-      'camp.go': 'Tryk på kortet og find et Gromonster.', 'camp.newPlace': 'Nyt sted', 'camp.hold': 'Hold knappen inde',
+      'camp.go': 'Tryk på kortet og find et GroMonster.', 'camp.newPlace': 'Nyt sted', 'camp.hold': 'Hold knappen inde',
       'camp.level': 'Nordlys {n} af 7', 'camp.sparksOf': '{a} af {b} gnister', 'camp.opens': 'Åbner {place}', 'camp.adults': 'Voksne', 'camp.player': 'Skift spiller',
       'au.head': 'Nordlyset', 'au.l1': 'Rigtige svar giver gnister.', 'au.l2': 'Gnister tænder nordlyset.', 'au.l3': 'Hvert nyt lys åbner et nyt sted på øen.',
       'au.need': 'Du mangler {n} gnister', 'au.sparks': '{n} gnister',
@@ -19,7 +19,7 @@ window.G = window.G || {};
       'card.bar': '{a} af {b} styrke til Level {n}', 'card.rule': 'Bliver stærkere, hver gang du svarer rigtigt i første forsøg.',
       'card.n.energy': 'Level {n}: mere energi i kamp', 'card.n.more': 'Level {n}: endnu mere energi', 'card.n.evolve': 'Level {n}: bliver til {name}',
       'card.n.top': 'Level {n}: fuld styrke', 'card.max': 'Fuld styrke!', 'card.fight': 'Lad {name} kæmpe', 'card.swap': 'Skift ud',
-      'pick.head': 'Vælg et Gromonster', 'pick.on': 'På holdet', 'pick.keep': 'Kæmperen skal blive på holdet.',
+      'pick.head': 'Vælg et GroMonster', 'pick.on': 'På holdet', 'pick.keep': 'Kæmperen skal blive på holdet.',
       'cel.strength': '+{n} styrke', 'cel.stronger': 'Dit hold er blevet stærkere!', 'cel.level': 'Level {n}!'
     },
     en: {
@@ -27,7 +27,7 @@ window.G = window.G || {};
       'camp.done': 'Done for today. Well done!', 'camp.train': 'You can still train on the map.',
       'camp.limit': 'Time for a break. See you tomorrow!', 'camp.band': 'A new light is shining in the sky!', 'camp.unlocked': '{place} is open on the map!',
       'camp.evolved': '{a} became {b}!', 'camp.friend': '{name} lives at camp now!', 'camp.joined': '{name} is on your team now!',
-      'camp.go': 'Tap the map to find a Gromonster.', 'camp.newPlace': 'New place', 'camp.hold': 'Keep holding the button',
+      'camp.go': 'Tap the map to find a GroMonster.', 'camp.newPlace': 'New place', 'camp.hold': 'Keep holding the button',
       'camp.level': 'Aurora {n} of 7', 'camp.sparksOf': '{a} of {b} sparks', 'camp.opens': 'Opens {place}', 'camp.adults': 'Grown-ups', 'camp.player': 'Switch player',
       'au.head': 'The aurora', 'au.l1': 'Right answers give sparks.', 'au.l2': 'Sparks light up the aurora.', 'au.l3': 'Each new light opens a new place on the island.',
       'au.need': '{n} sparks to go', 'au.sparks': '{n} sparks',
@@ -35,7 +35,7 @@ window.G = window.G || {};
       'card.bar': '{a} of {b} strength to Level {n}', 'card.rule': 'Gets stronger every time you answer right on the first try.',
       'card.n.energy': 'Level {n}: more energy in battle', 'card.n.more': 'Level {n}: even more energy', 'card.n.evolve': 'Level {n}: becomes {name}',
       'card.n.top': 'Level {n}: full strength', 'card.max': 'Full strength!', 'card.fight': 'Let {name} fight', 'card.swap': 'Swap',
-      'pick.head': 'Pick a Gromonster', 'pick.on': 'On the team', 'pick.keep': 'The fighter has to stay on the team.',
+      'pick.head': 'Pick a GroMonster', 'pick.on': 'On the team', 'pick.keep': 'The fighter has to stay on the team.',
       'cel.strength': '+{n} strength', 'cel.stronger': 'Your team got stronger!', 'cel.level': 'Level {n}!'
     }
   });

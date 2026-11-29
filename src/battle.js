@@ -930,6 +930,13 @@ window.G = window.G || {};
       if (wild) await nextOrSpoken(900, 1500); else await waitNext(1200);
     }
 
+    // "Find alle cirklerne": a miss in the help keeps the shapes he picked right, and only the wrong one goes
+    // (play review 2026-11-29: one wrong tap cleared the right picks too)
+    function keepRight(task, value, sol) {
+      if (task.ui !== 'shapes' || !S.ui || !S.ui.keep || !Array.isArray(value) || !Array.isArray(sol)) return;
+      var right = value.filter(function (i) { return sol.indexOf(i) >= 0; });
+      if (right.length) S.ui.keep(right);
+    }
     async function helped(task, sol) {
       var tries = 0, again = false, said = sayOf(task, 'help');
       await spoken();
@@ -953,6 +960,7 @@ window.G = window.G || {};
         // a miss in the help opens the task again, but its instruction is said again at most once, and never while it is
         // still being said or waits its turn (one short instruction per task, spoken once; play review 2026-11-22)
         openTask(task, sol, 'help', { quiet: true });
+        keepRight(task, inp.value, sol);
         if (!again && !saying(said)) { again = true; say(said); }
         if (tries >= 2) auto = true;
       }
@@ -1173,6 +1181,38 @@ window.G = window.G || {};
       if (done >= total) dizzy.classList.add('is-gone');
     }
 
+    // The friendship task reads its choices one by one ("Ked af det? Glad? Eller vred?"): each choice's button lights
+    // while its words are said (play review 2026-11-29). Each sentence is its own recorded clip and the voice tells when
+    // each one starts (G.voice.onSentence, as in the spelling help). The same goes for his hear-again tap and a row's
+    // own speaker. Without recorded clips (the device voice, an English game) nothing lights: there is no timing to
+    // light by, and a guessed beat would light the wrong button.
+    function readAlong(task) {
+      var opts = (task.choice && task.choice.options) || [];
+      if (!G.voice || !opts.length) return function () {};
+      var lines = [sayOf(task)].concat(opts.map(function (o) { return o.say || o.label; })), lit = null, turnN = 0;
+      function norm(s) { return String(s || '').toLocaleLowerCase().replace(/[.!?…]+$/, '').replace(/^(eller|or)\s+/, '').trim(); }
+      // a choice of two sentences ("Den her var til øvelse. Den næste bliver bedre.") is lit by either of them
+      function parts(t) { return (G.voice.split ? G.voice.split(t) : [String(t || '')]).map(norm).filter(Boolean); } // as the voice splits
+      function isOpt(o, s) { var n = norm(s); return parts(o.label).indexOf(n) >= 0 || (!!o.say && parts(o.say).indexOf(n) >= 0); }
+      function off() { if (lit) lit.classList.remove('is-think'); lit = null; }
+      function onSentence(i, s, said) {
+        if (S.dead || lines.indexOf(said) < 0) return;
+        var mine = ++turnN, k = -1;
+        off();
+        opts.forEach(function (o, j) { if (k < 0 && isOpt(o, s)) k = j; });
+        if (k < 0 || S.phase !== 'heart' || !S.ui || !S.ui.el) return;
+        lit = S.ui.el.querySelector('[data-act="opt-' + k + '"]');
+        if (!lit) return;
+        lit.classList.add('is-think');
+        // lit until the next sentence starts, the line has ended, or he has answered
+        (async function () {
+          while (mine === turnN && !S.dead && S.phase === 'heart' && saying(said)) await rawWait(120);
+          if (mine === turnN) off();
+        })();
+      }
+      G.voice.onSentence = onSentence;
+      return function () { turnN++; off(); if (G.voice && G.voice.onSentence === onSentence) G.voice.onSentence = null; };
+    }
     async function heartMoment() {
       setPhase('busy');
       clearPointer();
@@ -1194,31 +1234,33 @@ window.G = window.G || {};
       S.task = task; S.solution = solutionFor(task); S.heartWhy = null;
       showStory(task);
       clearTimeout(lineTimer); lineEl.classList.remove('is-on');
-      var first = true, firstOk = false, asked = Date.now();
-      for (;;) {
-        setPhase('heart');
-        // a retry opens the task again without reading the whole story again: the kinder choice glows, and the
-        // speaker button still reads it on a tap (one short instruction, spoken once; play review 2026-11-22)
-        openTask(task, first ? null : S.solution, 'heart', { quiet: !first });
-        var inp = await waitInput();
-        if (S.dead) throw DEAD;
-        var res = inp.kind === 'answer' ? check(task, inp.value) : null;
-        if (task.ui === 'breathe' || (res && res.ok)) { firstOk = first; break; }
-        first = false;
-        if (res && res.solution != null) S.solution = res.solution;
-        // never "wrong": the kinder choice in one line, then he picks again
-        setPhase('busy');
-        if (S.ui) { S.ui.lock(); S.ui.el.classList.add('is-soft'); }
-        sfx('tap');
-        var h = (task.how || [])[0] || {}, why = h.text || t('b.kinder');
-        // naming a feeling is not a test: another feeling is fine too, here is what many would feel
-        if (task.key && task.key.topic === 'feel') why = t('b.feelToo') + ' ' + why;
-        S.heartWhy = why;
-        promptEl.textContent = why; promptEl.className = 'bt-prompt h is-why' + (why.length > 34 ? ' is-long' : '');
-        say(why);
-        await w(2600);
-        await spoken();
-      }
+      var first = true, firstOk = false, asked = Date.now(), endRead = readAlong(task);
+      try {
+        for (;;) {
+          setPhase('heart');
+          // a retry opens the task again without reading the whole story again: the kinder choice glows, and the
+          // speaker button still reads it on a tap (one short instruction, spoken once; play review 2026-11-22)
+          openTask(task, first ? null : S.solution, 'heart', { quiet: !first });
+          var inp = await waitInput();
+          if (S.dead) throw DEAD;
+          var res = inp.kind === 'answer' ? check(task, inp.value) : null;
+          if (task.ui === 'breathe' || (res && res.ok)) { firstOk = first; break; }
+          first = false;
+          if (res && res.solution != null) S.solution = res.solution;
+          // never "wrong": the kinder choice in one line, then he picks again
+          setPhase('busy');
+          if (S.ui) { S.ui.lock(); S.ui.el.classList.add('is-soft'); }
+          sfx('tap');
+          var h = (task.how || [])[0] || {}, why = h.text || t('b.kinder');
+          // naming a feeling is not a test: another feeling is fine too, here is what many would feel
+          if (task.key && task.key.topic === 'feel') why = t('b.feelToo') + ' ' + why;
+          S.heartWhy = why;
+          promptEl.textContent = why; promptEl.className = 'bt-prompt h is-why' + (why.length > 34 ? ' is-long' : '');
+          say(why);
+          await w(2600);
+          await spoken();
+        }
+      } finally { endRead(); }
       S.heartWhy = null;
       plogTask('answer', task, { first_try: firstOk, shown: !firstOk, secs: secsSince(asked), heart: true });
       record(task, firstOk, !firstOk);
@@ -1464,12 +1506,16 @@ window.G = window.G || {};
 
     /* ---- the end ---- */
     function cleanup() {
+      if (S.cleaned) return; // destroy() after finish(): a later battle's hooks are not this one's to clear
+      S.cleaned = true;
       clearTimeout(lineTimer);
       try { if (weather && weather.destroy) weather.destroy(); } catch (e) { /* already gone */ }
       weather = null;
       [P, W].forEach(function (s) { try { if (s.m && s.m.destroy) s.m.destroy(); } catch (e) { /* CORE may have destroyed it already */ } s.m = null; });
       if (S.ui) { try { S.ui.destroy(); } catch (e) { /* gone */ } S.ui = null; }
       S.waiter = null; S.nextWaiter = null;
+      // a battle left mid-line (quit, or the read-along of a friendship task) leaves no sentence hook behind
+      if (G.voice) G.voice.onSentence = null;
     }
     function finish(result, again) {
       if (S.done) return;

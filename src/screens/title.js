@@ -16,11 +16,11 @@ window.G = window.G || {};
 
   // for the grown-up who opens the link: put the game on the home screen like an app. Gone once it runs as one.
   G.i18n.add({
-    da: { 'install.btn': 'Installer som app', 'install.title': 'Få Gromonsters som app',
+    da: { 'install.btn': 'Installer som app', 'install.title': 'Få GroMonsters som app',
       'install.android': 'Tryk på de tre prikker øverst til højre i Chrome. Vælg "Føj til startskærm" eller "Installer app".',
       'install.ios': 'Tryk på Del-knappen i Safari. Vælg "Føj til hjemmeskærm".',
       'install.other': 'Åbn siden i Chrome på tabletten. Så kan spillet installeres som app.', 'install.close': 'Luk' },
-    en: { 'install.btn': 'Install as app', 'install.title': 'Get Gromonsters as an app',
+    en: { 'install.btn': 'Install as app', 'install.title': 'Get GroMonsters as an app',
       'install.android': 'Tap the three dots at the top right of Chrome. Choose "Add to Home screen" or "Install app".',
       'install.ios': 'Tap the Share button in Safari. Choose "Add to Home Screen".',
       'install.other': 'Open the page in Chrome on the tablet. Then the game can be installed as an app.', 'install.close': 'Close' }

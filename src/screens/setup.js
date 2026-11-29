@@ -6,9 +6,9 @@ window.G = window.G || {};
   'use strict';
   var G = window.G;
   G.i18n.add({
-    da: { 'setup.grade': 'Hvilken klasse går du i?', 'setup.pick': 'Vælg dit Gromonster', 'setup.choose': 'Vælg {name}',
+    da: { 'setup.grade': 'Hvilken klasse går du i?', 'setup.pick': 'Vælg dit GroMonster', 'setup.choose': 'Vælg {name}',
       'setup.level': 'Hvor svært skal det være?', 'setup.other': 'Vis en anden', 'setup.adults': 'For voksne' },
-    en: { 'setup.grade': 'Which grade are you in?', 'setup.pick': 'Choose your Gromonster', 'setup.choose': 'Choose {name}',
+    en: { 'setup.grade': 'Which grade are you in?', 'setup.pick': 'Choose your GroMonster', 'setup.choose': 'Choose {name}',
       'setup.level': 'How hard should it be?', 'setup.other': 'Show another', 'setup.adults': 'For grown-ups' }
   });
   G.i18n.add({

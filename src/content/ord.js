@@ -563,13 +563,14 @@
      drag the rhyming piece, and find a secret word letter by letter. Every word below has a painted picture and a
      recorded clip of its name, and every list was checked by hand against how the word is said. */
   // Syllables as the word is said (Den Danske Ordbog), one entry per picture. test/brain.mjs checks each against
-  // the word in LEX, and the brain's verify counts the vowels as a second route.
+  // the word in LEX, and the brain's verify counts the vowels as a second route. No "tromme": the task's own button
+  // is a drum, so the drum would be both the picture and the button (play review 2026-11-29).
   var BEATS = [
     ['🐱', 'kat'], ['🐮', 'ko'], ['🐭', 'mus'], ['🏠', 'hus'], ['🌞', 'sol'], ['🚗', 'bil'], ['🐟', 'fisk'], ['🐴', 'hest'],
     ['🐷', 'gris'], ['🐐', 'ged'], ['🧀', 'ost'], ['🥚', 'æg'], ['🐸', 'frø'], ['🥄', 'ske'], ['🌳', 'træ'], ['🎩', 'hat'],
     ['🦈', 'haj'], ['🏰', 'slot'], ['🦅', 'ørn'], ['🐺', 'ulv'], ['🚌', 'bus'],
     ['🐒', 'a-be'], ['🦉', 'u-gle'], ['🦁', 'lø-ve'], ['🐜', 'my-re'], ['🌙', 'må-ne'], ['👑', 'kro-ne'], ['👃', 'næ-se'],
-    ['🍐', 'pæ-re'], ['🍎', 'æb-le'], ['🥁', 'trom-me'], ['🧸', 'bam-se'], ['🐯', 'ti-ger'], ['🚀', 'ra-ket'], ['🤖', 'ro-bot'],
+    ['🍐', 'pæ-re'], ['🍎', 'æb-le'], ['🧸', 'bam-se'], ['🐯', 'ti-ger'], ['🚀', 'ra-ket'], ['🤖', 'ro-bot'],
     ['🍌', 'ba-nan'], ['🐰', 'ka-nin'], ['🐬', 'del-fin'], ['🔨', 'ham-mer'], ['🐉', 'dra-ge'], ['🐍', 'slan-ge'], ['🍅', 'to-mat'],
     ['🐧', 'ping-vin'], ['🌋', 'vul-kan'], ['🧲', 'mag-net'], ['🎺', 'trom-pet'], ['🦀', 'krab-be'], ['⭐', 'stjer-ne'], ['🔑', 'nøg-le'],
     ['👂', 'ø-re'], ['🎈', 'bal-lon'],

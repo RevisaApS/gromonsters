@@ -282,6 +282,18 @@ html.still .bt-xp{animation:bt-xpstill 1.4s linear both}
 .vs-it.is-group>svg{width:86%;height:86%;display:block;overflow:visible}
 .vs-it.num{font-family:var(--display);font-weight:700;font-size:calc(var(--sz) * .48)}
 .vs-it.num.l3,.vs-it.num.l4{font-size:calc(var(--sz) * .3)}
+/* a picture pattern (logik, TaskUI tk-stack): the row across the whole task, the choices under it (play review 2026-11-29) */
+.tk.tk-stack{flex-direction:column;gap:10px}
+.tk.tk-stack .tk-vis{flex:0 0 51%}
+.tk.tk-stack .tk-ans{min-height:0}
+.tk.tk-stack .vs-row{--sz:min(82cqh,calc((95cqw - (var(--n) - 1) * 1.4cqw) / var(--n)));gap:1.4cqw}
+.tk.tk-stack .ch-grid{padding-bottom:6px}
+.tk.tk-stack .ch-emo{font-size:min(80cqh,62cqw)}
+.tk.tk-stack img.ch-emo{height:min(82cqh,64cqw);margin-bottom:0}
+/* a growing pattern (tk-grow): side by side as before, the row wider and its groups drawn tight (TaskUI dots, tight) */
+.tk.tk-grow .tk-vis{flex-basis:56%}
+.tk.tk-grow .vs-row{--sz:min(82cqh,calc((96cqw - (var(--n) - 1) * 1.6cqw) / var(--n)));gap:1.6cqw}
+.tk.tk-grow .vs-it.is-group>svg{width:92%;height:92%}
 .vs-it.is-gap,.vg-c.is-gap,.vm-io.is-gap{border:3px dashed #5df2b0;color:#5df2b0;background:rgba(93,242,176,.12);font-family:var(--display);font-weight:700;animation:glow-pulse 1.6s ease-in-out infinite}
 .vg-grid{--c:min(calc((88cqh - (var(--s) - 1) * 10px) / var(--s)),calc((88cqw - (var(--s) - 1) * 10px) / var(--s)));display:grid;grid-template-columns:repeat(var(--s),var(--c));gap:10px}
 .vg-c{width:var(--c);height:var(--c);display:flex;align-items:center;justify-content:center;border-radius:calc(var(--c) * .18);background:rgba(255,255,255,.1);border:3px solid rgba(255,255,255,.25);font-size:calc(var(--c) * .6);line-height:1}
@@ -835,6 +847,8 @@ html.still .bt-dmg{animation-duration:1.25s;animation-timing-function:linear}
 .tk .gv-berry.is-think,.tk .gv-plate.is-think,.tk .sw-chest.is-think,.tk .nt-stage.is-think,.tk .sg-str.is-think,.tk .st-row.is-think,.tk .nt-pick.is-think,.tk .nt-lanebtn.is-think{
   transform:scale(1.07);transition:transform .2s var(--spring),filter .2s}
 .tk .ch-card.is-think,.tk .sp-slot.is-think,.tk .sw-slot.is-think,.tk .vs-it.is-think,.tk .vg-c.is-think,.tk .sh-cell.is-think,.tk .nt-pick.is-think{box-shadow:0 0 0 5px var(--gold),0 0 26px rgba(255,211,77,.75)}
+/* a full-width row (a friendship choice read aloud) glows but does not grow: grown, it would cover its own speaker */
+.tk .ch-grid.is-rows .ch-card.is-think{transform:none}
 .tk svg .is-think:not(.vc-m):not(.vc-h){transform-box:fill-box;transform-origin:center;transform:scale(1.22);transition:transform .2s var(--spring)}
 /* a clock hand keeps its turn (its transform attribute): it only changes colour */
 .tk .vc-m.is-think,.tk .vc-h.is-think{stroke:#ff8a00}

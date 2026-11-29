@@ -52,7 +52,8 @@
     patS1: { da: 'Find den del, der kommer igen og igen.', sv: 'Hitta den del av mönstret som upprepas.', no: 'Finn den delen av mønsteret som gjentar seg.', en: 'Find the part of the pattern that repeats.' },
     patH2: { da: 'Så skal der stå {x}.', sv: 'Då ska det stå {x}.', no: 'Da skal det stå {x}.', en: 'So it must be {x}.' },
     patS2: { da: 'Nu ved du, hvad der skal stå på den tomme plads.', sv: 'Då vet du vad som ska stå i luckan.', no: 'Da vet du hva som skal stå i hullet.', en: 'Now you know what goes in the gap.' },
-    patOk: { da: 'Ja! Du fandt det, der kommer igen.', sv: 'Rätt: mönstret upprepar sig.', no: 'Riktig: mønsteret gjentar seg.', en: 'Right: the pattern repeats.' },
+    // praise is one short word (play review 2026-11-29): "Ja!" already has its clip
+    patOk: { da: 'Ja!', sv: 'Rätt!', no: 'Riktig!', en: 'Right!' },
     oddP: { da: 'Hvilken hører ikke til?', sv: 'Vilken passar inte in?', no: 'Hvilken passer ikke inn?', en: 'Which one does not belong?' },
     oddH1: { da: '{abc} {cat}.', sv: '{abc} {cat}.', no: '{abc} {cat}.', en: '{abc} {cat}.' },
     oddS1: { da: 'Tre af dem {cat}.', sv: 'Tre av dem {cat}.', no: 'Tre av dem {cat}.', en: 'Three of them {cat}.' },
