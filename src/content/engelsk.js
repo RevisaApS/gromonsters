@@ -31,7 +31,7 @@
   function byE(e) { for (var i = 0; i < ALL.length; i++) if (ALL[i].e === e) return ALL[i]; return null; }
 
   var NUM = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-  var NUM_DA = ['En', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Otte', 'Ni', 'Ti'];
+  var NUM_DA = ['Én', 'To', 'Tre', 'Fire', 'Fem', 'Seks', 'Syv', 'Otte', 'Ni', 'Ti'];
   // [English, emoji, Danish]
   var COL = [['red', '🔴', 'Rød'], ['blue', '🔵', 'Blå'], ['green', '🟢', 'Grøn'], ['yellow', '🟡', 'Gul'], ['black', '⚫', 'Sort'], ['white', '⚪', 'Hvid'],
     ['orange', '🟠', 'Orange'], ['purple', '🟣', 'Lilla'], ['brown', '🟤', 'Brun']];

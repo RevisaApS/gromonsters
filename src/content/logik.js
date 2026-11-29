@@ -99,7 +99,7 @@
     x2S: { da: 'Gang det sidste tal med 2.', sv: 'Ta det sista talet gånger 2.', no: 'Gang det siste tallet med 2.', en: 'Multiply the last number by 2.' },
     p3S: { da: 'Læg 3 til det sidste tal.', sv: 'Lägg till 3 till det sista talet.', no: 'Legg 3 til det siste tallet.', en: 'Add 3 to the last number.' },
     altS: { da: 'To regler skiftes.', sv: 'Två regler turas om.', no: 'To regler bytter på.', en: 'Two rules take turns.' },
-    altNowS: { da: 'Brug den regel, der er tur nu.', sv: 'Använd regeln som är på tur nu.', no: 'Bruk regelen som har tur nå.', en: 'Use the rule whose turn it is.' },
+    altNowS: { da: 'Brug den regel, der gælder nu.', sv: 'Använd regeln som är på tur nu.', no: 'Bruk regelen som har tur nå.', en: 'Use the rule whose turn it is.' },
     balTakeS: { da: 'Tag det samme tal væk på begge sider.', sv: 'Ta bort samma tal från båda sidor.', no: 'Ta bort det samme tallet fra begge sider.', en: 'Take the same number off both sides.' },
     balSameS: { da: 'Frugterne på vægten vejer lige meget.', sv: 'Frukterna på vågen väger lika mycket.', no: 'Fruktene på vekten veier like mye.', en: 'The fruits on the scale weigh the same.' },
     balDivS: { da: 'Del med antallet af frugter. Så ved du, hvad én vejer.', sv: 'Dela med antalet frukter. Då vet du vad en väger.', no: 'Del på antallet frukter. Da vet du hva én veier.', en: 'Divide by the number of fruits. Then you know what one weighs.' },

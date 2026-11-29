@@ -22,6 +22,8 @@
   function tx(o, L, v) { return f(o[L] || o.en, v); }
   function H(U, L, text, visual, say) { return { text: text, say: say || U.sp(text, L), visual: visual || null }; }
   function big(text) { return { type: 'big', text: String(text) }; }
+  // Danish writes the krone with a full stop (Dansk Sprognævn: kr.); the other game languages keep kr
+  function KR(L) { return L === 'da' ? ' kr.' : ' kr'; }
   function seq(a, b) { var o = []; for (var i = a; i <= b; i++) o.push(i); return o.join(', '); }
   function tiles(vals) { return vals.map(function (v) { return { v: v, label: String(v) }; }); }
   function sortN(a) { return a.slice().sort(function (x, y) { return x - y; }); }
@@ -154,7 +156,7 @@
   });
 
   step({
-    id: 't05', grade: 0, name: { da: 'Tiervenner', sv: 'Tiokamrater', no: 'Tiervenner', en: 'Pairs that make 10' },
+    id: 't05', grade: 1, name: { da: 'Tiervenner', sv: 'Tiokamrater', no: 'Tiervenner', en: 'Pairs that make 10' },
     pick: function (U, L, E) { return { n: U.int(E ? 5 : 1, 9), e: U.int(-1, 4) }; },
     key: function (p) { return p.n + (p.e >= 0 ? EMO[p.e] : ''); },
     make: function (p, L, U) {
@@ -327,13 +329,11 @@
     make: function (p, L, U) {
       var T = p.t * 10 + p.o, vals = [], i;
       for (i = 0; i <= p.t; i++) vals.push(10);
-      var ones = p.o;
-      if (p.o >= 5) { vals.push(5); ones = p.o - 5; }
-      for (i = 0; i <= ones; i++) vals.push(1);
+      // as many ones as the number needs and one more: no 5-orb, so it can always be made with tens and ones
+      for (i = 0; i <= p.o; i++) vals.push(1);
       var plan = [];
       for (i = 0; i < p.t; i++) plan.push(10);
-      if (p.o >= 5) plan.push(5);
-      for (i = 0; i < ones; i++) plan.push(1);
+      for (i = 0; i < p.o; i++) plan.push(1);
       var TEN = { da: ['tier', 'tiere'], sv: ['tiotal', 'tiotal'], no: ['tier', 'tiere'], en: ['ten', 'tens'] }[L], ONE = { da: ['ener', 'enere'], sv: ['ental', 'ental'], no: ['ener', 'enere'], en: ['one', 'ones'] }[L];
       var v = { T: T, t: p.t, o: p.o, tt: p.t * 10, plan: plan.join(' + '), tw: TEN[p.t === 1 ? 0 : 1], ow: ONE[p.o === 1 ? 0 : 1] };
       return {
@@ -380,8 +380,11 @@
       return eqChoice(U, L, q, s, [p.a + p.b / 10, s + 10, s - 1, s + 1], [
         H(U, L, tx({ da: 'Læg tierne sammen: {at} + {b} = {st}.', sv: 'Lägg ihop tiotalen: {at} + {b} = {st}.', no: 'Legg sammen tierne: {at} + {b} = {st}.', en: 'Add the tens: {at} + {b} = {st}.' }, L, v), big(at + ' + ' + p.b + ' = ' + v.st),
           tx({ da: 'Læg tierne sammen.', sv: 'Lägg ihop tiotalen.', no: 'Legg sammen tierne.', en: 'Add the tens.' }, L)),
-        H(U, L, tx({ da: 'Enerne er de samme: {s}.', sv: 'Entalen är desamma: {s}.', no: 'Enerne er de samme: {s}.', en: 'The ones stay the same: {s}.' }, L, v), big(q.replace('▢', s)),
-          tx({ da: 'Enerne er de samme.', sv: 'Entalen är desamma.', no: 'Enerne er de samme.', en: 'The ones stay the same.' }, L))
+        ao === 0
+          ? H(U, L, tx({ da: 'Der er ingen enere: {s}.', sv: 'Det finns inga ental: {s}.', no: 'Det er ingen enere: {s}.', en: 'There are no ones: {s}.' }, L, v), big(q.replace('▢', s)),
+            tx({ da: 'Der er ingen enere.', sv: 'Det finns inga ental.', no: 'Det er ingen enere.', en: 'There are no ones.' }, L))
+          : H(U, L, tx({ da: 'Enerne er de samme: {s}.', sv: 'Entalen är desamma: {s}.', no: 'Enerne er de samme: {s}.', en: 'The ones stay the same: {s}.' }, L, v), big(q.replace('▢', s)),
+            tx({ da: 'Enerne er de samme.', sv: 'Entalen är desamma.', no: 'Enerne er de samme.', en: 'The ones stay the same.' }, L))
       ], tx({ da: 'Ja! Tiere plus tiere.', sv: 'Rätt! Tiotal med tiotal.', no: 'Riktig! Tiere med tiere.', en: 'Right! Tens with tens.' }, L), say);
     }
   });
@@ -500,7 +503,7 @@
         H(U, L, tx({ da: 'Den store viser peger på 12. Så er klokken hel.', sv: 'Den långa visaren pekar på 12. Då är det hel timme.', no: 'Den lange viseren peker på 12. Da er det hel time.', en: "The long hand points to 12. That means o'clock." }, L), { type: 'clock', h: p.h, m: p.m }),
         H(U, L, tx({ da: 'Den lille viser peger på {h}. Klokken er {lbl}.', sv: 'Den korta visaren pekar på {h}. Klockan är {lbl}.', no: 'Den korte viseren peker på {h}. Klokka er {lbl}.', en: 'The short hand points to {h}. It is {lbl}.' }, L, v), big(lbl), tx(SMALL, L) + ' ' + said)
       ] : [
-        H(U, L, tx({ da: 'Den store viser peger på 6. Det er en halv time over {h}.', sv: 'Den långa visaren pekar på 6. Det är 30 minuter över.', no: 'Den lange viseren peker på 6. Det er 30 minutter over.', en: 'The long hand points to 6. That is 30 minutes past.' }, L, v), { type: 'clock', h: p.h, m: p.m },
+        H(U, L, tx({ da: 'Den store viser peger på 6. Det er en halv time.', sv: 'Den långa visaren pekar på 6. Det är 30 minuter över.', no: 'Den lange viseren peker på 6. Det er 30 minutter over.', en: 'The long hand points to 6. That is 30 minutes past.' }, L, v), { type: 'clock', h: p.h, m: p.m },
           tx({ da: 'Den store viser peger på 6. Det er en halv time.', sv: 'Den långa visaren pekar på 6. Det är en halvtimme.', no: 'Den lange viseren peker på 6. Det er en halvtime.', en: 'The long hand points to 6. That is half an hour.' }, L)),
         H(U, L, tx({ da: 'Den lille viser er mellem {h} og {h1}. Klokken er {lbl}.', sv: 'Den korta visaren är mellan {h} och {h1}. Klockan är {lbl}.', no: 'Den korte viseren er mellom {h} og {h1}. Klokka er {lbl}.', en: 'The short hand is between {h} and {h1}. It is {lbl}.' }, L, v), big(lbl), tx(SMALL, L) + ' ' + said)
       ];
@@ -569,12 +572,12 @@
       var exact = tx({ da: 'Det skal passe præcis.', sv: 'Det ska bli exakt.', no: 'Det skal bli akkurat.', en: 'It must be exact.' }, L);
       return {
         ui: 'build',
-        prompt: tx({ da: 'Betal {A} kr', sv: 'Betala {A} kr', no: 'Betal {A} kr', en: 'Pay {A} kr' }, L, v),
+        prompt: tx({ da: 'Betal {A} kr.', sv: 'Betala {A} kr', no: 'Betal {A} kr', en: 'Pay {A} kr' }, L, v),
         say: tx({ da: 'Betal {A} kroner.', sv: 'Betala {A} kronor.', no: 'Betal {A} kroner.', en: 'Pay {A} kroner.' }, L, v) + ' ' + exact,
-        visual: big(p.A + ' kr'),
+        visual: big(p.A + KR(L)),
         build: { target: p.A, op: 'sum', tiles: tiles(U.shuffle(p.v)), unit: 'kr' },
         how: [
-          H(U, L, tx({ da: 'Start med den største mønt, der passer.', sv: 'Börja med det största myntet som passar.', no: 'Start med den største mynten som passer.', en: 'Start with the biggest coin that fits.' }, L), big(plan[0] + ' kr')),
+          H(U, L, tx({ da: 'Start med den største mønt, der passer.', sv: 'Börja med det största myntet som passar.', no: 'Start med den største mynten som passer.', en: 'Start with the biggest coin that fits.' }, L), big(plan[0] + KR(L))),
           H(U, L, tx({ da: 'Tag så de næste: {plan} = {A} kr.', sv: 'Sedan nästa: {plan} = {A} kr.', no: 'Så de neste: {plan} = {A} kr.', en: 'Then the next ones: {plan} = {A} kr.' }, L, v), big(plan.join(' + ')),
             tx({ da: 'Tag så de næste mønter, til det passer.', sv: 'Ta sedan nästa mynt tills det stämmer.', no: 'Ta så de neste myntene til det stemmer.', en: 'Then take the next coins until it fits.' }, L))
         ],
@@ -605,12 +608,12 @@
       var plan = greedy(p.A, coins), v = { A: p.A, plan: plan.join(' + ') };
       return {
         ui: 'build',
-        prompt: tx({ da: 'Betal {A} kr', sv: 'Betala {A} kr', no: 'Betal {A} kr', en: 'Pay {A} kr' }, L, v),
+        prompt: tx({ da: 'Betal {A} kr.', sv: 'Betala {A} kr', no: 'Betal {A} kr', en: 'Pay {A} kr' }, L, v),
         say: tx({ da: 'Betal med mønterne. Det skal passe præcis.', sv: 'Betala med mynten. Det ska bli exakt.', no: 'Betal med myntene. Det skal bli akkurat.', en: 'Pay with the coins. It must be exact.' }, L),
-        visual: big(p.A + ' kr'),
+        visual: big(p.A + KR(L)),
         build: { target: p.A, op: 'sum', tiles: tiles(U.shuffle(p.v)), unit: 'kr' },
         how: [
-          H(U, L, tx({ da: 'Start med den største mønt, der passer.', sv: 'Börja med det största myntet som passar.', no: 'Start med den største mynten som passer.', en: 'Start with the biggest coin that fits.' }, L), big(plan[0] + ' kr')),
+          H(U, L, tx({ da: 'Start med den største mønt, der passer.', sv: 'Börja med det största myntet som passar.', no: 'Start med den største mynten som passer.', en: 'Start with the biggest coin that fits.' }, L), big(plan[0] + KR(L))),
           H(U, L, tx({ da: 'Tag så de næste: {plan} = {A} kr.', sv: 'Sedan nästa: {plan} = {A} kr.', no: 'Så de neste: {plan} = {A} kr.', en: 'Then the next ones: {plan} = {A} kr.' }, L, v), big(plan.join(' + ')),
             tx({ da: 'Tag så de næste mønter, til det passer.', sv: 'Ta sedan nästa mynt tills det stämmer.', no: 'Ta så de neste myntene til det stemmer.', en: 'Then take the next coins until it fits.' }, L))
         ],
@@ -676,7 +679,7 @@
         visual: big(qq), choice: ch,
         how: [
           H(U, L, tx({ da: 'Giv én til hver ad gangen, til der ikke er flere.', sv: 'Ge en till var och en i taget tills det tar slut.', no: 'Gi én til hver om gangen til det er tomt.', en: 'Give one to each in turn until none are left.' }, L), { type: 'dots', n: T }),
-          H(U, L, tx({ da: 'Hver får {q}, fordi {k} × {q} = {T}.', sv: 'Var och en får {q}, eftersom {k} × {q} = {T}.', no: 'Hver får {q}, fordi {k} × {q} = {T}.', en: 'Each gets {q}, because {k} × {q} = {T}.' }, L, v), big(qq.replace('▢', p.q)),
+          H(U, L, tx({ da: 'De får {q} hver, fordi {k} × {q} = {T}.', sv: 'Var och en får {q}, eftersom {k} × {q} = {T}.', no: 'Hver får {q}, fordi {k} × {q} = {T}.', en: 'Each gets {q}, because {k} × {q} = {T}.' }, L, v), big(qq.replace('▢', p.q)),
             tx({ da: 'Tjek det med gangetabellen.', sv: 'Kolla med multiplikationstabellen.', no: 'Sjekk det med gangetabellen.', en: 'Check it with the times table.' }, L))
         ],
         praise: tx({ da: 'Ja! Du delte lige ud.', sv: 'Rätt! Du delade lika.', no: 'Riktig! Du delte likt.', en: 'Right! You shared equally.' }, L),
@@ -708,10 +711,10 @@
         visual: big(q),
         build: { target: p.D, op: 'sum', tiles: tiles(U.shuffle(vals)), confirm: true },
         how: [
-          H(U, L, tx({ da: 'Tæl op med hundreder: {X} + {H} = {XH}.', sv: 'Räkna upp i hundratal: {X} + {H} = {XH}.', no: 'Tell opp i hundrere: {X} + {H} = {XH}.', en: 'Count up in hundreds: {X} + {H} = {XH}.' }, L, v), big(p.X + ' + ' + v.H + ' = ' + v.XH),
-            tx({ da: 'Tæl op med hundreder først.', sv: 'Räkna upp i hundratal först.', no: 'Tell opp i hundrere først.', en: 'Count up in hundreds first.' }, L)),
+          H(U, L, tx({ da: 'Læg hundrederne til: {X} + {H} = {XH}.', sv: 'Räkna upp i hundratal: {X} + {H} = {XH}.', no: 'Tell opp i hundrere: {X} + {H} = {XH}.', en: 'Count up in hundreds: {X} + {H} = {XH}.' }, L, v), big(p.X + ' + ' + v.H + ' = ' + v.XH),
+            tx({ da: 'Læg hundrederne til først.', sv: 'Räkna upp i hundratal först.', no: 'Tell opp i hundrere først.', en: 'Count up in hundreds first.' }, L)),
           H(U, L, tx({ da: 'Så med tiere: {XH} + {Tn} = {Y}.', sv: 'Sedan tiotal: {XH} + {Tn} = {Y}.', no: 'Så tiere: {XH} + {Tn} = {Y}.', en: 'Then tens: {XH} + {Tn} = {Y}.' }, L, v), big(v.XH + ' + ' + v.Tn + ' = ' + Y),
-            tx({ da: 'Tæl så op med tiere.', sv: 'Räkna sedan upp i tiotal.', no: 'Tell så opp i tiere.', en: 'Then count up in tens.' }, L)),
+            tx({ da: 'Læg så tierne til.', sv: 'Räkna sedan upp i tiotal.', no: 'Tell så opp i tiere.', en: 'Then count up in tens.' }, L)),
           H(U, L, v.H + ' + ' + v.Tn + ' = ' + p.D, big(q.replace('▢', p.D)),
             tx({ da: 'Læg hundrederne og tierne sammen.', sv: 'Lägg ihop hundratalen och tiotalen.', no: 'Legg sammen hundrerne og tierne.', en: 'Add the hundreds and the tens.' }, L))
         ],

@@ -46,46 +46,59 @@ section{padding-block:72px}
 .link{font-weight:800;text-underline-offset:4px}
 :focus-visible{outline:3px solid var(--sea);outline-offset:4px;border-radius:8px}
 
-/* hero */
+/* hero: text on the night colour, the tablet picture beside it (wide) or under it (narrow) */
 .hero{position:relative;color:#fff;background:var(--night);overflow:hidden}
-.hero-bg{position:absolute;inset:0;background:url(img/hero.jpg) center bottom/cover no-repeat;transform-origin:30% 100%;animation:hero-drift 40s ease-in-out infinite alternate}
-.hero-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(11,20,48,.5) 0%,rgba(11,20,48,.42) 50%,rgba(11,20,48,.7) 100%)}
-/* the moving parts, borrowed from the game's title screen: a slow drift, a northern light, stars that blink, and the three starters floating */
-.hero-aurora{position:absolute;left:-10%;right:-10%;top:-8%;height:62%;mix-blend-mode:screen;pointer-events:none;filter:blur(38px);opacity:.5;
-  background:radial-gradient(60% 55% at 30% 30%,rgba(93,242,176,.55),transparent 70%),radial-gradient(50% 50% at 72% 22%,rgba(69,200,255,.5),transparent 70%),radial-gradient(40% 45% at 52% 55%,rgba(167,123,255,.4),transparent 70%);
-  animation:hero-aurora 16s ease-in-out infinite alternate}
-.hero-stars{position:absolute;inset:0 0 35% 0;pointer-events:none;background-repeat:repeat;animation:hero-twinkle 3.6s ease-in-out infinite}
-.hero-stars.a{background-image:radial-gradient(1.6px 1.6px at 12% 18%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 38% 62%,#fff 60%,transparent),radial-gradient(2px 2px at 64% 28%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 86% 74%,#fff 60%,transparent),radial-gradient(1.6px 1.6px at 52% 86%,#fff 60%,transparent);background-size:420px 300px}
-.hero-stars.b{background-image:radial-gradient(1.4px 1.4px at 22% 44%,#cfe6ff 60%,transparent),radial-gradient(2px 2px at 48% 12%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 74% 58%,#cfe6ff 60%,transparent),radial-gradient(1.6px 1.6px at 92% 22%,#fff 60%,transparent),radial-gradient(1.4px 1.4px at 6% 82%,#fff 60%,transparent);background-size:530px 360px;animation-duration:5.2s;animation-delay:-2.1s}
-.hero-comet{position:absolute;top:12%;left:58%;width:150px;height:2px;border-radius:2px;pointer-events:none;opacity:0;
-  background:linear-gradient(90deg,transparent,#fff);transform:rotate(18deg);animation:hero-comet 11s ease-in 3s infinite}
-.hero-team{position:absolute;right:max(24px,calc(50% - 520px));bottom:clamp(70px,13vw,175px);display:flex;align-items:flex-end;gap:0;pointer-events:none}
-.hero-team img{width:clamp(110px,15vw,190px);height:auto;margin-left:-22px;filter:drop-shadow(0 14px 16px rgba(0,0,0,.45));animation:hero-float 3.4s ease-in-out infinite}
-.hero-team img:nth-child(2){width:clamp(130px,18vw,230px);animation-duration:3.9s;animation-delay:-1.3s;z-index:1}
-.hero-team img:nth-child(3){animation-duration:3.1s;animation-delay:-2.2s}
-.logo{animation:hero-float 6s ease-in-out infinite}
-@keyframes hero-drift{0%{transform:scale(1.04) translateX(0)}100%{transform:scale(1.1) translateX(-16px)}}
-@keyframes hero-aurora{0%{transform:translateX(-4%) scaleY(1);opacity:.38}100%{transform:translateX(5%) scaleY(1.18);opacity:.62}}
-@keyframes hero-twinkle{0%,100%{opacity:.95}50%{opacity:.25}}
-@keyframes hero-comet{0%{opacity:0;translate:0 0}2%{opacity:1}9%{opacity:0;translate:-340px -110px}100%{opacity:0;translate:-340px -110px}}
-@keyframes hero-float{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-12px) rotate(.8deg)}}
-.hero .wrap{position:relative;padding-block:40px clamp(120px,21vw,270px)}
-.logo{width:min(420px,78%);margin:0 0 44px -6px}
-.hero h1{font-size:clamp(34px,6.2vw,62px);font-weight:700;margin:0 0 20px;max-width:17ch;text-shadow:0 2px 18px rgba(0,0,0,.45)}
-.hero .lead{max-width:48ch;color:#e6ecff;margin-bottom:32px}
-.cta{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px}
+.hero .wrap{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;
+  min-height:clamp(560px,86vh,860px);min-height:clamp(560px,86svh,860px);padding-block:40px}
+.logo{width:min(400px,78%);margin:0 0 40px -6px;animation:hero-float 6s ease-in-out infinite}
+.hero h1{font-size:clamp(34px,4.1vw,54px);font-weight:700;margin:0 0 20px;max-width:15ch;text-shadow:0 2px 18px rgba(0,0,0,.45)}
+.hero .lead{max-width:30ch;color:#e6ecff;margin-bottom:32px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:18px 28px;max-width:30rem}
 .cta .link{color:#fff}
-@media (max-width:980px){
-  .hero-team{position:relative;right:auto;bottom:auto;justify-content:center;margin:34px 0 -10px;padding-left:22px}
-  .hero-team img,.hero-team img:nth-child(2){width:min(30%,150px)}
-  .hero .wrap{padding-bottom:clamp(110px,26vw,220px)}
+/* The picture box is a size container. The art layer inside it is the whole 3:2 picture, at the bottom right, with the
+   glow and sparkles placed in % of the picture so they stay on the tablet and creatures. In the picture, the tablet and
+   creatures fill x 46.5-94%, y 2.7-94.4%. The art is the full box height, but on mid-width screens it is capped
+   (about 40px of room left of the creatures for the h1, lead and links). The slow zoom grows from the creatures' left
+   edge, so it never pushes them towards the text. The art's own top and left edges fade, so a smaller art layer has no
+   hard edge. */
+.hero-pic{position:absolute;z-index:0;top:0;bottom:0;right:0;width:clamp(560px,62%,1240px);container-type:size;overflow:hidden;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%);mask-image:linear-gradient(90deg,transparent 0,#000 34%)}
+.hero-art{--art-h:min(100cqh,calc(92.35cqw + 82px));position:absolute;right:0;bottom:0;height:var(--art-h);width:calc(var(--art-h)*1.5);
+  scale:1.02;transform-origin:46.5% 20%;animation:hero-drift 36s ease-in-out infinite alternate;
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.4) 1.5%,#000 3%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.4) 1.5%,#000 3%)}
+.hero-art img{width:100%;height:100%;max-width:none;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 12%);mask-image:linear-gradient(90deg,transparent 0,#000 12%)}
+.hero-glow{position:absolute;left:51%;top:55%;width:40%;height:36%;border-radius:50%;mix-blend-mode:screen;opacity:.5;
+  background:radial-gradient(closest-side,rgba(150,232,255,.75),rgba(90,190,255,.32) 55%,transparent);animation:hero-glow 4s ease-in-out infinite alternate}
+.hero-spark{position:absolute;left:var(--x);top:var(--y);width:calc(var(--s,1.4)*1%);aspect-ratio:1;opacity:.8;
+  animation:hero-spark var(--t,5s) ease-in-out var(--d,0s) infinite}
+.hero-spark::before{content:"";position:absolute;inset:-60%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,236,170,.65),transparent)}
+.hero-spark::after{content:"";position:absolute;inset:0;background:linear-gradient(#fff,#ffe9a8);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+@keyframes hero-float{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-12px) rotate(.8deg)}}
+@keyframes hero-drift{from{scale:1.02}to{scale:1.05}}
+@keyframes hero-glow{from{opacity:.35}to{opacity:.7}}
+@keyframes hero-spark{0%{opacity:0;transform:translateY(0) scale(.3) rotate(0)}25%{opacity:1;transform:translateY(-80%) scale(1) rotate(20deg)}
+  65%{opacity:.85}100%{opacity:0;transform:translateY(-320%) scale(.4) rotate(45deg)}}
+/* just above the breakpoint the picture reaches far left, so the second link goes under the button */
+@media (min-width:901px) and (max-width:1060px){.cta{flex-direction:column;align-items:flex-start}}
+@media (max-width:900px){
+  .hero .wrap{min-height:0;padding-block:32px 12px}
+  .hero h1{font-size:clamp(34px,6vw,48px);max-width:16ch}
+  .hero .lead{max-width:40ch}
+  /* stacked: the art is 93% of the 4:3 block's height and zooms from its bottom right corner, so the tablet keeps a floor
+     under it and the narwhal stays inside; above the art is the night colour, where its faded top edge melts away */
+  .hero-pic{position:relative;top:auto;bottom:auto;right:auto;width:100%;aspect-ratio:4/3;-webkit-mask-image:none;mask-image:none}
+  .hero-art{--art-h:93cqh;transform-origin:100% 100%}
 }
-@media (prefers-reduced-motion:reduce){.hero-bg,.hero-aurora,.hero-stars,.hero-comet,.hero-team img,.logo{animation:none}}
+@media (prefers-reduced-motion:reduce){.logo,.hero-art,.hero-glow,.hero-spark{animation:none}}
 
 /* press release body */
 .release .dateline{color:var(--ink-soft);font-weight:800}
 .release p{font-size:19px}
-blockquote{margin:36px 0;padding:6px 0 6px 26px;border-left:5px solid var(--gold);font:600 clamp(21px,2.6vw,26px)/1.4 var(--display)}
+blockquote{margin:36px 0;padding:6px 0 6px 26px;border-left:5px solid var(--gold);font:600 clamp(20px,2.3vw,24px)/1.45 var(--display)}
+.release blockquote p{font-size:inherit;max-width:34ch;margin:0 0 .7em}
+.release blockquote p:last-of-type{margin-bottom:0}
 blockquote footer{margin-top:14px;font:800 15px/1.4 var(--body);color:var(--ink-soft)}
 
 /* how it works */
@@ -106,7 +119,8 @@ blockquote footer{margin-top:14px;font:800 15px/1.4 var(--body);color:var(--ink-
 .starters small{display:block;font:800 14px var(--body);color:var(--ink-soft)}
 
 /* topics */
-.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;margin:32px 0 0;padding:0;list-style:none}
+.topics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:32px 0 0;padding:0;list-style:none}
+.topics-note{margin:22px 0 0;font-size:15px;color:var(--ink-soft)}
 .topics li{padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c)}
 .topics b{display:block;font:700 21px var(--display);margin-bottom:4px}
 .topics span{font-size:16px;line-height:1.45;display:block;color:#2c3557}
@@ -159,6 +173,7 @@ footer.site p{margin:0 0 6px}
   .step{gap:20px}
   .step:nth-child(even) .shot{order:0}
   .start ol{grid-template-columns:1fr 1fr}
+  .topics{grid-template-columns:1fr 1fr}
 }
 @media (max-width:520px){
   body{font-size:17px}
@@ -176,11 +191,6 @@ footer.site p{margin:0 0 6px}
 <body>
 
 <header class="hero">
-  <div class="hero-bg" aria-hidden="true"></div>
-  <div class="hero-aurora" aria-hidden="true"></div>
-  <div class="hero-stars a" aria-hidden="true"></div>
-  <div class="hero-stars b" aria-hidden="true"></div>
-  <div class="hero-comet" aria-hidden="true"></div>
   <div class="wrap">
     <img class="logo" src="img/logo.webp" alt="Gromonsters" width="1100" height="291">
     <h1>Et sjovt spil, der styrker dit barns faglighed i skolen</h1>
@@ -190,10 +200,20 @@ footer.site p{margin:0 0 6px}
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5v15l13-7.5z" fill="currentColor"/></svg>Start spillet</a>
       <a class="link" href="#start">Sådan kommer I i gang</a>
     </div>
-    <div class="hero-team" aria-hidden="true">
-      <img src="img/narli.webp" alt="" width="900" height="900">
-      <img src="img/kulli.webp" alt="" width="900" height="900">
-      <img src="img/mosli.webp" alt="" width="900" height="900">
+  </div>
+  <div class="hero-pic" aria-hidden="true">
+    <div class="hero-art">
+      <img src="img/hero-tablet-1536.jpg" srcset="img/hero-tablet-900.jpg 900w, img/hero-tablet-1536.jpg 1536w"
+        sizes="(max-width: 900px) 120vw, 1160px" width="1536" height="1024" alt="" aria-hidden="true" fetchpriority="high">
+      <span class="hero-glow"></span>
+      <span class="hero-spark" style="--x:55%;--y:24%;--s:1.5;--t:5.2s;--d:-0.4s"></span>
+      <span class="hero-spark" style="--x:75%;--y:5%;--s:1.2;--t:6s;--d:-2.6s"></span>
+      <span class="hero-spark" style="--x:94%;--y:20%;--s:1.4;--t:4.6s;--d:-1.5s"></span>
+      <span class="hero-spark" style="--x:50%;--y:46%;--s:1.1;--t:5.6s;--d:-3.8s"></span>
+      <span class="hero-spark" style="--x:69%;--y:40%;--s:1.6;--t:4.8s;--d:-0.9s"></span>
+      <span class="hero-spark" style="--x:95%;--y:41%;--s:1.1;--t:5.4s;--d:-4.4s"></span>
+      <span class="hero-spark" style="--x:82%;--y:53%;--s:1.3;--t:6.2s;--d:-2.1s"></span>
+      <span class="hero-spark" style="--x:60%;--y:57%;--s:1.2;--t:5s;--d:-3.2s"></span>
     </div>
   </div>
 </header>
@@ -251,7 +271,9 @@ footer.site p{margin:0 0 6px}
   <div class="wrap narrow">
     <p class="kicker">Hvorfor jeg lavede det</p>
     <blockquote>
-      “Vi har en travl hverdag, hvor det kan være svært at nå at øve det faglige ved siden af skolen. Mine drenge elsker at spille, men jeg er ikke fan af usunde platforme som Roblox. Derfor lavede jeg Gromonsters, der gør det sjovt at lære nyt, og som de kan spille, mens vi for eksempel laver aftensmad.”
+      <p>“Vi har en travl hverdag, hvor det kan være svært at nå at øve det faglige ved siden af skolen.</p>
+      <p>Mine drenge elsker at spille, men jeg er ikke fan af usunde platforme som Roblox.</p>
+      <p>Derfor lavede jeg Gromonsters, der gør det sjovt at lære nyt, og som de kan spille, mens vi for eksempel laver aftensmad.”</p>
       <footer>Steven, far til to og manden bag Gromonsters</footer>
     </blockquote>
     <p>Spillet er en testudgave, som kun få familier har prøvet. Det er gratis, og jeres ærlige mening hjælper mig mest. Vis gerne siden til barnets lærer.</p>
@@ -273,11 +295,12 @@ footer.site p{margin:0 0 6px}
         </ul>
       </div>
       <div class="panel" id="laerere">
-        <h3>Til lærere og pædagoger</h3>
+        <h3>Til lærere</h3>
         <ul>
-          <li>Øvning derhjemme. Spillet erstatter hverken undervisning eller læsning.</li>
-          <li>Hvert trin er afstemt med Fælles Mål og udkastene til de nye fagplaner fra juni 2026.</li>
-          <li>Barnet taler ikke med en AI. Faste regler vælger opgaven og retter svaret.</li>
+          <li>Spillet er til øvning derhjemme. Det erstatter hverken undervisning eller læsning med barnet.</li>
+          <li>Opgaverne følger <a class="link" href="https://uvm.dk/grundskole/folkeskolen/fag-og-indhold/fag-emner-og-tvaergaaende-temaer/faelles-maal/" target="_blank" rel="noopener">Fælles Mål</a> og udkastene til de nye fagplaner fra juni 2026.</li>
+          <li>Barnet taler ikke med en AI. Spillet vælger og retter opgaverne efter faste regler.</li>
+          <li>Vi udvikler spillet sammen med lærere.</li>
           <li><a class="link" href="laerer/">Er du lærer? Svar på 12 korte spørgsmål</a></li>
         </ul>
       </div>
@@ -288,15 +311,15 @@ footer.site p{margin:0 0 6px}
 <section id="emner">
   <div class="wrap">
     <p class="kicker">Det øver barnet</p>
-    <h2>Fem emner i barnets tempo</h2>
+    <h2>Fire emner i barnets tempo</h2>
     <p class="lead narrow" style="margin-top:16px">I vælger klassetrin. Derfra følger spillet barnets svar: lidt sværere, når det går godt, og tilbage til det, der drillede.</p>
     <ul class="topics">
       <li style="--c:#ffc53d"><b>Tal</b><span>Tælle, mængder, plus og minus, penge og klokken.</span></li>
       <li style="--c:#45c8ff"><b>Ord</b><span>Lyde, rim, stavelser og stavning.</span></li>
       <li style="--c:#a77bff"><b>Logik</b><span>Mønstre, former og hvad der ikke hører til.</span></li>
       <li style="--c:#3fd28b"><b>Engelsk</b><span>Høre et ord og finde billedet. Tal og farver.</span><em>Slås til af en voksen</em></li>
-      <li style="--c:#9bd53a"><b>Natur og teknik</b><span>Flyder eller synker, magneter og dyr.</span><em>Slås til af en voksen</em></li>
     </ul>
+    <p class="topics-note">Natur og teknik kommer måske senere.</p>
   </div>
 </section>
 

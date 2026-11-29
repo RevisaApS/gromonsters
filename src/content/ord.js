@@ -150,8 +150,8 @@
   };
 
   var RHYMES = {
-    da: [['kat', 'hat', 'rat', 'nat'], ['hus', 'mus', 'krus', 'lus'], ['sol', 'stol'], ['bil', 'pil', 'smil'], ['ko', 'sko', 'bro', 'to'],
-      ['is', 'gris', 'ris', 'pris'], ['hest', 'fest', 'vest'], ['mand', 'sand', 'vand', 'land'], ['post', 'frost', 'kost'], ['rød', 'brød', 'grød'], ['ben', 'sten']],
+    da: [['kat', 'hat', 'nat'], ['hus', 'mus', 'krus', 'lus'], ['sol', 'stol'], ['bil', 'pil', 'smil'], ['ko', 'sko', 'bro', 'to'],
+      ['is', 'gris', 'ris', 'pris'], ['hest', 'fest', 'vest'], ['mand', 'sand', 'vand', 'land'], ['post', 'frost'], ['rød', 'brød', 'grød'], ['ben', 'sten']],
     sv: [['katt', 'hatt', 'natt', 'skatt'], ['hus', 'mus', 'ljus', 'krus'], ['sol', 'stol', 'kjol'], ['bil', 'pil', 'fil'], ['ko', 'sko', 'bro'],
       ['hand', 'sand', 'land', 'band'], ['boll', 'troll', 'noll'], ['bok', 'krok', 'klok'], ['mål', 'skål', 'hål'], ['fisk', 'disk'], ['sten', 'ben']],
     no: [['katt', 'hatt', 'natt', 'skatt'], ['hus', 'mus', 'krus'], ['sol', 'stol'], ['bil', 'pil', 'smil'], ['sko', 'bro', 'ro'],
@@ -299,6 +299,11 @@
   function sp(key, L, v) { return L === 'da' && SAY_DA[key] ? f(SAY_DA[key], v) : tx(T[key], L, v); }
   function spLetters(ls, L) { return L === 'da' ? ls.join('. ') + '.' : ls.join(', '); }
 
+  // On screen the words a child says in front get quotation marks; the voice keeps the recorded line (CLS_HINT).
+  var CLS_HINT_TEXT = { da: { noun: 'Navneord er ting, dyr og mennesker. Man kan sige "en" eller "et" foran.',
+    verb: 'Udsagnsord er noget, man gør. Man kan sige "at" foran, som i "at hoppe".' } };
+  // Words that are also a verb in command form ("Varm maden", "Stol på mig"): never a wrong choice when the verb is asked.
+  var ALSO_VERB = { da: ['varm', 'stol'] };
   var CLS_HINT = {
     da: { noun: 'Navneord er ting, dyr og mennesker. Man kan sige en eller et foran.', verb: 'Udsagnsord er noget, man gør. Man kan sige at foran, som i at hoppe.',
       adj: 'Tillægsord fortæller, hvordan noget er, som i en grøn bold.' },
@@ -308,7 +313,9 @@
   };
 
   // Words a first or second grader cannot spell by sound (silent or changed letters): left out of the early spelling steps.
-  var EARLY_SKIP = { da: ['and', 'bog', 'tog', 'fugl', 'hånd', 'tand', 'ræv', 'snegl', 'nøgle', 'drage', 'ugle'] };
+  var EARLY_SKIP = { da: ['and', 'bog', 'tog', 'fugl', 'hånd', 'tand', 'ræv', 'snegl', 'nøgle', 'drage', 'ugle',
+    // Steve, 2026-11-29 (task book check): silent or soft letters and loan spellings wait for class 3
+    'hval', 'hund', 'tiger', 'ged', 'båd', 'fod', 'ost', 'zebra', 'pizza', 'cykel'] };
   // Too hard to spell in any list a grade 3 child meets.
   var NEVER_SPELL = { da: ['papegøje', 'guitar'] };
 
@@ -510,7 +517,9 @@
     pick: function (U, L) {
       var cls = U.pick(['noun', 'verb', 'adj']), C = CLASSES[L];
       var others = ['noun', 'verb', 'adj'].filter(function (c) { return c !== cls; });
-      return { c: cls, w: U.pick(C[cls]), x: U.pick(C[others[0]]), y: U.pick(C[others[1]]) };
+      var bad = cls === 'verb' ? ALSO_VERB[L] || [] : [];
+      function wrong(c) { return U.pick(C[c].filter(function (w) { return bad.indexOf(w) < 0; })); }
+      return { c: cls, w: U.pick(C[cls]), x: wrong(others[0]), y: wrong(others[1]) };
     },
     key: function (p) { return p.c + ':' + p.w + ',' + p.x + ',' + p.y; },
     make: function (p, L, U) {
@@ -521,7 +530,7 @@
         ui: 'choice', prompt: tx(T.clsP, L, { c: cn }), say: tx(T.clsS, L, { c: cn, a: art }),
         visual: null,
         choice: U.choice({ label: p.w }, [{ label: p.x }, { label: p.y }], 3),
-        how: [H(CLS_HINT[L][p.c], big(cn)), H(tx(T.clsH2, L, { W: cap(p.w), c: cn, a: art }), big(p.w), sp('clsH2', L, { W: cap(p.w), c: cn, a: art }))],
+        how: [H((CLS_HINT_TEXT[L] || {})[p.c] || CLS_HINT[L][p.c], big(cn), CLS_HINT[L][p.c]), H(tx(T.clsH2, L, { W: cap(p.w), c: cn, a: art }), big(p.w), sp('clsH2', L, { W: cap(p.w), c: cn, a: art }))],
         praise: tx(T.clsOk, L, { w: p.w, c: cn, a: art }),
         key: { type: 'wordclass', lang: L, cls: p.c }
       };
@@ -566,7 +575,7 @@
     ['🐘', 'e-le-fant'], ['🍍', 'a-na-nas'], ['☔', 'pa-ra-ply'], ['🌈', 'regn-bu-e'], ['🐨', 'ko-a-la'], ['🦋', 'som-mer-fugl'],
     ['🥥', 'ko-kos-nød'], ['🍉', 'vand-me-lon'], ['🥕', 'gu-le-rod'], ['🥔', 'kar-tof-fel'], ['🦄', 'en-hjør-ning'], ['👻', 'spø-gel-se'],
     ['🐙', 'blæk-sprut-te'],
-    ['🐊', 'kro-ko-dil-le'], ['🦜', 'pa-pe-gøj-e']
+    ['🐊', 'kro-ko-dil-le'], ['🦜', 'pa-pe-gø-je']
   ];
   // True Danish rhymes by sound, between pictures the game has (kat/hat, and/tand, bog/tog: same vowel, same end).
   // Two groups never rhyme with each other, so any piece from another group is a safe wrong one.
@@ -610,7 +619,7 @@
     rpP: { da: 'Hvilken brik rimer?', en: 'Which piece rhymes?' },
     rpI: { da: 'Træk den brik, der rimer, hen til billedet.', en: 'Drag the piece that rhymes to the picture.' },
     swP: { da: 'Find det hemmelige ord', en: 'Find the secret word' },
-    swI: { da: 'Vælg det første bogstav i hvert billede.', en: 'Pick the first letter of each picture.' },
+    swI: { da: 'Tag det første bogstav i hvert billedes navn.', en: 'Pick the first letter of each picture.' },
     swH1: { da: 'Lyt efter den første lyd.', en: 'Listen for the first sound.' },
     swH2: { da: 'Her er det hemmelige ord.', en: 'Here is the secret word.' }
   };

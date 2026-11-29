@@ -328,6 +328,8 @@ html.still .bt-xp{animation:bt-xpstill 1.4s linear both}
 .orb-u{font-size:18px;font-family:var(--body);font-weight:800;margin-top:1px}
 .bd-tray.is-many{gap:8px;flex-wrap:nowrap}
 .bd-tray.is-many .orb{width:74px;height:74px}.bd-tray.is-many .orb .orb-v{font-size:32px}.bd-tray.is-many .orb-u{font-size:14px}
+.bd-tray.is-lots{gap:4px 8px;flex-wrap:wrap;max-width:640px;margin-top:-10px}
+.bd-tray.is-lots .orb{width:72px;height:72px}.bd-tray.is-lots .orb .orb-v{font-size:30px}.bd-tray.is-lots .orb-u{font-size:13px}
 .orb.is-used{opacity:.2;filter:grayscale(1);transform:scale(.84);pointer-events:none}
 .orb.in-pot{width:72px;height:72px}.orb.in-pot .orb-v{font-size:32px}.orb.in-pot .orb-u{font-size:13px}
 .orb.is-sol{animation:tk-sol 1.3s ease-in-out infinite}

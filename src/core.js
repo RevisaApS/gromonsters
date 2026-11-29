@@ -39,6 +39,18 @@ window.G = window.G || {};
     if (G.lang === 'en') return { big: String(g), small: 'grade', full: 'Grade ' + g };
     return { big: String(g), small: 'klasse', full: g + '. klasse' };
   };
+  // The classes a player can start in (Steve, 2026-11-28: school start only). Classes 4 and 5 stay in the ladders as
+  // harder steps a child climbs into, but no picker offers them. A save that already has class 4 or 5 keeps it, and the
+  // picker showing that save's class keeps its own class as one more button, so a grown-up sees what is set.
+  G.START_GRADES = [0, 1, 2, 3];
+  // each class given (a topic's own, the child's own) that is above them and at most 5 is kept as one more button
+  G.startGrades = function () {
+    var a = G.START_GRADES.slice(), top = a[a.length - 1];
+    Array.prototype.forEach.call(arguments, function (own) {
+      if (own != null && own === (own | 0) && own > top && own <= 5 && a.indexOf(own) < 0) a.push(own);
+    });
+    return a.sort(function (x, y) { return x - y; });
+  };
   // slice 9: a class chip for grown-ups' screens, so "1" reads as a class and not as a score: "1. kl." or "Gr. 1"
   G.classChip = function (g) {
     if (G.lang === 'en') return '<small>Gr. </small>' + g;
@@ -167,6 +179,30 @@ window.G = window.G || {};
   G.KRAFT0 = 1; G.KRAFT_STEP = 1;
   G.kraftOf = function (id, p) { return G.KRAFT0 + G.KRAFT_STEP * G.xpOf(id, p); };
   G.wildKraft = function (id) { var c = G.creatures[id] || {}; return c.kraft || G.KRAFT0; };
+  // Slice 10: the power a wild one meets him at in a catch battle: its own power, or 0.9 to 1.1 times his fighter's
+  // power, whichever is more. The weakest of a region sits at 0.9 and the strongest at 1.1, so the map still offers an
+  // easier and a harder one. G.wildKraft stays the wild one's own power (region pacing and the long-run checks read it).
+  G.MEET_LOW = 0.9; G.MEET_HIGH = 1.1;
+  G.metKraft = function (id, p) {
+    p = p || G.profile;
+    var own = G.wildKraft(id), c = G.creatures[id];
+    if (!p || !c) return own;
+    var lead = (p.team && p.team[0]) || p.starter;
+    var mine = G.wildIds().filter(function (w) { return G.creatures[w].region === c.region; })
+      .sort(function (a, b) { return G.wildKraft(a) - G.wildKraft(b) || (a < b ? -1 : a > b ? 1 : 0); });
+    var r = mine.indexOf(id), n = mine.length;
+    var share = n > 1 ? G.MEET_LOW + (G.MEET_HIGH - G.MEET_LOW) * r / (n - 1) : 1;
+    return Math.max(own, Math.round(G.kraftOf(lead, p) * share));
+  };
+  // Slice 10: the order he met the wild ones in (a battle he leaves counts), so the map's next adventure is the one he
+  // met least recently and the same one stops coming back
+  G.noteMet = function (id, p) {
+    p = p || G.profile; if (!p || !id) return;
+    if (!p.met || typeof p.met !== 'object') p.met = {};
+    p.metN = (p.metN | 0) + 1;
+    p.met[id] = p.metN;
+  };
+  G.metOrder = function (id, p) { p = p || G.profile; return (p && p.met && p.met[id]) | 0; };
   // the team as the battle wants it: the fighter first, each with its picture id and its power
   G.fighters = function (p) {
     p = p || G.profile;

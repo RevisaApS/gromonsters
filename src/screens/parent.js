@@ -151,9 +151,10 @@ window.G = window.G || {};
         sw.appendChild(b);
       });
       r.appendChild(sw);
-      // the starting class: the same six buttons as in new-player setup. A new class places the topic again from it.
+      // the starting class: the same buttons as in new-player setup (classes 0 to 3, and a class 4 or 5 the topic or the
+      // child already has, so his own class keeps its chip). A new class places the topic again from it.
       var chips = G.el('div', 'lv-chips pa-chips');
-      for (var g = 0; g <= 5; g++) (function (g) {
+      G.startGrades(tp.grade, p.grade | 0).forEach(function (g) {
         var lb = G.gradeLabel(g);
         var c = G.el('button', 'lv-chip num' + (g === tp.grade ? ' on' : '') + (g === (p.grade | 0) ? ' is-mine' : ''), G.classChip(g));
         c.type = 'button'; c.dataset.act = 'start-' + pw + '-' + g; c.setAttribute('aria-label', G.tx(P.name) + ': ' + lb.full);
@@ -166,7 +167,7 @@ window.G = window.G || {};
           rerender();
         }, 'pick');
         chips.appendChild(c);
-      })(g);
+      });
       r.appendChild(chips);
       // where he is now
       var count = s.stepCount || 1, idx = s.stepIndex | 0, now = G.el('div', 'pa-now');
@@ -234,7 +235,7 @@ window.G = window.G || {};
     var name = G.el('input', 'set-text'); name.type = 'text'; name.maxLength = NAME_MAX; name.value = p.name || ''; name.placeholder = G.profileName(null, G.slot);
     name.addEventListener('change', function () { p.name = cleanName(name.value); G.save(); });
     a.appendChild(row(G.t('pa.name'), name));
-    a.appendChild(row(G.t('pa.grade'), seg([0, 1, 2, 3, 4, 5].map(function (g) { return { v: g, html: G.gradeLabel(g).big }; }), p.grade, function (g) {
+    a.appendChild(row(G.t('pa.grade'), seg(G.startGrades(p.grade).map(function (g) { return { v: g, html: G.gradeLabel(g).big }; }), p.grade, function (g) {
       p.grade = g; p.levels = null; G.save(); G.createBrain();
     }, 'grade-set')));
     a.appendChild(row(G.t('pa.limit'), seg([0, 15, 30, 45].map(function (m) { return { v: m, html: m ? G.t('pa.min', { n: m }) : G.t('pa.off') }; }), p.limitMin, function (m) { p.limitMin = m; G.save(); rerender(); }, 'limit')));
@@ -302,7 +303,7 @@ window.G = window.G || {};
       r.appendChild(nm);
       var cls = G.el('div', 'pl-class');
       cls.appendChild(G.el('div', 'pl-cap', G.t('pa.grade')));
-      cls.appendChild(seg([0, 1, 2, 3, 4, 5].map(function (g) { return { v: g, html: G.gradeLabel(g).big }; }), p.grade | 0, function (g) {
+      cls.appendChild(seg(G.startGrades(p.grade | 0).map(function (g) { return { v: g, html: G.gradeLabel(g).big }; }), p.grade | 0, function (g) {
         p.grade = g; p.levels = null; if (p.brain) delete p.brain.pg; G.save(); if (i === G.slot) G.createBrain();
       }, 'class-' + i));
       r.appendChild(cls);

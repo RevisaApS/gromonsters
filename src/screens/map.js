@@ -43,8 +43,13 @@ window.G = window.G || {};
       var layer = G.el('div', 'map-layer'); root.appendChild(layer);
       G.ensureDaily();
       var wild = G.wildOnMap();
-      // the one obvious next adventure: the weakest one he has not beaten today
-      var hero = wild.filter(function (id) { return !G.beatenToday(id); })[0] || null;
+      // the one obvious next adventure: of those he has not beaten today, the one he met least recently, then the
+      // weakest (slice 10: the same wild one stops coming back)
+      function nextOf(ids) {
+        var open = ids.filter(function (id) { return !G.beatenToday(id); });
+        return open.slice().sort(function (a, b) { return G.metOrder(a) - G.metOrder(b) || open.indexOf(a) - open.indexOf(b); })[0] || null;
+      }
+      var hero = nextOf(wild);
       var nextR = G.nextRegion(), tk = G.teamKraft();
       // team power: just the number
       var bar = G.el('div', 'team-bar team-num panel', '<span class="tb-ico">' + G.icon('bolt') + '</span><b class="num">' + tk + '</b>');
@@ -77,7 +82,7 @@ window.G = window.G || {};
           (!locked || isNext ? '<span class="mk-name">' + G.tx(r.name) + (!locked && !mine.length && canTrain ? '<small>' + G.t('map.train') + '</small>' : '') + '</span>' : '');
         G.tap(mk, function () {
           if (locked) { G.sfx('locked'); mk.classList.remove('wobble'); void mk.offsetWidth; mk.classList.add('wobble'); return; }
-          if (mine.length) { meet(hero && mine.indexOf(hero) >= 0 ? hero : mine[0]); return; }
+          if (mine.length) { meet(hero && mine.indexOf(hero) >= 0 ? hero : nextOf(mine) || mine[0]); return; }
           train(rid, mk);
         }, locked ? 'none' : undefined);
         layer.appendChild(mk);
@@ -106,7 +111,7 @@ window.G = window.G || {};
           if (beat) inner.appendChild(G.el('span', 'sb-beat', G.icon('check')));
           // slice 8: once today's friend is picked, one he beat can not be a friend before tomorrow: it sleeps until then
           if (beat && G.friendToday()) G.sleepMark(b);
-          b.insertAdjacentHTML('beforeend', G.kraftPill(G.wildKraft(id), 'sb-kraft'));
+          b.insertAdjacentHTML('beforeend', G.kraftPill(G.metKraft(id), 'sb-kraft'));
           G.tap(b, function () { meet(id); });
           layer.appendChild(b);
         });

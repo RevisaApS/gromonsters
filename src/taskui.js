@@ -363,7 +363,8 @@ window.G = window.G || {};
       });
     }
     var note = el('div', 'bd-note', null, area);
-    var tray = el('div', 'bd-tray' + (tiles.length > 7 ? ' is-many' : ''), null, area);
+    // more than 10 orbs (t12 tens and ones up to 59: 16 orbs) wrap into two rows of smaller orbs, so none spills out
+    var tray = el('div', 'bd-tray' + (tiles.length > 10 ? ' is-lots' : tiles.length > 7 ? ' is-many' : ''), null, area);
     var orbs = tiles.map(function (tile, i) {
       var v = tile.v, size = v >= 100 ? ' o-xl' : v >= 10 ? ' o-l' : '';
       var o = el('button', 'orb' + (unit ? ' coin' + (v < 10 ? ' is-silver' : '') : '') + size, null, tray);

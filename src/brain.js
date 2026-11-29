@@ -19,6 +19,13 @@
   var HARD = ['tal', 'ord', 'logik', 'engelsk', 'natur'];
   var TOPIC_LANGS = { engelsk: ['da'], natur: ['da'] };
   var OLDER_LAST = { natur: 1 };   // topics whose older children start on the last step (startIndex)
+  // Slice 10: topics that start higher, because children were right on the first try nearly always at the old start
+  // (play data 2026-11-29: logic 17 of 17, maths 23 of 25, both class 1 boys on class 0 steps). Class 0 and 1 start on
+  // the first step of their own class, older classes one class under it (the others stay two under).
+  var AHEAD = { tal: 1, logik: 1 };
+  // Slice 10: heart moments move up one band once he is sure: HEART_UP of his last HEART_OF right on the first try.
+  // HEART_DOWN misses in his last HEART_BACK at the higher band move him back.
+  var HEART_UP = 8, HEART_OF = 10, HEART_DOWN = 2, HEART_BACK = 4;
   var PLACE = 12;         // placement answers per power (placement also ends when the child reaches his own class)
   var EASY = 2;           // the first times a step is met, its numbers come from the easy half of its range
   var INTRO = 1;          // a task's rule sentence (task.intro) is spoken only the first time its step is met (2 until the play review of 2026-11-22)
@@ -185,6 +192,11 @@
   }
   function startIndex(power, grade, L) {
     var steps = ladder(power, L);
+    if (AHEAD[power] && steps.length) {
+      var ga = grade <= 1 ? grade : grade - 1, ia = firstOfGrade(steps, ga);
+      while (ia > 0 && steps[ia].grade > ga) ia--;   // never above that class, even if it has no steps
+      return ia;
+    }
     if (!steps.length || grade <= 1) return 0;
     // Natur og teknik stops at class 2 for now (slice-5.md): an older child lands on its last step
     if (OLDER_LAST[power] && grade > steps[steps.length - 1].grade) return steps.length - 1;
@@ -218,7 +230,7 @@
     var grade = clamp(opts.grade | 0, 0, 5);
     var seed = opts.seed != null ? opts.seed : (Date.now() ^ Math.floor(Math.random() * 1e9));
     var lang = LANGS.indexOf(opts.lang) >= 0 ? opts.lang : 'da';
-    var st = { v: 1, pv: PV, s4: 1, s8: 1, rng: seed >>> 0, n: 0, grade: grade, lang: lang, p: {}, off: START_OFF.slice(), sh: {}, cb: [], rc: [], hj: { m: 0, t: {}, rc: [] } };
+    var st = { v: 1, pv: PV, s4: 1, s8: 1, rng: seed >>> 0, n: 0, grade: grade, lang: lang, p: {}, off: START_OFF.slice(), sh: {}, cb: [], rc: [], hj: { m: 0, t: {}, rc: [], ft: [], up: 0 }, s10: 1 };
     HARD.forEach(function (p) { st.p[p] = freshPower(p, grade, lang); });
     TOPICS.forEach(function (t) { st.hj.t[t] = 0; });
     // A new class 0 player meets each game of the class 0 pack early (slice 4, pass mark point 1): one visit to each
@@ -290,6 +302,17 @@
       if (P.a > 0 && P.sid) sh[P.sid] = 1;
     });
     st.s8 = 1;
+  }
+  // Slice 10: a save from before the higher start. Tal or Logik still under the new start moves up to it once; one
+  // already higher stays. The step he lands on is not known yet, so the wild one shows it first (slice 8).
+  function migrate10(st) {
+    Object.keys(AHEAD).forEach(function (p) {
+      var P = st.p[p], steps = ladder(p, st.lang);
+      if (!P || !steps.length) return;
+      var si = startIndex(p, gradeOf(st, p), st.lang);
+      if (P.si < si) { P.si = si; P.sid = steps[si].id; P.j = jumpFor(p, gradeOf(st, p), st.lang); }
+    });
+    st.s10 = 1;
   }
   // a brand new player: the step he starts on in Tal and Ord counts as known, so his very first battle has a task
   function startKnown(st) {
@@ -374,6 +397,7 @@
     var wasSaved = !!(saved && saved.v === 1 && saved.p);
     if (wasSaved && !st.s4) migrate4(st);
     if (wasSaved && !st.s8) migrate8(st);
+    if (wasSaved && !st.s10) migrate10(st);
     if (!wasSaved) startKnown(st);
     if (!st.sh || typeof st.sh !== 'object') st.sh = {};
     // the topics a battle may use: those of this game language that are on. At least one is always on: when every
@@ -388,6 +412,23 @@
        when the wild one has shown him a task of it (brain.shown), or when it is a new player's starting step in Tal or
        Ord. He is never served a step he does not know; the wild one's turn shows the next one first (pending). */
     function gated(p) { return gradeOf(st, p) <= SHOW_UPTO; }
+    // Slice 10: heart moments move up one band once he is sure (HEART_UP of his last HEART_OF right on the first try)
+    // and back when he misses HEART_DOWN of his last HEART_BACK at the higher band. A feeling to name is not a test,
+    // so those moments do not count. Nothing is shown or said about it.
+    function heartRecord(task, res) {
+      if (task.key && task.key.topic === 'feel') return;
+      var hj = st.hj = st.hj || { m: 0, t: {}, rc: [] };
+      if (!Array.isArray(hj.ft)) hj.ft = [];
+      hj.up = hj.up | 0;
+      hj.ft.push(res.ok && res.firstTry && !res.helped ? 1 : 0);
+      if (hj.ft.length > HEART_OF) hj.ft.shift();
+      var base = st.grade <= 1 ? 0 : st.grade <= 3 ? 1 : 2, sum = function (a) { return a.reduce(function (x, y) { return x + y; }, 0); };
+      if (!hj.up && base < 2 && hj.ft.length >= HEART_OF && sum(hj.ft) >= HEART_UP) { hj.up = 1; hj.ft = []; return; }
+      if (hj.up) {
+        var last = hj.ft.slice(-HEART_BACK);
+        if (last.length - sum(last) >= HEART_DOWN) { hj.up = 0; hj.ft = []; }
+      }
+    }
     function knows(p, id) {
       if (!gated(p)) return true;
       var P = st.p[p];
@@ -647,7 +688,8 @@
       heart: function (o) {
         var H = content().hjerte;
         if (!H) throw new Error('Brain: no heart content');
-        var band = st.grade <= 1 ? 'A' : st.grade <= 3 ? 'B' : 'C';
+        var BANDS = ['A', 'B', 'C'], base = st.grade <= 1 ? 0 : st.grade <= 3 ? 1 : 2;
+        var band = BANDS[Math.min(BANDS.length - 1, base + ((st.hj && st.hj.up) | 0))];
         // a moment about the wild one's feeling only when it has a picture in that feeling (o.moods, Steve 2026-11-22)
         var moods = o && Array.isArray(o.moods) ? o.moods : [];
         var may = function (m) { return !m.mood || moods.indexOf(m.mood) >= 0; };
@@ -670,6 +712,7 @@
       record: function (task, res) {
         res = res || {};
         var out = { stepUp: false, stepDown: false, proven: false, comebackFixed: false };
+        if (task && task.power === 'hjerte' && !res.super) { heartRecord(task, res); return out; }
         if (!task || HARD.indexOf(task.power) < 0) return out;
         var P = st.p[task.power], steps = lad(task.power), today = res.today != null ? res.today : 0;
         var ft = !!(res.ok && res.firstTry && !res.helped);

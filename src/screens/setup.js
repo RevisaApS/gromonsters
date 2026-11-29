@@ -73,7 +73,7 @@ window.G = window.G || {};
     clear(); body.innerHTML = ''; body.className = 'setup-body step-grade';
     var q = G.el('div', 'setup-q h rise-in', G.t('setup.grade')); body.appendChild(q);
     var row = G.el('div', 'grade-row');
-    for (var g = 0; g <= 5; g++) (function (g) {
+    G.START_GRADES.forEach(function (g) {
       var lb = G.gradeLabel(g);
       var b = G.el('button', 'grade-btn pop-in', '<span class="gb-big num">' + lb.big + '</span><span class="gb-small">' + lb.small + '</span>');
       b.style.animationDelay = (g * 0.05) + 's';
@@ -87,7 +87,7 @@ window.G = window.G || {};
         setTimeout(function () { if (sid === G.screenId) (toLevel ? stepLevel : stepStarter)(root, body); }, G.fast ? 10 : 220);
       }, 'none');
       row.appendChild(b);
-    })(g);
+    });
     body.appendChild(row);
     // a quiet button for grown-ups: tap it, then a class, to fine-tune how hard each topic starts and which are on
     var ad = G.el('button', 'btn setup-adults rise-in', G.icon('lock') + '<span>' + G.t('setup.adults') + '</span>');
@@ -167,14 +167,14 @@ window.G = window.G || {};
       head.appendChild(lab); head.appendChild(sw);
       row.appendChild(head);
       var chips = G.el('div', 'lv-chips');
-      for (var g = 0; g <= 5; g++) (function (g) {
+      G.START_GRADES.forEach(function (g) {
         var lb = G.gradeLabel(g);
         // slice 9: the chip reads as a class ("1. kl."), and his own class has a small mark, so it is not read as a score
         var c = G.el('button', 'lv-chip num' + (g === grade ? ' is-mine' : ''), G.classChip(g));
         c.type = 'button'; c.dataset.act = 'level-' + pw + '-' + g; c.setAttribute('aria-label', G.tx(G.powers[pw].name) + ': ' + lb.full);
         G.tap(c, function () { levels[pw] = g; shown = pw; turn[pw] = 0; G.sfx('pick'); mark(); example(); }, 'none');
         chips.appendChild(c);
-      })(g);
+      });
       row.appendChild(chips);
       rows.appendChild(row);
     });

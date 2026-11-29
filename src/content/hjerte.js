@@ -53,8 +53,8 @@
   m('A08', 'grit', '👟',
     L4('Du kan ikke binde dine snørebånd endnu. Det driller.', 'Du kan inte knyta skorna än. Det är knepigt.', 'Du klarer ikke å knyte skoene ennå. Det er vanskelig.', "You can't tie your shoes yet. It is tricky."),
     L4('Hvad kan du sige til dig selv?', 'Vad kan du säga till dig själv?', 'Hva kan du si til deg selv?', 'What can you tell yourself?'),
-    L4('Du kan det bare ikke endnu. Hver gang du øver, bliver du lidt bedre.', 'Du kan det bara inte än. Varje gång du övar kommer du närmare.', 'Du kan det bare ikke ennå. Hver gang du øver, kommer du nærmere.', 'You just cannot do it yet. Every time you practise, you get closer.'),
-    [['💪', L4('Jeg øver, så lærer jeg det', 'Jag övar, så lär jag mig', 'Jeg øver, så lærer jeg det', 'I will practise and learn it')],
+    L4('Du kan det bare ikke endnu. Hver gang du øver dig, bliver du lidt bedre.', 'Du kan det bara inte än. Varje gång du övar kommer du närmare.', 'Du kan det bare ikke ennå. Hver gang du øver, kommer du nærmere.', 'You just cannot do it yet. Every time you practise, you get closer.'),
+    [['💪', L4('Jeg øver mig, så lærer jeg det', 'Jag övar, så lär jag mig', 'Jeg øver, så lærer jeg det', 'I will practise and learn it')],
       ['😞', L4('Jeg kan aldrig lære det', 'Jag lär mig aldrig', 'Jeg lærer det aldri', 'I will never learn it')], ['😑', L4('Jeg gider ikke', 'Jag orkar inte', 'Jeg gidder ikke', "I can't be bothered")]]);
   m('A09', 'grit', '🧱',
     L4('Dit klodstårn vælter for tredje gang.', 'Ditt klosstorn rasar för tredje gången.', 'Klosstårnet ditt faller for tredje gang.', 'Your tower of blocks falls down for the third time.'),
@@ -88,9 +88,9 @@
     L4('Når noget dejligt bliver aflyst, bliver man skuffet.', 'När något man längtat efter inte blir av, blir man besviken.', 'Når noe man gledet seg til ikke blir noe av, blir man skuffet.', 'When something you looked forward to does not happen, you feel disappointed.'),
     [['😞', L4('Skuffet', 'Besviken', 'Skuffet', 'Disappointed')], ['😊', L4('Stolt', 'Stolt', 'Stolt', 'Proud')], ['😨', L4('Bange', 'Rädd', 'Redd', 'Scared')]]);
   m('B02', 'feel', '🏊',
-    L4('{Wild} har øvet længe og svømmer nu over hele søen.', '{Wild} har övat länge och simmar nu över hela sjön.', '{Wild} har øvd lenge og svømmer nå over hele vannet.', '{Wild} practised for ages and can now swim across the whole lake.'),
+    L4('{Wild} har øvet sig længe og svømmer nu over hele søen.', '{Wild} har övat länge och simmar nu över hela sjön.', '{Wild} har øvd lenge og svømmer nå over hele vannet.', '{Wild} practised for ages and can now swim across the whole lake.'),
     L4('Hvordan har Gromonsteret det?', 'Hur känner den sig?', 'Hvordan har den det?', 'How does it feel?'),
-    L4('Når man har øvet længe og endelig kan det, bliver man stolt.', 'När man har övat och äntligen kan, blir man stolt.', 'Når man har øvd og endelig får det til, blir man stolt.', 'When you practise and finally can do it, you feel proud.'),
+    L4('Når man har øvet sig længe og endelig kan det, bliver man stolt.', 'När man har övat och äntligen kan, blir man stolt.', 'Når man har øvd og endelig får det til, blir man stolt.', 'When you practise and finally can do it, you feel proud.'),
     [['😊', L4('Stolt', 'Stolt', 'Stolt', 'Proud')], ['😠', L4('Vred', 'Arg', 'Sint', 'Angry')], ['😞', L4('Skuffet', 'Besviken', 'Skuffet', 'Disappointed')]]);
   m('B03', 'feel', '🎤',
     L4('Emma skal synge alene foran klassen i morgen.', 'Emma ska sjunga ensam inför klassen i morgon.', 'Emma skal synge alene foran klassen i morgen.', 'Emma has to sing on her own in front of the class tomorrow.'),
@@ -112,9 +112,9 @@
   m('B08', 'grit', '📝',
     L4('Gangestykkerne er svære i dag. Du har allerede lavet 3 fejl.', 'Gångertabellerna är svåra i dag, och du har gjort tre fel.', 'Gangestykkene er vanskelige i dag, og du har gjort tre feil.', 'The times tables are hard today, and you made three mistakes.'),
     L4('Hvad kan du sige til dig selv?', 'Vad kan du säga till dig själv?', 'Hva kan du si til deg selv?', 'What can you tell yourself?'),
-    L4('Fejl viser, hvad du skal øve. Du kan det bare ikke endnu.', 'Fel visar vad du ska öva på. Inte än är inte samma sak som aldrig.', 'Feil viser hva du skal øve på. Ikke ennå er ikke det samme som aldri.', 'Mistakes show what to practise. Not yet is not the same as never.'),
-    [['🌱', L4('Jeg kan det ikke endnu, men jeg øver', 'Jag kan det inte än, men jag övar', 'Jeg kan det ikke ennå, men jeg øver', "I can't do it yet, but I'm practising")],
-      ['😞', L4('Jeg er bare dårlig til matte', 'Jag är bara dålig på matte', 'Jeg er bare dårlig i matte', "I'm just bad at maths")], ['🙅', L4('Jeg springer dem over', 'Jag hoppar över dem', 'Jeg hopper over dem', "I'll skip them")]]);
+    L4('Fejl viser, hvad du skal øve dig på. Du kan det bare ikke endnu.', 'Fel visar vad du ska öva på. Inte än är inte samma sak som aldrig.', 'Feil viser hva du skal øve på. Ikke ennå er ikke det samme som aldri.', 'Mistakes show what to practise. Not yet is not the same as never.'),
+    [['🌱', L4('Jeg kan det ikke endnu, men jeg øver mig', 'Jag kan det inte än, men jag övar', 'Jeg kan det ikke ennå, men jeg øver', "I can't do it yet, but I'm practising")],
+      ['😞', L4('Jeg er bare dårlig til matematik', 'Jag är bara dålig på matte', 'Jeg er bare dårlig i matte', "I'm just bad at maths")], ['🙅', L4('Jeg springer dem over', 'Jag hoppar över dem', 'Jeg hopper over dem', "I'll skip them")]]);
   m('B09', 'grit', '⚽',
     L4('Du har skudt forbi målet 3 gange i træk.', 'Du har skjutit bredvid målet tre gånger i rad.', 'Du har skutt utenfor målet tre ganger på rad.', 'You have missed the goal three times in a row.'),
     L4('Hvad gør du?', 'Vad gör du?', 'Hva gjør du?', 'What do you do?'),
@@ -128,7 +128,7 @@
     [['🍪', L4('2 til hver', 'Två var', 'To til hver', 'Two each')], ['😋', L4('Flest til mig, jeg fandt dem', 'Flest till mig, jag hittade dem', 'Flest til meg, jeg fant dem', 'Most for me, I found them')],
       ['🏃', L4('Den hurtigste får flest', 'Den snabbaste får flest', 'Den raskeste får flest', 'The fastest gets the most')]]);
   m('B11', 'team', '🥅',
-    L4('Du og Noah er uenige om reglerne. Nu går legen i stå.', 'Du och Noah är oense om reglerna, och leken stannar av.', 'Du og Noah er uenige om reglene, og leken stopper opp.', 'You and Noah disagree about the rules, and the game stops.'),
+    L4('Du og Noah er uenige om reglerne i fodbold. Nu går legen i stå.', 'Du och Noah är oense om reglerna, och leken stannar av.', 'Du og Noah er uenige om reglene, og leken stopper opp.', 'You and Noah disagree about the rules, and the game stops.'),
     L4('Hvad kan I gøre?', 'Vad kan ni göra?', 'Hva kan dere gjøre?', 'What can you do?'),
     L4('Når I bliver enige om en regel, kan I begge lege videre.', 'När ni hittar en regel tillsammans kan ni båda leka vidare.', 'Når dere finner en regel sammen, kan dere begge leke videre.', 'When you agree on a rule together, you can both keep playing.'),
     [['🤝', L4('Blive enige om en regel', 'Hitta en regel ni båda gillar', 'Finne en regel dere begge liker', 'Find a rule you both like')], ['🏠', L4('Tage bolden med hjem', 'Ta med bollen hem', 'Ta med ballen hjem', 'Take the ball home')],
@@ -142,7 +142,7 @@
 
   /* ---------------- band C: grades 4 to 5 ---------------- */
   m('C01', 'feel', '📄',
-    L4('Lars har øvet hele ugen. Alligevel fik han mange fejl i prøven.', 'Lars övade hela veckan men fick ändå många fel på provet.', 'Lars øvde hele uka, men fikk likevel mange feil på prøven.', 'Lars practised all week but still got lots wrong in the test.'),
+    L4('Lars har øvet sig hele ugen. Alligevel fik han mange fejl i prøven.', 'Lars övade hela veckan men fick ändå många fel på provet.', 'Lars øvde hele uka, men fikk likevel mange feil på prøven.', 'Lars practised all week but still got lots wrong in the test.'),
     L4('Hvordan har Lars det?', 'Hur känner sig Lars?', 'Hvordan har Lars det?', 'How does Lars feel?'),
     L4('Det er frustrerende, når man har kæmpet, og det alligevel ikke lykkes.', 'När man har kämpat och det ändå inte går känns det frustrerande.', 'Når man har jobbet hardt og det ikke går, føles det frustrerende.', 'When you have worked hard and it still goes wrong, it feels frustrating.'),
     [['😣', L4('Frustreret', 'Frustrerad', 'Frustrert', 'Frustrated')], ['😌', L4('Lettet', 'Lättad', 'Lettet', 'Relieved')], ['😊', L4('Stolt', 'Stolt', 'Stolt', 'Proud')]]);

@@ -16,6 +16,8 @@ window.G = window.G || {};
       // so training never turns into free wins as the team grows
       var wk = G.wildKraft(wildId);
       if (mode === 'train' && fighters.length) wk = Math.max(wk, fighters[0].kraft);
+      // slice 10: a wild one meets him near his fighter's power, and the meeting is noted so the map offers another next
+      if (mode === 'catch') { wk = G.metKraft(wildId, pr); G.noteMet(wildId, pr); G.save(); }
       try {
         ctl = G.Battle.start(root, {
           wildId: wildId, partnerId: G.partnerId(), fighters: fighters, wildKraft: wk, regionId: regionId, mode: mode, brain: G.brain, today: G.today(),
