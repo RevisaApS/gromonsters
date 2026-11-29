@@ -313,9 +313,10 @@
   };
 
   // Words a first or second grader cannot spell by sound (silent or changed letters): left out of the early spelling steps.
-  var EARLY_SKIP = { da: ['and', 'bog', 'tog', 'fugl', 'hånd', 'tand', 'ræv', 'snegl', 'nøgle', 'drage', 'ugle',
-    // Steve, 2026-11-29 (task book check): silent or soft letters and loan spellings wait for class 3
-    'hval', 'hund', 'tiger', 'ged', 'båd', 'fod', 'ost', 'zebra', 'pizza', 'cykel'] };
+  var EARLY_SKIP = { da: ['and', 'bog', 'tog', 'fugl', 'hånd', 'tand', 'ræv', 'snegl', 'nøgle', 'drage', 'ugle'] };
+  // Steve, 2026-11-29 (task book check): a silent or soft letter or a loan spelling waits for class 2. Ged and fod
+  // are easy enough for class 1, so they stay.
+  var CLASS1_SKIP = { da: ['hval', 'hund', 'tiger', 'båd', 'ost', 'zebra', 'pizza', 'cykel'] };
   // Too hard to spell in any list a grade 3 child meets.
   var NEVER_SPELL = { da: ['papegøje', 'guitar'] };
 
@@ -350,7 +351,7 @@
       id: id, grade: grade, name: name,
       pick: function (U, L) {
         if (opts.onlyLang && opts.onlyLang.indexOf(L) < 0) return null;
-        var list = words(L).filter(function (x) { var n = Array.from(x.w).length; return n >= lo && n <= hi && /^[a-zæøåäö]+$/.test(x.w) && !(grade <= 2 && (EARLY_SKIP[L] || []).indexOf(x.w) >= 0) && (NEVER_SPELL[L] || []).indexOf(x.w) < 0; });
+        var list = words(L).filter(function (x) { var n = Array.from(x.w).length; return n >= lo && n <= hi && /^[a-zæøåäö]+$/.test(x.w) && !(grade <= 2 && (EARLY_SKIP[L] || []).indexOf(x.w) >= 0) && !(grade <= 1 && (CLASS1_SKIP[L] || []).indexOf(x.w) >= 0) && (NEVER_SPELL[L] || []).indexOf(x.w) < 0; });
         return { e: U.pick(list).e };
       },
       key: function (p) { return p.e; },
