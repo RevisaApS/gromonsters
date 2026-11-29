@@ -148,9 +148,13 @@ blockquote footer{margin-top:14px;font:800 15px/1.4 var(--body);color:var(--ink-
 
 /* start */
 .start ol{counter-reset:s;list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.start li{counter-increment:s;padding:24px 22px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:16.5px;line-height:1.5}
-.start li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#2a1a00;font:700 22px var(--display);margin-bottom:14px}
+.start ol>li{counter-increment:s;padding:24px 22px;border-radius:20px;background:var(--card);border:1px solid var(--line);font-size:16.5px;line-height:1.5}
+.start ol>li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--gold);color:#2a1a00;font:700 22px var(--display);margin-bottom:14px}
+.family{position:relative;margin-top:32px;border-radius:24px;overflow:hidden;box-shadow:0 18px 40px rgba(16,24,64,.18)}
+.family img{display:block;width:100%;height:auto}
 .start li b{display:block;font:700 20px/1.2 var(--display);margin-bottom:6px}
+.start li ul{margin:0;padding-left:20px;list-style:disc}
+.start li ul li{margin:2px 0}
 .go{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px}
 .go small{font-size:15px;color:var(--ink-soft);font-weight:800}
 .url{font-family:ui-monospace,Menlo,monospace;font-size:14px;font-weight:600;word-break:break-all}
@@ -352,12 +356,29 @@ footer.site p{margin:0 0 6px}
 <section class="start" id="start">
   <div class="wrap">
     <p class="kicker">Klar til at prøve?</p>
-    <h2>I gang på fem minutter</h2>
+    <h2>I gang på 2 minutter</h2>
+    <div class="family">
+      <img src="img/family-1536.jpg" srcset="img/family-900.jpg 900w, img/family-1536.jpg 1536w" sizes="(max-width: 1200px) 100vw, 1100px" width="1536" height="1024" loading="lazy"
+        alt="En familie i sofaen: mor, far, en pige og en dreng med en tablet. Ud af skærmen flyver bogstaver, regnestykker og tre GroMonsters.">
+      <span class="hero-spark" style="--x:30%;--y:12%;--s:1.6;--t:5.2s;--d:-0.4s"></span>
+      <span class="hero-spark" style="--x:52%;--y:8%;--s:1.3;--t:6s;--d:-2.6s"></span>
+      <span class="hero-spark" style="--x:70%;--y:14%;--s:1.5;--t:4.6s;--d:-1.5s"></span>
+      <span class="hero-spark" style="--x:41%;--y:30%;--s:1.2;--t:5.6s;--d:-3.8s"></span>
+      <span class="hero-spark" style="--x:60%;--y:36%;--s:1.6;--t:4.8s;--d:-0.9s"></span>
+      <span class="hero-spark" style="--x:48%;--y:62%;--s:1.4;--t:5.4s;--d:-4.4s"></span>
+    </div>
     <ol>
-      <li><b>Åbn spillet på en tablet</b>Brug Chrome, og hold tabletten vandret. Det virker også på computer.</li>
-      <li><b>Start sammen</b>Tryk på “Spil”, skriv et navn, vælg klassetrin, og lad barnet vælge sit første GroMonster.</li>
-      <li><b>Spil uden net</b>Tryk på “Installer som app” på forsiden, mens I er på wifi. Står der “Uden net: Klar” under “Indstillinger”, virker spillet overalt.</li>
-      <li><b>Find voksensiden</b>Hold låseknappen i lejren inde i to sekunder.</li>
+      <li><b>Åbn spillet på en tablet eller computer</b>Brug helst Chrome.</li>
+      <li><b>Installér som app</b>Tryk på “Installer som app” på forsiden. Så kan I også spille spillet uden net.</li>
+      <li><b>Start sammen</b>
+        <ul>
+          <li>Tryk på “Spil”</li>
+          <li>Skriv et navn</li>
+          <li>Vælg klassetrin</li>
+          <li>Lad barnet vælge sit første GroMonster</li>
+        </ul>
+      </li>
+      <li><b>Find voksensiden</b>Hold låseknappen i lejren inde i to sekunder. Så vil du som voksen kunne styre indstillingerne.</li>
     </ol>
     <div class="go">
       <a class="btn" href="https://revisaaps.github.io/gromonsters/">
@@ -377,11 +398,11 @@ footer.site p{margin:0 0 6px}
     </details>
     <details>
       <summary>Mit barn kan ikke læse endnu. Kan det være med?</summary>
-      <p>Ja. Alt bliver læst højt, og højttalerknappen læser opgaven igen. Vælg 0. klasse.</p>
+      <p>Ja. Alt bliver læst højt, og højttalerknappen læser opgaven igen.</p>
     </details>
     <details>
       <summary>Hvor længe om dagen?</summary>
-      <p>Ti til tyve minutter er rigeligt. En kamp varer få minutter, og spillet husker, hvor barnet slap.</p>
+      <p>10-20 minutter er rigeligt. En kamp varer få minutter, og spillet husker, hvor dit barn er nået til.</p>
     </details>
     <details>
       <summary>Kan flere børn dele en tablet?</summary>
@@ -397,7 +418,7 @@ footer.site p{margin:0 0 6px}
     </details>
     <details>
       <summary>Hvordan giver vi besked om fejl?</summary>
-      <p>På voksensiden ligger “Skriv til Steve”. Steven læser alt.</p>
+      <p><a class="link" href="foraeldre/">Her</a> eller i appens indstillinger.</p>
     </details>
   </div>
 </section>
