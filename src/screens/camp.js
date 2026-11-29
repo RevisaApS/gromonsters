@@ -102,20 +102,10 @@ window.G = window.G || {};
   // hold it for 2 seconds; a short tap says how
   function adultsButton(root) {
     var b = G.el('button', 'adults-btn', '<span class="ab-fill"></span>' + G.icon('lock') + '<span class="ab-word">' + G.t('camp.adults') + '</span>');
-    b.dataset.act = 'parent'; b.dataset.sfx = 'none';
+    b.dataset.act = 'parent';
     var tip = G.el('div', 'lock-tip', G.t('camp.hold'));
     root.appendChild(tip);
-    var timer = 0;
-    function cancel() { clearTimeout(timer); timer = 0; b.classList.remove('holding'); }
-    b.addEventListener('pointerdown', function (ev) {
-      ev.preventDefault(); b.classList.add('holding'); G.sfx('tap');
-      timer = setTimeout(function () { cancel(); G.sfx('open'); G.go('parent'); }, G.fast ? 100 : 2000);
-    });
-    b.addEventListener('pointerup', function () {
-      if (timer) { tip.classList.add('show'); clearTimeout(tip._t); tip._t = setTimeout(function () { tip.classList.remove('show'); }, 2200); G.say(G.t('camp.hold')); }
-      cancel();
-    });
-    ['pointerleave', 'pointercancel'].forEach(function (e) { b.addEventListener(e, cancel); });
+    var cancel = G.holdButton(b, tip, function () { G.go('parent'); });
     root.appendChild(b);
     return cancel;
   }

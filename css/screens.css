@@ -654,8 +654,17 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 /* slice 9: the fine-tuning (step 3) is behind a quiet button for grown-ups on the class screen */
 .setup-adults{position:absolute;right:44px;bottom:40px;min-height:64px;padding:0 22px;font-size:21px;gap:8px;background:rgba(16,26,64,.55);color:#cfd8ff;
   border:2px solid rgba(207,216,255,.35);box-shadow:none;opacity:.85}
-.setup-adults svg{width:22px;height:22px}
-.setup-adults.on{background:#cfd8ff;color:var(--ink);border-color:#fff;opacity:1}
+.setup-adults svg{width:22px;height:22px;position:relative}
+/* 2026-11-29: held 2 seconds, like the camp lock (.adults-btn): the same gold fill grows while it is held */
+.setup-adults{overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.setup-adults.holding .ab-fill{width:100%;transition:width 2s linear}
+.setup-tip{top:auto;right:44px;bottom:120px}
+/* step 3's own class picker: the class screen's buttons, small, under the example */
+.lv-grades{position:absolute;left:640px;right:44px;top:482px;display:flex;justify-content:center;gap:22px}
+.lv-grade{width:112px;height:112px;border-width:4px}
+.lv-grade .gb-big{font-size:54px;-webkit-text-stroke:4px var(--ink)}
+.lv-grade .gb-small{font-size:16px}
+.lv-grade:not(.chosen){filter:saturate(.55) brightness(.8)}
 .lv-chip.on{background:var(--pow);color:var(--ink);transform:translateY(3px);box-shadow:0 2px 0 #101a40,0 0 0 4px #fff}
 .lv-ex{position:absolute;left:640px;right:44px;top:150px;height:336px;border-radius:28px;padding:16px 18px;overflow:hidden;display:flex;flex-direction:column;gap:10px;--pow:var(--tal)}
 .lv-ex.pow-ord{--pow:var(--ord)}.lv-ex.pow-logik{--pow:var(--logik)}.lv-ex.pow-engelsk{--pow:var(--engelsk)}.lv-ex.pow-natur{--pow:var(--natur)}

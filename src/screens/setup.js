@@ -1,15 +1,16 @@
 /* Setup: a new player. Step 1 the name, step 2 the school year, step 3 how hard each topic starts, step 4 the starter, then the first battle. SPEC.md 7, screen 2; SPEC-2.md 6.
    Slice 9: a class tap goes straight to the starter with every topic at that class; step 3 is reached only through
-   the quiet "For voksne" button on the class screen (a robot: &levels=1). */
+   the quiet "Vælg niveau selv" button on the class screen, held 2 seconds (2026-11-29), which goes straight there with
+   a class picker of its own (a robot: &levels=1, then a class tap). */
 window.G = window.G || {};
 (function () {
   'use strict';
   var G = window.G;
   G.i18n.add({
     da: { 'setup.grade': 'Hvilken klasse går du i?', 'setup.pick': 'Vælg dit GroMonster', 'setup.choose': 'Vælg {name}',
-      'setup.level': 'Hvor svært skal det være?', 'setup.other': 'Vis en anden', 'setup.adults': 'For voksne' },
+      'setup.level': 'Hvor svært skal det være?', 'setup.other': 'Vis en anden', 'setup.adults': 'Vælg niveau selv' },
     en: { 'setup.grade': 'Which grade are you in?', 'setup.pick': 'Choose your GroMonster', 'setup.choose': 'Choose {name}',
-      'setup.level': 'How hard should it be?', 'setup.other': 'Show another', 'setup.adults': 'For grown-ups' }
+      'setup.level': 'How hard should it be?', 'setup.other': 'Show another', 'setup.adults': 'Choose level yourself' }
   });
   G.i18n.add({
     da: { 'setup.name': 'Hvad hedder du?', 'setup.next': 'Videre', 'setup.skip': 'Spring over', 'setup.namePh': 'Dit navn' },
@@ -17,7 +18,7 @@ window.G = window.G || {};
   });
   var NAME_MAX = 12;
   var STARTERS = ['mosli', 'kulli', 'narli'];
-  var hosts = [], grade = 0, levels = null, ons = null, picked = null, sid = 0, name = '', adults = false;
+  var hosts = [], grade = 0, levels = null, ons = null, picked = null, sid = 0, name = '';
   // the topics of this game language, from the brain's one list (Engelsk only in a Danish game)
   function topics() { return G.Brain && G.Brain.topicsFor ? G.Brain.topicsFor(G.lang) : ['tal', 'ord', 'logik']; }
 
@@ -82,17 +83,25 @@ window.G = window.G || {};
         grade = g; levels = null; ons = null; b.classList.add('chosen'); G.sfx('pick');
         // slice 9: the class sets every topic and the child goes straight on to the starter. Step 3 is for grown-ups:
         // "For voksne" below the row (or &levels=1 for a robot) leads there instead.
-        var toLevel = adults || /[?&]levels=1(&|$)/.test(location.search);
+        // "Vælg niveau selv" (held 2 seconds) goes straight to step 3 instead, with its own class picker.
+        var toLevel = /[?&]levels=1(&|$)/.test(location.search);
         if (!toLevel) classDefaults();
         setTimeout(function () { if (sid === G.screenId) (toLevel ? stepLevel : stepStarter)(root, body); }, G.fast ? 10 : 220);
       }, 'none');
       row.appendChild(b);
     });
     body.appendChild(row);
-    // a quiet button for grown-ups: tap it, then a class, to fine-tune how hard each topic starts and which are on
-    var ad = G.el('button', 'btn setup-adults rise-in', G.icon('lock') + '<span>' + G.t('setup.adults') + '</span>');
-    ad.type = 'button'; ad.dataset.act = 'setup-adults'; ad.setAttribute('aria-pressed', 'false');
-    G.tap(ad, function () { adults = !adults; ad.classList.toggle('on', adults); ad.setAttribute('aria-pressed', adults ? 'true' : 'false'); }, 'pick');
+    // a quiet button for grown-ups (2026-11-29): held 2 seconds, like the camp's lock, it opens step 3, where the class is
+    // picked too. A short tap only shows the camp's "Hold knappen inde".
+    var ad = G.el('button', 'btn setup-adults rise-in', '<span class="ab-fill"></span>' + G.icon('lock') + '<span class="ab-word">' + G.t('setup.adults') + '</span>');
+    ad.type = 'button'; ad.dataset.act = 'setup-adults';
+    var tip = G.el('div', 'lock-tip setup-tip', G.t('camp.hold'));
+    body.appendChild(tip);
+    G.holdButton(ad, tip, function () {
+      if (sid !== G.screenId) return;
+      grade = G.START_GRADES[0]; levels = null; ons = null;
+      stepLevel(root, body);
+    });
     body.appendChild(ad);
     G.say(G.t('setup.grade'));
   }
@@ -178,6 +187,23 @@ window.G = window.G || {};
       row.appendChild(chips);
       rows.appendChild(row);
     });
+    // 2026-11-29: the class to start from, the same choices as the class screen, small. Reached by the hold, it starts at
+    // the lowest class; a change fills every topic's row with the new class again (the on/off switches stay).
+    var grades = G.el('div', 'lv-grades rise-in');
+    G.START_GRADES.forEach(function (g) {
+      var lb = G.gradeLabel(g);
+      var b = G.el('button', 'grade-btn lv-grade', '<span class="gb-big num">' + lb.big + '</span><span class="gb-small">' + lb.small + '</span>');
+      b.type = 'button'; b.dataset.act = 'level-grade-' + g; b.setAttribute('aria-label', lb.full);
+      G.tap(b, function () {
+        if (g === grade) return;
+        grade = g; G.sfx('pick');
+        TOPICS.forEach(function (pw) { levels[pw] = g; turn[pw] = 0; });
+        try { sample = G.Brain.create(null, { grade: grade, lang: G.lang }); } catch (e) { console.error(e); }
+        [].forEach.call(rows.querySelectorAll('.lv-chip'), function (c) { c.classList.toggle('is-mine', +c.dataset.act.split('-').pop() === g); });
+        lastId = null; mark(); example();
+      }, 'none');
+      grades.appendChild(b);
+    });
     function mark() {
       [].forEach.call(rows.children, function (row, i) {
         var pw = TOPICS[i];
@@ -186,8 +212,9 @@ window.G = window.G || {};
         [].forEach.call(row.querySelectorAll('.lv-switch .seg-btn'), function (b) { b.classList.toggle('on', (b.dataset.on === '1') === !!ons[pw]); });
         [].forEach.call(row.querySelectorAll('.lv-chip'), function (c, g) { c.classList.toggle('on', g === levels[pw]); });
       });
+      [].forEach.call(grades.children, function (b, i) { b.classList.toggle('chosen', G.START_GRADES[i] === grade); });
     }
-    body.appendChild(rows); body.appendChild(ex);
+    body.appendChild(rows); body.appendChild(ex); body.appendChild(grades);
     var next = G.el('button', 'btn btn-gold btn-big lv-next rise-in', '<span>' + G.t('setup.next') + '</span>' + G.icon('play'));
     next.type = 'button'; next.dataset.act = 'level-next';
     G.tap(next, function () { if (ui && ui.destroy) { try { ui.destroy(); } catch (e) { /* gone */ } } stepStarter(root, body); });
@@ -255,7 +282,7 @@ window.G = window.G || {};
       G.homeButton(root, function () { G.go('title'); });
       // the robot players run with ?fast=1: they start at the class step, as before (and with &levels=1 they also get
       // step 3, so a robot can turn topics on there, slice 8)
-      ons = null; adults = false;
+      ons = null;
       if (G.fast) { name = ''; stepGrade(root, body); }
       else stepName(root, body);
     },

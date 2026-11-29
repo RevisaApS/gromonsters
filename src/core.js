@@ -499,6 +499,35 @@ window.G = window.G || {};
     return el;
   };
 
+  // the grown-ups' press-and-hold (the camp lock, and the class screen's "Vælg niveau selv"): hold the button 2 seconds
+  // (its .ab-fill fills while .holding) to run done; a short tap only shows the tip and says "Hold knappen inde".
+  // Returns cancel.
+  G.holdButton = function (b, tip, done) {
+    var timer = 0;
+    b.dataset.sfx = 'none';
+    function cancel() { clearTimeout(timer); timer = 0; b.classList.remove('holding'); }
+    // the next screen opens while the finger is still down: the click that comes with lifting it must not press
+    // whatever button now sits under the finger (step 3's "Videre" is where "Vælg niveau selv" was)
+    function swallowLift() {
+      function block(ev) { ev.preventDefault(); ev.stopPropagation(); }
+      function lifted() { window.removeEventListener('pointerup', lifted, true); setTimeout(off, 400); }
+      function off() { window.removeEventListener('click', block, true); window.removeEventListener('pointerup', lifted, true); }
+      window.addEventListener('click', block, true);
+      window.addEventListener('pointerup', lifted, true);
+      setTimeout(off, 10000);
+    }
+    b.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault(); b.classList.add('holding'); G.sfx('tap');
+      timer = setTimeout(function () { cancel(); G.sfx('open'); swallowLift(); done(); }, G.fast ? 100 : 2000);
+    });
+    b.addEventListener('pointerup', function () {
+      if (timer) { tip.classList.add('show'); clearTimeout(tip._t); tip._t = setTimeout(function () { tip.classList.remove('show'); }, 2200); G.say(G.t('camp.hold')); }
+      cancel();
+    });
+    ['pointerleave', 'pointercancel'].forEach(function (e) { b.addEventListener(e, cancel); });
+    return cancel;
+  };
+
   // ---------- voice ----------
   var voices = [];
   function loadVoices() { try { voices = speechSynthesis.getVoices() || []; } catch (e) { voices = []; } }
