@@ -228,14 +228,16 @@
     no: { noun: 'substantiv', verb: 'verb', adj: 'adjektiv' }, en: { noun: 'noun', verb: 'verb', adj: 'adjective' }
   };
 
-  // [sentence with ▢, right, wrong, wrong]
+  // [sentence with ▢, right, wrong, wrong]. Only one choice may make a right sentence (slice 13, the task judge on e10:
+  // "I am a dog." and "She is not like fish." are right English too, so their third choices are now "is" and "are");
+  // test/one-answer.mjs holds every sentence's choices against a list of the right ones
   var SENTENCES = {
-    gap: [['I ▢ a dog.', 'have', 'has', 'am'], ['She ▢ a cat.', 'has', 'have', 'are'], ['We ▢ friends.', 'are', 'is', 'am'],
+    gap: [['I ▢ a dog.', 'have', 'has', 'is'], ['She ▢ a cat.', 'has', 'have', 'are'], ['We ▢ friends.', 'are', 'is', 'am'],
       ['He ▢ ten years old.', 'is', 'are', 'am'], ['I ▢ happy today.', 'am', 'is', 'are'], ['They ▢ football.', 'play', 'plays', 'playing'],
       ['My mum ▢ tea.', 'likes', 'like', 'liking'], ['The dog ▢ fast.', 'runs', 'run', 'running'], ['I can ▢ a bike.', 'ride', 'rides', 'riding'],
       ['There ▢ two cats.', 'are', 'is', 'am'], ['I eat ▢ apple.', 'an', 'a', 'on'], ['This is ▢ book.', 'my', 'me', 'I'],
       ['Yesterday I ▢ to school.', 'went', 'go', 'goes'], ['Two ▢ sing.', 'birds', 'bird', 'a bird'], ['Where ▢ you live?', 'do', 'does', 'is'],
-      ['She ▢ not like fish.', 'does', 'do', 'is']],
+      ['She ▢ not like fish.', 'does', 'do', 'are']],
     homo: [['I can ▢ a ship.', 'see', 'sea'], ['We swam in the ▢.', 'sea', 'see'], ['The ▢ is hot today.', 'sun', 'son'], ['I have ▢ hands.', 'two', 'too', 'to'],
       ['Come over ▢!', 'here', 'hear'], ['I ▢ a noise.', 'hear', 'here'], ['The wind ▢ hard.', 'blew', 'blue'], ['The sky is ▢.', 'blue', 'blew'],
       ['I ▢ the answer.', 'know', 'no'], ['There is a ▢ in my sock.', 'hole', 'whole'], ['She ate the ▢ pizza.', 'whole', 'hole'], ['The apple is ▢.', 'red', 'read'],
@@ -256,7 +258,7 @@
     caseH2: { da: 'Store {C} og lille {c} er det samme bogstav.', sv: 'Stora {C} och lilla {c} är samma bokstav.', no: 'Store {C} og lille {c} er samme bokstav.', en: 'Big {C} and small {c} are the same letter.' },
     caseOk: { da: 'Ja, de to hører sammen!', sv: 'Rätt: {C} och {c} hör ihop.', no: 'Riktig: {C} og {c} hører sammen.', en: 'Right: {C} and {c} go together.' },
     spellP: { da: 'Stav ordet', sv: 'Stava ordet', no: 'Stav ordet', en: 'Spell the word' },
-    spellS: { da: 'Stav ordet {w}.', sv: 'Stava {w}.', no: 'Stav {w}.', en: 'Spell {w}.' },
+    spellS: { da: 'Stav ordet {w}.', sv: 'Stava {w}.', no: 'Stav {w}.', en: '{W}. Spell the word. {W}.' },
     spellH1: { da: 'Sig {w} langsomt, lyd for lyd.', sv: 'Säg {w} långsamt, ljud för ljud.', no: 'Si {w} sakte, lyd for lyd.', en: 'Say {w} slowly, sound by sound.' },
     spellH2: { da: '{W} staves {s}.', sv: '{W} stavas {s}.', no: '{W} staves {s}.', en: '{W} is spelled {s}.' },
     spellOk: { da: 'Flot. Du tog en lyd ad gangen.', sv: 'Rätt: ljud för ljud.', no: 'Riktig: lyd for lyd.', en: 'Right: sound by sound.' },
@@ -290,7 +292,7 @@
   var SAY_DA = {
     firstSay: '{W}. Hvilket bogstav starter ordet med?', firstH1: 'Sig ordet langsomt. Lyt efter den første lyd.', firstH2: 'Her er det første bogstav. {L}.',
     caseH2: 'De ser forskellige ud, men det er det samme bogstav.',
-    spellS: '{W}. Stav ordet.', spellH1: 'Sig ordet langsomt, lyd for lyd.', spellH2: 'Sådan staves det. {s}',
+    spellS: '{W}. Stav ordet. {W}.', spellH1: 'Sig ordet langsomt, lyd for lyd.', spellH2: 'Sådan staves det. {s}',
     rhymeS: '{W}. Hvilket ord rimer på det?', rhymeH: '{W}. {R}. De ender på samme lyd.',
     compS: 'Hvilket ord kan du sætte efter det første ord, så du får et nyt ord?', compH0: 'Sig hvert ord efter det første ord. Kun ét af dem giver et rigtigt ord.',
     oppH: 'Se her. Det er det modsatte ord.', clsH2: 'Det her ord er et {c}.', gapH: 'Læs hele sætningen med det rigtige ord.'

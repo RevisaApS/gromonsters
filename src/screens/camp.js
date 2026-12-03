@@ -41,8 +41,10 @@ window.G = window.G || {};
   });
 
   G.i18n.add({
-    da: { 'fr.head': 'Dagens ven', 'fr.say': 'Vælg dagens ven.', 'fr.pick': 'Vælg', 'fr.oneADay': 'Du kan få én ny ven om dagen.', 'card.grows': 'Ved {n} vokser {name}', 'card.becomes': 'Ved {n} bliver {name} til {next}' },
-    en: { 'fr.head': "Today's friend", 'fr.say': "Pick today's friend.", 'fr.pick': 'Pick', 'fr.oneADay': 'You can get one new friend a day.', 'card.grows': 'At {n} {name} grows', 'card.becomes': 'At {n} {name} becomes {next}' }
+    da: { 'fr.head': 'Dagens ven', 'fr.say': 'Vælg dagens ven.', 'fr.pick': 'Vælg', 'fr.oneADay': 'Du kan få én ny ven om dagen.', 'fr.train': 'Men du kan træne, så meget du vil.',
+      'tip.fighter': 'Tryk på den ven, der skal kæmpe.', 'card.grows': 'Ved {n} vokser {name}', 'card.becomes': 'Ved {n} bliver {name} til {next}' },
+    en: { 'fr.head': "Today's friend", 'fr.say': "Pick today's friend.", 'fr.pick': 'Pick', 'fr.oneADay': 'You can get one new friend a day.', 'fr.train': 'But you can train as much as you like.',
+      'tip.fighter': 'Tap the friend who should fight.', 'card.grows': 'At {n} {name} grows', 'card.becomes': 'At {n} {name} becomes {next}' }
   });
 
   // leaf pads in stage pixels, measured on camp.webp: x = centre, feet = where the feet stand, size = host square
@@ -153,6 +155,7 @@ window.G = window.G || {};
     setPlate(i, o.xp != null ? o.xp : G.xpOf(id));
     G.tap(slot, function () {
       if (S.root.classList.contains('celebrating') || S.overlay) return;
+      endTip();
       h.hop(); G.sfx('pick');
       var my = S.root;
       G.wait(420).then(function () { if (alive(my) && !S.overlay) openTeamCard(i); });
@@ -359,11 +362,16 @@ window.G = window.G || {};
       if (card._h) card._h.sleep();
       G.sleepMark(card);
       // slice 9: a tap on a sleeping card says why it sleeps (no words on screen)
-      G.tap(card, function () { G.say(G.t('fr.oneADay'), { skip: true }); }, 'none');
+      // slice 12: and that training has no limit (Steve, 2026-12-02)
+      G.tap(card, function () { G.say(G.t('fr.oneADay') + ' ' + G.t('fr.train'), { skip: true }); }, 'none');
     });
     row.parentNode.classList.add('is-chosen');
-    if (asleep && G.profile && !G.profile.oneADay) { G.profile.oneADay = 1; G.save(); G.say(G.t('fr.oneADay')); }
+    var told = false;
+    if (asleep && G.profile && !G.profile.oneADay) { G.profile.oneADay = 1; G.save(); G.say(G.t('fr.oneADay') + ' ' + G.t('fr.train')); told = true; }
     await G.wait(asleep ? 2000 : 350);
+    // slice 12: that line is two sentences now (about 5.6 s). Let it end before the celebration speaks, or the new
+    // friend's name and a new place would queue behind it and the place would take the name's turn.
+    if (told && G.voice && G.voice.on && G.voice.on() && G.voice.idle) await G.voice.idle(9000);
     if (my !== G.screenId || !S) return;
     closeOverlay();
     befriend(id, r);
@@ -436,8 +444,9 @@ window.G = window.G || {};
     G.tap(np, function () { G.go('map', { highlight: rid }); });
     S.root.appendChild(np);
   }
+  // resolves true when it announced something (a new form, a new friend, a new place, the friend pick): no tip then
   async function celebrate(c) {
-    var my = G.screenId;
+    var my = G.screenId, told = false;
     function on() { return my === G.screenId && !!S; }
     S.root.classList.add('celebrating');
     await G.wait(500); if (!on()) return;
@@ -470,6 +479,7 @@ window.G = window.G || {};
 
     // 2. a power mark reached: it grows (no words, the picture says it)
     var ups = gains.filter(function (g) { return g.levelFrom < 3 && g.levelTo >= 3 && (c.evolvedIds || []).indexOf(g.id) < 0; });
+    if (ups.length || (c.evolvedIds || []).length || c.newFriend || (c.opened || []).length) told = true;
     for (var u = 0; u < ups.length; u++) {
       var pi = padOf(ups[u].id), pd = S.pads[pi]; if (pi < 0) continue;
       if (pd.h) pd.h.grow(); G.sfx('grow');
@@ -524,8 +534,64 @@ window.G = window.G || {};
     S.root.classList.remove('celebrating');
     newPlaceButton(c.opened);
     // 6. he beat a wild one and has no friend today yet: the pick comes up by itself
-    if (c.canPick && G.friendChoices().length) openFriendPick();
+    if (c.canPick && G.friendChoices().length) { openFriendPick(); told = true; }
+    return told;
   }
+
+  /* ---------- camp tips (slice 12) ----------
+     Once-only tips about what he can do, in this order. A tip is one spoken line and a soft glow on the thing it is
+     about. A camp visit gives at most one, and none on a visit where the camp already says something for the first
+     time or announces something: a new friend, a new form, a new place, the friend pick (and with it the one-a-day
+     line), the daily limit. A tip said is kept per player in the save (p.tips), so an old save gets the tips too.
+     A new tip is one more entry: when(p) says whether it is true now, give() says it, lights its thing and returns
+     what puts the light out (on his tap or when he leaves). */
+  var TIPS = [
+    { id: 'fighter',
+      // two or more on the team: a tap on a friend on a side pad opens its card with "Lad {name} kæmpe"
+      when: function (p) { return (p.team || []).filter(Boolean).length >= 2; },
+      line: function () { return G.t('tip.fighter'); },
+      give: function () {
+        var lit = S.pads.filter(function (pd, i) { return i > 0 && pd && pd.id && pd.slot; }).map(function (pd) { return pd.slot; });
+        lit.forEach(function (el) { el.classList.add('tip-glow'); });
+        G.say(G.t('tip.fighter'));   // the same as line(), written out so tools/voice-lines.mjs finds it
+        return function () { lit.forEach(function (el) { el.classList.remove('tip-glow'); }); };
+      } }
+  ];
+  G.CAMP_TIPS = TIPS.map(function (t) { return t.id; });
+  function giveTip() {
+    var p = G.profile;
+    if (!S || !p || S.tipped) return false;
+    if (!p.tips || typeof p.tips !== 'object' || Array.isArray(p.tips)) p.tips = {};
+    for (var k = 0; k < TIPS.length; k++) {
+      var tip = TIPS[k];
+      if (p.tips[tip.id] || !tip.when(p)) continue;
+      S.tipped = tip.id;
+      deliverTip(tip, S);
+      return true;
+    }
+    return false;
+  }
+  // A tip is kept as said only once he could hear it (Codex review, slice 12): a save that opens straight at camp can
+  // be there before the recorded voice has loaded, and before the first tap the sound is locked and the line dropped.
+  // So: wait a little for the recorded voice, say it, and keep it only if the line really played to its end.
+  async function deliverTip(tip, mine) {
+    var v = G.voice, p = G.profile;
+    for (var w = 0; v && G.lang === 'da' && v.on && v.on() && !v.ready && w < 4000; w += 100) await G.wait(100);
+    if (S !== mine || mine.tipOff || mine.overlay) return;   // he tapped something or left while it waited: no tip now
+    S.untip = tip.give();
+    var heard = true;
+    if (v && v.on && v.on() && v.idle && v.log) {
+      var line = tip.line();
+      await v.idle(15000);
+      var rec = v.log.filter(function (r) { return r.text === line; }).pop();
+      heard = !!(rec && rec.how === 'ended');
+    }
+    if (heard && G.profile === p && p) {
+      if (!p.tips || typeof p.tips !== 'object' || Array.isArray(p.tips)) p.tips = {};
+      p.tips[tip.id] = 1; G.save();
+    }
+  }
+  function endTip() { if (!S) return; S.tipOff = true; if (S.untip) { var f = S.untip; S.untip = null; f(); } }
 
   G.screens.camp = {
     enter: function (root, params) {
@@ -581,13 +647,18 @@ window.G = window.G || {};
         mountPad(i, id, { xp: g ? g.from : G.xpOf(id), pic: evolving ? id : null });
       });
       var st = refreshState();
-      if (cel) celebrate(cel).then(function () { if (alive(root)) refreshState(); });
+      if (cel) celebrate(cel).then(function (told) {
+        if (!alive(root)) return;
+        // a quiet visit after a battle (nothing was announced): a tip, if one is due
+        if (!refreshState().limit && !told && !S.overlay) giveTip();
+      });
       else if (st.limit) G.say(G.t('camp.limit'));
       else if (st.canPick) openFriendPick();
-      else G.say(G.t('camp.go'));
+      else if (!giveTip()) G.say(G.t('camp.go'));   // a tip takes the place of the usual line: one line a visit
     },
     exit: function () {
       if (!S) return;
+      endTip();
       closeOverlay();
       if (S.cancelLock) S.cancelLock();
       if (S.aur) S.aur.destroy();

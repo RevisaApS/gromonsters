@@ -30,9 +30,12 @@ window.G = window.G || {};
   });
   G.i18n.add({
     da: { 'pa.rateS': '{n} % rigtigt første gang', 'pa.provenS': '{n} trin holdt', 'pa.fixedS': '{n} fejl rettet', 'pa.waitingS': '{n} fejl øves igen',
-      'pa.lastOn': 'Mindst ét emne skal være til.' },
+      'pa.lastOn': 'Mindst ét emne skal være til.',
+      // slice 11: the by-heart record, in the class 1 teacher's words
+      'pa.tv': '10\'er-venner: {x} af {y} udenad', 'pa.pp': 'Pluspar: {x} af {y} udenad' },
     en: { 'pa.rateS': '{n} % right first time', 'pa.provenS': '{n} steps held', 'pa.fixedS': '{n} misses fixed', 'pa.waitingS': '{n} misses coming back',
-      'pa.lastOn': 'At least one topic stays on.' }
+      'pa.lastOn': 'At least one topic stays on.',
+      'pa.tv': 'Pairs that make 10: {x} of {y} by heart', 'pa.pp': 'Doubles: {x} of {y} by heart' }
   });
   G.i18n.add({
     da: { 'pa.players': 'Spillere', 'pa.del': 'Slet spiller', 'pa.delQ': 'Slet {name}? Hele spillet for denne spiller forsvinder.', 'pa.delYes': 'Ja, slet', 'pa.delNo': 'Nej',
@@ -182,6 +185,22 @@ window.G = window.G || {};
       l2.textContent = [enough ? G.t('pa.rateS', { n: Math.round((s.firstTryRate || 0) * 100) }) : G.t('pa.few'),
         G.t('pa.provenS', { n: s.provenSteps | 0 }), G.t('pa.fixedS', { n: s.comebacksFixed | 0 }), G.t('pa.waitingS', { n: s.comebacksWaiting | 0 })].join(' · ');
       now.appendChild(l2);
+      // slice 11: Tal shows the by-heart record of 10'er-venner and pluspar. Slice 14: side by side on one line, so the
+      // Tal row is no taller than the others and the example below has room for its whole task (council round 1)
+      var bh = null;
+      if (pw === 'tal') { try { bh = G.brain.byHeart ? G.brain.byHeart() : null; } catch (e) { console.error(e); } }
+      if (bh) {
+        var bl = G.el('div', 'pa-nowstats pa-bhline');
+        ['tv', 'pp'].forEach(function (k) {
+          if (!bh[k]) return;
+          if (bl.childNodes.length) bl.appendChild(document.createTextNode(' · '));
+          var lh = G.el('span', 'pa-byheart');
+          lh.dataset.heart = k;
+          lh.textContent = G.t('pa.' + k, { x: bh[k].udenad, y: bh[k].of });
+          bl.appendChild(lh);
+        });
+        if (bl.childNodes.length) now.appendChild(bl);
+      }
       r.appendChild(now);
       rows.appendChild(r);
     });
@@ -429,7 +448,7 @@ window.G = window.G || {};
     if (!manage) head.appendChild(tabs);
     pg.appendChild(head);
     var body = G.el('div', 'pa-body'); pg.appendChild(body);
-    if (tab === 'learn') learnTab(body, function () { page(root, 'learn'); });
+    if (tab === 'learn') { body.classList.add('pa-learn'); learnTab(body, function () { page(root, 'learn'); }); }
     else if (tab === 'settings') settingsTab(body, function () { page(root, 'settings'); });
     else if (tab === 'players') playersTab(root, body, function () { page(root, 'players'); });
     else if (tab === 'write') writeTab(body);

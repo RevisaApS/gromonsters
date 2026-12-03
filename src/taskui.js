@@ -9,8 +9,8 @@ window.G = window.G || {};
   var G = window.G;
 
   var STR = {
-    da: { 'task.tooMany': 'Det er for mange. Tag en tilbage.', 'task.ok': 'Færdig', 'task.in': 'Ind', 'task.out': 'Ud', 'task.hold': 'Hold fingeren på ringen mens den vokser. Slip når den bliver mindre.' },
-    en: { 'task.tooMany': 'Too many. Take one back.', 'task.ok': 'Done', 'task.in': 'In', 'task.out': 'Out', 'task.hold': 'Hold your finger on the ring while it grows. Let go while it shrinks.' }
+    da: { 'task.tooMany': 'Det er for mange. Tag en tilbage.', 'task.ok': 'Færdig', 'task.back': 'Læg bær tilbage', 'task.in': 'Ind', 'task.out': 'Ud', 'task.hold': 'Hold fingeren på ringen mens den vokser. Slip når den bliver mindre.' },
+    en: { 'task.tooMany': 'Too many. Take one back.', 'task.ok': 'Done', 'task.back': 'Put berry back', 'task.in': 'In', 'task.out': 'Out', 'task.hold': 'Hold your finger on the ring while it grows. Let go while it shrinks.' }
   };
   if (G.i18n && G.i18n.add) G.i18n.add(STR);
 
@@ -97,13 +97,22 @@ window.G = window.G || {};
       var n = Math.max(0, v.n | 0), em = v.emoji, cell = 100, s = '', W, H, cnt = 0;
       // tight: the pictures fill more of each place (a growing pattern's groups and its answer cards, 2026-11-29)
       var esz = v.tight || (o && o.tight) ? 80 : 66;
-      function thing(x, y, on) {
+      // add: the last `add` of the n are the ones put to it, drawn in a second colour ("6 + 4 = 10": six gold, four
+      // teal; slice 13, a help step's picture)
+      var add = Math.max(0, Math.min(n, v.add | 0));
+      // more: the last `more` of them are the "one more" (t11, a near double: 4 + 4 and one more), ringed in white
+      var more = Math.max(0, Math.min(add || n, v.more | 0));
+      // pop: the place in the pop-in order (a group pops in as one, so 54 dots do not take six seconds)
+      function thing(x, y, on, pop) {
         if (!on) return '<circle class="vd-off" cx="' + x + '" cy="' + y + '" r="30" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.22)" stroke-width="4" stroke-dasharray="7 8"/>';
-        var k = cnt++;
-        if (em) return '<g class="vd-on" style="--i:' + k + '">' + emoSvg(em, x, y, esz) + '</g>';
-        return '<g class="vd-on" style="--i:' + k + '"><circle cx="' + x + '" cy="' + y + '" r="34" fill="url(#vdg)" stroke="#0b1430" stroke-width="5"/><circle cx="' + (x - 10) + '" cy="' + (y - 12) + '" r="9" fill="rgba(255,255,255,.7)"/></g>';
+        var k = cnt++, pi = pop == null ? k : pop;
+        if (more && k >= n - more) return '<g class="vd-on vd-add vd-more" style="--i:' + pi + '"><circle cx="' + x + '" cy="' + y + '" r="44" fill="none" stroke="#f4f8ff" stroke-width="5" stroke-dasharray="9 7"/><circle cx="' + x + '" cy="' + y + '" r="34" fill="url(#vdg2)" stroke="#0b1430" stroke-width="5"/><circle cx="' + (x - 10) + '" cy="' + (y - 12) + '" r="9" fill="rgba(255,255,255,.7)"/></g>';
+        if (add && k >= n - add) return '<g class="vd-on vd-add" style="--i:' + pi + '"><circle cx="' + x + '" cy="' + y + '" r="34" fill="url(#vdg2)" stroke="#0b1430" stroke-width="5"/><circle cx="' + (x - 10) + '" cy="' + (y - 12) + '" r="9" fill="rgba(255,255,255,.7)"/></g>';
+        if (em) return '<g class="vd-on" style="--i:' + pi + '">' + emoSvg(em, x, y, esz) + '</g>';
+        return '<g class="vd-on" style="--i:' + pi + '"><circle cx="' + x + '" cy="' + y + '" r="34" fill="url(#vdg)" stroke="#0b1430" stroke-width="5"/><circle cx="' + (x - 10) + '" cy="' + (y - 12) + '" r="9" fill="rgba(255,255,255,.7)"/></g>';
       }
-      var defs = '<defs><radialGradient id="vdg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc93c"/><stop offset="1" stop-color="#e08a00"/></radialGradient></defs>';
+      var defs = '<defs><radialGradient id="vdg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc93c"/><stop offset="1" stop-color="#e08a00"/></radialGradient>' +
+        '<radialGradient id="vdg2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d8fff0"/><stop offset=".55" stop-color="#5df2b0"/><stop offset="1" stop-color="#17a673"/></radialGradient></defs>';
       // packed: a small card or a sequence box is about square, so a few things sit in short rows (like a dice face) and stay big
       var pack = v.cols || (o && o.small && !v.frame ? packCols(n) : 0);
       if (v.frame) {
@@ -115,10 +124,50 @@ window.G = window.G || {};
           for (var c = 1; c < 5; c++) s += '<line x1="' + (10 + c * cell) + '" y1="' + (oy + 8) + '" x2="' + (10 + c * cell) + '" y2="' + (oy + 2 * cell + 12) + '" stroke="rgba(244,248,255,.35)" stroke-width="3"/>';
           s += '<line x1="8" y1="' + (oy + cell + 10) + '" x2="' + (W - 8) + '" y2="' + (oy + cell + 10) + '" stroke="rgba(244,248,255,.35)" stroke-width="3"/>';
           for (var i = 0; i < 10; i++) {
-            var k = f * 10 + i, x = 10 + (i % 5) * cell + cell / 2, y = oy + 10 + Math.floor(i / 5) * cell + cell / 2;
+            // pairs (slice 14, t48): filled column by column, so each pair stands together and an odd number has one alone
+            var col = v.pairs ? Math.floor(i / 2) : i % 5, rw = v.pairs ? i % 2 : Math.floor(i / 5);
+            var k = f * 10 + i, x = 10 + col * cell + cell / 2, y = oy + 10 + rw * cell + cell / 2;
             s += thing(x, y, k < n);
           }
         }
+      } else if ((v.groups | 0) > 0) {
+        // groups: equal groups with a gap between them ("2 × 3": two groups of three; slice 13, Steve's mark on t20).
+        // One row each, or one column each when that fits the wide picture box better (9 groups of 6 side by side).
+        // With add, the last groups are the ones put to it, in the second colour ("5 × 6, then 4 × 6 more")
+        // span: how many groups the example ends with, so all its pictures lie the same way (5 groups, then 8 with the
+        // same 5 in place; Codex review)
+        var gs = v.groups | 0, gn = Math.max(1, Math.ceil(n / gs)), gg = 60, gspan = Math.max(gn, v.span | 0);
+        // the picture is as big as the full example, so the first five stay where they are when the rest come
+        var spanLen = gspan * cell + (gspan - 1) * gg, byCol = spanLen > gs * cell;
+        W = byCol ? spanLen : gs * cell; H = byCol ? gs * cell : spanLen;
+        for (var gq = 0; gq < n; gq++) {
+          var gi = Math.floor(gq / gs), inG = gq % gs, along = gi * (cell + gg) + cell / 2, across = inG * cell + cell / 2;
+          s += byCol ? thing(along, across, true, gi) : thing(across, along, true, gi);
+        }
+      } else if (v.deal) {
+        // deal (slice 14, t49's help): two equal groups side by side, the berries pop in one to each group in turn
+        // each side on a plate drawn like the task's plates (cream, a darker ring)
+        var dh = Math.max(1, Math.ceil(n / 2)), dc = dh <= 3 ? dh : Math.ceil(dh / 2), dr = Math.ceil(dh / dc), dg = 90, dp = 40;
+        var sw = dc * cell + 2 * dp;
+        W = 2 * sw + dg; H = dr * cell + 2 * dp;
+        for (var ds = 0; ds < 2; ds++) s += '<ellipse cx="' + (ds * (sw + dg) + sw / 2) + '" cy="' + H / 2 + '" rx="' + (sw / 2 - 4) + '" ry="' + (H / 2 - 4) + '" fill="#fdf7e8" stroke="#0b1430" stroke-width="6"/>';
+        for (var dq = 0; dq < n; dq++) {
+          var side = dq % 2, pos = Math.floor(dq / 2), inRow = Math.floor(pos / dc) === dr - 1 ? dh - (dr - 1) * dc : dc;
+          s += thing(side * (sw + dg) + dp + (pos % dc) * cell + cell / 2 + (dc - inRow) * cell / 2, dp + Math.floor(pos / dc) * cell + cell / 2, true, dq);
+        }
+      } else if (v.pairs) {
+        // pairs without a frame (slice 14, t48's answer cards): two rows, one pair a column, the odd one alone on top
+        var pcN = Math.max(1, Math.ceil(n / 2));
+        W = pcN * cell; H = 2 * cell;
+        for (var pq = 0; pq < n; pq++) s += thing(Math.floor(pq / 2) * cell + cell / 2, (pq % 2) * cell + cell / 2, true);
+      } else if (Array.isArray(v.rows) && v.rows.length) {
+        // rows: rows of their own lengths, from the left ("4 + 4", then "4 + 5": the one more at the end of the second
+        // row). w: the width in places, so a picture with one more lies just as the one before it (t11, slice 13)
+        var rl = v.rows.map(function (x) { return Math.max(0, x | 0); }), rw = Math.max(v.w | 0, Math.max.apply(null, rl), 1);
+        W = rw * cell; H = rl.length * cell;
+        // a row pops in as one and the ringed one last, so "one more" shows at once (Codex review)
+        var rn = rl.reduce(function (a, x) { return a + x; }, 0), rk = 0;
+        rl.forEach(function (len, ri) { for (var rq = 0; rq < len; rq++, rk++) s += thing(rq * cell + cell / 2, ri * cell + cell / 2, true, more && rk >= rn - more ? rl.length : ri); });
       } else if (pack) {
         var pc = Math.max(1, Math.min(pack, Math.max(n, 1))), pr = Math.max(1, Math.ceil(n / pc));
         W = pc * cell; H = pr * cell;
@@ -134,7 +183,62 @@ window.G = window.G || {};
           s += thing(cx, cy, true);
         }
       }
-      box.innerHTML = svg(W, H, defs + s, 'vd-svg');
+      box.innerHTML = svg(W, H, defs + s, 'vd-svg' + (v.deal ? ' vd-deal' : ''));
+      // the whole deal pops in in about 3 s, whatever the number (council round 2b)
+      if (v.deal && box.firstElementChild) box.firstElementChild.style.setProperty('--dl', Math.max(90, Math.round(3000 / Math.max(1, n))) + 'ms');
+    },
+    /* slice 11: a ten bar and loose ones. In a how (swap) the last ten starts as ten ones in a ten-frame and moves into
+       a bar; when the bar forms, the tens digit of the number lights (num). The bar is drawn in the style of the dots
+       frame: the same gold ones, in a rounded white outline. Static (a task's picture): the bars and the ones, no number.
+       v.at 'before' or 'after' holds the picture in one state (the screenshots). */
+    tens: function (box, v, opt) {
+      var t = Math.max(0, v.t | 0), o = Math.max(0, Math.min(9, v.o | 0)), swap = !!v.swap && t > 0, W = 600, y = 0, s = '';
+      // fast: a repeat watch of the wild one's turn: the same two states, loose ones then the bar, in about 0.9 s
+      var fast = !!(opt && opt.fast);
+      var dot = function (r) { return '<circle r="' + r + '" fill="url(#vtg)" stroke="#0b1430" stroke-width="4"/><circle cx="-7" cy="-8" r="6" fill="rgba(255,255,255,.7)"/>'; };
+      var dot2 = function (r) { return '<circle r="' + r + '" fill="url(#vtg2)" stroke="#0b1430" stroke-width="4"/><circle cx="-7" cy="-8" r="6" fill="rgba(255,255,255,.7)"/>'; };
+      var BX = 40, BW = 520, CELL = BW / 10, R = 21;
+      function bar(cy, cls) {
+        return '<rect class="' + (cls || 'vt-bar') + '" x="' + BX + '" y="' + (cy - 30) + '" width="' + BW + '" height="60" rx="16" fill="rgba(255,201,60,.14)" stroke="#f4f8ff" stroke-width="5"/>';
+      }
+      function barDots(cy) { var r = ''; for (var i = 0; i < 10; i++) r += '<g transform="translate(' + (BX + CELL / 2 + i * CELL) + ' ' + cy + ')">' + dot(R) + '</g>'; return r; }
+      if (v.num) {
+        var ds = String(t * 10 + o);
+        s += '<text class="vt-num" x="' + W / 2 + '" y="80" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="96">' +
+          '<tspan class="vt-ten' + (swap ? '' : ' is-lit') + '">' + ds.slice(0, ds.length - 1) + '</tspan><tspan class="vt-one">' + ds.slice(-1) + '</tspan></text>';
+        y = 110;
+      }
+      for (var b = 0; b < t - (swap ? 1 : 0); b++) { s += bar(y + 38) + barDots(y + 38); y += 80; }
+      if (swap) {
+        // the frame: 2 rows of 5, cell 70, in the middle; each one moves to its place in the bar
+        var FX = (W - 350) / 2, cy = y + 78;
+        s += '<rect class="vt-frame" x="' + (FX - 6) + '" y="' + (y + 2) + '" width="362" height="152" rx="20" fill="rgba(11,20,48,.55)" stroke="#f4f8ff" stroke-width="5"/>';
+        for (var c = 1; c < 5; c++) s += '<line class="vt-frame" x1="' + (FX + c * 70) + '" y1="' + (y + 8) + '" x2="' + (FX + c * 70) + '" y2="' + (y + 148) + '" stroke="rgba(244,248,255,.35)" stroke-width="3"/>';
+        s += '<line class="vt-frame" x1="' + FX + '" y1="' + cy + '" x2="' + (FX + 350) + '" y2="' + cy + '" stroke="rgba(244,248,255,.35)" stroke-width="3"/>';
+        s += bar(cy, 'vt-bar vt-newbar');
+        for (var i = 0; i < 10; i++) {
+          var fx = FX + 35 + (i % 5) * 70, fy = y + 43 + Math.floor(i / 5) * 70, bx = BX + CELL / 2 + i * CELL;
+          // more: the tenth is the one put to nine ("Efter 19 kommer 20"), in the second colour (slice 13)
+          var last = v.more && i === 9;
+          s += '<g class="vt-d' + (last ? ' vt-more' : '') + '" style="--i:' + i + ';--from:translate(' + fx + 'px,' + fy + 'px);--to:translate(' + bx + 'px,' + cy + 'px)">' + (last ? dot2(R) : dot(R)) + '</g>';
+        }
+        y += 160;
+      }
+      if (o) {
+        var OC = 58, ox = (W - o * OC) / 2 + OC / 2;
+        for (var k = 0; k < o; k++) s += '<g class="vt-o" transform="translate(' + (ox + k * OC) + ' ' + (y + 38) + ')">' + dot(R) + '</g>';
+        y += 80;
+      }
+      var defs = '<defs><radialGradient id="vtg" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc93c"/><stop offset="1" stop-color="#e08a00"/></radialGradient>' +
+        '<radialGradient id="vtg2" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#d8fff0"/><stop offset=".55" stop-color="#5df2b0"/><stop offset="1" stop-color="#17a673"/></radialGradient></defs>';
+      box.innerHTML = svg(W, Math.max(80, y), defs + s, 'vt-svg' + (swap ? ' is-swap' : '') + (fast ? ' is-fast' : ''));
+      if (swap) {
+        var sv = box.firstChild;
+        // the swap starts once the ten loose ones have been seen while the voice says "10 enere" (1.5 s; it was 0.6 s,
+        // too short to see them: task judge, Steve's mark on t43); with still motion it is there at once
+        if (v.at === 'after' || (still() && v.at !== 'before')) sv.classList.add('is-swapped');
+        else if (v.at !== 'before') setTimeout(function () { sv.classList.add('is-swapped'); }, fast ? 200 : 1500);
+      }
     },
     clock: function (box, v) {
       var h = +v.h || 0, m = +v.m || 0, s = '';
@@ -153,6 +257,15 @@ window.G = window.G || {};
       s += '<circle cx="100" cy="100" r="8" fill="#ffc93c" stroke="#0b1430" stroke-width="3"/>';
       box.innerHTML = svg(200, 200, s, 'vc-svg');
     },
+    // orbs: the orbs that make a number, as they look in the tray ("Lav 6 med to kugler": 2 and 4; slice 13)
+    orbs: function (box, v) {
+      var row = el('div', 'vo-row', null, box);
+      (v.vals || []).forEach(function (n, i) {
+        if (i) txt('span', 'vo-plus num', '+', row);
+        var o = el('span', 'orb vo-orb', null, row);
+        o.innerHTML = '<span class="orb-v num">' + esc(n) + '</span>';
+      });
+    },
     frac: function (box, v) { box.innerHTML = fracSvg(+v.n || 0, Math.max(1, +v.d || 1), v.shape); },
     seq: function (box, v) {
       var items = v.items || [], row = el('div', 'vs-row', null, box);
@@ -164,6 +277,20 @@ window.G = window.G || {};
         else if (!gap && isEmoji(it) && picUrl(it)) c.innerHTML = emoHtml(it, 'vs-pic'); else c.textContent = String(it);
         if (!isEmoji(it) && !gap) c.classList.add(lenClass(it));
       });
+      // slice 14 (t45's help): the answer in the whole row is marked (v.ans); the number the count goes from is marked,
+      // and an arc hops from it to the gap
+      if (v.ans != null && row.children[v.ans]) row.children[v.ans].classList.add('is-ans');
+      if (v.from != null && row.children[v.from]) {
+        var fc = row.children[v.from];
+        fc.classList.add('is-from');
+        var hopArc = function (at, back) {
+          var arc = el('div', 'vs-hop' + (back ? ' is-back' : ''), null, at);
+          arc.innerHTML = '<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="' + (back ? 'M90 38 Q50 -14 10 38' : 'M10 38 Q50 -14 90 38') + '" fill="none" stroke="#5df2b0" stroke-width="6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+        };
+        // counting in twos (v.hops): an arc between every two neighbours, so the equal jumps show
+        if (v.hops) { row.classList.add('has-hops'); for (var hq = 0; hq + 1 < row.children.length; hq++) hopArc(row.children[hq], false); }
+        else if (v.hop != null && v.hop !== v.from) hopArc(fc, v.hop < v.from);
+      }
     },
     grid: function (box, v) {
       var size = v.size === 3 ? 3 : 2, g = el('div', 'vg-grid', null, box);
@@ -224,7 +351,8 @@ window.G = window.G || {};
       Object.keys(at).map(Number).sort(function (a, b) { return a - b; }).forEach(function (n) {
         var lab = labels[n], zero = n === 0 && min < 0;
         s += '<line x1="' + X(n).toFixed(1) + '" y1="' + (Y - (lab ? 18 : 11)) + '" x2="' + X(n).toFixed(1) + '" y2="' + (Y + (lab ? 18 : 11)) + '" stroke="' + (zero ? '#ffd34d' : '#f4f8ff') + '" stroke-width="' + (lab ? 5 : 3) + '" stroke-linecap="round"/>';
-        if (lab) s += '<text x="' + X(n).toFixed(1) + '" y="' + (Y + 52) + '" font-family="Fredoka,sans-serif" font-weight="700" font-size="' + fs + '" fill="' + (n < 0 ? '#9fd8ff' : '#f4f8ff') + '" text-anchor="middle">' + String(n).replace('-', '−') + '</text>';
+        // slice 12: each number has its own class, so the wild one can light the one it counts (src/think.js)
+        if (lab) s += '<text class="vl-n" data-n="' + n + '" x="' + X(n).toFixed(1) + '" y="' + (Y + 52) + '" font-family="Fredoka,sans-serif" font-weight="700" font-size="' + fs + '" fill="' + (n < 0 ? '#9fd8ff' : '#f4f8ff') + '" text-anchor="middle">' + String(n).replace('-', '−') + '</text>';
       });
       if (v.hop && v.hop.from != null) {
         var a = X(+v.hop.from), b = X(+v.hop.from + (+v.hop.by || 0)), mid = (a + b) / 2, top = 18, by = +v.hop.by || 0;
@@ -262,7 +390,7 @@ window.G = window.G || {};
     hear: function (box, v) {
       var b = el('button', 'vh-btn', SPEAK, box);
       b.type = 'button'; b.dataset.act = 'hear-again'; b.setAttribute('aria-label', String(v.n));
-      b.addEventListener('click', function () { sfx('tap'); say(String(v.n) + '.', { cut: true }); b.classList.remove('is-talk'); void b.offsetWidth; b.classList.add('is-talk'); });
+      b.addEventListener('click', function () { sfx('tap'); say(v.say || String(v.n) + '.', { cut: true }); b.classList.remove('is-talk'); void b.offsetWidth; b.classList.add('is-talk'); });
     },
     // plain shapes, as in "find the shape"; mark: the wanted ones ringed, the rest faded (the how)
     shapes: function (box, v) {
@@ -414,10 +542,13 @@ window.G = window.G || {};
       if (confirm) return;
       if (op === 'sum') {
         var s = value();
-        if (s > b.target) {
+        if (b.pick && picked.length === b.pick && s !== b.target) {
+          // exactly two orbs ("Del et tal", slice 11): two that do not make it, too few or too many, are his answer
+          wait(420).then(function () { if (my === token && picked.length === b.pick) api.submit(picked.slice()); });
+        } else if (s > b.target) {
           void cauldron.offsetWidth; cauldron.classList.add('is-over');
           note.textContent = t('task.tooMany'); say(t('task.tooMany'), { skip: true }); sfx('miss');
-        } else if (s === b.target && picked.length) {
+        } else if (s === b.target && picked.length && (!b.pick || picked.length === b.pick)) {
           cauldron.classList.add('is-full');
           wait(420).then(function () { if (my === token && value() === b.target) api.submit(picked.slice()); });
         }
@@ -428,7 +559,7 @@ window.G = window.G || {};
     }
     function tapTray(i) {
       if (api.locked || picked.indexOf(i) >= 0) return;
-      if (op === 'product' && picked.length >= 2) return;
+      if ((op === 'product' || b.pick) && picked.length >= (b.pick || 2)) return;
       picked.push(i); sfx('pick'); draw(); pop(row.lastChild); check();
     }
     function tapPot(k) {
@@ -511,11 +642,20 @@ window.G = window.G || {};
     // cards he hears (English words, choice.speak) get the same rows, each with its own speaker
     var rows = (c.speak || opts.some(function (o) { return o.label != null && String(o.label).length > 14; })) && !opts.some(function (o) { return o.visual; });
     if (rows) cols = n > 3 ? 2 : 1;
+    // one text size for all the cards of a task, the size the longest label needs, so no answer stands out by its size
+    // ("10:30" printed smaller than "9:00" and "9:30"; task judge, 2026-12-02)
+    var longest = '';
+    opts.forEach(function (o) { var s = o.label == null ? '' : String(o.label); if (s.replace(/\s/g, '').length > longest.replace(/\s/g, '').length) longest = s; });
+    // a longest of five ("10:30", "plays") gets a size of its own: the bucket for up to eight printed it too small
+    var lblCls = lenClass(longest) + (longest.replace(/\s/g, '').length === 5 ? ' is-5' : '');
     var grid = el('div', 'ch-grid' + (rows ? ' is-rows' : ''), null, area);
     grid.style.setProperty('--cols', cols); grid.style.setProperty('--rows', Math.ceil(n / cols));
     var cards = opts.map(function (o, i) {
       var holder = grid;
       if (rows) holder = el('div', 'ch-rowwrap', null, grid);
+      // a picture card with a word to say (slice 14, t48): a speaker below it, so a child who cannot read can hear it
+      var cardSay = !rows && o.visual && o.say;
+      if (cardSay) holder = el('div', 'ch-cardwrap', null, grid);
       var card = el('button', 'ch-card', null, holder);
       card.type = 'button'; card.dataset.act = 'opt-' + i;
       // a growing pattern's answers are groups like the row's: drawn the same tight way
@@ -528,7 +668,12 @@ window.G = window.G || {};
         sp.type = 'button'; sp.dataset.act = 'say-' + i; sp.setAttribute('aria-label', String(o.label || ''));
         sp.addEventListener('click', function () { sfx('tap'); say(o.say || o.label, { cut: true }); sp.classList.remove('is-talk'); void sp.offsetWidth; sp.classList.add('is-talk'); });
       }
-      else if (o.label != null && o.label !== '') txt('div', 'ch-lbl num ' + lenClass(o.label) + (o.emoji || o.visual ? ' is-sub' : ''), o.label, card);
+      else if (o.label != null && o.label !== '') txt('div', 'ch-lbl num ' + lblCls + (o.emoji || o.visual ? ' is-sub' : ''), o.label, card);
+      if (cardSay) {
+        var cs = el('button', 'btn btn-round ch-say ch-say-card', SPEAK, holder);
+        cs.type = 'button'; cs.dataset.act = 'say-' + i; cs.setAttribute('aria-label', String(o.label || o.say));
+        cs.addEventListener('click', function (ev) { ev.stopPropagation(); sfx('tap'); say(o.say, { cut: true }); cs.classList.remove('is-talk'); void cs.offsetWidth; cs.classList.add('is-talk'); });
+      }
       card.addEventListener('click', function () {
         if (api.locked) return;
         sfx('tap'); card.classList.add('is-picked'); api.gather(1); api.submit(i);
@@ -1031,6 +1176,238 @@ window.G = window.G || {};
     };
   }
 
+  /* Slice 14, two equal piles: the give task with two plates. A tap on a plate (anywhere that is not a berry, its
+     middle always) moves one berry from the pile onto it; a tap on a berry on a plate puts it back. The berries fill a
+     ring along the plate's edge, so the middle stays free for every count. The tick works only when the pile is empty;
+     the answer is [left, right]. t37's one plate (giveUI) is untouched. */
+  function shareUI(area, task, api) {
+    // Slice 14, t49 (council rounds 1 and 2; Steve 2026-12-03: the berries in the middle of the plate): the plate is the
+    // add target and a berry on it is a take-back target. The berries sit in rows of 5 in the middle of the plate (like a
+    // ten-frame: 2 rows up to 10, 4 rows above), with a wide gap across the middle, so a tap in the middle always adds.
+    // Each berry is a take-back target of at least 44 px, one size on both plates (from the task's number). The add
+    // control is a button under the berries, not around them, so no control sits inside another; Tab reaches it, Enter
+    // or Space adds.
+    var gv = task.give || {}, n = gv.n | 0, owner = [], sol = null, em = gv.emoji || '🍓';
+    // the rows are laid out in the plate's inner box: its 340 x 260 less the 5 px border on each side
+    var PW = 340 - 10, PH = 260 - 10, MID = 66, S = n <= 10 ? 48 : 44, slots = gridSlots(PW, PH, S, n);
+    for (var i = 0; i < n; i++) owner.push(-1);
+    var wrap = el('div', 'gv-wrap sv-wrap', null, area);
+    var tray = el('div', 'gv-tray sv-tray', null, wrap);
+    var berries = [], plates = [], heaps = [], onEls = [[], []];
+    for (var k = 0; k < n; k++) {
+      var b = el('div', 'gv-berry sv-berry', emoHtml(em, 'gv-img'), tray);
+      b.dataset.act = 'berry-' + k;
+      b.addEventListener('click', function () { if (!api.locked) sfx('locked'); });   // the pile is not a target
+      berries.push(b);
+    }
+    var pair = el('div', 'sv-plates', null, wrap);
+    [0, 1].forEach(function (p) {
+      var pl = el('div', 'gv-plate sv-plate', null, pair);
+      pl.dataset.act = 'plate-' + p;
+      var ad = el('button', 'sv-add', null, pl);
+      ad.type = 'button'; ad.dataset.act = 'add-' + p; ad.setAttribute('aria-label', '+1');
+      ad.addEventListener('click', function (ev) {
+        // a finger just beside a berry (within 6 px, inside the plate) means that berry: it goes back, none is added.
+        // A berry's own box always wins, as it lies above the add control (council round 3)
+        if (ev && ev.detail !== 0 && ev.clientX != null) { var nb = nearBerry(p, ev.clientX, ev.clientY); if (nb) { back(p, nb, false); return; } }
+        add(p);
+      });
+      heaps.push(el('div', 'sv-heap', null, pl));
+      plates.push(pl);
+    });
+    var ok = okBtn(wrap);
+    // the places in the rows, in the order they fill: rows of 5 round the plate's middle, like two ten-frames, the rows
+    // next to the middle first and each row from its centre out, so the berries gather round the middle and none ever
+    // moves. The gap across the middle is 66 px (4 rows of 44 px still fit the plate's 250), so a finger on the middle,
+    // or up to 20 px below it, adds, also with the game shrunk to 80%, and a tap 3 px beside a berry on the side facing
+    // the middle still takes it back (council rounds 2 and 3, Codex reviews of 5dbb3a20 and ff453f2b)
+    function gridSlots(w, h, size, count) {
+      var rows = count <= 10 ? 2 : 4, cg = 4, rg = 4, mid = MID, ys = [], pts = [], r, c;
+      var cx = w / 2, cy = h / 2, half = mid / 2 + size / 2;
+      if (rows === 2) ys = [cy - half, cy + half];
+      else ys = [cy - half, cy + half, cy - half - size - rg, cy + half + size + rg];
+      var cols = [0, -1, 1, -2, 2];
+      for (r = 0; r < ys.length; r++) for (c = 0; c < 5; c++) pts.push([cx + cols[c] * (size + cg), ys[r]]);
+      return pts.slice(0, Math.max(count, 1));
+    }
+    function nearBerry(p, x, y) {
+      var hb = heaps[p].getBoundingClientRect(), best = null, bd = Infinity;
+      // 6 px of the plate's own size, so the gap across the middle keeps its share at any scale of the game (Codex review
+      // of c6eb99a2: at 1280 x 720, 6 screen px took a tap 20 px below the middle as a take-back)
+      var sc = hb.height / PH, tol = 6 * sc;
+      // the rim adds, except within those 6 px of a berry: the outer rows reach the plate's inner edge (Codex review of
+      // f6186682: 2 px above a top-row berry, on the rim, added one)
+      if (x < hb.left - tol || x > hb.right + tol || y < hb.top - tol || y > hb.bottom + tol) return null;
+      // the middle adds: a finger within 22 screen px of it (one landing low included) is never a take-back, as long as
+      // that band stays 3 px clear of the berries, so a tap just beside a berry still takes it back (Codex review of
+      // 5dbb3a20: at 1024 x 768 the game is at 80% and 20 px below the middle fell inside a berry's take-back zone)
+      if (Math.abs(y - (hb.top + hb.height / 2)) < Math.min(22, MID / 2 * sc - 3)) return null;
+      onEls[p].forEach(function (bb) {
+        var r = bb.getBoundingClientRect(), dx = Math.max(r.left - x, 0, x - r.right), dy = Math.max(r.top - y, 0, y - r.bottom), d = Math.max(dx, dy);
+        if (d <= tol && d < bd) { bd = d; best = bb; }
+      });
+      return best;
+    }
+    function onPlate(p) { var o = []; owner.forEach(function (w, j) { if (w === p) o.push(j); }); return o; }
+    function left() { return owner.filter(function (w) { return w < 0; }).length; }
+    function add(p) {
+      if (api.locked) return;
+      for (var j = n - 1; j >= 0; j--) if (owner[j] < 0) { owner[j] = p; sfx('pick'); draw(); return; }
+      sfx('locked');
+    }
+    // a berry taken back: that berry goes, the others move up the ring at once (none is drawn again, so none pops in again)
+    function back(p, bb, kb) {
+      if (api.locked) return;
+      var mine = onPlate(p), x = onEls[p].indexOf(bb);
+      if (!mine.length || x < 0) return;
+      owner[mine[mine.length - 1]] = -1;
+      onEls[p].splice(x, 1); bb.remove();
+      sfx('unpick'); draw();
+      // the keyboard keeps its place: the berry now in that spot, or else the plate's add control
+      if (kb) { var nx = onEls[p][Math.min(x, onEls[p].length - 1)]; (nx || plates[p].querySelector('.sv-add')).focus(); }
+    }
+    function berryEl(p) {
+      var bb = el('span', 'gv-berry sv-on is-new', emoHtml(em, 'gv-img'), heaps[p]);
+      bb.setAttribute('role', 'button'); bb.setAttribute('aria-label', t('task.back'));
+      bb.style.width = S + 'px'; bb.style.height = S + 'px';
+      bb.addEventListener('click', function (ev) { ev.stopPropagation(); back(p, bb, false); });
+      bb.addEventListener('keydown', function (ev) {
+        var k = ev['ke' + 'y'];
+        if (k !== 'Enter' && k !== ' ' && k !== 'Spacebar') return;
+        ev.preventDefault(); back(p, bb, true);
+      });
+      return bb;
+    }
+    // the berries on each plate follow the count: only a new berry is made (and pops in), placed ones stay put
+    function draw() {
+      [0, 1].forEach(function (p) {
+        var mine = onPlate(p), want = sol ? sol[p] : null, list = onEls[p];
+        while (list.length > mine.length) list.pop().remove();
+        while (list.length < mine.length) list.push(berryEl(p));
+        list.forEach(function (bb, x) {
+          bb.dataset.act = 'on-' + p + '-' + x;
+          // after a take-back the rest move to their places at once, picture and target together (no slide: a sliding
+          // picture crossed the middle, where a tap adds; Codex review of ca8779fd)
+          var pos = slots[x] || slots[slots.length - 1];
+          bb.style.left = (pos[0] - S / 2) + 'px'; bb.style.top = (pos[1] - S / 2) + 'px';
+          // tabbable only while he can take it back (not on the wild one's turn)
+          bb.tabIndex = api.locked ? -1 : 0;
+          // help: one berry to put back on a plate that holds too many
+          bb.classList.toggle('is-sol', want != null && mine.length > want && x === mine.length - 1);
+        });
+        // help: a plate glows only while it holds fewer than its share
+        plates[p].classList.toggle('is-sol', want != null && mine.length < want);
+      });
+      berries.forEach(function (bb, j) { bb.classList.toggle('is-used', owner[j] >= 0); });
+      var empty = left() === 0;
+      ok.classList.toggle('is-off', !empty); ok.classList.toggle('is-ready', empty);
+      api.gather(n - left() > 0 ? 0.5 : 0);   // the glow must not tell how close he is
+    }
+    ok.addEventListener('click', function () { if (api.locked) return; if (left()) { sfx('locked'); return; } sfx('tap'); api.submit([onPlate(0).length, onPlate(1).length]); });
+    function set(a) {
+      for (var j = 0; j < n; j++) owner[j] = -1;
+      var l = Math.max(0, (a && a[0]) | 0), r = Math.max(0, (a && a[1]) | 0), at = n - 1;
+      for (var q = 0; q < l && at >= 0; q++) owner[at--] = 0;
+      for (var q2 = 0; q2 < r && at >= 0; q2++) owner[at--] = 1;
+    }
+    draw();
+    return {
+      solution: function (a) { sol = a || null; set([0, 0]); draw(); },
+      hintEl: function () { return plates[0]; },
+      show: function (a) { set(a); draw(); },
+      answer: function (a) { set([0, 0]); draw(); var l = (a && a[0]) | 0, r = (a && a[1]) | 0; for (var q = 0; q < Math.max(l, r); q++) { if (q < l) add(0); if (q < r) add(1); } ok.click(); }
+    };
+  }
+
+
+
+  /* Slice 14, Tallinjen: the number line from 0 to 20 (or 0 to 10), as wide as the task allows, with only its written
+     numbers labelled. A tap anywhere in the line's band (a finger's height) snaps to the nearest whole number and drops
+     a marker there, without its number; another tap moves it. The tick hands it in. The help shows a ring on the right
+     spot. The drawing is measured in screen pixels (the viewBox is the band's own size), so one step is as wide as the
+     band allows: at 1280 x 800 about 50 px. */
+  function placeUI(area, task, api) {
+    var pl = task.place || {}, min = +pl.min || 0, max = pl.max == null ? 20 : +pl.max, span = Math.max(1, max - min);
+    var marks = Array.isArray(pl.marks) ? pl.marks : [min, max], at = null, sol = null;
+    var wrap = el('div', 'pl-wrap', null, area);
+    var top = el('div', 'pl-top', null, wrap);
+    txt('div', 'pl-num num', pl.n, top);
+    var ok = okBtn(top);
+    var band = el('div', 'pl-band', null, wrap);
+    band.dataset.act = 'line'; band.setAttribute('role', 'button');
+    var VW = Math.round(band.clientWidth) || 1000, VH = Math.round(band.clientHeight) || 150, PAD = 34, Y = Math.round(VH * 0.42);
+    var X0 = PAD, X1 = VW - PAD;
+    function X(n) { return X0 + (n - min) / span * (X1 - X0); }
+    function draw() {
+      var s = '<line x1="' + (X0 - 16) + '" y1="' + Y + '" x2="' + (X1 + 16) + '" y2="' + Y + '" stroke="#f4f8ff" stroke-width="7" stroke-linecap="round"/>';
+      for (var n = min; n <= max; n++) {
+        var lab = marks.indexOf(n) >= 0, x = X(n).toFixed(1);
+        s += '<line class="pl-tick" data-n="' + n + '" x1="' + x + '" y1="' + (Y - (lab ? 20 : 12)) + '" x2="' + x + '" y2="' + (Y + (lab ? 20 : 12)) + '" stroke="#f4f8ff" stroke-width="' + (lab ? 5 : 3) + '" stroke-linecap="round"/>';
+        if (lab) s += '<text class="pl-lab" data-n="' + n + '" x="' + x + '" y="' + (Y + 54) + '" font-family="Fredoka,sans-serif" font-weight="700" font-size="34" fill="#f4f8ff" text-anchor="middle">' + n + '</text>';
+      }
+      if (sol != null) s += '<circle class="pl-sol" cx="' + X(sol).toFixed(1) + '" cy="' + Y + '" r="22" fill="none" stroke="#5df2b0" stroke-width="5" stroke-dasharray="8 6"/>';
+      if (at != null) {
+        var ax = X(at).toFixed(1);
+        s += '<g class="pl-mark"><circle cx="' + ax + '" cy="' + Y + '" r="14" fill="#ffc93c" stroke="#0b1430" stroke-width="4"/>' +
+          '<path d="M' + ax + ' ' + (Y - 22) + 'l-15 -26h30z" fill="#ffc93c" stroke="#0b1430" stroke-width="4" stroke-linejoin="round"/></g>';
+      }
+      band.innerHTML = svg(VW, VH, s, 'pl-svg');
+      ok.classList.toggle('is-off', at == null); ok.classList.toggle('is-ready', at != null);
+      api.gather(at != null ? 0.5 : 0);   // the glow must not tell whether the spot is right
+    }
+    // the nearest whole number under a point on the screen
+    function numAt(cx, cy) {
+      var sv = band.querySelector('svg'), m = sv && sv.getScreenCTM ? sv.getScreenCTM() : null;
+      if (!m) return null;
+      var pt = sv.createSVGPoint(); pt.x = cx; pt.y = cy;
+      var p = pt.matrixTransform(m.inverse()), n = Math.round(min + (p.x - X0) / (X1 - X0) * span);
+      return Math.max(min, Math.min(max, n));
+    }
+    // council round 1b: pointer events, so a sloppy tap or a short slide still lands, snapped where the finger lifts
+    // (a click alone dropped a touch that slid more than a few pixels). The marker follows the finger while it is down.
+    // Only the first finger counts until it lifts (round 2: a second finger must not take over); a cancelled touch puts
+    // the marker back where it was.
+    var down = null, before = null;
+    band.addEventListener('pointerdown', function (ev) {
+      if (api.locked || down != null) return;
+      down = ev.pointerId; before = at;
+      try { band.setPointerCapture(ev.pointerId); } catch (e) { /* not every pointer can be captured */ }
+      var n = numAt(ev.clientX, ev.clientY);
+      if (n != null && n !== at) { at = n; draw(); }
+    });
+    band.addEventListener('pointermove', function (ev) {
+      if (down !== ev.pointerId || api.locked) return;
+      var n = numAt(ev.clientX, ev.clientY);
+      if (n != null && n !== at) { at = n; draw(); }
+    });
+    band.addEventListener('pointerup', function (ev) {
+      if (down !== ev.pointerId) return;
+      down = null;
+      if (api.locked) return;
+      var n = numAt(ev.clientX, ev.clientY);
+      if (n != null) { at = n; sfx('pick'); draw(); }
+    });
+    band.addEventListener('pointercancel', function (ev) {
+      if (down !== ev.pointerId) return;
+      down = null; at = before; draw();
+    });
+    // a click made by a script (detail 0) places the marker too; a real click follows the pointer events above
+    band.addEventListener('click', function (ev) {
+      if (ev.detail !== 0) return;
+      if (api.locked) return;
+      var n = numAt(ev.clientX, ev.clientY);
+      if (n != null) { at = n; sfx('pick'); draw(); }
+    });
+    ok.addEventListener('click', function () { if (api.locked) return; if (at == null) { sfx('locked'); return; } sfx('tap'); api.submit(at); });
+    draw();
+    return {
+      solution: function (k) { sol = k == null ? null : k | 0; at = null; draw(); },
+      hintEl: function () { return band; },
+      show: function (k) { at = k == null ? null : k | 0; draw(); },
+      answer: function (k) { at = k | 0; draw(); ok.click(); }
+    };
+  }
+
   // Find the shape: circles, triangles and squares in mixed sizes, turned different ways. He taps every one of the
   // named shape (a tap again takes it back), then the tick.
   function shapesUI(area, task, api) {
@@ -1385,7 +1762,10 @@ window.G = window.G || {};
       var row = el('div', 'sg-row', null, wrap);
       var str = el('button', 'sg-str', null, row);
       str.type = 'button'; str.dataset.act = 'string-' + i; str.setAttribute('aria-label', 'Streng');
+      // the mark that says "tap to hear" (a speaker), wiggling until this string is heard (slice 13: the strings looked
+      // like sliders, task judge, Steve's mark on n05)
       var d = stringSvg(str, len), wob = null;
+      el('span', 'sg-ear', SPEAK, str);
       str.addEventListener('click', function () {
         if (G.audio && G.audio.pluck) { try { G.audio.pluck(sg.midi[i]); } catch (e) { /* sound is optional */ } }
         if (wob) wob.dead();
@@ -1530,7 +1910,7 @@ window.G = window.G || {};
     }
   }
 
-  var UIS = { build: buildUI, fill: fillUI, choice: choiceUI, spell: spellUI, breathe: breatheUI, secret: secretUI, match: matchUI, beats: beatsUI, give: giveUI, shapes: shapesUI,
+  var UIS = { build: buildUI, fill: fillUI, choice: choiceUI, spell: spellUI, breathe: breatheUI, secret: secretUI, match: matchUI, beats: beatsUI, give: function (area, task, api) { return task.give && task.give.plates === 2 ? shareUI(area, task, api) : giveUI(area, task, api); }, shapes: shapesUI, place: placeUI,
     test: testUI, strings: stringsUI, steps: stepsUI };
   var VIS_W = { build: 'w34', fill: 'w36', choice: 'w40', spell: 'w30', breathe: 'w40' };
   var VIS_TYPE_W = { scene: 'w46', line: 'w50', seq: 'w50', balance: 'w44' };
@@ -1567,7 +1947,7 @@ window.G = window.G || {};
       showSolution: function (sol) { root.classList.add('is-helped'); ui.solution(sol); },
       // the thing the child built, for the battle to send flying at the shield
       built: function () { return root.querySelector('.bd-row') || root.querySelector('.sp-slots') || root.querySelector('.ch-card.is-picked') || root.querySelector('.fl-cells') || root.querySelector('.br-ring') ||
-        root.querySelector('.sw-cols') || root.querySelector('.rp-spot') || root.querySelector('.bb-dots') || root.querySelector('.gv-plate') || root.querySelector('.sh-grid') ||
+        root.querySelector('.sw-cols') || root.querySelector('.rp-spot') || root.querySelector('.bb-dots') || root.querySelector('.sv-plates') || root.querySelector('.gv-plate') || root.querySelector('.sh-grid') || root.querySelector('.pl-band') ||
         root.querySelector('.nt-pick.is-picked') || root.querySelector('.nt-stage') || root.querySelector('.sg-row.is-picked') || root.querySelector('.st-row'); },
       hint: function (sol) { try { pointAt(root, ui.hintEl(sol)); } catch (e) { /* the hand is a nicety */ } },
       answer: function (ans) { if (!api.locked) ui.answer(ans); },

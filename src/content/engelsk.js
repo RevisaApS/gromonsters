@@ -46,7 +46,7 @@
     nameP: 'Hvad hedder det på engelsk?', nameS: '{W}. Hvad hedder det på engelsk?',
     nameH: '{W} hedder {e} på engelsk.', nameHS: 'Sådan hedder det på engelsk. {en}',
     readP: 'Find billedet', readS: 'Læs ordet, og find billedet.',
-    spellP: 'Stav det på engelsk', spellS: '{W}. Stav det på engelsk.', spellH2: '{E} staves {s}.', spellH2S: 'Sådan staves det på engelsk. {s}',
+    spellP: 'Stav det på engelsk', spellS: '{W}. Stav det på engelsk. {W}.', spellH2: '{E} staves {s}.', spellH2S: 'Sådan staves det på engelsk. {s}',
     gapP: 'Hvilket ord passer?', gapS: 'Hvilket engelsk ord passer i sætningen?', gapH: 'Sådan lyder hele sætningen: {s}', gapHS: 'Sådan lyder hele sætningen. {en}',
     heard: 'Godt lyttet!', read: 'Godt læst!', good: 'Flot!'
   };

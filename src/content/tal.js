@@ -64,6 +64,55 @@
     return { ui: 'choice', prompt: tx((o && o.prompt) || COMMON.calc, L), say: (o && o.say) || sayQ(q, L, U), visual: big(q), choice: ch, how: how, praise: praise, key: { type: 'eq', q: q } };
   }
   function is(L, n) { return tx(COMMON.is, L, { n: n }); }
+  // slice 13: a ten-frame filled up: the dots there were, and the ones put to them in a second colour ("6 + 4 = 10")
+  function filled(dots, m) { var v = { type: 'dots', n: dots.n + m, frame: 10, add: m }; if (dots.emoji) v.emoji = dots.emoji; return v; }
+  // Slice 11: the teachers write "10'er-venner"; the voice says it as it always has ("tiervenner"), and src/voice.js
+  // plays the old clip for the new spelling (SAY_AS there), so the spelling caused no new recording
+  var VENNER_PRAISE = { da: 'Ja! 10\'er-venner giver 10.', sv: 'Rätt! Tiokamrater blir 10.', no: 'Riktig! Tiervenner blir 10.', en: 'Right! Those two make 10.' };
+
+  /* Slice 12: the wild one thinks aloud (class 1). The help he follows himself speaks to "du" ("Tæl de tomme felter.").
+     On its own turn the wild one says what it does in the "jeg" form, counts aloud where it counts, and its last line
+     states the whole fact ("4 plus 3 er 7.", never a bare "Det er 7."; the one exception is t47 Tallinjen, which ends on
+     the spot, "Det er 13.", slice 14). These lines sit on the how steps as `wild`;
+     src/think.js reads them on the wild one's turn only, and the help keeps its own `say`. Optional, per how step:
+       wildVis   the picture drawn on its turn (null: none, the question's own stays)
+       wildText  the words under that picture (null: none). Without it, a how step whose text is its spoken line shows
+                 the wild one's line, so screen and voice agree
+       wildCount numbers it counts aloud after the step, each lit on the number line as it is said
+       wildLead  the orb it takes first (build tasks)
+       wildTake  how many orbs it puts in right after this step (build tasks, slice 13: t09 puts the 2 in after
+                 "8 mangler 2 for at nå 10." and the 1 after "Fra 10 til 11 er der 1.") */
+  var WILD = {
+    empty: { da: 'Jeg tæller de tomme felter.', en: 'I count the empty boxes.' },
+    venner: { da: '{n} og {m} er 10\'er-venner.', en: '{n} and {m} make 10.' },
+    heart: { da: 'Den kan jeg udenad.', en: 'I know that one by heart.' },
+    take: { da: 'Jeg tager {a}. Så mangler jeg {b}.', en: 'I take {a}. Then I need {b} more.' },
+    pair: { da: '{a} og {b} er {t}.', en: '{a} and {b} make {t}.' },
+    on: { da: 'Jeg starter ved {a} og tæller {b} frem.', en: 'I start at {a} and count on {b}.' },
+    back: { da: 'Jeg starter ved {a} og går {b} tilbage.', en: 'I start at {a} and count back {b}.' },
+    one: { da: 'Jeg lægger én kugle i ad gangen.', en: 'I add one orb at a time.' },
+    ten: { da: 'Nu har jeg 10.', en: 'Now I have 10.' },
+    coin: { da: 'Jeg starter med den største mønt, der passer.', en: 'I start with the biggest coin that fits.' },
+    fits: { da: 'Nu passer det. {A} kroner.', en: 'Now it fits. {A} kroner.' },
+    sum: { da: 'Jeg lægger dem sammen.', en: 'I add them up.' },
+    down: { da: 'Først går jeg {u} ned til 10.', en: 'First I go {u} down to 10.' },
+    more: { da: 'Så går jeg {rest} længere ned.', en: 'Then I go {rest} further down.' },
+    veksl: { da: 'Jeg veksler 10 enere til en tier.', en: 'I swap 10 ones for one ten.' },
+    // slice 13: what comes after 9 or 19 ("Én mere giver 10 enere." is the help's own line)
+    vekslDem: { da: 'Jeg veksler dem til en tier.', en: 'I swap them for one ten.' },
+    tenFirst: { da: 'Jeg tager tieren først.', en: 'I take the ten first.' },
+    // slice 13, class 0: t03's last line ("Det sidste tal, du siger, er svaret." in the help)
+    last: { da: 'Det sidste tal er svaret.', en: 'The last number is the answer.' }
+  };
+  // say null: the how step's own line is said (it has no "du"), only the options apply
+  function Wl(h, say, o) {
+    if (say != null) h.wild = say;
+    if (o) ['Vis', 'Text', 'Count', 'Lead', 'Take'].forEach(function (k) { if (Object.prototype.hasOwnProperty.call(o, k.toLowerCase())) h['wild' + k] = o[k.toLowerCase()]; });
+    return h;
+  }
+  // the whole fact in words: "4 plus 3 er 7." (the sum's own order)
+  function fact(U, L, e) { return U.sp(e, L) + '.'; }
+  function range(a, b) { var o = [], s = a <= b ? 1 : -1; for (var i = a; s > 0 ? i <= b : i >= b; i += s) o.push(i); return o; }
 
   var steps = [];
   function step(o) { steps.push(o); }
@@ -118,7 +167,7 @@
         choice: U.numChoice(p.n, [p.n - 1, p.n + 1, p.n + 2, p.n - 2], L, 3, { min: 1 }),
         how: [
           H(U, L, point.replace(/\.$/, ': ') + s + '.', { type: 'dots', n: p.n, emoji: e }, point + ' ' + s + '.'),
-          H(U, L, last.replace(/\.$/, ': ') + p.n + '.', big(p.n), last + ' ' + is(L, p.n))
+          Wl(H(U, L, last.replace(/\.$/, ': ') + p.n + '.', big(p.n), last + ' ' + is(L, p.n)), tx(WILD.last, L) + ' ' + is(L, p.n))
         ],
         praise: tx({ da: 'Ja! Du pegede og talte.', sv: 'Rätt! Du pekade och räknade.', no: 'Riktig! Du pekte og talte.', en: 'Right! You pointed and counted.' }, L),
         key: { type: 'count' }
@@ -145,9 +194,10 @@
         say: tx({ da: 'Lav {t}. Tag kugler, der giver {t} tilsammen.', sv: 'Bygg {t}. Ta kulor som blir {t} tillsammans.', no: 'Lag {t}. Ta kuler som blir {t} til sammen.', en: 'Make {t}. Pick orbs that add up to {t}.' }, L, p),
         visual: { type: 'dots', n: p.t },
         build: { target: p.t, op: 'sum', tiles: tiles(U.shuffle(p.v)) },
+        // slice 13: the wild one's turn as in t39 ("Jeg tager 2. Så mangler jeg 3." "2 og 3 er 5.")
         how: [
-          H(U, L, take + ' ' + need, { type: 'dots', n: p.a }, take + ' ' + need),
-          H(U, L, p.a + ' + ' + p.b + ' = ' + p.t, big(p.a + ' + ' + p.b + ' = ' + p.t), is(L, p.t))
+          Wl(H(U, L, take + ' ' + need, { type: 'dots', n: p.a }, take + ' ' + need), tx(WILD.take, L, p), { lead: p.a }),
+          Wl(H(U, L, p.a + ' + ' + p.b + ' = ' + p.t, { type: 'orbs', vals: [p.a, p.b] }, is(L, p.t)), tx(WILD.pair, L, p))
         ],
         praise: tx({ da: 'Ja! Det passer præcis.', sv: 'Rätt! Det blev exakt.', no: 'Riktig! Det ble akkurat.', en: 'Right! That is exactly it.' }, L),
         key: { type: 'eq', q: '▢ = ' + p.t }
@@ -156,7 +206,7 @@
   });
 
   step({
-    id: 't05', grade: 1, name: { da: 'Tiervenner', sv: 'Tiokamrater', no: 'Tiervenner', en: 'Pairs that make 10' },
+    id: 't05', grade: 1, name: { da: '10\'er-venner', sv: 'Tiokamrater', no: 'Tiervenner', en: 'Pairs that make 10' },
     pick: function (U, L, E) { return { n: U.int(E ? 5 : 1, 9), e: U.int(-1, 4) }; },
     key: function (p) { return p.n + (p.e >= 0 ? EMO[p.e] : ''); },
     make: function (p, L, U) {
@@ -169,10 +219,10 @@
         visual: dots,
         choice: U.numChoice(m, [m + 1, m - 1, p.n !== m ? p.n : m + 2], L, 3, { min: 0, max: 10 }),
         how: [
-          H(U, L, tx({ da: 'Tæl de tomme felter.', sv: 'Räkna de tomma rutorna.', no: 'Tell de tomme rutene.', en: 'Count the empty boxes.' }, L), dots),
-          H(U, L, p.n + ' + ' + m + ' = 10', big(p.n + ' + ' + m + ' = 10'), is(L, m))
+          Wl(H(U, L, tx({ da: 'Tæl de tomme felter.', sv: 'Räkna de tomma rutorna.', no: 'Tell de tomme rutene.', en: 'Count the empty boxes.' }, L), dots), tx(WILD.empty, L)),
+          Wl(H(U, L, p.n + ' + ' + m + ' = 10', filled(dots, m), is(L, m)), tx(WILD.venner, L, { n: p.n, m: m }))
         ],
-        praise: tx({ da: 'Ja! Tiervenner giver 10.', sv: 'Rätt! Tiokamrater blir 10.', no: 'Riktig! Tiervenner blir 10.', en: 'Right! Those two make 10.' }, L),
+        praise: tx(VENNER_PRAISE, L),
         key: { type: 'eq', q: p.n + ' + ▢ = 10' }
       };
     }
@@ -192,8 +242,9 @@
       var st = tx({ da: 'Start ved det største tal, {a}.', sv: 'Börja på det största talet, {a}.', no: 'Start på det største tallet, {a}.', en: 'Start on the bigger number, {a}.' }, L, v);
       var on = tx({ da: 'Tæl {sm} frem.', sv: 'Räkna {sm} steg fram.', no: 'Tell {sm} fram.', en: 'Count on {sm}.' }, L, v);
       return eqChoice(U, L, q, s, [s + 1, s - 1, s + 2], [
-        H(U, L, st + ' ' + on, { type: 'line', min: 0, max: 10, at: bg, hop: { from: bg, by: sm } }, st + ' ' + on),
-        H(U, L, bg + ' + ' + sm + ' = ' + s, big(bg + ' + ' + sm + ' = ' + s), is(L, s))
+        Wl(H(U, L, st + ' ' + on, { type: 'line', min: 0, max: 10, at: bg, hop: { from: bg, by: sm } }, st + ' ' + on),
+          tx(WILD.on, L, { a: bg, b: sm }), { count: range(bg + 1, s) }),
+        Wl(H(U, L, bg + ' + ' + sm + ' = ' + s, big(bg + ' + ' + sm + ' = ' + s), is(L, s)), fact(U, L, p.a + ' + ' + p.b + ' = ' + s))
       ], tx({ da: 'Ja! Du talte frem fra det største tal.', sv: 'Rätt! Du räknade fram från det största talet.', no: 'Riktig! Du talte fram fra det største tallet.', en: 'Right! You counted on from the bigger number.' }, L), { min: 1 });
     }
   });
@@ -206,8 +257,9 @@
       var d = p.a - p.b, q = p.a + ' ' + MINUS + ' ' + p.b + ' = ▢';
       var st = tx(START, L, p), back = tx({ da: 'Gå {b} tilbage.', sv: 'Gå {b} steg bakåt.', no: 'Gå {b} tilbake.', en: 'Count back {b}.' }, L, p);
       return eqChoice(U, L, q, d, [p.a + p.b, d + 1, d - 1], [
-        H(U, L, st + ' ' + back, { type: 'line', min: 0, max: 10, at: p.a, hop: { from: p.a, by: -p.b } }, st + ' ' + back),
-        H(U, L, p.a + ' ' + MINUS + ' ' + p.b + ' = ' + d, big(p.a + ' ' + MINUS + ' ' + p.b + ' = ' + d), is(L, d))
+        Wl(H(U, L, st + ' ' + back, { type: 'line', min: 0, max: 10, at: p.a, hop: { from: p.a, by: -p.b } }, st + ' ' + back),
+          tx(WILD.back, L, p), { count: range(p.a - 1, d) }),
+        Wl(H(U, L, p.a + ' ' + MINUS + ' ' + p.b + ' = ' + d, big(p.a + ' ' + MINUS + ' ' + p.b + ' = ' + d), is(L, d)), fact(U, L, p.a + ' − ' + p.b + ' = ' + d))
       ], tx({ da: 'Ja! Du gik tilbage på tallinjen.', sv: 'Rätt! Du gick bakåt på tallinjen.', no: 'Riktig! Du gikk tilbake på tallinjen.', en: 'Right! You counted back on the number line.' }, L));
     }
   });
@@ -224,18 +276,22 @@
     },
     key: function (p) { return p.v.join(''); },
     make: function (p, L, U) {
-      var run = [], acc = p.parts[0];
-      for (var i = 1; i < p.parts.length; i++) { run.push(acc + ' + ' + p.parts[i] + ' = ' + (acc + p.parts[i])); acc += p.parts[i]; }
+      var run = [], acc = p.parts[0], sums = [acc];
+      for (var i = 1; i < p.parts.length; i++) { run.push(acc + ' + ' + p.parts[i] + ' = ' + (acc + p.parts[i])); acc += p.parts[i]; sums.push(acc); }
+      // slice 13: the help says the sums it shows, one counting clip each ("4. 7. 9. Til sidst har du 10.")
+      var sumsSaid = sums.slice(0, -1).map(function (x) { return x + '.'; }).join(' ');
       var sum = p.parts.join(' + ') + ' = 10';
       return {
         ui: 'build',
         prompt: tx(COMMON.make, L, { t: 10 }),
         say: tx({ da: 'Lav 10 med tre eller flere kugler.', sv: 'Bygg 10 med tre eller fler kulor.', no: 'Lag 10 med tre eller flere kuler.', en: 'Make 10 with three or more orbs.' }, L),
         visual: { type: 'dots', n: 10, frame: 10 },
-        build: { target: 10, op: 'sum', tiles: tiles(U.shuffle(p.v)) },
+        // order 'tray': on its turn the wild one takes the orbs left to right as they lie (src/think.js)
+        build: { target: 10, op: 'sum', tiles: tiles(U.shuffle(p.v)), order: 'tray' },
         how: [
-          H(U, L, tx({ da: 'Læg én kugle i ad gangen. Se, hvad det giver.', sv: 'Lägg i en kula i taget. Se vad det blir.', no: 'Legg i én kule om gangen. Se hva det blir.', en: 'Add one orb at a time. See what it makes.' }, L), big(p.parts.join(' + '))),
-          H(U, L, run.slice(0, 3).join(', '), big(sum), tx({ da: 'Til sidst har du 10.', sv: 'Till sist har du 10.', no: 'Til slutt har du 10.', en: 'In the end you have 10.' }, L))
+          // on its turn no "4 + 3 + 2 + 1": it takes the orbs as they lie, so that sum would not be what it does (Codex review)
+          Wl(H(U, L, tx({ da: 'Læg én kugle i ad gangen. Se, hvad det giver.', sv: 'Lägg i en kula i taget. Se vad det blir.', no: 'Legg i én kule om gangen. Se hva det blir.', en: 'Add one orb at a time. See what it makes.' }, L), big(p.parts.join(' + '))), tx(WILD.one, L), { vis: null }),
+          Wl(H(U, L, run.join(', '), big(sum), sumsSaid + ' ' + tx({ da: 'Til sidst har du 10.', sv: 'Till sist har du 10.', no: 'Til slutt har du 10.', en: 'In the end you have 10.' }, L)), tx(WILD.ten, L))
         ],
         praise: tx({ da: 'Ja! Det passer præcis.', sv: 'Rätt! Det blev exakt.', no: 'Riktig! Det ble akkurat.', en: 'Right! That is exactly it.' }, L),
         key: { type: 'eq', q: '▢ = 10' }
@@ -266,9 +322,12 @@
         visual: big(q),
         build: { target: m, op: 'sum', tiles: tiles(U.shuffle(p.v)), confirm: true },
         how: [
-          H(U, L, tx({ da: '{a} mangler {c} for at nå 10.', sv: '{a} behöver {c} för att bli 10.', no: '{a} trenger {c} for å bli 10.', en: '{a} needs {c} to make 10.' }, L, v), { type: 'dots', n: p.a, frame: 10 }),
-          H(U, L, tx({ da: 'Fra 10 til {t} er der {r}.', sv: 'Från 10 till {t} är det {r}.', no: 'Fra 10 til {t} er det {r}.', en: 'From 10 to {t} is {r} more.' }, L, v), { type: 'line', min: 0, max: 20, at: p.t, hop: { from: 10, by: r } }),
-          H(U, L, c + ' + ' + r + ' = ' + m + '. ' + p.a + ' + ' + m + ' = ' + p.t + '.', big(p.a + ' + ' + c + ' + ' + r + ' = ' + p.t), sum + ' ' + is(L, m))
+          Wl(H(U, L, tx({ da: '{a} mangler {c} for at nå 10.', sv: '{a} behöver {c} för att bli 10.', no: '{a} trenger {c} for å bli 10.', en: '{a} needs {c} to make 10.' }, L, v), { type: 'dots', n: p.a, frame: 10 }),
+            null, { lead: c, take: 1 }),   // its own line has no "du": kept; the 2 goes in right after it
+          Wl(H(U, L, tx({ da: 'Fra 10 til {t} er der {r}.', sv: 'Från 10 till {t} är det {r}.', no: 'Fra 10 til {t} er det {r}.', en: 'From 10 to {t} is {r} more.' }, L, v), { type: 'line', min: 0, max: 20, at: p.t, hop: { from: 10, by: r } }),
+            null, { take: 1 }),   // and the 1 after this one (slice 13: it counted to 3 before it said this)
+          Wl(H(U, L, c + ' + ' + r + ' = ' + m + '. ' + p.a + ' + ' + m + ' = ' + p.t + '.', big(p.a + ' + ' + c + ' + ' + r + ' = ' + p.t), sum + ' ' + is(L, m)),
+            tx(WILD.sum, L) + ' ' + tx(WILD.pair, L, { a: c, b: r, t: m }))
         ],
         praise: tx({ da: 'Ja! Du fandt det, der mangler.', sv: 'Rätt! Du hittade det som fattas.', no: 'Riktig! Du fant det som mangler.', en: 'Right! You found what was missing.' }, L),
         smartPraise: tx({ da: 'Flot! Du lavede 10 først.', sv: 'Super! Du gjorde 10 först.', no: 'Super! Du lagde 10 først.', en: 'Super! You made ten first.' }, L),
@@ -289,35 +348,461 @@
       var first = tx({ da: 'Gå først {u} ned til 10.', sv: 'Gå först {u} steg ner till 10.', no: 'Gå først {u} ned til 10.', en: 'First go {u} down to 10.' }, L, v);
       var then = tx({ da: 'Gå så {rest} mere ned.', sv: 'Gå sedan {rest} steg till.', no: 'Gå så {rest} til ned.', en: 'Then go {rest} more down.' }, L, v);
       return eqChoice(U, L, q, d, [d + 1, d - 1, d + 2], [
-        H(U, L, first.replace(/\.$/, ': ') + p.a + ' − ' + u + ' = 10.', { type: 'line', min: 0, max: 20, at: p.a, hop: { from: p.a, by: -u } }, first),
-        H(U, L, then.replace(/\.$/, ': ') + '10 − ' + rest + ' = ' + d + '.', { type: 'line', min: 0, max: 20, at: d, hop: { from: 10, by: -rest } }, then + ' ' + is(L, d))
+        Wl(H(U, L, first.replace(/\.$/, ': ') + p.a + ' − ' + u + ' = 10.', { type: 'line', min: 0, max: 20, at: p.a, hop: { from: p.a, by: -u } }, first),
+          tx(WILD.down, L, v), { text: p.a + ' − ' + u + ' = 10' }),
+        Wl(H(U, L, then.replace(/\.$/, ': ') + '10 − ' + rest + ' = ' + d + '.', { type: 'line', min: 0, max: 20, at: d, hop: { from: 10, by: -rest } }, then + ' ' + is(L, d)),
+          tx(WILD.more, L, v) + ' ' + fact(U, L, p.a + ' − ' + p.b + ' = ' + d))
       ], tx({ da: 'Ja! Først ned til 10, så resten.', sv: 'Rätt! Ner till 10 först, sedan resten.', no: 'Riktig! Ned til 10 først, så resten.', en: 'Right! Down to 10 first, then the rest.' }, L), { min: 0 });
     }
   });
 
   step({
-    id: 't11', grade: 1, name: { da: 'Dobbelt og næsten dobbelt', sv: 'Dubbelt och nästan dubbelt', no: 'Dobbelt og nesten dobbelt', en: 'Doubles and near doubles' },
+    // slice 11: the pluspar (doubles) have steps of their own (t40, t42); t11 keeps only the near doubles, both orders
+    id: 't11', grade: 1, name: { da: 'Næsten pluspar', sv: 'Nästan dubbelt', no: 'Nesten dobbelt', en: 'Near doubles' },
     pick: function (U, L, E) {
-      var hi = E ? 5 : 10;
-      if (U.chance(0.45)) { var a = U.int(2, hi); return { a: a, b: a }; }
-      var x = U.int(2, hi - 1);
+      var x = U.int(2, (E ? 5 : 10) - 1);
       return U.chance(0.5) ? { a: x, b: x + 1 } : { a: x + 1, b: x };
     },
     key: function (p) { return p.a + '+' + p.b; },
     make: function (p, L, U) {
-      var s = p.a + p.b, q = p.a + ' + ' + p.b + ' = ▢', x = Math.min(p.a, p.b), dd = 2 * x, v = { a: p.a, b: p.b, x: x, dd: dd, s: s };
-      var how, praise;
-      if (p.a === p.b) {
-        var rows = tx({ da: 'To lige lange rækker med {a} i hver.', sv: 'Två lika långa rader med {a} i varje.', no: 'To like lange rader med {a} i hver.', en: 'Two equal rows with {a} in each.' }, L, v);
-        how = [H(U, L, rows, { type: 'dots', n: s }, rows), H(U, L, q.replace('▢', s), big(q.replace('▢', s)), is(L, s))];
-        praise = tx({ da: 'Ja! Du brugte det dobbelte.', sv: 'Rätt! Du använde dubbelt.', no: 'Riktig! Du brukte dobbelt.', en: 'Right! You used a double.' }, L);
-      } else {
-        var dbl = tx({ da: 'Det dobbelte af {x} er {dd}.', sv: 'Dubbelt {x} är {dd}.', no: 'Dobbelt {x} er {dd}.', en: 'Double {x} is {dd}.' }, L, v);
-        var more = tx({ da: 'Og så én mere.', sv: 'Och sedan en till.', no: 'Og så én til.', en: 'And then one more.' }, L);
-        how = [H(U, L, dbl, big(x + ' + ' + x + ' = ' + dd), dbl), H(U, L, more, big(q.replace('▢', s)), more + ' ' + is(L, s))];
-        praise = tx({ da: 'Ja! Det dobbelte og så én mere.', sv: 'Rätt! Dubbelt och en till.', no: 'Riktig! Dobbelt og én til.', en: 'Right! A double and one more.' }, L);
+      var s = p.a + p.b, q = p.a + ' + ' + p.b + ' = ▢', x = Math.min(p.a, p.b), dd = 2 * x;
+      // a save from before slice 11 can hold a t11 comeback that is a pluspar (4 + 4): it gets the pluspar help
+      if (p.a === p.b) return eqChoice(U, L, q, s, [s + 1, s - 1, s + 2, s - 2], rowsHow(U, L, p.a), tx(PLUSPAR_PRAISE, L));
+      // the pluspar first ("6 plus 6 er 12."), then one more
+      var dbl = x + ' + ' + x + ' = ' + dd;
+      var more = tx({ da: 'Og så én mere.', sv: 'Och sedan en till.', no: 'Og så én til.', en: 'And then one more.' }, L);
+      return eqChoice(U, L, q, s, [s + 1, s - 1, s + 2, s - 2], [
+        // slice 13: the pluspar as two rows of dots in the help; the wild one's turn keeps the sum in big type.
+        // Step 2 is the same dots and one more at the end of the second row, ringed (Steve's mark on t11); both pictures
+        // are x + 1 places wide, so the dots of step 1 stay where they were
+        Wl(H(U, L, dbl, { type: 'dots', n: dd, rows: [x, x], w: x + 1, add: x }, U.sp(dbl, L) + '.'), null, { vis: big(dbl) }),
+        // the sum is written in the rows' order, x then x + 1 ("4 + 5 = 9" beside rows of 4 and 5; Codex review)
+        Wl(H(U, L, x + ' + ' + (x + 1) + ' = ' + s, { type: 'dots', n: dd + 1, rows: [x, x + 1], w: x + 1, add: x + 1, more: 1 }, more + ' ' + is(L, s)), more + ' ' + fact(U, L, q.replace('▢', s)))
+      ], tx({ da: 'Ja! Et pluspar og så én mere.', en: 'Right! A double and one more.' }, L));
+    }
+  });
+
+  /* ---------------- grade 1, slice 11: 10'er-venner, pluspar and the ten ----------------
+     The class 1 teacher's first wish (plans/2026-12-01-teacher-letter-class-1.md): 10'er-venner and pluspar known by
+     heart, then what happens from 9 to 10 ("veksle"). The two steps without a picture (t41, t42) carry `heart`: the
+     brain draws their pair from his by-heart record (two new pairs at a time) and keeps the record per pair. */
+  var PLUSPAR_PRAISE = { da: 'Ja! Det er et pluspar.', en: 'Right! That is a double.' };
+  // two: the second row in the second colour, for the help step that says "2 + 2 = 4" (slice 13)
+  function rowsVis(a, two) { var v = { type: 'dots', n: 2 * a, cols: a }; if (two) v.add = a; return v; }
+  // heart: the step without a picture (t42): on its turn the wild one knows it by heart and draws no rows
+  function rowsHow(U, L, a, heart) {
+    var rows = tx({ da: 'To lige lange rækker med {a} i hver.', sv: 'Två lika långa rader med {a} i varje.', no: 'To like lange rader med {a} i hver.', en: 'Two equal rows with {a} in each.' }, L, { a: a });
+    var done = a + ' + ' + a + ' = ' + 2 * a, first = H(U, L, rows, rowsVis(a), rows);
+    if (heart) Wl(first, tx(WILD.heart, L), { vis: null, text: null });
+    return [first, Wl(H(U, L, done, rowsVis(a, true), is(L, 2 * a)), fact(U, L, done))];
+  }
+  // a ten and some ones in words: "En tier og 4 enere er 14." (one ener: "En tier og 1 ener er 11.")
+  function tenOnes(L, n) {
+    var o = n - 10;
+    return tx(o === 1 ? { da: 'En tier og 1 ener er {n}.', en: 'One ten and 1 one is {n}.' } : { da: 'En tier og {o} enere er {n}.', en: 'One ten and {o} ones is {n}.' }, L, { o: o, n: n });
+  }
+  var VEKSL = { da: 'Veksl 10 enere til en tier.', en: 'Swap 10 ones for one ten.' };
+  var TIER_PRAISE = { da: 'Ja! 10 enere er en tier.', en: 'Right! Ten ones are one ten.' };
+  // the teaching picture: ten ones in a ten-frame become one ten bar; the tens digit lights as the bar forms
+  function tensVis(n, o) { var v = { type: 'tens', t: Math.floor(n / 10), o: n % 10 }; if (o && o.swap) v.swap = true; if (o && o.num) v.num = true; if (o && o.more) v.more = true; return v; }
+  // slice 13: after 9 or 19, one more makes ten ones, and they become a ten (Steve's mark on t43: the line about
+  // swapping ten ones did not match the number row on screen)
+  var ONE_MORE = { da: 'Én mere giver 10 enere.', en: 'One more makes 10 ones.' };
+  var VEKSL_DEM = { da: 'Så veksler du dem til en tier.', en: 'Then you swap them for one ten.' };
+
+  step({
+    id: 't39', grade: 1, name: { da: 'Del et tal', en: 'Split a number' },
+    pick: function (U, L, E) {
+      var t = U.int(6, E ? 7 : 9), pairs = [];
+      for (var a = 1; a < t - a; a++) pairs.push([a, t - a]);
+      var two = U.sample(pairs, 2), vals = two[0].concat(two[1]), rest = [];
+      for (var x = 1; x < t; x++) if (vals.indexOf(x) < 0) rest.push(x);
+      vals.push(U.pick(rest));
+      var first = two[0];
+      return { t: t, a: first[0], b: first[1], v: sortN(vals) };
+    },
+    key: function (p) { return p.t + ':' + p.v.join(''); },
+    make: function (p, L, U) {
+      var take = tx({ da: 'Tag {a}.', sv: 'Ta {a}.', no: 'Ta {a}.', en: 'Take {a}.' }, L, p);
+      var need = tx({ da: 'Så mangler du {b}.', sv: 'Då fattas {b}.', no: 'Da mangler du {b}.', en: 'Then you need {b} more.' }, L, p);
+      return {
+        ui: 'build',
+        prompt: tx(COMMON.make, L, p),
+        say: tx({ da: 'Lav {t} med to kugler.', en: 'Make {t} with two orbs.' }, L, p),
+        visual: { type: 'dots', n: p.t },
+        // exactly two orbs (build.pick); more than one pair is right
+        build: { target: p.t, op: 'sum', pick: 2, sol: [p.a, p.b], tiles: tiles(U.shuffle(p.v)) },
+        how: [
+          Wl(H(U, L, take + ' ' + need, { type: 'dots', n: p.a }, take + ' ' + need), tx(WILD.take, L, p), { lead: p.a }),
+          Wl(H(U, L, p.a + ' + ' + p.b + ' = ' + p.t, { type: 'orbs', vals: [p.a, p.b] }, is(L, p.t)), tx(WILD.pair, L, p))
+        ],
+        praise: tx({ da: 'Ja! Det passer præcis.', sv: 'Rätt! Det blev exakt.', no: 'Riktig! Det ble akkurat.', en: 'Right! That is exactly it.' }, L),
+        key: { type: 'eq', q: '▢ = ' + p.t }
+      };
+    }
+  });
+
+  // pluspar with two equal rows of dots: 1 + 1 to 5 + 5 at first, then to 10 + 10
+  step({
+    id: 't40', grade: 1, name: { da: 'Pluspar med prikker', en: 'Doubles with dots' },
+    pick: function (U, L, E) { return { a: U.int(1, E ? 5 : 10) }; },
+    same: function (p) { return 'pp' + p.a; },
+    key: function (p) { return p.a + '+' + p.a; },
+    make: function (p, L, U) {
+      var s = 2 * p.a, e = p.a + ' + ' + p.a, q = e + ' = ▢';
+      var ch = U.numChoice(s, [s + 1, s - 1, p.a, s + 2], L, 3, { min: 0 });
+      return { ui: 'choice', prompt: tx(COMMON.whatIs, L, { e: e }), say: sayQ(q, L, U), visual: rowsVis(p.a), choice: ch,
+        how: rowsHow(U, L, p.a), praise: tx(PLUSPAR_PRAISE, L), key: { type: 'eq', q: q, dots: true } };
+    }
+  });
+
+  // 10'er-venner without the frame, both ways (7 + ▢ = 10 and 10 = 3 + ▢), all eleven pairs (0 to 10)
+  var VENNER_ORDER = [5, 4, 6, 3, 7, 2, 8, 1, 9, 0, 10];
+  function vennerParams(U, n) { return { n: n, f: U.chance(0.5) ? 'a' : 'b' }; }
+  step({
+    id: 't41', grade: 1, name: { da: '10\'er-venner uden ramme', en: 'Pairs that make 10, no frame' },
+    heart: { set: 'tv', pairs: VENNER_ORDER, pick: vennerParams, of: function (p) { return p.n; } },
+    pick: function (U, L, E) { return vennerParams(U, U.pick(E ? VENNER_ORDER.slice(0, 5) : VENNER_ORDER)); },
+    same: function (p) { return 'tv' + p.n; },
+    key: function (p) { return p.f + p.n; },
+    make: function (p, L, U) {
+      var m = 10 - p.n, q = p.f === 'a' ? p.n + ' + ▢ = 10' : '10 = ' + p.n + ' + ▢';
+      var say = p.f === 'a' ? sayQ(q, L, U) : tx({ da: '10 er {n} plus hvad?', en: '10 is {n} plus what?' }, L, p);
+      var dots = { type: 'dots', n: p.n, frame: 10 };
+      return eqChoice(U, L, q, m, [m + 1, m - 1, p.n !== m ? p.n : m + 2], [
+        Wl(H(U, L, tx({ da: 'Tæl de tomme felter.', sv: 'Räkna de tomma rutorna.', no: 'Tell de tomme rutene.', en: 'Count the empty boxes.' }, L), dots), tx(WILD.heart, L), { vis: null, text: null }),
+        Wl(H(U, L, p.n + ' + ' + m + ' = 10', filled(dots, m), is(L, m)), tx(WILD.venner, L, { n: p.n, m: m }))
+      ], tx(VENNER_PRAISE, L), { min: 0, max: 10, prompt: COMMON.missing, say: say });
+    }
+  });
+
+  // pluspar without a picture: 1 + 1 to 10 + 10
+  var PLUSPAR_ORDER = [1, 2, 3, 4, 5, 10, 6, 7, 8, 9];
+  function plusparParams(U, a) { return { a: a }; }
+  step({
+    id: 't42', grade: 1, name: { da: 'Pluspar uden prikker', en: 'Doubles, no dots' },
+    heart: { set: 'pp', pairs: PLUSPAR_ORDER, pick: plusparParams, of: function (p) { return p.a; } },
+    pick: function (U, L, E) { return { a: U.int(1, E ? 5 : 10) }; },
+    same: function (p) { return 'pp' + p.a; },
+    key: function (p) { return p.a + '+' + p.a; },
+    make: function (p, L, U) {
+      var s = 2 * p.a, q = p.a + ' + ' + p.a + ' = ▢';
+      return eqChoice(U, L, q, s, [s + 1, s - 1, p.a, s + 2], rowsHow(U, L, p.a, true), tx(PLUSPAR_PRAISE, L), { min: 0 });
+    }
+  });
+
+  // Veksl til en tier: count a ten bar and some ones (11 to 19), make 11 to 19 from a 10-orb and 1-orbs, and what comes
+  // after 9 and after 19. Three kinds of task in one step, as lightStep has two.
+  step({
+    id: 't43', grade: 1, name: { da: 'Veksl til en tier', en: 'Swap for a ten' },
+    pick: function (U, L, E) {
+      var r = U.r(), n = U.int(11, E ? 14 : 19);
+      if (r < 0.2) return { m: 'after', n: U.pick([9, 19]) };
+      return { m: r < 0.6 ? 'count' : 'make', n: n };
+    },
+    same: function (p) { return p.m === 'after' ? 'after' + p.n : 'ten' + p.n; },
+    key: function (p) { return p.m + p.n; },
+    make: function (p, L, U) {
+      var veksl = tx(VEKSL, L);
+      if (p.m === 'after') {
+        var nx = p.n + 1, items = [];
+        for (var i = p.n - 3; i <= p.n; i++) items.push(String(i));
+        items.push('?');
+        var after = tx({ da: 'Efter {a} kommer {b}.', en: 'After {a} comes {b}.' }, L, { a: p.n, b: nx });
+        var ask = tx({ da: 'Hvilket tal kommer nu?', sv: 'Vilket tal kommer sedan?', no: 'Hvilket tall kommer nå?', en: 'Which number comes next?' }, L);
+        return {
+          ui: 'choice', prompt: ask, say: ask, visual: { type: 'seq', items: items },
+          choice: U.numChoice(nx, [nx + 1, p.n], L, 3, { min: 0 }),
+          how: [Wl(H(U, L, tx(ONE_MORE, L) + ' ' + tx(VEKSL_DEM, L), tensVis(nx, { swap: true, num: true, more: true }), tx(ONE_MORE, L) + ' ' + tx(VEKSL_DEM, L)), tx(ONE_MORE, L) + ' ' + tx(WILD.vekslDem, L)), H(U, L, after, big(nx), after)],
+          praise: tx(TIER_PRAISE, L), key: { type: 'seqnum' }
+        };
       }
-      return eqChoice(U, L, q, s, [s + 1, s - 1, s + 2, s - 2], how, praise);
+      var o = p.n - 10, words = tenOnes(L, p.n);
+      if (p.m === 'count') {
+        var hm = tx({ da: 'Hvor mange er der?', sv: 'Hur många är det?', no: 'Hvor mange er det?', en: 'How many are there?' }, L);
+        return {
+          ui: 'choice', prompt: tx({ da: 'Hvor mange?', sv: 'Hur många?', no: 'Hvor mange?', en: 'How many?' }, L), say: hm,
+          visual: tensVis(p.n),
+          choice: U.numChoice(p.n, [o, p.n + 1, p.n - 1], L, 3, { min: 1 }),
+          how: [Wl(H(U, L, veksl, tensVis(p.n, { swap: true, num: true }), veksl), tx(WILD.veksl, L)), H(U, L, words, big(p.n + ' = 10 + ' + o), words)],
+          praise: tx(TIER_PRAISE, L), key: { type: 'tens' }
+        };
+      }
+      var vals = [10];
+      for (var k = 0; k <= o; k++) vals.push(1);   // as many ones as he needs and one more
+      return {
+        ui: 'build', prompt: tx(COMMON.make, L, { t: p.n }),
+        say: tx({ da: 'Lav {n} med en tier og enere.', en: 'Make {n} with a ten and ones.' }, L, p),
+        visual: big(p.n),
+        build: { target: p.n, op: 'sum', tiles: tiles(U.shuffle(vals)) },
+        how: [Wl(H(U, L, tx({ da: 'Tag tieren først.', en: 'Take the ten first.' }, L), tensVis(p.n, { swap: true, num: true })), tx(WILD.tenFirst, L)), H(U, L, words, big('10 + ' + o + ' = ' + p.n), words)],
+        praise: tx(COMMON.tensOnes, L), key: { type: 'eq', q: '▢ = ' + p.n }
+      };
+    }
+  });
+
+  // 10 plus et tal: 10 + 4 = ▢, and hear a number and pick how it is written (fjorten: 14, not 41 or 4). In the second
+  // kind the numeral is never on the screen: only the speaker that says it again.
+  step({
+    id: 't44', grade: 1, name: { da: '10 plus et tal', en: '10 plus a number' },
+    pick: function (U, L, E) { var o = U.int(1, E ? 5 : 9); return { m: U.chance(0.5) ? 'eq' : 'hear', o: o }; },
+    same: function (p) { return 'ten' + (10 + p.o); },
+    key: function (p) { return p.m + p.o; },
+    make: function (p, L, U) {
+      var n = 10 + p.o, words = tenOnes(L, n);
+      var ten = H(U, L, words, tensVis(n, { swap: true, num: true }), words);
+      if (p.m === 'eq') {
+        var q = '10 + ' + p.o + ' = ▢';
+        return eqChoice(U, L, q, n, [p.o * 10 + 1, p.o, n + 1, n - 1], [ten, Wl(H(U, L, q.replace('▢', n), big(q.replace('▢', n)), is(L, n)), fact(U, L, q.replace('▢', n)))],
+          tx(COMMON.tensOnes, L), { min: 1 });
+      }
+      // the wrong choices: the digits swapped (41 for 14) and the ones digit alone (4); for 11, 1 and 10
+      var wr = p.o === 1 ? [1, 10] : [p.o * 10 + 1, p.o];
+      var find = tx({ da: 'Find tallet {n}.', en: 'Find the number {n}.' }, L, { n: n });
+      return {
+        ui: 'choice', prompt: tx({ da: 'Find tallet', en: 'Find the number' }, L), say: find,
+        visual: { type: 'hear', n: n, say: find },
+        choice: U.choice({ label: String(n) }, wr.map(function (x) { return { label: String(x) }; }), 3),
+        how: [ten, Wl(H(U, L, n + ' = 10 + ' + p.o, big(n), is(L, n)), tx(p.o === 1 ? { da: '11 er en tier og 1 ener.', en: '11 is one ten and 1 one.' } : { da: '{n} er en tier og {o} enere.', en: '{n} is one ten and {o} ones.' }, L, { n: n, o: p.o }))],
+        praise: tx(COMMON.tensOnes, L), key: { type: 'hearnum' }
+      };
+    }
+  });
+
+  /* ---------------- grade 1, slice 14: number sense to 20 ----------------
+     The class 1 teacher's letter (slice-14.md): the number line, even and odd, two equal piles, number rows, amounts to
+     20. Praise is one short word on every step (praise0). */
+
+  // Tallinjen: tap the line where the number is. A line from 0 to 20 with only 0, 10 and 20 written (easy half: 0 to 10,
+  // with 0, 5 and 10 written). The number to place is never one that is written. The help hops from the nearest written
+  // number to the spot and counts, with the sentences t06 and t07 already have ("Start ved 10. Tæl 3 frem."); a tie
+  // counts on, not back.
+  function lineMarks(max) { return max === 10 ? [0, 5, 10] : [0, 10, 20]; }
+  function nearestMark(n, marks) {
+    var best = marks[0];
+    marks.forEach(function (m) { if (Math.abs(n - m) < Math.abs(n - best) || (Math.abs(n - m) === Math.abs(n - best) && m < best)) best = m; });
+    return best;
+  }
+  step({
+    id: 't47', grade: 1, name: { da: 'Tallinjen', en: 'The number line' },
+    pick: function (U, L, E) {
+      var max = E ? 10 : 20, marks = lineMarks(max), n = U.int(1, max - 1);
+      return marks.indexOf(n) >= 0 ? null : { n: n, max: max };
+    },
+    key: function (p) { return p.max + ':' + p.n; },
+    make: function (p, L, U) {
+      var marks = lineMarks(p.max), from = nearestMark(p.n, marks), by = p.n - from, b = Math.abs(by);
+      var lineV = function (o) { var v = { type: 'line', min: 0, max: p.max, marks: marks }; Object.keys(o).forEach(function (k) { v[k] = o[k]; }); return v; };
+      var find = tx({ da: 'Find tallet {n}.', en: 'Find the number {n}.' }, L, p);
+      var st = tx(START, L, { a: from });
+      var go = by > 0 ? tx({ da: 'Tæl {b} frem.', sv: 'Räkna {b} steg fram.', no: 'Tell {b} fram.', en: 'Count on {b}.' }, L, { b: b })
+        : tx({ da: 'Gå {b} tilbage.', sv: 'Gå {b} steg bakåt.', no: 'Gå {b} tilbake.', en: 'Count back {b}.' }, L, { b: b });
+      return {
+        ui: 'place',
+        prompt: tx({ da: 'Find tallet', en: 'Find the number' }, L),
+        say: find,
+        visual: null,
+        place: { min: 0, max: p.max, n: p.n, marks: marks },
+        how: [
+          Wl(H(U, L, st + ' ' + go, lineV({ hop: { from: from, by: by } }), st + ' ' + go), tx(by > 0 ? WILD.on : WILD.back, L, { a: from, b: b })),
+          Wl(H(U, L, is(L, p.n), lineV({ at: p.n }), is(L, p.n)), null)
+        ],
+        praise: praise1(U, L),
+        key: { type: 'place' }
+      };
+    }
+  });
+
+  // slice 14, t45 Talrækker til 20 (slice-14.md point 1): what comes next, what comes before, what is in between, and
+  // counting in twos, from 0 to 20 (easy half: to 10). A small class 1 l06: every row shows four numbers and one gap
+  // (long enough that only one rule fits), every number shown, asked and offered lies in 0 to 20. The numbers are
+  // spoken one short sentence each ("5. 6. 7. 8."), so the number clips 1 to 20 are reused ("0." is new: unit 7 records
+  // it). The help marks the number the count goes from and says the move in the words t06 and t07 have ("Tæl 1 frem.",
+  // "Gå 1 tilbage.") or t16's "Tæl i 2-spring.", then shows the whole row with the answer marked and says it; the wild
+  // one says the move in the first person and ends on the whole fact ("8 plus 1 er 9.").
+  var T45_FORMS = ['next', 'before', 'between', 'twos'];
+  step({
+    id: 't45', grade: 1, name: { da: 'Talrækker til 20', en: 'Number rows to 20' },
+    pick: function (U, L, E) {
+      // twos count on from an even number (0, 2, 4 ...), as the school's 2-spring does
+      var max = E ? 10 : 20, f = U.pick(T45_FORMS), k = f === 'twos' ? 2 : 1, s0 = k === 2 ? 2 * U.int(0, (max - 8) / 2) : U.int(0, max - 4);
+      var g = f === 'next' ? 4 : f === 'before' ? 0 : f === 'between' ? U.int(1, 3) : U.pick([4, 4, 1, 2, 3]);
+      return { f: f, s: s0, g: g, m: max };
+    },
+    key: function (p) { return p.f + ':' + p.s + ':' + p.g; },
+    // "what comes next" from 6 or 16 is t43's "after 9" and "after 19" (the same row, prompt and answer): the same
+    // question to the child, so the no-repeat guard sees them as one. Every other row keeps the default signature, so
+    // a twos row that is also a t17 question collides with it as it should (council round 2)
+    same: function (p) { return p.f === 'next' && (p.s === 6 || p.s === 16) ? 'after' + (p.s + 3) : undefined; },
+    make: function (p, L, U) {
+      var k = p.f === 'twos' ? 2 : 1, items = [], i;
+      for (i = 0; i < 5; i++) items.push(p.s + i * k);
+      var ans = items[p.g], shown = items.map(function (x, j) { return j === p.g ? '?' : String(x); });
+      var ask = tx(p.g === 4 ? { da: 'Hvilket tal kommer nu?', sv: 'Vilket tal kommer sedan?', no: 'Hvilket tall kommer nå?', en: 'Which number comes next?' }
+        : { da: 'Hvilket tal mangler?', sv: 'Vilket tal fattas?', no: 'Hvilket tall mangler?', en: 'Which number is missing?' }, L);
+      var nums = items.filter(function (x, j) { return j !== p.g; }).map(function (x) { return x + '.'; }).join(' ');
+      // the move: from the number before the gap (the number after it when the gap is first)
+      var from = p.g > 0 ? items[p.g - 1] : items[1];
+      var move = p.f === 'twos' ? tx({ da: 'Tæl i 2-spring.', sv: 'Räkna i 2-hopp.', no: 'Tell i 2-hopp.', en: 'Count in twos.' }, L)
+        : p.g > 0 ? tx({ da: 'Tæl 1 frem.', sv: 'Räkna 1 steg fram.', no: 'Tell 1 fram.', en: 'Count on 1.' }, L)
+        : tx({ da: 'Gå 1 tilbage.', sv: 'Gå 1 steg bakåt.', no: 'Gå 1 tilbake.', en: 'Count back 1.' }, L);
+      // on its own turn the wild one says the move in the first person (council round 1)
+      var myMove = p.f === 'twos' ? tx({ da: 'Jeg tæller i 2-spring.', sv: 'Jag räknar i 2-hopp.', no: 'Jeg teller i 2-hopp.', en: 'I count in twos.' }, L)
+        : p.g > 0 ? tx({ da: 'Jeg tæller 1 frem.', sv: 'Jag räknar 1 steg fram.', no: 'Jeg teller 1 fram.', en: 'I count on 1.' }, L)
+        : tx({ da: 'Jeg går 1 tilbage.', sv: 'Jag går 1 steg bakåt.', no: 'Jeg går 1 tilbake.', en: 'I count back 1.' }, L);
+      var sum = p.g > 0 ? from + ' + ' + k + ' = ' + ans : from + ' − ' + k + ' = ' + ans;
+      var filled = items.map(String), fromAt = p.g > 0 ? p.g - 1 : 1;
+      // the wrong cards are never a number the row shows (no answer by elimination) and stay in 0 to 10 or 20 (council
+      // round 1): counting in ones, the numbers just outside the row; in twos, an odd near-miss and an unseen even number
+      var top = p.m === 10 ? 10 : 20, seen = items.filter(function (x, j) { return j !== p.g; });
+      var okC = function (x) { return x >= 0 && x <= top && x !== ans && seen.indexOf(x) < 0; };
+      // the wrong cards: the nearest wrong number is always one of them (the answer +1 for "next", -1 for "before",
+      // the unseen even number nearest the answer for twos); the second comes from the other side of the answer one
+      // time in three, so the answer is the middle card about a third of the time (council rounds 2 and 3). "Between"
+      // has no outside neighbour: its two come from the sides picked evenly
+      var lo = items[0], hi = items[4], lows, highs, cands, near = null, other = U.chance(1 / 3);
+      var first = function (a, b) { return a.length ? a[0] : b[0]; };
+      if (k === 1) {
+        lows = [lo - 1, lo - 2, lo - 3].filter(okC); highs = [hi + 1, hi + 2, hi + 3].filter(okC);
+        if (p.g === 4 && highs.length) cands = [highs[0], other ? first(lows, highs.slice(1)) : first(highs.slice(1), lows)];
+        else if (p.g === 0 && lows.length) cands = [lows[0], other ? first(highs, lows.slice(1)) : first(lows.slice(1), highs)];
+        else { var side = U.pick(['lo', 'hi', 'mix']); cands = side === 'lo' ? lows.slice(0, 2) : side === 'hi' ? highs.slice(0, 2) : lows.slice(0, 1).concat(highs.slice(0, 1)); }
+      } else {
+        lows = [ans - 1, lo - 2, ans - 3, lo - 4].filter(okC); highs = [ans + 1, hi + 2, ans + 3, hi + 4].filter(okC);
+        var oddLo = lows.filter(function (x) { return x % 2; }), oddHi = highs.filter(function (x) { return x % 2; });
+        var evLo = lows.filter(function (x) { return !(x % 2); }), evHi = highs.filter(function (x) { return !(x % 2); });
+        // always the unseen even number nearest the answer (two odd cards would give the even answer away), and an odd
+        // near-miss on the same side, or on the other side one time in three
+        // a real true/false: with no even number above, evUp must be false (not 0), or the side roll below is lost
+        // and a row like 2 4 ? 8 10 always gets 0 and 7 (Codex review of 452feef1)
+        var evUp = evHi.length > 0 && (!evLo.length || evHi[0] - ans < ans - evLo[0] || (evHi[0] - ans === ans - evLo[0] && U.chance(0.5)));
+        near = evUp ? evHi[0] : evLo[0];
+        var odd = (evUp !== other) ? first(oddHi, oddLo) : first(oddLo, oddHi);
+        cands = [near, odd];
+      }
+      cands = cands.filter(function (x, i) { return x != null && cands.indexOf(x) === i; });
+      // a side with too few numbers (a row at 0 or at the top) is filled from the other
+      lows.concat(highs).forEach(function (x) { if (cands.length < 2 && cands.indexOf(x) < 0) cands.push(x); });
+      return {
+        ui: 'choice', prompt: ask, say: ask + ' ' + nums,
+        visual: { type: 'seq', items: shown },
+        // okC above already leaves out the numbers shown, so `not` cannot fire today: it guards a later change to the
+        // card picker (numChoice's own fill-in numbers)
+        choice: U.numChoice(ans, cands, L, 3, { min: 0, max: top, not: seen }),
+        how: [
+          // the help marks the number the count goes from and hops from it to the gap (council round 1)
+          Wl(H(U, L, move, k === 2 ? { type: 'seq', items: shown, from: fromAt, hop: p.g, hops: true } : { type: 'seq', items: shown, from: fromAt, hop: p.g }, move), myMove),
+          Wl(H(U, L, is(L, ans), { type: 'seq', items: filled, ans: p.g }, is(L, ans)), fact(U, L, sum))
+        ],
+        praise: praise1(U, L),
+        key: { type: 'seqnum' }
+      };
+    }
+  });
+
+  // slice 14, t46 Mængder til 20 (slice-14.md point 2): t36 ("Find det samme tal") from 11 to 20 (easy half: 11 to
+  // 15), drawn in two ten-frames (frame: 10): a full frame and some ones (20: two full frames). Two forms: the frames
+  // as the picture and three number cards; the number spoken and shown and three frame pictures as cards. No tally
+  // strokes. The wrong cards are near numbers inside the half (easy: 11 to 15), from both sides, below or above about
+  // equally often. The help starts at the full frame ("Start ved 10.", the ones in the second colour; the wild one says
+  // "Nu har jeg 10.") and ends on "10 + 4 = 14" written in symbols over the same frames, said "10 plus 4 er 14."; every
+  // line already has a clip. t36 and its check stay as they are.
+  step({
+    id: 't46', grade: 1, name: { da: 'Mængder til 20', en: 'Amounts to 20' },
+    pick: function (U, L, E) {
+      // the wrong cards stay inside the half's own numbers (easy: 11 to 15; council round 1)
+      var top = E ? 15 : 20, n = U.int(11, top), f = U.pick(['pic', 'hear']);
+      // both wrong cards below, both above, or one each, picked evenly, so the answer is not the middle-valued card
+      // half the time (council round 2, as t45); a side with too few numbers is filled from the other
+      var inR = function (k) { return k >= 11 && k <= top; };
+      var lows = [n - 1, n - 2, n - 3].filter(inR), highs = [n + 1, n + 2, n + 3].filter(inR), side = U.pick(['lo', 'hi', 'mix']);
+      var w = side === 'lo' ? lows.slice(0, 2) : side === 'hi' ? highs.slice(0, 2) : lows.slice(0, 1).concat(highs.slice(0, 1));
+      lows.concat(highs).forEach(function (k) { if (w.length < 2 && w.indexOf(k) < 0) w.push(k); });
+      return { n: n, f: f, w: w };
+    },
+    key: function (p) { return p.f + p.n + ':' + p.w.join(','); },
+    same: function (p) { return 'amt20:' + p.f + p.n; },
+    make: function (p, L, U) {
+      var ask = tx({ da: 'Find det samme tal', sv: 'Hitta samma tal', no: 'Finn det samme tallet', en: 'Find the same number' }, L);
+      var frames = function (k, o) { var v = { type: 'dots', n: k, frame: 10 }; if (o) v.add = k - 10; return v; };
+      function opt(k) { return p.f === 'pic' ? { label: String(k) } : { visual: frames(k) }; }
+      var start = tx({ da: 'Start ved 10.', sv: 'Börja på 10.', no: 'Start på 10.', en: 'Start at 10.' }, L);
+      // the last help step: the sum written in symbols ("10 + 4 = 14"), said in words, over the two-colour frames
+      var sumText = '10 + ' + (p.n - 10) + ' = ' + p.n, sum = fact(U, L, sumText);
+      return {
+        ui: 'choice', prompt: ask, say: ask + '.' + (p.f === 'hear' ? ' ' + p.n + '.' : ''),
+        visual: p.f === 'pic' ? frames(p.n) : big(p.n),
+        choice: U.choice(opt(p.n), p.w.map(opt), 3),
+        // on its own turn the wild one says "Nu har jeg 10." at the full frame (council round 1)
+        how: [Wl(H(U, L, start, frames(p.n, true), start), tx(WILD.ten, L)), H(U, L, sumText, frames(p.n, true), sum)],
+        praise: praise1(U, L),
+        key: { type: 'samenum20' }
+      };
+    }
+  });
+
+  // slice 14, t48 Lige og ulige (slice-14.md point 4): berries in pairs in a ten-frame (two frames above 10), filled
+  // column by column so each pair stands together and an odd number has one berry without a partner. First with the
+  // picture, then the number alone (spoken and shown): the brain decides with `fade` (the picture stays until two
+  // first-try rights at t48 among his last five there, and a miss brings it back). Two picture cards, always in the same
+  // places: all in pairs (lige), one left over (ulige); each card has a speaker that says its word. 0 is left out.
+  function pairsVis(n, frame) { var v = { type: 'dots', n: n, pairs: true, emoji: '🍓' }; if (frame) v.frame = 10; return v; }
+  step({
+    id: 't48', grade: 1, name: { da: 'Lige og ulige', en: 'Even and odd' },
+    fade: 2,
+    pick: function (U, L, E, ctx) { return { n: U.int(1, E ? 10 : 20), pic: ctx ? !!ctx.pic : U.chance(0.5) }; },
+    // one id and one no-repeat signature for a number, with or without the picture (council round 1): the picture
+    // can fade in the middle of a battle, and 8 berries then the numeral 8 are the same question
+    key: function (p) { return String(p.n); },
+    same: function (p) { return 'par' + p.n; },
+    make: function (p, L, U) {
+      var odd = p.n % 2, ask = tx({ da: 'Lige eller ulige?', en: 'Even or odd?' }, L);
+      var EVEN = tx({ da: 'Lige', en: 'Even' }, L), ODD = tx({ da: 'Ulige', en: 'Odd' }, L);
+      var plan = tx({ da: 'Sæt dem to og to.', en: 'Put them two by two.' }, L);
+      var end = odd ? tx({ da: 'Én er alene. Det er ulige.', en: 'One is alone. It is odd.' }, L)
+        : tx({ da: 'Ingen er alene. Det er lige.', en: 'None is alone. It is even.' }, L);
+      return {
+        ui: 'choice', prompt: ask,
+        say: p.pic ? ask : p.n + '. ' + ask,
+        visual: p.pic ? pairsVis(p.n, true) : big(p.n),
+        choice: { options: [
+          { visual: pairsVis(4), label: EVEN, say: EVEN + '.' },
+          { visual: pairsVis(5), label: ODD, say: ODD + '.' }
+        ], correct: odd, cols: 2 },
+        how: [
+          Wl(H(U, L, plan, pairsVis(p.n, true), plan), tx({ da: 'Jeg sætter dem to og to.', en: 'I put them two by two.' }, L)),
+          Wl(H(U, L, odd ? ODD : EVEN, pairsVis(p.n, true), end), end)
+        ],
+        praise: praise1(U, L),
+        key: { type: 'parity', n: p.n, pic: !!p.pic }
+      };
+    }
+  });
+
+  // To lige store bunker: share an even number of berries (4 to 20; easy half 4 to 10) onto two plates so both have the
+  // same. The give task with a second plate (give.plates); t37 keeps its one plate. The answer is the two plate counts
+  // [left, right]. The instruction is "Lav to lige store bunker." (council round 1: "Del lige ud" can be heard as "hand
+  // them out"). The help first deals one berry to each side in turn (dots `deal`), then shows two equal rows
+  // and ends on the pluspar in the words t40 already says ("6 plus 6 er 12.").
+  step({
+    id: 't49', grade: 1, name: { da: 'To lige store bunker', en: 'Two equal piles' },
+    pick: function (U, L, E) { return { n: 2 * U.int(2, E ? 5 : 10) }; },
+    key: function (p) { return String(p.n); },
+    make: function (p, L, U) {
+      var h = p.n / 2, ask = tx({ da: 'Lav to lige store bunker', sv: 'Gör två lika stora högar', no: 'Lag to like store hauger', en: 'Make two equal piles' }, L);
+      var each = tx({ da: 'Læg én på hver tallerken ad gangen.', en: 'Put one on each plate at a time.' }, L);
+      var done = h + ' + ' + h + ' = ' + p.n;
+      return {
+        ui: 'give', prompt: ask, say: ask + '.',
+        visual: null,
+        give: { n: p.n, emoji: '🍓', total: p.n, plates: 2 },
+        how: [
+          Wl(H(U, L, each, { type: 'dots', n: p.n, deal: true, emoji: '🍓' }, each), tx({ da: 'Jeg lægger én på hver ad gangen.', en: 'I put one on each at a time.' }, L)),
+          Wl(H(U, L, done, rowsVis(h, true), fact(U, L, done)), fact(U, L, done))
+        ],
+        praise: praise1(U, L),
+        key: { type: 'share' }
+      };
     }
   });
 
@@ -505,7 +990,9 @@
       ] : [
         H(U, L, tx({ da: 'Den store viser peger på 6. Det er en halv time.', sv: 'Den långa visaren pekar på 6. Det är 30 minuter över.', no: 'Den lange viseren peker på 6. Det er 30 minutter over.', en: 'The long hand points to 6. That is 30 minutes past.' }, L, v), { type: 'clock', h: p.h, m: p.m },
           tx({ da: 'Den store viser peger på 6. Det er en halv time.', sv: 'Den långa visaren pekar på 6. Det är en halvtimme.', no: 'Den lange viseren peker på 6. Det er en halvtime.', en: 'The long hand points to 6. That is half an hour.' }, L)),
-        H(U, L, tx({ da: 'Den lille viser er mellem {h} og {h1}. Klokken er {lbl}.', sv: 'Den korta visaren är mellan {h} och {h1}. Klockan är {lbl}.', no: 'Den korte viseren er mellom {h} og {h1}. Klokka er {lbl}.', en: 'The short hand is between {h} and {h1}. It is {lbl}.' }, L, v), big(lbl), tx(SMALL, L) + ' ' + said)
+        // slice 13: the voice says where the small hand is, so "halv 10" and the 9:30 on screen belong together
+        H(U, L, tx({ da: 'Den lille viser står mellem {h} og {h1}. Klokken er {lbl}.', sv: 'Den korta visaren är mellan {h} och {h1}. Klockan är {lbl}.', no: 'Den korte viseren er mellom {h} og {h1}. Klokka er {lbl}.', en: 'The short hand is between {h} and {h1}. It is {lbl}.' }, L, v), big(lbl),
+          tx({ da: 'Den lille viser står mellem {h} og {h1}.', en: 'The short hand is between {h} and {h1}.' }, L, v) + ' ' + said)
       ];
       return {
         ui: 'choice', prompt: tx(COMMON.time, L), say: tx(COMMON.time, L),
@@ -577,9 +1064,9 @@
         visual: big(p.A + KR(L)),
         build: { target: p.A, op: 'sum', tiles: tiles(U.shuffle(p.v)), unit: 'kr' },
         how: [
-          H(U, L, tx({ da: 'Start med den største mønt, der passer.', sv: 'Börja med det största myntet som passar.', no: 'Start med den største mynten som passer.', en: 'Start with the biggest coin that fits.' }, L), big(plan[0] + KR(L))),
-          H(U, L, tx({ da: 'Tag så de næste: {plan} = {A} kr.', sv: 'Sedan nästa: {plan} = {A} kr.', no: 'Så de neste: {plan} = {A} kr.', en: 'Then the next ones: {plan} = {A} kr.' }, L, v), big(plan.join(' + ')),
-            tx({ da: 'Tag så de næste mønter, til det passer.', sv: 'Ta sedan nästa mynt tills det stämmer.', no: 'Ta så de neste myntene til det stemmer.', en: 'Then take the next coins until it fits.' }, L))
+          Wl(H(U, L, tx({ da: 'Start med den største mønt, der passer.', sv: 'Börja med det största myntet som passar.', no: 'Start med den største mynten som passer.', en: 'Start with the biggest coin that fits.' }, L), big(plan[0] + KR(L))), tx(WILD.coin, L)),
+          Wl(H(U, L, tx({ da: 'Tag så de næste: {plan} = {A} kr.', sv: 'Sedan nästa: {plan} = {A} kr.', no: 'Så de neste: {plan} = {A} kr.', en: 'Then the next ones: {plan} = {A} kr.' }, L, v), big(plan.join(' + ')),
+            tx({ da: 'Tag så de næste mønter, til det passer.', sv: 'Ta sedan nästa mynt tills det stämmer.', no: 'Ta så de neste myntene til det stemmer.', en: 'Then take the next coins until it fits.' }, L)), tx(WILD.fits, L, v))
         ],
         praise: tx({ da: 'Ja! Det passer præcis.', sv: 'Rätt! Det blev exakt.', no: 'Riktig! Det ble akkurat.', en: 'Right! That is exactly it.' }, L),
         smartPraise: tx({ da: 'Flot! Du brugte så få mønter som muligt.', sv: 'Super! Du använde färst mynt.', no: 'Super! Du brukte færrest mynter.', en: 'Super! You used the fewest coins.' }, L),
@@ -625,22 +1112,25 @@
   });
 
   /* ---------------- grade 3 (and the 6 to 9 tables in grade 4) ---------------- */
+  // slice 13 (Steve's marks on t20 and t21): a times table drawn as equal groups, one row of k for each group, so
+  // 2 × 3 is two rows of three, never a row of 5 and 1. add: the last groups, put to the first five, in the second colour
+  function groups(n, k, add, span) { var v = { type: 'dots', n: n, groups: k }; if (add) v.add = add; if (span) v.span = span; return v; }
   function tableHow(U, L, fct, k) {
     var p = fct * k, v = { f: fct, k: k, p: p, p5: 5 * k, r: fct - 5, pr: (fct - 5) * k };
     if (fct <= 5) {
       var parts = [];
       for (var i = 0; i < fct; i++) parts.push(k);
       return [
-        H(U, L, tx({ da: '{f} × {k} er {f} grupper med {k} i hver.', sv: '{f} × {k} är {f} grupper med {k}.', no: '{f} × {k} er {f} grupper med {k}.', en: '{f} × {k} is {f} groups of {k}.' }, L, v), { type: 'dots', n: Math.min(50, p) },
+        H(U, L, tx({ da: '{f} × {k} er {f} grupper med {k} i hver.', sv: '{f} × {k} är {f} grupper med {k}.', no: '{f} × {k} er {f} grupper med {k}.', en: '{f} × {k} is {f} groups of {k}.' }, L, v), groups(p, k),
           tx({ da: 'Det er grupper, der er lige store.', sv: 'Det är grupper som är lika stora.', no: 'Det er grupper som er like store.', en: 'These are groups of the same size.' }, L)),
-        H(U, L, parts.join(' + ') + ' = ' + p, big(parts.join(' + ') + ' = ' + p),
+        H(U, L, parts.join(' + ') + ' = ' + p, groups(p, k),
           tx({ da: 'Læg grupperne sammen.', sv: 'Lägg ihop grupperna.', no: 'Legg sammen gruppene.', en: 'Add the groups together.' }, L))
       ];
     }
     return [
-      H(U, L, tx({ da: 'Start med 5 × {k} = {p5}.', sv: 'Börja med 5 × {k} = {p5}.', no: 'Start med 5 × {k} = {p5}.', en: 'Start with 5 × {k} = {p5}.' }, L, v), big('5 ' + TIMES + ' ' + k + ' = ' + v.p5),
+      H(U, L, tx({ da: 'Start med 5 × {k} = {p5}.', sv: 'Börja med 5 × {k} = {p5}.', no: 'Start med 5 × {k} = {p5}.', en: 'Start with 5 × {k} = {p5}.' }, L, v), groups(v.p5, k, 0, fct),
         tx({ da: 'Start med 5 gange tallet.', sv: 'Börja med 5 gånger talet.', no: 'Start med 5 ganger tallet.', en: 'Start with 5 times the number.' }, L)),
-      H(U, L, tx({ da: 'Så {r} × {k} mere: {pr}. I alt {p5} + {pr} = {p}.', sv: '{r} × {k} = {pr} till. {p5} + {pr} = {p}.', no: '{r} × {k} = {pr} til. {p5} + {pr} = {p}.', en: '{r} × {k} = {pr} more. {p5} + {pr} = {p}.' }, L, v), big(fct + ' ' + TIMES + ' ' + k + ' = ' + p),
+      H(U, L, tx({ da: 'Så {r} × {k} mere: {pr}. I alt {p5} + {pr} = {p}.', sv: '{r} × {k} = {pr} till. {p5} + {pr} = {p}.', no: '{r} × {k} = {pr} til. {p5} + {pr} = {p}.', en: '{r} × {k} = {pr} more. {p5} + {pr} = {p}.' }, L, v), groups(p, k, v.pr),
         tx({ da: 'Læg så resten til.', sv: 'Lägg sedan till resten.', no: 'Legg så til resten.', en: 'Then add the rest.' }, L))
     ];
   }
@@ -972,9 +1462,13 @@
       var prompt = warm
         ? tx({ da: 'Det er {s} °C. Så bliver det {c} grader varmere.', sv: 'Det är {s} °C. Sedan blir det {c} grader varmare.', no: 'Det er {s} °C. Så blir det {c} grader varmere.', en: 'It is {s} °C. Then it gets {c} degrees warmer.' }, L, v)
         : tx({ da: 'Det er {s} °C. Så bliver det {c} grader koldere.', sv: 'Det är {s} °C. Sedan blir det {c} grader kallare.', no: 'Det er {s} °C. Så blir det {c} grader kaldere.', en: 'It is {s} °C. Then it gets {c} degrees colder.' }, L, v);
-      var say = warm
-        ? tx({ da: 'Det bliver varmere. Hvor mange grader er det så?', sv: 'Det blir varmare. Hur många grader är det då?', no: 'Det blir varmere. Hvor mange grader er det da?', en: 'It gets warmer. What is the temperature now?' }, L)
-        : tx({ da: 'Det bliver koldere. Hvor mange grader er det så?', sv: 'Det blir kallare. Hur många grader är det då?', no: 'Det blir kaldere. Hvor mange grader er det da?', en: 'It gets colder. What is the temperature now?' }, L);
+      // slice 13 (Steve's mark on t32): the voice says what the screen says, the start and how many degrees, so a child
+      // who does not read yet can solve it ("Det er minus 3 grader, og så bliver det 4 grader varmere.")
+      var DEG = { da: ['grad', 'grader'], sv: ['grad', 'grader'], no: ['grad', 'grader'], en: ['degree', 'degrees'] }[L] || ['degree', 'degrees'];
+      var sv0 = { s: S, u: DEG[Math.abs(p.s) === 1 ? 0 : 1], c: abs };   // "minus 1 grad", "minus 3 grader"
+      var say = U.sp(warm
+        ? tx({ da: 'Det er {s} {u}, og så bliver det {c} grader varmere. Hvor mange grader er det så?', sv: 'Det är {s} {u}, och sedan blir det {c} grader varmare. Hur många grader är det då?', no: 'Det er {s} {u}, og så blir det {c} grader varmere. Hvor mange grader er det da?', en: 'It is {s} {u}, and then it gets {c} degrees warmer. What is the temperature now?' }, L, sv0)
+        : tx({ da: 'Det er {s} {u}, og så bliver det {c} grader koldere. Hvor mange grader er det så?', sv: 'Det är {s} {u}, och sedan blir det {c} grader kallare. Hur många grader är det då?', no: 'Det er {s} {u}, og så blir det {c} grader kaldere. Hvor mange grader er det da?', en: 'It is {s} {u}, and then it gets {c} degrees colder. What is the temperature now?' }, L, sv0), L);
       var q = p.s + (warm ? ' + ' : ' - ') + abs + ' = ▢';
       var ch = U.numChoice(r, [-r, r + 1, r - 1, p.s - p.c], L, 3, { min: -20, unit: ' °C' });
       return {
@@ -982,17 +1476,17 @@
         visual: { type: 'line', min: -10, max: 10, marks: [-10, -5, 0, 5, 10], at: p.s },
         choice: ch,
         how: [
-          H(U, L, warm ? tx({ da: 'Start ved {s} °C. Gå {c} streger op.', sv: 'Börja på {s} °C och gå {c} steg upp.', no: 'Start på {s} °C og gå {c} streker opp.', en: 'Start at {s} °C and go {c} steps up.' }, L, v)
-            : tx({ da: 'Start ved {s} °C. Gå {c} streger ned.', sv: 'Börja på {s} °C och gå {c} steg ner.', no: 'Start på {s} °C og gå {c} streker ned.', en: 'Start at {s} °C and go {c} steps down.' }, L, v),
+          H(U, L, warm ? tx({ da: 'Start ved {s} °C. Gå {c} trin til højre.', sv: 'Börja på {s} °C och gå {c} steg åt höger.', no: 'Start på {s} °C og gå {c} steg til høyre.', en: 'Start at {s} °C and go {c} steps to the right.' }, L, v)
+            : tx({ da: 'Start ved {s} °C. Gå {c} trin til venstre.', sv: 'Börja på {s} °C och gå {c} steg åt vänster.', no: 'Start på {s} °C og gå {c} steg til venstre.', en: 'Start at {s} °C and go {c} steps to the left.' }, L, v),
           { type: 'line', min: -10, max: 10, marks: [-10, -5, 0, 5, 10], at: r, hop: { from: p.s, by: p.c } },
-          warm ? tx({ da: 'Start ved tallet på termometeret. Gå op.', sv: 'Börja på talet på termometern. Gå uppåt.', no: 'Start på tallet på termometeret. Gå opp.', en: 'Start at the number on the thermometer. Go up.' }, L)
-            : tx({ da: 'Start ved tallet på termometeret. Gå ned.', sv: 'Börja på talet på termometern. Gå neråt.', no: 'Start på tallet på termometeret. Gå ned.', en: 'Start at the number on the thermometer. Go down.' }, L)),
+          warm ? tx({ da: 'Start ved tallet på tallinjen. Gå til højre.', sv: 'Börja på talet på tallinjen. Gå åt höger.', no: 'Start på tallet på tallinjen. Gå til høyre.', en: 'Start at the number on the number line. Go right.' }, L)
+            : tx({ da: 'Start ved tallet på tallinjen. Gå til venstre.', sv: 'Börja på talet på tallinjen. Gå åt vänster.', no: 'Start på tallet på tallinjen. Gå til venstre.', en: 'Start at the number on the number line. Go left.' }, L)),
           H(U, L, tx({ da: 'Du lander på {r} °C.', sv: 'Du hamnar på {r} °C.', no: 'Du lander på {r} °C.', en: 'You land on {r} °C.' }, L, v), big(R + ' °C'),
             tx({ da: 'Se, hvor du lander.', sv: 'Se var du hamnar.', no: 'Se hvor du lander.', en: 'See where you land.' }, L))
         ],
         praise: (p.s < 0) !== (r < 0) || r === 0
-          ? tx({ da: 'Ja! Du talte forbi 0 på termometeret.', sv: 'Rätt! Du räknade förbi 0 på termometern.', no: 'Riktig! Du talte forbi 0 på termometeret.', en: 'Right! You counted past 0 on the thermometer.' }, L)
-          : tx({ da: 'Ja! Du talte streg for streg på termometeret.', sv: 'Rätt! Du räknade steg för steg på termometern.', no: 'Riktig! Du talte strek for strek på termometeret.', en: 'Right! You counted step by step on the thermometer.' }, L),
+          ? tx({ da: 'Ja! Du talte forbi 0 på tallinjen.', sv: 'Rätt! Du räknade förbi 0 på tallinjen.', no: 'Riktig! Du talte forbi 0 på tallinjen.', en: 'Right! You counted past 0 on the number line.' }, L)
+          : tx({ da: 'Ja! Du talte trin for trin på tallinjen.', sv: 'Rätt! Du räknade steg för steg på tallinjen.', no: 'Riktig! Du talte steg for steg på tallinjen.', en: 'Right! You counted step by step on the number line.' }, L),
         key: { type: 'eq', q: q }
       };
     }
@@ -1037,6 +1531,10 @@
      are dots, tally strokes, a numeral or a spoken word. */
   var PRAISE0 = { da: ['Flot!', 'Ja!', 'Super!'], en: ['Well done!', 'Yes!', 'Super!'] };
   function praise0(U, L) { return U.pick(PRAISE0[L] || PRAISE0.en); }
+  // slice 14 (t45 to t49, council rounds 1 and 2): the same Danish words, and one word in English too. t36 and the
+  // class 0 steps keep praise0 as it is
+  var PRAISE1 = { da: PRAISE0.da, en: ['Great!', 'Yes!', 'Super!'] };
+  function praise1(U, L) { return U.pick(PRAISE1[L] || PRAISE1.en); }
   function countHow(U, L, n, vis) {
     var s = seq(1, n), point = tx({ da: 'Peg på dem én ad gangen, og tæl.', sv: 'Peka på en i taget och räkna.', no: 'Pek på én om gangen og tell.', en: 'Point at each one and count.' }, L);
     return H(U, L, point.replace(/\.$/, ': ') + s + '.', vis, point + ' ' + s + '.');
@@ -1126,8 +1624,14 @@
 
   /* ---------------- ladder order: easiest first inside each class ---------------- */
   // Slice 4 put the class 0 pack in among the class 0 steps; a save finds its step by id, so nobody moves.
+  // Slice 11 put six class 1 steps (t39 to t44) in after t05; the old class 1 steps keep their order after them.
+  // Slice 14 put five number-sense steps (t45 to t49) in after t07, before the two by-heart steps (Steve 2026-12-03: at
+  // 70% right a child needed about 900 answers to reach them after t44, about 230 after t07; slice-14.md question 1).
   var ORDER = ['t01', 't36', 't37', 't38', 't02', 't03', 't04', 't05',
-    't06', 't07', 't18', 't08', 't11', 't34', 't09', 't10',
+    't39', 't40', 't06', 't07',
+    't45', 't46', 't47', 't48', 't49',
+    't41', 't42', 't43', 't44',
+    't18', 't08', 't11', 't34', 't09', 't10',
     't12', 't17', 't13', 't35', 't16', 't19', 't14', 't15',
     't20', 't22', 't25', 't23', 't24',
     't26', 't21', 't27', 't28', 't29',

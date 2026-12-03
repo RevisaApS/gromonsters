@@ -15,6 +15,16 @@
   var MINUS = '−', TIMES = '×';
   var DIV = { da: ':', sv: '/', no: ':', en: '÷' };
   var PICS = ['🔴', '🔵', '⭐', '🌙', '🍎', '🍌', '🐟', '🐸', '🍄', '🎈', '🐞', '🦆'];
+  // slice 13: the pattern pictures as the wild one names them ("Så kommer der en fisk.")
+  var PIC_A = {
+    '🔴': { da: 'en rød cirkel', en: 'a red circle' }, '🔵': { da: 'en blå cirkel', en: 'a blue circle' },
+    '⭐': { da: 'en stjerne', en: 'a star' }, '🌙': { da: 'en måne', en: 'a moon' }, '🍎': { da: 'et æble', en: 'an apple' },
+    '🍌': { da: 'en banan', en: 'a banana' }, '🐟': { da: 'en fisk', en: 'a fish' }, '🐸': { da: 'en frø', en: 'a frog' },
+    '🍄': { da: 'en svamp', en: 'a mushroom' }, '🎈': { da: 'en ballon', en: 'a balloon' }, '🐞': { da: 'en mariehøne', en: 'a ladybird' },
+    '🦆': { da: 'en rapand', en: 'a duck' }
+  };
+  // slice 13: a how step's line on the wild one's own turn (src/think.js, wildView); the help he follows keeps its say
+  function Wl(h, say) { if (say != null) h.wild = say; return h; }
   var DOT = ['🔵', '⭐', '🍎', '🐟', '🌸', '🍄'];
 
   // Picture categories for "odd one out", with a rough main colour so a colour rule never competes with the category rule.
@@ -52,6 +62,11 @@
     patS1: { da: 'Find den del, der kommer igen og igen.', sv: 'Hitta den del av mönstret som upprepas.', no: 'Finn den delen av mønsteret som gjentar seg.', en: 'Find the part of the pattern that repeats.' },
     patH2: { da: 'Så skal der stå {x}.', sv: 'Då ska det stå {x}.', no: 'Da skal det stå {x}.', en: 'So it must be {x}.' },
     patS2: { da: 'Nu ved du, hvad der skal stå på den tomme plads.', sv: 'Då vet du vad som ska stå i luckan.', no: 'Da vet du hva som skal stå i hullet.', en: 'Now you know what goes in the gap.' },
+    // slice 13: the wild one's own lines on its turn (Wl): it says what it does, and its last line names the answer
+    patW1: { da: 'Jeg finder det, der kommer igen og igen.', en: 'I find what comes again and again.' },
+    patWnext: { da: 'Så kommer der {x}.', en: 'So next comes {x}.' },
+    patWgap: { da: 'Her mangler der {x}.', en: 'Here {x} is missing.' },
+    oddW2: { da: 'Den her hører ikke til.', en: 'This one does not belong.' },
     // praise is one short word (play review 2026-11-29): "Ja!" already has its clip
     patOk: { da: 'Ja!', sv: 'Rätt!', no: 'Riktig!', en: 'Right!' },
     oddP: { da: 'Hvilken hører ikke til?', sv: 'Vilken passar inte in?', no: 'Hvilken passer ikke inn?', en: 'Which one does not belong?' },
@@ -138,7 +153,8 @@
       ui: 'choice', prompt: tx(p.g === p.n - 1 ? T.next : T.gap, L), say: tx(p.g === p.n - 1 ? T.next : T.gap, L),
       visual: { type: 'seq', items: items },
       choice: opts,
-      how: [H(tx(T.patH1, L, { u: u }), { type: 'seq', items: unit }, tx(T.patS1, L)), H(tx(T.patH2, L, { x: ans }), { type: 'emoji', emoji: ans }, tx(T.patS2, L))],
+      how: [Wl(H(tx(T.patH1, L, { u: u }), { type: 'seq', items: unit }, tx(T.patS1, L)), tx(T.patW1, L)),
+        Wl(H(tx(T.patH2, L, { x: ans }), { type: 'emoji', emoji: ans }, tx(T.patS2, L)), tx(p.g === p.n - 1 ? T.patWnext : T.patWgap, L, { x: tx(PIC_A[ans], L) }))],
       praise: tx(T.patOk, L),
       key: { type: 'seqpat' }
     };
@@ -169,8 +185,10 @@
       var opts = U.choice({ emoji: p.d }, p.t.map(function (e) { return { emoji: e }; }), 4);
       return {
         ui: 'choice', prompt: tx(T.oddP, L), say: tx(T.oddP, L), visual: null, choice: opts,
-        how: [H(tx(T.oddH1, L, { abc: p.t.join(' '), cat: cat }), { type: 'seq', items: p.t }, tx(T.oddS1, L, { cat: cat })),
-          H(tx(T.oddH2, L, { d: p.d }), { type: 'emoji', emoji: p.d }, tx(T.oddS2, L))],
+        // in English its own line has no "you" ("things you wear" speaks to him): the wild one says "clothes"
+        how: [Wl(H(tx(T.oddH1, L, { abc: p.t.join(' '), cat: cat }), { type: 'seq', items: p.t }, tx(T.oddS1, L, { cat: cat })), L === 'en' && p.c === 'wear' ? 'Three of them are clothes.' : null),
+          // "Den sidste" is the last picture of the help; on its own turn the wild one points at it as it lights up
+          Wl(H(tx(T.oddH2, L, { d: p.d }), { type: 'emoji', emoji: p.d }, tx(T.oddS2, L)), tx(T.oddW2, L))],
         praise: tx(T.oddOk, L),
         key: { type: 'odd' }
       };
@@ -553,7 +571,7 @@
     }
   });
 
-  var api = { steps: steps, cats: CAT_OF };
+  var api = { steps: steps, cats: CAT_OF, picA: PIC_A };
   G.Content.logik = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

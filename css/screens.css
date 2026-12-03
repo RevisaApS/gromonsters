@@ -282,6 +282,15 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .lvl-pop{position:absolute;z-index:33;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap;font-family:var(--display);font-weight:700;font-size:66px;color:var(--gold);
   -webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 4px 0 var(--ink),0 0 30px rgba(255,211,77,.8)}
 .pad-slot.joined .pad-plate{border-color:var(--aur-1)}
+/* slice 12: a camp tip lights what it is about, softly, until he taps it or leaves */
+/* slice 12 camp tip: a pulsing gold ring round the friend and its name plate, readable in a still picture too */
+.pad-slot.tip-glow::before{content:'';position:absolute;left:-12px;right:-12px;top:14px;bottom:-44px;border-radius:50%;pointer-events:none;
+  border:9px solid #ffd84d;background:radial-gradient(ellipse at 50% 55%,rgba(255,216,77,.34),rgba(255,216,77,.12) 60%,transparent 74%);
+  box-shadow:0 0 0 3px rgba(43,26,0,.7),inset 0 0 0 3px rgba(43,26,0,.5),0 0 34px 10px rgba(255,216,77,.85),inset 0 0 30px rgba(255,216,77,.6);animation:tip-ring 1.3s ease-in-out infinite}
+@keyframes tip-ring{0%,100%{transform:scale(1)}50%{transform:scale(1.05);filter:brightness(1.25)}}
+.pad-slot.tip-glow .pad-host{filter:drop-shadow(0 0 14px rgba(255,211,77,.9))}
+.pad-slot.tip-glow .pad-plate{border:3px solid var(--gold);box-shadow:0 0 18px rgba(255,211,77,.8),0 6px 14px rgba(0,0,0,.35)}
+.still .pad-slot.tip-glow::before{animation:none!important;transform:none;opacity:1}
 /* overlays: the card, the picker and the Nordlys explanation */
 .ov-veil{position:absolute;inset:0;z-index:30;background:rgba(3,6,15,.72);animation:rise-in .2s}
 .ov-close{position:absolute;right:-20px;top:-20px;font-size:32px;z-index:2}
@@ -468,6 +477,9 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .pa-tab{min-height:64px;padding:0 26px;border-radius:999px;border:0;background:none;cursor:pointer;font-family:var(--body);font-weight:800;font-size:22px;color:var(--paper-dim)}
 .pa-tab.on{background:var(--paper);color:var(--ink)}
 .pa-body{position:absolute;left:40px;right:40px;top:124px;bottom:30px}
+/* slice 14: the learn tab's example and facts take what the topic rows leave, so nothing runs off the 1280 x 800 screen */
+.pa-body.pa-learn{display:flex;flex-direction:column;bottom:18px}
+.pa-body.pa-learn > .pa-low,.pa-body.pa-learn > .pa-topics.n3 + .pa-low,.pa-body.pa-learn > .pa-topics.n5 + .pa-low{height:auto;flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
 .pa-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;height:500px}
 .pa-empty{grid-column:1/-1;align-self:center;text-align:center;font-size:26px;color:var(--paper-dim)}
 .pa-card{border-radius:var(--r-l);padding:18px 16px 14px;display:flex;flex-direction:column;gap:8px;min-width:0;overflow:hidden;
@@ -512,10 +524,20 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .pa-note{position:absolute;right:16px;bottom:-24px;font-size:16px;color:var(--gold, #ffd34d)}
 .pa-low{display:grid;grid-template-columns:600px 1fr;gap:18px;margin-top:14px;height:270px}
 .pa-topics.n3 + .pa-low{height:300px;margin-top:22px}
-.pa-ex{position:relative;border-radius:var(--r-m);padding:10px 14px;overflow:hidden;display:flex;flex-direction:column;gap:6px;min-height:0}
-.pa-ex .lv-ex-name{font-size:21px}
+.pa-ex{position:relative;border-radius:var(--r-m);padding:8px 14px;overflow:hidden;display:flex;flex-direction:column;gap:5px;min-height:0}
+/* slice 14: the example's name stays on one line ("1. klasse: 10'er-venner" broke after the hyphen at 1280 x 800): the
+   head row's round icon is smaller here (36 px), the speaker and "Vis en anden" 44 px (the smallest tap target), and a very long name ends in an ellipsis
+   rather than a second line, so the example below keeps its room */
+.pa-ex .lv-ex-head{gap:8px}
+.pa-ex .lv-ex-name{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.pa-ex .lv-ico{width:36px;height:36px;border-width:2px}
+.pa-ex .lv-ico svg{width:20px;height:20px}
+.pa-ex .lv-hear{width:44px;height:44px;min-width:44px;min-height:44px}
+.pa-ex .lv-hear .ico{width:22px;height:22px}
 .pa-ex .lv-ex-q{font-size:22px;min-height:0}
-.pa-ex .lv-more{font-size:17px;padding:8px 14px}
+.pa-ex .lv-ex-count{font-size:16px;padding:3px 9px}
+.pa-ex .lv-ex-task .bt-task{zoom:.41}
+.pa-ex .lv-more{font-size:15px;padding:0 10px;height:44px;min-height:44px;min-width:0}
 .pa-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .pa-heart{padding:10px 16px;border-radius:var(--r-m);background:rgba(11,20,48,.8);border:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
 .pa-hhead{display:flex;align-items:center;gap:12px;font-family:var(--body);font-weight:800;font-size:20px;color:#fff}
@@ -526,6 +548,13 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .pa-side .pa-strip{grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
 .pa-side .pa-fact{padding:6px 16px;font-size:15px}
 .pa-side .pa-fact b{font-size:24px}
+/* slice 14: the four facts in one row, so the side ends where the example does (council round 1) */
+.pa-learn .pa-side .pa-strip{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pa-learn .pa-side .pa-fact{padding:6px 12px;font-size:14px;min-width:0}
+.pa-learn .pa-side .pa-fact span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* slice 14: Tal's two by-heart counts share a line, and wrap onto two when they do not fit (the English line is wider) */
+.pa-nowstats.pa-bhline{white-space:normal;overflow:visible;text-overflow:clip}
+.pa-bhline .pa-byheart{display:inline-block;white-space:nowrap}
 .pa-fact{display:flex;flex-direction:column;gap:2px;padding:12px 20px;border-radius:var(--r-m);background:rgba(11,20,48,.8);border:2px solid var(--line);font-size:18px;color:var(--paper-dim)}
 .pa-fact b{font-family:var(--body);font-weight:800;font-size:32px;color:#fff}
 .set-cols{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start;height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px;scrollbar-width:none}

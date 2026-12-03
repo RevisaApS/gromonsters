@@ -27,6 +27,7 @@
     later: { step: { pause: 160, min: 360 }, count: { pause: 60, min: 230 }, quiet: { pause: 0, min: 360 } }
   };
   var MAX_COUNT = 20;   // the highest number with a counting clip ("1." to "20.")
+  var SWAP_MS = 2900, SWAP_FAST_MS = 1000;   // a ten-frame swapping into a bar, shown in full: first watch, repeat (B)
 
   function sentences(text) {
     return String(text == null ? '' : text).replace(/\s+/g, ' ').trim().split(/(?<=[.!?…])\s+(?=[^a-zæøåäö])/).filter(Boolean);
@@ -44,7 +45,20 @@
     return h.visual;
   }
   function B(o) {
-    return { name: o.name, say: o.say || null, key: !!o.key, pace: o.pace || 'step', light: o.light || [], show: o.show, vis: o.vis || null, text: o.text || null, pluck: o.pluck };
+    // min, minLater: the least time the step is shown on a first and on a repeat watch. A ten-frame that swaps into a bar
+    // (t43, t44) needs 2.9 s on a first watch (the swap starts at 1.5 s, the bar has formed at about 2.6 s) and 1 s on a
+    // repeat, where the battle draws the fast swap. With still motion the bar is there at once and nothing waits (the
+    // battle). src/taskui.js tens; Codex review, slice 13
+    var sw = !!(o.vis && o.vis.type === 'tens' && o.vis.swap);
+    return { name: o.name, say: o.say || null, key: !!o.key, pace: o.pace || 'step', light: o.light || [], show: o.show, vis: o.vis || null, text: o.text || null, pluck: o.pluck, hold: !!o.hold, wait: o.wait || null,
+      min: sw ? SWAP_MS : 0, minLater: sw ? SWAP_FAST_MS : 0 };
+  }
+  // slice 12: counted aloud after a how step (h.count, from its wildCount): each number is said and lit on the number
+  // line it was drawn on; the picture stays (hold)
+  function counts(h, out) {
+    (h && h.count || []).forEach(function (n, k) {
+      out.push(B({ name: 'counted on the line: ' + n, say: num(n), pace: 'count', hold: true, light: [act('.tk-vis .vl-n[data-n="' + n + '"]')] }));
+    });
   }
 
   /* ---------- the kinds of task, each with its own breakdown ---------- */
@@ -86,8 +100,38 @@
   // give exactly that many: one berry at a time onto the plate, counted, then stop
   K.give = function (t) {
     var g = t.give, out = [];
+    if (g.plates === 2) {
+      // one berry onto each plate in turn, in silence with a tick each, then the pluspar. The deal takes about 3 s, but
+      // never under 250 ms a berry, so a child sees "one to each in turn" (about 5 s at 20; council rounds 2b and 3).
+      // A later watch uses the house pace when that is faster (src/battle.js)
+      var h = g.n / 2, per = { pause: 0, min: Math.max(250, Math.round(3000 / g.n)) };
+      out.push(B({ name: 'the plan: one to each plate at a time', say: howSay(t.how[0]), light: [act('.sv-tray')] }));
+      for (var r = 1; r <= h; r++) {
+        out.push(B({ name: 'round ' + r + ': one onto the left plate', say: null, pace: 'count', wait: per, light: [act('[data-act="plate-0"]')], show: [r, r - 1] }));
+        out.push(B({ name: 'round ' + r + ': one onto the right plate', say: null, pace: 'count', wait: per, light: [act('[data-act="plate-1"]')], show: [r, r] }));
+      }
+      out.push(B({ name: 'both plates the same: the pluspar', say: howSay(last(t.how)), key: true, light: [act('.sv-plates')], show: [h, h] }));
+      return out;
+    }
     for (var k = 1; k <= g.n; k++) out.push(B({ name: 'berry ' + k + ' onto the plate', say: num(k), pace: 'count', light: [act('.gv-heap .gv-berry', k - 1)], show: k }));
     out.push(B({ name: 'stop at the number', say: howSay(last(t.how)), key: true, light: [act('.gv-plate')], show: g.n }));
+    return out;
+  };
+
+  // Tallinjen (slice 14): the written number it starts from lights up and the marker goes there, then it hops one step
+  // at a time, counted, to the spot ("Jeg starter ved 10 og tæller 3 frem." "11." "12." "13." "Det er 13."; t47 ends
+  // on the spot, not on a sum: council round 1b)
+  K.place = function (t) {
+    var pl = t.place, out = [], hop = null;
+    (t.how || []).forEach(function (h) { if (h.visual && h.visual.hop) hop = h.visual.hop; });
+    if (!hop) hop = { from: pl.n, by: 0 };
+    out.push(B({ name: 'the written number it starts from', say: howSay(t.how[0]), light: [act('.pl-lab[data-n="' + hop.from + '"]')], show: hop.from }));
+    var dir = hop.by > 0 ? 1 : -1;
+    for (var k = 1; k <= Math.abs(hop.by); k++) {
+      var n = hop.from + dir * k;
+      out.push(B({ name: 'one step ' + (dir > 0 ? 'on' : 'back') + ', to ' + n, say: num(n), pace: 'count', light: [act('.pl-mark')], show: n }));
+    }
+    out.push(B({ name: 'the spot', say: howSay(last(t.how)), key: true, light: [act('.pl-mark')], show: pl.n }));
     return out;
   };
 
@@ -125,14 +169,34 @@
     var b = t.build, tiles = b.tiles || [], out = [], sum = 0, product = b.op === 'product';
     // the biggest first, as the how says ("Tag tierne først", "Start med den største mønt"): then the sum so far climbs
     var order = (sol || []).slice();
-    // ... unless the how starts with a number that is one of the orbs ("Tag 1. Så mangler du 4."): then that one first
-    if (!product) {
+    // ... unless the how starts with a number that is one of the orbs ("Tag 1. Så mangler du 4."): then that one first.
+    // b.order 'tray': left to right as they lie in the tray, so the sums it says follow what he sees (t08, slice 13)
+    if (!product && b.order === 'tray') order.sort(function (x, y) { return x - y; });
+    else if (!product) {
       order.sort(function (x, y) { return (+tiles[y].v || 0) - (+tiles[x].v || 0); });
-      var m0 = String((t.how[0] && t.how[0].text) || '').match(/\d+/), lead = m0 ? +m0[0] : null;
+      var m0 = String((t.how[0] && t.how[0].text) || '').match(/\d+/), lead = t.how[0] && t.how[0].lead != null ? +t.how[0].lead : m0 ? +m0[0] : null;
       var at = lead == null ? -1 : order.findIndex(function (i) { return +tiles[i].v === lead; });
       if (at > 0) order.unshift(order.splice(at, 1)[0]);
     }
     out.push(B({ name: 'the plan', say: howSay(t.how[0]), vis: t.how.length > 1 ? howVis(t.how[0]) : null, text: t.how.length > 1 ? t.how[0].text : null, light: [act('.tk-vis')] }));
+    /* slice 13: a how whose steps each put orbs in (h.take, from wildTake): the orbs go in after the step that names
+       them, in silence, since the step has said the number ("8 mangler 2 for at nå 10." then the 2; "Fra 10 til 11 er
+       der 1." then the 1; t09). The last step is the answer. */
+    if (t.how.some(function (h) { return h && h.take > 0; })) {
+      var put = 0;
+      var putIn = function (n) {
+        for (var q = 0; q < n && put < order.length; q++, put++) {
+          out.push(B({ name: 'orb ' + (put + 1) + ' in', say: null, pace: 'count', hold: true, light: [act('.bd-row .orb', put)], show: order.slice(0, put + 1) }));
+        }
+      };
+      t.how.forEach(function (h, k) {
+        var end = k === t.how.length - 1;
+        if (end) { putIn(order.length); out.push(B({ name: 'the answer', say: howSay(h), key: true, show: order })); return; }
+        if (k > 0) out.push(B({ name: 'the next part', say: howSay(h), vis: howVis(h), text: h.text }));
+        putIn(h.take | 0);
+      });
+      return out;
+    }
     order.forEach(function (i, k) {
       sum += +tiles[i].v || 0;
       out.push(B({ name: product ? 'factor ' + (k + 1) + ' into the pot' : 'orb ' + (k + 1) + ' in, the sum so far', say: num(product ? tiles[i].v : sum), pace: 'count',
@@ -214,16 +278,50 @@
         vis: end ? null : howVis(h), text: end ? null : h.text, show: end ? t.choice.correct : undefined,
         // with no picture of its own, the choices are what it looks over
         light: end ? [act('[data-act="opt-' + t.choice.correct + '"]')] : t.visual ? [act('.tk-vis')] : (t.choice.options || []).map(function (o, i) { return act('[data-act="opt-' + i + '"]'); }) }));
+      if (!end) counts(h, out);
     });
   }
   K.choice = function (t) {
     var v = t.visual || {}, c = t.choice, out = [], hs = t.how || [], right = '[data-act="opt-' + c.correct + '"]';
     var final = B({ name: 'the answer', say: howSay(last(hs)), key: true, light: [act(right)], show: c.correct });
+    // slice 14, t48 Lige og ulige: the plan, then the berries pair by pair (the odd one alone last), then the answer.
+    // With the number alone (council round 1) it draws the help's berries in pairs where the numeral is, and keeps
+    // them there while it lights the pairs and answers.
+    if (t.key && t.key.type === 'parity') {
+      var pic = v.type === 'dots' && v.pairs, pv = pic ? null : (hs[0] && hs[0].visual), pn = (pic ? v.n : pv ? pv.n : 0) | 0;
+      out.push(B({ name: 'the plan: two by two', say: howSay(hs[0]), light: [act('.tk-vis')], vis: pv || undefined }));
+      for (var pp = 0; pp * 2 < pn; pp++) {
+        var two = [act('.tk-vis .vd-on', pp * 2)];
+        if (pp * 2 + 1 < pn) two.push(act('.tk-vis .vd-on', pp * 2 + 1));
+        out.push(B({ name: pp * 2 + 1 < pn ? 'pair ' + (pp + 1) : 'the one alone', say: null, pace: 'quiet', light: two, hold: pic ? undefined : true }));
+      }
+      if (!pic) final.hold = true;
+      out.push(final);
+      return out;
+    }
+    // slice 14, Mængder til 20: it starts at the full frame (10) and counts on the ones, then answers. With the number
+    // alone it first draws the help's frames where the number is, and keeps them while it counts and answers
+    if (t.key && t.key.type === 'samenum20') {
+      var fv = v.type === 'dots' ? null : (hs[0] && hs[0].visual), fn = (fv ? fv.n : v.n) | 0;
+      var ten = []; for (var tq = 0; tq < 10; tq++) ten.push(act('.tk-vis .vd-on', tq));
+      // only the first ten berries light up, in both forms (council round 1)
+      out.push(B({ name: 'the full frame: 10', say: howSay(hs[0]), light: ten, vis: fv || undefined }));
+      for (var oq = 10; oq < fn; oq++) out.push(B({ name: 'one more: ' + (oq + 1), say: num(oq + 1), pace: 'count', light: [act('.tk-vis .vd-on', oq)], hold: fv ? true : undefined }));
+      if (fv) final.hold = true;
+      out.push(final);
+      return out;
+    }
     // counting what is shown: each thing lights up as it is counted
     if (v.type === 'dots' && (v.n | 0) > 0 && (v.n | 0) <= MAX_COUNT) {
       // a ten-frame whose answer is its empty places ("how many more make 10"), told by the answer, in any language
       var gapN = (Math.ceil((v.n | 0) / 10) * 10) - (v.n | 0), rightLabel = String(((c.options || [])[c.correct] || {}).label);
-      if (v.frame && gapN > 0 && rightLabel === String(gapN)) {
+      // a pluspar shown as two equal rows (t40, key.dots, slice 11): the first row, then the second, never dot by dot,
+      // since the step teaches knowing the pluspar rather than counting all
+      if (t.key && t.key.dots && (v.cols | 0) > 0 && (v.n | 0) === 2 * (v.cols | 0)) {
+        var rowOf = function (r) { var els = []; for (var d = 0; d < (v.cols | 0); d++) els.push(act('.tk-vis .vd-on', r * (v.cols | 0) + d)); return els; };
+        out.push(B({ name: 'the first row', say: howSay(hs[0]), light: rowOf(0) }));
+        out.push(B({ name: 'the second row, just as long', say: null, pace: 'quiet', light: rowOf(1) }));
+      } else if (v.frame && gapN > 0 && rightLabel === String(gapN)) {
         // the empty places of a ten-frame, counted
         var empty = (Math.ceil((v.n | 0) / 10) * 10) - (v.n | 0);
         out.push(B({ name: 'the full places', say: howSay(hs[0]), light: [act('.tk-vis')] }));
@@ -307,14 +405,90 @@
     var keep = sentences(text).filter(function (s) { return q.indexOf(s) < 0; });
     return keep.length ? keep.join(' ') : null;
   }
-  function plan(task, sol) {
+  /* Slice 12: on its own turn the wild one says its own lines where the task has them (h.wild, src/content/tal.js:
+     "Jeg tæller de tomme felter." for the help's "Tæl de tomme felter."), and its picture and words follow (wildVis,
+     wildText). The task itself is not changed: the help he follows keeps its own lines. */
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function wildView(task) {
+    if (!Array.isArray(task.how) || !task.how.some(function (h) { return h && (own(h, 'wild') || own(h, 'wildVis') || own(h, 'wildText') || h.wildCount || h.wildLead != null || h.wildTake); })) return task;
+    var t = {};
+    Object.keys(task).forEach(function (k) { t[k] = task[k]; });
+    t.how = task.how.map(function (h) {
+      if (!h) return h;
+      var w = own(h, 'wild') ? h.wild : h.say;
+      return { say: w, text: own(h, 'wildText') ? h.wildText : (own(h, 'wild') && h.text === h.say ? h.wild : h.text),
+        visual: own(h, 'wildVis') ? h.wildVis : h.visual, count: h.wildCount || null, lead: h.wildLead, take: h.wildTake | 0 };
+    });
+    return t;
+  }
+  /* Slice 13: the picture of each help step ("Følg lyset", and the wild one's old way of showing how), worked out here
+     so the battle (showHow) and the tests use the same rule. A step shows its own picture, except a big number that
+     only says in big type what its text says; a step without one keeps the picture before it, or the task's own (the
+     dots stay while "3" is said), but a picture of a number stays only for that same number. steps: the help steps
+     shown (the battle's howSteps); returns a picture or null for each. */
+  function taskPic(task) {
+    if (task.visual && /^(emoji|dots|seq)$/.test(task.visual.type)) return task.visual;
+    if (task.beats && task.beats.emoji) return { type: 'emoji', emoji: task.beats.emoji };
+    return null;
+  }
+  function helpPics(task, steps) {
+    var lastVis = null;
+    return (steps || []).map(function (st) {
+      var sv = st && st.visual && st.visual.type ? st.visual : null;
+      if (sv && sv.type === 'big' && String(sv.text).trim() === String(st.text || '').trim()) sv = null; // say it once, not twice
+      if (sv) { lastVis = sv; return sv; }
+      sv = lastVis || taskPic(task);
+      // four dots never stand beside "4 + 1 = 5"
+      if (sv && sv.type === 'dots' && String(sv.n) !== String((st && st.text) || '').trim()) sv = null;
+      return sv;
+    });
+  }
+
+  /* Slice 13: no word twice in a row. "Kanin." then "Kanin. Delfin. De ender på samme lyd." said "Kanin" twice
+     (play review 2026-12-02: the arrow skipped from the first step to the answer). When a line starts with what the
+     line said just before it ended on (with no step shown in silence between them), those sentences are left out of one
+     of the two (see plan). Two counts in a row are never trimmed (a word with a double letter is spelled "F." "F.").
+     The battle calls unrepeat before each line it says on the wild one's turn, against the line it really said last, so
+     a skip or a later watch, which leave steps out, cannot say a word twice either ("Delfin. De ender på samme lyd."). */
+  // how many sentences the end of one line and the start of the next have in common
+  function overlap(prev, next) {
+    var a = sentences(prev).map(function (x) { return x.toLowerCase(); }), b = sentences(next).map(function (x) { return x.toLowerCase(); });
+    for (var k = Math.min(a.length, b.length); k > 0; k--) {
+      var same = true;
+      for (var i = 0; i < k && same; i++) if (a[a.length - k + i] !== b[i]) same = false;
+      if (same) return k;
+    }
+    return 0;
+  }
+  function unrepeat(prev, next) {
+    if (!next) return null;
+    var k = overlap(prev, next);
+    return k ? sentences(next).slice(k).join(' ') || null : next;
+  }
+  // opt.raw: the lines as the kind makes them, before any is left short (for the tests)
+  function plan(task, sol, opt) {
     if (!task || !K[task.ui]) return { kind: task ? task.ui : null, beats: [] };
     var beats = [];
-    try { beats = K[task.ui](task, sol) || []; } catch (e) { if (typeof console !== 'undefined') console.error('Think.plan', task && task.id, e); beats = []; }
+    try { beats = K[task.ui](wildView(task), sol) || []; } catch (e) { if (typeof console !== 'undefined') console.error('Think.plan', task && task.id, e); beats = []; }
     beats.forEach(function (b) { b.say = withoutQuestion(task, b.say); });
+    // its question is read out first (src/battle.js, wildTurn), then each line in turn. Of two lines in a row that
+    // repeat each other, the one left short is the earlier step's (its end), so the later line, most often the key one,
+    // keeps all its words: a later watch says only key lines, and a skip goes straight to the last (Codex review: l13's
+    // "Læg de to sidste tal sammen." twice lost its key line). Only when the line before is the question, or is key and
+    // this one is not, is this one left short. The battle trims again against what it really said (thinkTurn).
+    var prevB = null, prevText = task.say || task.prompt || null, prevCount = false;
+    if (!(opt && opt.raw)) beats.forEach(function (b) {
+      if (b.say && prevText && !(prevCount && b.pace === 'count')) {
+        var k = overlap(prevText, b.say);
+        if (k && prevB && !(prevB.key && !b.key)) { var ps = sentences(prevB.say); prevB.say = ps.slice(0, ps.length - k).join(' ') || null; }
+        else if (k) b.say = sentences(b.say).slice(k).join(' ') || null;
+      }
+      // a step that is only shown sits between two lines, so they are not in a row
+      prevB = b.say ? b : null; prevText = b.say || null; prevCount = !!b.say && b.pace === 'count';
+    });
     // a beat with nothing to say is shown, never spoken; a kind always ends with its answer on the task
     return { kind: task.ui + (task.visual && task.visual.type ? ':' + task.visual.type : ''), beats: beats };
   }
-  G.Think = { plan: plan, PACE: PACE, MAX_COUNT: MAX_COUNT, period: period };
+  G.Think = { plan: plan, PACE: PACE, SWAP_MS: SWAP_MS, SWAP_FAST_MS: SWAP_FAST_MS, MAX_COUNT: MAX_COUNT, period: period, unrepeat: unrepeat, helpPics: helpPics };
   if (typeof module !== 'undefined' && module.exports) module.exports = G.Think;
 })();

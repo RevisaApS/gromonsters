@@ -54,8 +54,11 @@ window.G = window.G || {};
   function split(text) {
     var s = String(text == null ? '' : text).normalize('NFC').replace(/\s+/g, ' ').trim();
     if (!s) return [];
-    return s.split(/(?<=[.!?…])\s+(?=[^a-zæøåäö])/).map(function (x) { return x.trim(); }).filter(Boolean);
+    return s.split(/(?<=[.!?…])\s+(?=[^a-zæøåäö])/).map(function (x) { return sayAs(x.trim()); }).filter(Boolean);
   }
+  // Slice 11: a word spelled one way on the screen and said as before. "10'er-venner" (the teachers' spelling) is said
+  // "tiervenner", so its sentences play the clips recorded for "Tiervenner". tools/voice-lines.mjs has the same list.
+  function sayAs(s) { return s.replace(/^10'er-venner/, 'Tiervenner').replace(/10'er-venner/g, 'tiervenner'); }
   // the line without its English tags, for the device voice
   function untag(text) { return String(text == null ? '' : text).replace(/\[en\]\s*/g, ''); }
   function own(s) { return index && Object.prototype.hasOwnProperty.call(index, s) ? index[s] : null; }
@@ -98,7 +101,7 @@ window.G = window.G || {};
   // The device voice has no "ended" we can hook from here (CORE owns the utterance), so we watch it speak.
   function device(text, c) {
     G.voice.last = { path: 'device', text: text };
-    deviceSay(untag(text));
+    deviceSay(untag(split(text).join(' ')));
     // The line is over when the device voice has stopped speaking. HARD is only a guard against a device that never
     // reports the end: the next line would cancel this one, so it must never be reached by a voice still speaking.
     var syn = window.speechSynthesis, at = 0, mine = turn, HARD = 30000;

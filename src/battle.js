@@ -127,7 +127,9 @@ window.G = window.G || {};
     if (u === 'secret') return task.secret ? String(task.secret.word).toUpperCase() : '';
     if (u === 'match') return task.match ? task.match.correct : 0;
     if (u === 'beats') return task.beats ? task.beats.n : 1;
+    if (u === 'give' && task.give && task.give.plates === 2) return [task.give.n / 2, task.give.n / 2];   // slice 14, two plates
     if (u === 'give') return task.give ? task.give.n : 1;
+    if (u === 'place') return task.place ? task.place.n : 0;   // slice 14, Tallinjen
     if (u === 'shapes') { var it = (task.shapes && task.shapes.items) || [], o = []; it.forEach(function (x, k) { if (x.s === task.shapes.want) o.push(k); }); return o; }
     // Natur og teknik (slice 5)
     if (u === 'test') return task.test ? task.test.correct : 0;
@@ -169,6 +171,7 @@ window.G = window.G || {};
     } else if (task.ui === 'spell' || task.ui === 'secret') ok = String(a).toUpperCase() === sol;
     else if (task.ui === 'shapes') ok = Array.isArray(a) && a.slice().sort(function (x, y) { return x - y; }).join(',') === sol.join(',');
     else if (task.ui === 'breathe') ok = a === true;
+    else if (task.ui === 'give' && task.give && task.give.plates === 2) ok = Array.isArray(a) && a.length === 2 && a[0] === a[1] && a[0] + a[1] === task.give.n;
     else if (task.ui === 'steps') {
       var N = G.Content && G.Content.natur, sg = task.steps;
       ok = !!N && Array.isArray(a) && a.length > 0 && a.length <= sg.max && N.walk(sg, a).ok && (!sg.row || a.filter(function (d, k) { return d !== sg.row[k]; }).length === 1);
@@ -189,7 +192,9 @@ window.G = window.G || {};
     if (u === 'secret') { var sw = String(task.secret.word).toUpperCase(), sr = sw.split('').reverse().join(''); if (sr !== sw) return sr; var sx = (task.secret.tiles || []).filter(function (L) { return sw.indexOf(L) < 0; })[0]; return sx ? sx + sw.slice(1) : undefined; }
     if (u === 'match') return task.match.correct === 0 ? 1 : 0;
     if (u === 'beats') return task.beats.n + 1;
+    if (u === 'give' && task.give.plates === 2) return [task.give.n / 2 + 1, task.give.n / 2 - 1];   // every berry used, one plate one more
     if (u === 'give') return task.give.n < task.give.total ? task.give.n + 1 : task.give.n - 1;
+    if (u === 'place') return task.place.n < task.place.max ? task.place.n + 1 : task.place.n - 1;   // the spot next to it
     if (u === 'shapes') { var ws = localSolution(task); return ws.slice(1); }
     if (u === 'test') return 1 - task.test.correct;
     if (u === 'strings') return 1 - task.strings.correct;
@@ -243,8 +248,11 @@ window.G = window.G || {};
     hit: 0.20,        // his hit, as a share of his fighter's full life
     wildHit: 0.10,    // the wild one's hit, as a share of its full life. It always lands: the wild one is never wrong
     superHit: 2,      // a super hit does double
-    helpHit: 0.05,    // an answer given after help: a quarter of his hit (Steve, 2026-11-22: every task moves the bar; a child who is never right still loses an even battle with one fighter alone, but with two or three on the team he outlasts a wild one of his own power, slowly: Steve accepted this, 2026-11-22)
+    helpHit: 0.05,    // an answer given after help: a quarter of his hit (Steve, 2026-11-22: every task moves the bar; a child who is never right still loses an even battle with one fighter alone, but with two or three on the team he outlasts a wild one of his own power, slowly: Steve accepted this, 2026-11-22. Since wildLife below, 2026-11-29, he often loses even with three)
     introLife: 0.80,  // the first wild one is a little shorter
+    wildLife: 1.6,    // in a catch battle a wild one has 1.6 times its life, so a matched fight needs 8 or 9 first-try rights,
+                      // not 5 or 6 (Steve, 2026-11-29: "Yes, 1.6 times life"; the boys' battles lasted 1.7 to 2.8 minutes
+                      // against 3 to 9). Only its bar grows: its hit stays a share of lifeOf, as today. Not the intro, not training
     streak: 3         // first-try rights in a row that earn the super hit offer
   };
   function part(n, share) { return Math.max(1, Math.round(n * share)); }
@@ -252,8 +260,14 @@ window.G = window.G || {};
   // notes 4: the first battle can be lost)
   function lifeAfter(life, hit) { return Math.max(0, (+life || 0) - Math.max(0, +hit || 0)); }
   function lifeOf(kraft) { return RULES.life0 + RULES.lifeStep * Math.max(1, Math.round(+kraft) || 1); }
-  // what the wild one's hit costs
+  // what the wild one's hit costs: a share of lifeOf, never of the longer bar a catch battle gives it
   function wildDamage(wildKraft) { return part(lifeOf(wildKraft), RULES.wildHit); }
+  // the wild one's full life bar in each kind of battle
+  function wildLifeOf(wildKraft, mode) {
+    if (mode === 'intro') return part(lifeOf(wildKraft), RULES.introLife);
+    if (mode === 'train') return lifeOf(wildKraft);
+    return Math.round(lifeOf(wildKraft) * RULES.wildLife);
+  }
 
   /* ---------------- the battle ---------------- */
   var cur = null;
@@ -280,7 +294,7 @@ window.G = window.G || {};
       firstTry: 0, tasks: 0, broken: 0, heart: false, done: false, dead: false, result: null, task: null, solution: null, ui: null,
       waiter: null, nextWaiter: null, strikeTold: false, quitOpen: false
     };
-    S.wLifeMax = S.wLife = mode === 'intro' ? part(lifeOf(wildKraft), RULES.introLife) : lifeOf(wildKraft);
+    S.wLifeMax = S.wLife = wildLifeOf(wildKraft, mode);
     function me() { return fighters[S.fi]; }
     // play data (slice 6, src/playlog.js): one id ties this battle's rows together. The log never stops the battle.
     var LOG = { battle: Math.random().toString(36).slice(2, 10), t0: Date.now() };
@@ -604,14 +618,25 @@ window.G = window.G || {};
       return r;
     }
     function solutionFor(task) {
-      var probe = { build: [], fill: -1, choice: -1, spell: '', breathe: false, secret: '', match: -1, beats: -1, give: -1, shapes: [], test: -1, strings: -1, steps: [] }[task.ui];
+      var probe = { build: [], fill: -1, choice: -1, spell: '', breathe: false, secret: '', match: -1, beats: -1, give: -1, shapes: [], test: -1, strings: -1, steps: [], place: -1 }[task.ui];
       try { var r = brain && brain.check ? brain.check(task, probe) : null; if (r && r.solution != null) return r.solution; } catch (e) { /* the local route covers it */ }
       return localSolution(task);
     }
-    function record(task, ok, helped) {
+    // ms: his answer time (slice 11's by-heart record reads it; nothing he sees or hears changes with it)
+    function record(task, ok, helped, ms) {
       var rec = { power: task.power, step: task.step, ok: !!ok, firstTry: !!ok, helped: !!helped };
       S.records.push(rec);
-      brainRecord(task, { ok: rec.ok, firstTry: rec.firstTry, helped: rec.helped, today: today });
+      brainRecord(task, { ok: rec.ok, firstTry: rec.firstTry, helped: rec.helped, today: today, ms: ms });
+    }
+    /* Slice 11: how long he takes to answer, measured from the moment the spoken question has ended (with the voice off,
+       from the moment the task is shown) to his first answer. 0 when he answers before the question ends. It is only
+       data: no clock, timer, bar or word on the screen or in the voice depends on it. */
+    function answerClock(task) {
+      var text = sayOf(task, 'task'), on = false, end = null, timer = null;
+      try { on = !!(G.voice && G.voice.on && G.voice.on() && G.voice.saying); } catch (e) { on = false; }
+      if (!on || !saying(text)) end = Date.now();
+      else timer = setInterval(function () { if (!saying(text)) { end = Date.now(); clearInterval(timer); timer = null; } }, 100);
+      return function () { if (timer) { clearInterval(timer); timer = null; } return end == null ? 0 : Math.max(0, Date.now() - end); };
     }
     // the topics this battle may use: those that are on for this player (the parent page), from the brain
     function topics() {
@@ -627,7 +652,7 @@ window.G = window.G || {};
         var p = hard.indexOf(own) < 0 ? pick(hard) : (S.tasks === 0 || Math.random() < 0.6) ? own : pick(others);
         if (tries > 5) p = pick(hard);
         var task = null;
-        try { task = brain && brain.next ? brain.next({ power: p, today: today }) : null; } catch (e) { console.error('brain.next', e); }
+        try { task = brain && brain.next ? brain.next({ power: p, today: today, battle: LOG.battle }) : null; } catch (e) { console.error('brain.next', e); }
         if (task && task.ui && !seen(task)) return task;
       }
       // every question of his steps has been asked in this battle (a step with few puzzles): the step
@@ -717,22 +742,22 @@ window.G = window.G || {};
       panel.classList.toggle('is-super', superTry);
       var hinted = mode === 'intro' && S.tasks === 1;
       if (hinted) rawWait(700).then(function () { if (S.ui && S.phase === 'task' && S.task === task) S.ui.hint(S.solution); });
-      var asked = Date.now();
+      var asked = Date.now(), clock = answerClock(task);
       var inp = await waitInput();
       if (S.dead) throw DEAD;
       clearPointer();
-      var secs = secsSince(asked);
+      var secs = secsSince(asked), answerMs = clock();
       // he answered before the voice got to the question: it is no longer read out
       unsay(task.say || task.prompt);
       var res = inp.kind === 'answer' ? check(task, inp.value) : null;
       // one row per task he answers: right on the first try, or shown how (a miss or "?")
-      plogTask('answer', task, { first_try: !!(res && res.ok), shown: !(res && res.ok), idk: inp.kind !== 'answer', secs: secs, super: superTry, hinted: hinted || undefined });
+      plogTask('answer', task, { first_try: !!(res && res.ok), shown: !(res && res.ok), idk: inp.kind !== 'answer', secs: secs, answer_ms: answerMs, by_heart: task.bhCheck ? true : undefined, super: superTry, hinted: hinted || undefined });
       if (res && res.ok) {
         if (superTry) {
           S.records.push({ power: task.power, step: task.step, ok: true, firstTry: false, helped: false, stretch: true, kind: 'super' });
           // a super hit is a task from the step above: getting it right moves him up to that step
           brainRecord(task, { ok: true, firstTry: true, helped: false, super: true, today: today });
-        } else record(task, true, false);
+        } else record(task, true, false, answerMs);
         await rightHit(task, res, inp.value, superTry);
         panel.classList.remove('is-super');
         return;
@@ -746,8 +771,12 @@ window.G = window.G || {};
       await w(450);
       await showHow(task);
       await helped(task, S.solution);
-      if (superTry) S.records.push({ power: task.power, step: task.step, ok: false, firstTry: false, helped: true, stretch: true, kind: 'super' });
-      else record(task, false, true);
+      if (superTry) {
+        S.records.push({ power: task.power, step: task.step, ok: false, firstTry: false, helped: true, stretch: true, kind: 'super' });
+        // slice 14: the brain hears of a missed super hit too, marked super, so only a fading picture's record changes
+        // (t48's picture comes back); it moves no step and counts nothing else
+        brainRecord(task, { ok: false, firstTry: false, helped: true, super: true, today: today });
+      } else record(task, false, true, answerMs);
       panel.classList.remove('is-super');
       S.sparks += 1; sparksFly(1);
       // what he did with help still hits, small: a quarter of a normal hit (a missed super try too)
@@ -846,7 +875,7 @@ window.G = window.G || {};
       if (!wild) P.wrap.classList.add('is-teach');
       call(who.m, 'hop');
       howDots.innerHTML = '';
-      var lastVis = null;
+      var pics = G.Think.helpPics(task, steps);   // the picture of each step (src/think.js)
       var dots = steps.map(function () { return el('span', 'bt-dot', null, howDots); });
       for (var i = 0; i < steps.length; i++) {
         var st = steps[i];
@@ -856,38 +885,32 @@ window.G = window.G || {};
           continue;
         }
         dots.forEach(function (d, k) { d.classList.toggle('is-on', k <= i); });
-        howVis.innerHTML = '';
-        var sv = st.visual && st.visual.type ? st.visual : null;
-        if (sv && sv.type === 'big' && String(sv.text).trim() === String(st.text || '').trim()) sv = null; // say it once, not twice
+        howVis.innerHTML = ''; howVis.classList.remove('is-dealt');
         // never text alone: the picture before stays (the dots stay while "3" is said), or the task's own picture
         // (the apple while "æb – le" is clapped). Play review 2026-11-22.
-        if (sv) lastVis = sv;
-        else {
-          sv = lastVis || howPic(task);
-          // a picture of a number stays only for that same number: four dots never stand beside "4 + 1 = 5"
-          if (sv && sv.type === 'dots' && String(sv.n) !== String(st.text || '').trim()) sv = null;
-        }
+        var sv = pics[i];
         how.classList.toggle('has-vis', !!sv);
         if (sv) G.TaskUI.visual(howVis, sv, { fighter: wild ? wildC.id : me().id });
         howVis.classList.remove('is-anim'); void howVis.offsetWidth; howVis.classList.add('is-anim');
+        var visAt = Date.now();
         howText.textContent = st.text || '';
         how.classList.remove('is-step'); void how.offsetWidth; how.classList.add('is-step');
         S.howSay = st.say || st.text;
         say(S.howSay);
         if (i) call(who.m, 'hop');
         if (wild) await nextOrSpoken(1200, sayMs(S.howSay)); else await waitNext(1800);
+        // slice 14 (t49): a tap before the deal is done finishes the deal first, so both plates are seen full, then on
+        var deal = howVis.querySelector('.vd-deal');
+        if (deal) {
+          var per = parseFloat(deal.style.getPropertyValue('--dl')) || 150, total = Math.max(0, howVis.querySelectorAll('.vd-on').length - 1) * per + 320;   // the last berry's pop-in ends
+          if (Date.now() - visAt < total) { howVis.classList.add('is-dealt'); await w(700); }
+        }
       }
       S.howSay = null;
       panel.classList.remove('is-how');
       P.wrap.classList.remove('is-teach');
     }
 
-    // the task's own picture, for a help step that has none of its own
-    function howPic(task) {
-      if (task.visual && /^(emoji|dots|seq)$/.test(task.visual.type)) return task.visual;
-      if (task.beats && task.beats.emoji) return { type: 'emoji', emoji: task.beats.emoji };
-      return null;
-    }
     // "b", "u", "s": each letter lights up as the voice says it, then the whole word with its picture
     async function spellHow(task, wild) {
       var word = String(task.spell.word), letters = word.split(''), lang = (task.key && task.key.lang) || G.lang;
@@ -938,10 +961,17 @@ window.G = window.G || {};
       if (right.length) S.ui.keep(right);
     }
     async function helped(task, sol) {
-      var tries = 0, again = false, said = sayOf(task, 'help');
+      // the help's tag is said with the instruction, as one line (so a busy voice never drops one of them): a child who
+      // cannot read hears what the glow is for (Steve 2026-12-03, slice 14 play review: "Følg lyset" was never spoken;
+      // Codex review of c6eb99a2: two lines queued at once could lose the first)
+      // A retry says the instruction alone, and not while it is being said in any form (the speaker reads the task's own
+      // line; Codex review of 3a51ff64)
+      var follow = t('b.follow') + '.', tries = 0, again = false, instr = sayOf(task, 'help'), said = follow + ' ' + instr;
+      var heard = function () { return saying(said) || saying(instr) || saying(task.say || task.prompt); };
       await spoken();
       setPhase('help');
-      openTask(task, sol, 'help');
+      openTask(task, sol, 'help', { quiet: true });
+      say(said);
       var auto = false;
       for (;;) {
         // the waiter is always set before anything can answer, so no tap is ever lost
@@ -961,11 +991,11 @@ window.G = window.G || {};
         // still being said or waits its turn (one short instruction per task, spoken once; play review 2026-11-22)
         openTask(task, sol, 'help', { quiet: true });
         keepRight(task, inp.value, sol);
-        if (!again && !saying(said)) { again = true; say(said); }
+        if (!again && !heard()) { again = true; say(instr); }
         if (tries >= 2) auto = true;
       }
       // solved: the instruction no longer waits for its turn, so the game does not sit on a solved screen
-      unsay(said);
+      unsay(said); unsay(instr);
       setPhase('busy');
       S.ui.lock(); S.ui.el.classList.add('is-right');
       sfx('right');
@@ -1089,6 +1119,7 @@ window.G = window.G || {};
       if (!beats.length || !S.ui || !S.ui.el) return false;
       var stepId = task.step || task.id, first = !(watched[stepId] > 0), pace = G.Think.PACE[first ? 'first' : 'later'];
       var root = S.ui.el, vbox = root.querySelector('.tk-vis'), kept = null, lit = [], spokenN = 0;
+      var prevSaid = S.watchSay || null, prevCount = false;   // its question was the last line said (wildTurn)
       // S.thinkSkip is cleared before its question is read (wildTurn), so a tap during the question skips here too
       R.classList.add('is-thinkturn');
       root.classList.add('is-thinking');
@@ -1109,9 +1140,9 @@ window.G = window.G || {};
             vbox.innerHTML = '';
             vbox.classList.add('is-thinkvis');
             var sv = b.vis.type === 'big' && String(b.vis.text).trim() === String(b.text || '').trim() ? null : b.vis;
-            if (sv) G.TaskUI.visual(vbox, sv, { fighter: wildC.id });
+            if (sv) G.TaskUI.visual(vbox, sv, { fighter: wildC.id, fast: !first });   // a repeat watch: the fast swap
             if (b.text) txt('div', 'tk-thinktext', b.text, vbox);
-          } else restoreVis();
+          } else if (!b.hold) restoreVis();   // a count keeps the picture it counts on (slice 12)
           // the part of the answer first (a berry on the plate, a letter in its box), then what it looks at lights up
           if (b.show !== undefined) { try { S.ui.show(b.show); } catch (e) { console.error('think show', e); } }
           // the secret word's chest opens on its last step (the whole word), not with the last letter
@@ -1120,10 +1151,21 @@ window.G = window.G || {};
           lit.forEach(function (e) { e.classList.remove('is-think'); void e.getBoundingClientRect(); e.classList.add('is-think'); });
           if (b.pluck != null) { var str = root.querySelector('[data-act="string-' + b.pluck + '"]'); if (str) str.click(); }
           var speak = b.say && (first || b.key) && hasClip(b.say) ? b.say : null;
+          // never the same word twice in a row: a skip or a later watch leaves steps out (slice 13, src/think.js)
+          if (speak && !(prevCount && b.pace === 'count')) speak = G.Think.unrepeat(prevSaid, speak);
           if (speak) { say(speak); spokenN++; }
           else if (b.pace === 'count') sfx('pick');
+          prevSaid = speak; prevCount = !!speak && b.pace === 'count';   // a step shown in silence breaks the row
           if (b.pace !== 'count' || i === beats.length - 1) call(W.m, 'hop');
-          await beatWait(speak, pace[b.pace] || pace.step);
+          // slice 14: a beat may set its own pace (t49's deal), unless the house pace is faster (a later watch)
+          // the real time of a silent beat: beatWait counts in 50 ms ticks
+          var hp = pace[b.pace] || pace.step, tk = function (q) { return Math.ceil(q.min / 50) * 50 + Math.ceil(q.pause / 50) * 50; };
+          var pc = b.wait && tk(b.wait) < tk(hp) ? b.wait : hp;
+          // a step that must be seen in full (a ten-frame swapping into a bar) waits that long, shorter on a repeat watch,
+          // and not at all with still motion, where the bar is there at once (src/think.js)
+          var need = document.documentElement.classList.contains('still') ? 0 : first ? b.min : b.minLater;
+          if (need > pc.min) pc = { pause: pc.pause, min: need };
+          await beatWait(speak, pc);
         }
       } finally {
         lit.forEach(function (e) { e.classList.remove('is-think'); });
@@ -1588,7 +1630,7 @@ window.G = window.G || {};
   var idleRobot = { phase: 'none', done: true };
   G.Battle = {
     start: start,
-    RULES: RULES, wildDamage: wildDamage, lifeOf: lifeOf, lifeAfter: lifeAfter,
+    RULES: RULES, wildDamage: wildDamage, lifeOf: lifeOf, wildLifeOf: wildLifeOf, lifeAfter: lifeAfter,
     stop: function () { if (cur) cur.destroy(); },
     robot: {
       state: function () { return cur ? cur.robot.state() : idleRobot; },
