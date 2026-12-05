@@ -60,13 +60,14 @@ window.G = window.G || {};
     aur = G.aurora(cv, 7);
 
     var langs = G.el('div', 'lang-row');
-    G.LANGS.forEach(function (l) {
+    // one language left (English parked): no flag row, since a lone flag switches nothing
+    if (G.LANGS_SHOWN.length > 1) G.LANGS_SHOWN.forEach(function (l) {
       var b = G.el('button', 'lang-btn' + (l === G.lang ? ' on' : ''), G.flag(l));
       b.dataset.act = 'lang-' + l; b.setAttribute('aria-label', G.LANG_NAMES[l]);
       G.tap(b, function () { G.setLang(l); render(root); G.say(G.t('title.hi')); });
       langs.appendChild(b);
     });
-    root.appendChild(langs);
+    if (langs.children.length) root.appendChild(langs);
     installButton(root);
     G.musicButton(root, 'title'); // drawn here, since a language change draws the whole title again
 

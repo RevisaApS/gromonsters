@@ -25,6 +25,8 @@ window.G = window.G || {};
           watched: pr.watched, onWatched: function () { G.save(); },
           // today's friend before this battle (play notes 4): the card after a win shows whether today's friend is still to come
           friendToday: G.friendToday(),
+          // whether a win can make this one today's friend: not a visitor (G.visitorOf), and as the camp's pick will be
+          canBeFriend: mode === 'catch' && G.isDue(wildId),
           onDone: function (o) {
             if (done || my !== G.screenId) return;
             done = true;

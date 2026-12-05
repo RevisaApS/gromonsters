@@ -250,7 +250,8 @@ window.G = window.G || {};
 
   function settingsTab(body, rerender) {
     var p = G.profile, cols = G.el('div', 'set-cols'), a = G.el('div', 'set-col'), b = G.el('div', 'set-col');
-    a.appendChild(row(G.t('pa.lang'), seg(G.LANGS.map(function (l) { return { v: l, html: G.flag(l) + '<span>' + G.LANG_NAMES[l] + '</span>' }; }), G.lang, function (l) { G.setLang(l); rerender(); }, 'lang')));
+    // the game language row only when there is a choice (English parked, 2026-12-04)
+    if (G.LANGS_SHOWN.length > 1) a.appendChild(row(G.t('pa.lang'), seg(G.LANGS_SHOWN.map(function (l) { return { v: l, html: G.flag(l) + '<span>' + G.LANG_NAMES[l] + '</span>' }; }), G.lang, function (l) { G.setLang(l); rerender(); }, 'lang')));
     var name = G.el('input', 'set-text'); name.type = 'text'; name.maxLength = NAME_MAX; name.value = p.name || ''; name.placeholder = G.profileName(null, G.slot);
     name.addEventListener('change', function () { p.name = cleanName(name.value); G.save(); });
     a.appendChild(row(G.t('pa.name'), name));

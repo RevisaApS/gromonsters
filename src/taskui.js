@@ -78,6 +78,8 @@ window.G = window.G || {};
   /* ---------------- Visuals ---------------- */
   var VIS = {
     big: function (box, v) {
+      // above (slice 15, t50's easy half): a fact he knows, written small above the sum ("7 + 3 = 10")
+      if (v.above) { box.classList.add('has-above'); txt('div', 'vb-above num', String(v.above), box); }
       var s = String(v.text == null ? '' : v.text), d = el('div', 'vb-t num ' + lenClass(s), null, box);
       s.split('▢').forEach(function (part, i) {
         if (i) el('span', 'vb-blank', '?', d);
@@ -103,10 +105,11 @@ window.G = window.G || {};
       // more: the last `more` of them are the "one more" (t11, a near double: 4 + 4 and one more), ringed in white
       var more = Math.max(0, Math.min(add || n, v.more | 0));
       // pop: the place in the pop-in order (a group pops in as one, so 54 dots do not take six seconds)
-      function thing(x, y, on, pop) {
+      // ring (slice 15, t50's move-one help): the last one of that row is ringed, the one that moves or has moved
+      function thing(x, y, on, pop, ringed) {
         if (!on) return '<circle class="vd-off" cx="' + x + '" cy="' + y + '" r="30" fill="rgba(255,255,255,.08)" stroke="rgba(255,255,255,.22)" stroke-width="4" stroke-dasharray="7 8"/>';
         var k = cnt++, pi = pop == null ? k : pop;
-        if (more && k >= n - more) return '<g class="vd-on vd-add vd-more" style="--i:' + pi + '"><circle cx="' + x + '" cy="' + y + '" r="44" fill="none" stroke="#f4f8ff" stroke-width="5" stroke-dasharray="9 7"/><circle cx="' + x + '" cy="' + y + '" r="34" fill="url(#vdg2)" stroke="#0b1430" stroke-width="5"/><circle cx="' + (x - 10) + '" cy="' + (y - 12) + '" r="9" fill="rgba(255,255,255,.7)"/></g>';
+        if ((more && k >= n - more) || ringed) return '<g class="vd-on vd-add vd-more" style="--i:' + pi + '"><circle cx="' + x + '" cy="' + y + '" r="44" fill="none" stroke="#f4f8ff" stroke-width="5" stroke-dasharray="9 7"/><circle cx="' + x + '" cy="' + y + '" r="34" fill="url(#vdg2)" stroke="#0b1430" stroke-width="5"/><circle cx="' + (x - 10) + '" cy="' + (y - 12) + '" r="9" fill="rgba(255,255,255,.7)"/></g>';
         if (add && k >= n - add) return '<g class="vd-on vd-add" style="--i:' + pi + '"><circle cx="' + x + '" cy="' + y + '" r="34" fill="url(#vdg2)" stroke="#0b1430" stroke-width="5"/><circle cx="' + (x - 10) + '" cy="' + (y - 12) + '" r="9" fill="rgba(255,255,255,.7)"/></g>';
         if (em) return '<g class="vd-on" style="--i:' + pi + '">' + emoSvg(em, x, y, esz) + '</g>';
         return '<g class="vd-on" style="--i:' + pi + '"><circle cx="' + x + '" cy="' + y + '" r="34" fill="url(#vdg)" stroke="#0b1430" stroke-width="5"/><circle cx="' + (x - 10) + '" cy="' + (y - 12) + '" r="9" fill="rgba(255,255,255,.7)"/></g>';
@@ -167,7 +170,7 @@ window.G = window.G || {};
         W = rw * cell; H = rl.length * cell;
         // a row pops in as one and the ringed one last, so "one more" shows at once (Codex review)
         var rn = rl.reduce(function (a, x) { return a + x; }, 0), rk = 0;
-        rl.forEach(function (len, ri) { for (var rq = 0; rq < len; rq++, rk++) s += thing(rq * cell + cell / 2, ri * cell + cell / 2, true, more && rk >= rn - more ? rl.length : ri); });
+        rl.forEach(function (len, ri) { for (var rq = 0; rq < len; rq++, rk++) s += thing(rq * cell + cell / 2, ri * cell + cell / 2, true, more && rk >= rn - more ? rl.length : ri, v.ring === ri && rq === len - 1); });
       } else if (pack) {
         var pc = Math.max(1, Math.min(pack, Math.max(n, 1))), pr = Math.max(1, Math.ceil(n / pc));
         W = pc * cell; H = pr * cell;
@@ -402,6 +405,20 @@ window.G = window.G || {};
       });
       box.innerHTML = svg(cols * 130, rows * 130, s, 'vsh-svg');
     },
+    // slice 15, t51: one shape or a row of them (t38's shapes and a rectangle). num: its corners ('corners'), edges
+    // ('edges') or both numbered 1, 2, 3 ..., each number in a small badge just outside the shape; mark: the one ringed,
+    // the rest faded (the help's last step on "Find figuren")
+    figs: function (box, v) {
+      // a numbered shape's badges reach at most about 103 from its middle across or down (worked out for every turn
+      // t51 uses), so a numbered cell is 220 wide; the mark is a rounded square round the whole cell, outside the badges
+      var items = v.items || [], cell = v.num ? 220 : 140, s = '';
+      items.forEach(function (it, i) {
+        var cx = i * cell + cell / 2, cy = cell / 2, on = v.mark == null || v.mark === i;
+        if (v.mark === i) s += '<rect x="' + (cx - cell / 2 + 3) + '" y="3" width="' + (cell - 6) + '" height="' + (cell - 6) + '" rx="28" fill="rgba(93,242,176,.16)" stroke="#5df2b0" stroke-width="6"/>';
+        s += '<g' + (on ? '' : ' opacity=".3"') + '>' + figSvg(it, cx, cy, v.num) + '</g>';
+      });
+      box.innerHTML = svg(items.length * cell, cell, s, 'vfg-svg');
+    },
     lab: function (box, v, o) { labVis(box, v, o); },
     scene: function (box, v) {
       if (String(v.text || '').length > 100) box.classList.add('is-long');
@@ -419,6 +436,38 @@ window.G = window.G || {};
     if (it.s === 'square') { var a = r * 0.86; return '<rect x="' + (x - a) + '" y="' + (y - a) + '" width="' + 2 * a + '" height="' + 2 * a + '" rx="4"' + st + tf + '/>'; }
     var p = [0, 1, 2].map(function (k) { var ang = -Math.PI / 2 + k * 2 * Math.PI / 3; return (x + Math.cos(ang) * r * 1.22).toFixed(1) + ',' + (y + 9 + Math.sin(ang) * r * 1.22).toFixed(1); }).join(' ');
     return '<polygon points="' + p + '"' + st + tf + '/>';
+  }
+  // slice 15: a shape for t51, drawn like shapeSvg at its biggest size, its corners worked out here so they can be
+  // numbered. rect: 1.6 times as wide as it is high, so it is never taken for a square
+  function figCorners(it, x, y) {
+    var R = 52, rot = (+it.r || 0) * Math.PI / 180, pts;
+    if (it.s === 'square') { var a = R * 0.86; pts = [[-a, -a], [a, -a], [a, a], [-a, a]]; }
+    else if (it.s === 'rect') { var w = R * 1.04, h = w / 1.6; pts = [[-w, -h], [w, -h], [w, h], [-w, h]]; }
+    else if (it.s === 'triangle') pts = [0, 1, 2].map(function (k) { var ang = -Math.PI / 2 + k * 2 * Math.PI / 3; return [Math.cos(ang) * R * 1.22, 9 + Math.sin(ang) * R * 1.22]; });
+    else return [];
+    // turned round the shape's middle (a triangle's middle sits 9 lower, as shapeSvg draws it), then moved so the turned
+    // shape's box is centred on x, y: a triangle on its point keeps room for its numbers below (council unit 1-3)
+    var my = it.s === 'triangle' ? 9 : 0;
+    var q = pts.map(function (p) { var dx = p[0], dy = p[1] - my; return [dx * Math.cos(rot) - dy * Math.sin(rot), my + dx * Math.sin(rot) + dy * Math.cos(rot)]; });
+    var xs = q.map(function (p) { return p[0]; }), ys = q.map(function (p) { return p[1]; });
+    var ox = (Math.min.apply(null, xs) + Math.max.apply(null, xs)) / 2, oy = (Math.min.apply(null, ys) + Math.max.apply(null, ys)) / 2;
+    return q.map(function (p) { return [x + p[0] - ox, y + p[1] - oy]; });
+  }
+  function figSvg(it, x, y, num) {
+    var col = SHAPE_COL[(it.c | 0) % SHAPE_COL.length], st = ' fill="' + col + '" stroke="#0b1430" stroke-width="6" stroke-linejoin="round"';
+    if (it.s === 'circle') return '<circle cx="' + x + '" cy="' + y + '" r="52"' + st + '/>';
+    var c = figCorners(it, x, y), mx = 0, my = 0, out = '';
+    c.forEach(function (p) { mx += p[0] / c.length; my += p[1] / c.length; });
+    out += '<polygon points="' + c.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ') + '"' + st + '/>';
+    // a numbered badge pushed out from the shape's middle through the point
+    var badge = function (px, py, n, cls) {
+      var dx = px - mx, dy = py - my, d = Math.sqrt(dx * dx + dy * dy) || 1, bx = px + dx / d * 26, by = py + dy / d * 26;
+      return '<g class="vfg-n ' + cls + '"><circle cx="' + bx.toFixed(1) + '" cy="' + by.toFixed(1) + '" r="17" fill="' + (cls === 'is-edge' ? '#45c8ff' : '#fff3b0') + '" stroke="#0b1430" stroke-width="4"/>' +
+        '<text x="' + bx.toFixed(1) + '" y="' + (by + 7).toFixed(1) + '" text-anchor="middle" font-size="22" font-weight="800" fill="#0b1430">' + n + '</text></g>';
+    };
+    if (num === 'corners' || num === 'both') c.forEach(function (p, k) { out += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="7" fill="#fff3b0" stroke="#0b1430" stroke-width="3"/>' + badge(p[0], p[1], k + 1, 'is-corner'); });
+    if (num === 'edges' || num === 'both') c.forEach(function (p, k) { var q = c[(k + 1) % c.length]; out += badge((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, k + 1, 'is-edge'); });
+    return out;
   }
   // how many columns a small group of n things gets: 1, 2 side by side, then rows of 2 and of 3
   function packCols(n) { return n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : n <= 16 ? 4 : 5; }

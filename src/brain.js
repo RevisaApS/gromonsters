@@ -18,6 +18,10 @@
   // Natur og teknik (slice 5) is, like Engelsk, a topic of the Danish game only.
   var HARD = ['tal', 'ord', 'logik', 'engelsk', 'natur'];
   var TOPIC_LANGS = { engelsk: ['da'], natur: ['da'] };
+  // Parked topics (Steve, 2026-12-04: maths first, with a little logic and Danish): hidden from every screen and never
+  // served, but kept whole. Their steps, art and voice stay, and a save keeps its place in them (st.p, st.off), so
+  // emptying this list brings them back as they were. topicsFor leaves them out; HARD still holds them.
+  var PARKED = ['engelsk', 'natur'];
   var OLDER_LAST = { natur: 1 };   // topics whose older children start on the last step (startIndex)
   // Slice 10: topics that start higher, because children were right on the first try nearly always at the old start
   // (play data 2026-11-29: logic 17 of 17, maths 23 of 25, both class 1 boys on class 0 steps). Class 0 and 1 start on
@@ -39,7 +43,7 @@
   var TOPICS = ['feel', 'help', 'breathe', 'grit', 'team'];
   // lab: a still picture of a Natur og teknik game (slice 5), for its how: the tub, the ramps, the strings or the grid
   // tens: a ten bar and loose ones (slice 11), and in a how the ten ones in a frame that become the bar
-  var VISUALS = ['big', 'emoji', 'dots', 'clock', 'frac', 'seq', 'grid', 'balance', 'machine', 'line', 'scene', 'tally', 'hear', 'shapes', 'lab', 'tens', 'orbs'];
+  var VISUALS = ['big', 'emoji', 'dots', 'clock', 'frac', 'seq', 'grid', 'balance', 'machine', 'line', 'scene', 'tally', 'hear', 'shapes', 'lab', 'tens', 'orbs', 'figs'];
   // secret, match, beats, give and shapes are the class 0 pack (slice 4): picked letters, a dragged piece, drum beats,
   // berries on a plate and tapped shapes
   // test, strings and steps are Natur og teknik (slice 5): guess then test, two strings to pluck, arrow steps on a grid
@@ -65,7 +69,8 @@
   var NEW_PAIRS = 2;      // new pairs come in two at a time: a task is drawn from the pairs he has right plus at most two more
   var CHECKS = 2;         // by-heart checks for a child past these steps: at most this many in one battle
   var CHECK_CHANCE = 0.3; // ... and a Tal task is one when this roll says so and a pair is due (not answered today)
-  var CHECK_UPTO = 2;     // only in a Tal topic placed from class 2 or under (an older child's Tal is far from class 1)
+  var CHECK_UPTO = 2;
+  var CAP_UPTO = 1;       // children placed from this class or under never get a step above their own class (capIndex)     // only in a Tal topic placed from class 2 or under (an older child's Tal is far from class 1)
 
   function content() { return G.Content || {}; }
   function fullLadder(power) { var c = content()[power]; return c && c.steps ? c.steps : []; }
@@ -75,8 +80,11 @@
     if (TOPIC_LANGS[power] && TOPIC_LANGS[power].indexOf(L) < 0) return [];
     return fullLadder(power).filter(function (s) { return forLang(s, L); });
   }
-  // the topics that exist in a game language
-  function topicsFor(L) { return HARD.filter(function (p) { return ladder(p, L).length > 0; }); }
+  // the topics that exist in a game language, parked ones too (the voice tools and the content checks, so a parked
+  // topic stays ready to come back)
+  function allTopicsFor(L) { return HARD.filter(function (p) { return ladder(p, L).length > 0; }); }
+  // the topics that exist in a game language and are not parked: the ones a child meets and a grown-up sees
+  function topicsFor(L) { return allTopicsFor(L).filter(function (p) { return PARKED.indexOf(p) < 0; }); }
   // A step id's place in the ladder of a language. A step that is not in it (a step moved to another topic, or one that
   // belongs to the other language) lands on the last step of the ladder that comes before it in the full ladder.
   function resolve(power, sid, L) {
@@ -218,11 +226,20 @@
     return i;
   }
   function targetIndex(power, grade, L) { var steps = ladder(power, L); return steps.length ? firstOfGrade(steps, grade) : 0; }
-  // the highest step placement may reach: the last step of the class above his own
+  // the highest step placement may reach: the last step of the class above his own (class 0 and 1: of his own class)
   function ceilingIndex(power, grade, L) {
-    var steps = ladder(power, L), i = steps.length - 1;
-    while (i > 0 && steps[i].grade > grade + 1) i--;
+    var steps = ladder(power, L), top = grade <= CAP_UPTO ? grade : grade + 1, i = steps.length - 1;
+    while (i > 0 && steps[i].grade > top) i--;
     return Math.max(0, i);
+  }
+  // Class cap (2026-12-03, Steve: "48 × 2" reached a class 1 boy as a class 3 Logik super hit on day 3): a child placed
+  // from class 0 or 1 never goes above the last step of his own class in any topic, by any route (placement, the
+  // steady rule, a super hit, the wild one's own task). Older children are not capped. A grown-up's pick of a class
+  // for a topic (st.pg) moves the cap with it.
+  function capIndex(power, grade, L) {
+    var steps = ladder(power, L);
+    if (grade > CAP_UPTO) return Math.max(0, steps.length - 1);
+    return ceilingIndex(power, grade, L);
   }
   // slice 14: the five new number-sense steps (slice-14.md points 1 to 5)
   var S14_NEW = { t45: 1, t46: 1, t47: 1, t48: 1, t49: 1 };
@@ -250,7 +267,7 @@
     var grade = clamp(opts.grade | 0, 0, 5);
     var seed = opts.seed != null ? opts.seed : (Date.now() ^ Math.floor(Math.random() * 1e9));
     var lang = LANGS.indexOf(opts.lang) >= 0 ? opts.lang : 'da';
-    var st = { v: 1, pv: PV, s4: 1, s8: 1, rng: seed >>> 0, n: 0, grade: grade, lang: lang, p: {}, off: START_OFF.slice(), sh: {}, cb: [], rc: [], hj: { m: 0, t: {}, rc: [], ft: [], up: 0 }, s10: 1, s11: 1, s14: 1, s14p: [], s14m: [], bh: {} };
+    var st = { v: 1, pv: PV, s4: 1, s8: 1, rng: seed >>> 0, n: 0, grade: grade, lang: lang, p: {}, off: START_OFF.slice(), sh: {}, cb: [], rc: [], hj: { m: 0, t: {}, rc: [], ft: [], up: 0 }, s10: 1, s11: 1, s14: 1, s14p: [], s14m: [], s15: 1, s15p: [], s15m: [], bh: {} };
     HARD.forEach(function (p) { st.p[p] = freshPower(p, grade, lang); });
     TOPICS.forEach(function (t) { st.hj.t[t] = 0; });
     // A new class 0 player meets each game of the class 0 pack early (slice 4, pass mark point 1): one visit to each
@@ -278,19 +295,41 @@
   function clear14(st) {
     var P = st.p && st.p.tal, sh = st.sh && st.sh.tal;
     // only the marks migrate14 itself set (st.s14m); a showing he really had stays (council round 3)
-    if (sh) (st.s14m || []).forEach(function (id) {
+    // slice 15's mark (migrate15) the same way
+    if (sh) (st.s14m || []).concat(st.s15m || []).forEach(function (id) {
       if (!((P && P.c && P.c[id]) > 0)) delete sh[id];
     });
-    st.s14p = []; st.s14m = [];
-    st.cb = (st.cb || []).filter(function (c) { return !c.s14; });
+    st.s14p = []; st.s14m = []; st.s15p = []; st.s15m = [];
+    st.cb = (st.cb || []).filter(function (c) { return !c.s14 && !c.s15; });
   }
   // the comeback queue keeps at most 40 entries: past that the oldest go, but never a slice 14 visit, which has no
-  // other way back (with Tal off for weeks the queue can fill with other topics' misses; council round 2)
-  function trimCb(st) {
-    var drop = st.cb.length - 40;
-    if (drop <= 0) return;
-    st.cb = st.cb.filter(function (c) { if (drop > 0 && !c.s14) { drop--; return false; } return true; });
+  // other way back (with Tal off for weeks the queue can fill with other topics' misses; council round 2), nor a slice
+  // 15 visit
+  // Parked topics (2026-12-04): a parked topic's comebacks and visits wait marked held (pk 1). Held ones never count
+  // toward the 40 and are never trimmed. Once the topic is back and switched on, they move to the end of the queue, as
+  // if just missed, and are marked released (pk 2), which trims like any other. A released one whose topic is switched
+  // off again, or parked again, is held again. Run when a brain is made (create), at every switch and at every trim.
+  function holdParked(st) {
+    var on = topicsFor(st.lang).filter(function (p) { return (st.off || []).indexOf(p) < 0; }), back = [];
+    st.cb = st.cb.filter(function (c) {
+      if (PARKED.indexOf(c.p) >= 0) { c.pk = 1; return true; }
+      if (!c.pk) return true;
+      if (on.indexOf(c.p) < 0) { c.pk = 1; return true; }
+      if (c.pk === 1) { c.pk = 2; back.push(c); return false; }
+      return true;
+    }).concat(back);
   }
+  function trimCb(st) {
+    // over 40 comebacks, the oldest go first; held ones (holdParked) are left out
+    var held = function (c) { return c.pk === 1 || PARKED.indexOf(c.p) >= 0; };
+    st.cb.forEach(function (c) { if (PARKED.indexOf(c.p) >= 0) c.pk = 1; });
+    var drop = st.cb.filter(function (c) { return !held(c); }).length - 40;
+    if (drop <= 0) return;
+    st.cb = st.cb.filter(function (c) { if (drop > 0 && !c.s14 && !c.s15 && !held(c)) { drop--; return false; } return true; });
+  }
+
+
+
 
   // What a question looks like to the child, whatever step it came from: its kind, its instruction, its picture and
   // its right answer. Two tasks with the same signature are the same question.
@@ -400,6 +439,41 @@
     if (P && P.a > 0 && P.pl >= PLACE && gradeOf(st, 'tal') <= 1) introVisits(st, 'tal', past, 1, 4, true, { show: 1, s14: 1 });
     st.s14 = 1;
   }
+  // Slice 15: two class 1 steps went in, t51 (corners and edges) after t49 and t50 (use what you know) after t11
+  // (slice-15.md point 4). As in slice 14: a save finds its step by id, so nobody moves. The new steps below his step
+  // count as shown (both are three-card tasks of a kind he knows) and are noted (st.s15p): a step down or up jumps over
+  // them, so a child on t34 steps down to t11, not onto t50. The marks it set are kept apart (st.s15m), so a re-placed
+  // child loses only those (clear14). A class 1 child who has played Tal and is past his placement gets one visit to
+  // each, as slice 14's old saves do (Steve kept those visits, slice-14.md answer 2): the wild one shows it, then he has
+  // it once; a visit never moves his step. The visits start two answers after slice 14's, so the two marks run on one
+  // load (an old save from before slice 14) interleave instead of falling due together.
+  var S15_NEW = { t50: 1, t51: 1 };
+  function migrate15(st) {
+    var P = st.p.tal, steps = ladder('tal', st.lang), past = [], marked = [];
+    st.sh = st.sh && typeof st.sh === 'object' ? st.sh : {};
+    if (P && steps.length) {
+      var sh = st.sh.tal = st.sh.tal || {};
+      steps.forEach(function (s, i) {
+        if (i >= P.si || !S15_NEW[s.id]) return;
+        past.push(s.id);
+        if (!sh[s.id]) { sh[s.id] = 1; marked.push(s.id); }
+      });
+    }
+    st.s15p = past;
+    st.s15m = marked;
+    // Steve, 2026-12-04 (slice 15 answer 1): every child past t50 or t51 in classes 1 to 3 gets the visits, not class 1
+    // only (the boys also play class 2 and 3 for fun); class 0 never meets them (the class cap)
+    // A save still in Tal placement gets them too, marked old, so they wait until placement ends (dueComeback), the way
+    // an old save's comebacks do (Codex review of the answers: a class 2 save mid-placement can already be past both)
+    var g15 = gradeOf(st, 'tal');
+    if (P && g15 >= 1 && g15 <= 3) {
+      if (P.pl >= PLACE && P.a > 0) introVisits(st, 'tal', past, 3, 4, true, { show: 1, s15: 1 });
+      // (P.a may be 0 here: an old save that never played Tal is past both steps once placed, so it gets them too; a
+      // brand-new player never comes here, since fresh() sets s15)
+      else if (P.pl < PLACE) introVisits(st, 'tal', past, 3, 4, true, { show: 1, s15: 1, old: 1 });
+    }
+    st.s15 = 1;
+  }
   // a brand new player: the step he starts on in Tal and Ord counts as known, so his very first battle has a task
   function startKnown(st) {
     st.sh = st.sh || {};
@@ -418,7 +492,7 @@
       if (LANGS.indexOf(st.lang) < 0) st.lang = 'da';
       if (!Array.isArray(st.off)) st.off = [];
       // only object entries in the comeback queue (a null one would throw below; council round 2)
-      st.cb = Array.isArray(st.cb) ? st.cb.filter(function (c) { return !!c && typeof c === 'object'; }) : [];
+      st.cb = Array.isArray(st.cb) ? st.cb.filter(function (c) { return !!c && typeof c === 'object' && HARD.indexOf(c.p) >= 0; }) : [];
       HARD.forEach(function (p) {
         var P = st.p[p];
         // a topic the save has never had (English, slice 3): placed from the child's class, or the grown-up's pick
@@ -439,6 +513,7 @@
       });
       // slice 14: the mark runs on the step the save stands on, before any placement below can move him
       if (!st.s14) migrate14(st);
+      if (!st.s15) migrate15(st);
       // A save from before the gentle start: place again any power still early in its placement.
       if (st.pv !== PV) {
         // Its old comebacks wait until the new placement is done, so the gentle start comes first.
@@ -472,6 +547,7 @@
     });
     // Topics a grown-up switched off (the parent page). Only topics of this game can be off.
     if (Array.isArray(opts.off)) st.off = opts.off.filter(function (p) { return HARD.indexOf(p) >= 0; });
+    holdParked(st);
     function settle() {
       HARD.forEach(function (p) {
         var P = st.p[p], n = ladder(p, st.lang).length;
@@ -479,12 +555,18 @@
         // a topic made while it did not exist in the game language (Engelsk in an English game) holds no step yet:
         // now that it exists, place it from its class (the grown-up's pick or the child's), as a new topic is placed
         if (!P.sid && !P.a) { st.p[p] = freshPower(p, gradeOf(st, p), st.lang); if (gradeOf(st, p) === 0) meetEarly(st, p, st.lang); return; }
-        P.si = clamp(P.si, 0, n - 1); P.sid = sidOf(p, P.si, st.lang);
+        P.si = clamp(P.si, 0, n - 1);
+        // class cap: a save that climbed past his own class (before the cap, or a lower class picked) comes back to its top
+        var top = capIndex(p, gradeOf(st, p), st.lang);
+        if (P.si > top) { P.si = top; P.h = P.h || {}; P.h[sidOf(p, top, st.lang)] = []; P.run = 0; }
+        P.sid = sidOf(p, P.si, st.lang);
       });
       // The switches always show what a battle uses: when every topic of this language is off (a change of game
       // language can do that), they all count as on, and the saved switches say so too.
-      var all = topicsFor(st.lang);
-      if (all.length && all.every(function (p) { return st.off.indexOf(p) >= 0; })) st.off = st.off.filter(function (p) { return all.indexOf(p) < 0; });
+      // A save where a grown-up left only parked topics on keeps its switches as they are, so the battle mix comes back
+      // with them; until then active() counts the shown topics as on.
+      var all = topicsFor(st.lang), parkedOn = allTopicsFor(st.lang).some(function (p) { return PARKED.indexOf(p) >= 0 && st.off.indexOf(p) < 0; });
+      if (all.length && !parkedOn && all.every(function (p) { return st.off.indexOf(p) >= 0; })) st.off = st.off.filter(function (p) { return all.indexOf(p) < 0; });
     }
     settle();
     var wasSaved = !!(saved && saved.v === 1 && saved.p);
@@ -495,6 +577,9 @@
     if (!st.s14) st.s14 = 1;   // the mark ran above for a save; a new player starts with it
     if (!Array.isArray(st.s14p)) st.s14p = [];
     if (!Array.isArray(st.s14m)) st.s14m = [];
+    if (!st.s15) st.s15 = 1;   // slice 15's mark, the same way
+    if (!Array.isArray(st.s15p)) st.s15p = [];
+    if (!Array.isArray(st.s15m)) st.s15m = [];
     if (!st.bh || typeof st.bh !== 'object') st.bh = {};
     // slice 14: the fade record (st.fd) is kept only as a plain object of arrays of 0 and 1, each its last five
     if (st.fd != null) {
@@ -545,7 +630,7 @@
     function knownNear(p, si) {
       var steps = lad(p), i;
       for (i = Math.min(si, steps.length - 1); i >= 0; i--) if (knows(p, steps[i].id)) return i;
-      for (i = si + 1; i < steps.length; i++) if (knows(p, steps[i].id)) return i;
+      for (i = si + 1; i < Math.min(steps.length, capOf(p) + 1); i++) if (knows(p, steps[i].id)) return i;   // never above the class cap
       return -1;
     }
     // the step the wild one must show before he can go on in a topic: his own step when he does not know it yet, else a
@@ -558,9 +643,10 @@
       for (var i = 0; i < st.cb.length; i++) {
         var c = st.cb[i];
         if (c.p !== p || !c.intro || st.n < c.at) continue;
+        if (c.old && P.pl < PLACE) continue;   // it waits for placement, as dueComeback does
         if (!c.show && (!gated(p) || knows(p, c.s))) continue;
         var f = stepById(p, c.s);
-        if (f) return f.step;
+        if (f && f.index <= capOf(p)) return f.step;
       }
       return null;
     }
@@ -568,14 +654,17 @@
     var rng = new Rng(st.rng);
     var U = makeU(rng);
 
-    // slice 14: a new step an old save was past (st.s14p, migrate14) is jumped over when he moves a step
-    function skip14(power, i) { var s = lad(power)[i]; return power === 'tal' && !!s && (st.s14p || []).indexOf(s.id) >= 0; }
+    // slice 14: a new step an old save was past (st.s14p, migrate14; slice 15's st.s15p, migrate15) is jumped over when
+    // he moves a step
+    function skip14(power, i) { var s = lad(power)[i]; return power === 'tal' && !!s && ((st.s14p || []).indexOf(s.id) >= 0 || (st.s15p || []).indexOf(s.id) >= 0); }
     // the step above index si he would move to: the next one, past any he was past before slice 14
+    // (never past the class cap: at the top of his class it is his own step)
     function upFrom(power, si) {
       var n = lad(power).length, i = Math.min(n - 1, si + 1);
       while (i < n - 1 && skip14(power, i)) i++;
-      return i;
+      return Math.min(i, Math.max(si, capOf(power)));
     }
+    function capOf(power) { return capIndex(power, gradeOf(st, power), st.lang); }
     function stepById(power, id) {
       var steps = lad(power);
       for (var i = 0; i < steps.length; i++) if (steps[i].id === id) return { step: steps[i], index: i };
@@ -693,19 +782,28 @@
       return t;
     }
     // free: any pair (the task book, the tests); otherwise a step with `heart` draws its pair from the record
-    function fresh1(power, step, avoidId, easy, free) {
+    // skip (brain.fill): a draw it says no to (asked already in this battle) is handed back only when every draw is one
+    function fresh1(power, step, avoidId, easy, free, skip) {
       // when every draw is recent (a step with few questions, such as two pairs at a time), at least not the question
       // he had just now
-      var last = null, other = null, prev = (st.rs || [])[(st.rs || []).length - 1];
+      // with skip, a skipped draw is kept apart (sFresh, sOther) with the same liking for an older question, so it is
+      // handed back only when every draw was skipped
+      var last = null, other = null, open = null, sFresh = null, sOther = null, prev = (st.rs || [])[(st.rs || []).length - 1];
       for (var i = 0; i < 30; i++) {
         var params = step.heart && !free ? step.heart.pick(U, heartPair(step)) : step.pick(U, st.lang, !!easy, step.fade && !free ? { pic: !faded(step) } : undefined);
         var t = params ? build(power, step, params) : null;
         if (!t) continue;
         last = t;
+        if (skip && skip(t)) {
+          if (!sFresh && t.id !== avoidId && !recent(t)) sFresh = t;
+          if (!sOther && t.id !== avoidId && t.sig !== prev) sOther = t;
+          continue;
+        }
         if (t.id !== avoidId && !recent(t)) return t;
+        if (!open) open = t;
         if (!other && t.id !== avoidId && t.sig !== prev) other = t;
       }
-      return other || last;
+      return skip ? (other || open || sFresh || sOther || last) : (other || last);
     }
     function dueComeback(power, today) {
       for (var i = 0; i < st.cb.length; i++) {
@@ -719,7 +817,8 @@
         var found = stepById(power, c.s);
         // a visit to a step he has met already is not needed, nor a visit ahead (intro 1) to a step he has reached; a
         // slice 14 visit is his own turn after the wild one's showing, however he met the step before (council round 2)
-        if (!found || (c.intro && !c.s14 && ((st.p[power].c || {})[c.s] || 0) > 0) || (c.intro === 1 && found.index <= st.p[power].si)) { st.cb.splice(i, 1); i--; continue; }
+        // class cap: a step above his own class (a miss from before the cap) does not come back
+        if (!found || found.index > capOf(power) || (c.intro && !c.s14 && !c.s15 && ((st.p[power].c || {})[c.s] || 0) > 0) || (c.intro === 1 && found.index <= st.p[power].si)) { st.cb.splice(i, 1); i--; continue; }
         // slice 8: a step he does not know waits until the wild one has shown it; a visit marked show (slice 14) waits
         // for the wild one's showing even when he knows the step
         if (c.show || !knows(power, c.s)) continue;
@@ -753,7 +852,7 @@
     // the steps of a topic he has missed lately, the latest miss first: those waiting to come back, then any with a miss in its last five
     function missedSteps(power) {
       var P = st.p[power], out = [];
-      function add(id) { if (id && out.indexOf(id) < 0 && stepById(power, id)) out.push(id); }
+      function add(id) { var f = id && stepById(power, id); if (f && out.indexOf(id) < 0 && f.index <= capOf(power)) out.push(id); }
       for (var i = st.cb.length - 1; i >= 0; i--) if (st.cb[i].p === power && !st.cb[i].intro) add(st.cb[i].s);
       Object.keys(P.h || {}).forEach(function (id) { if ((P.h[id] || []).indexOf(0) >= 0) add(id); });
       return out;
@@ -776,14 +875,19 @@
       },
       // A grown-up switches a topic on or off. The last topic that is on can not be switched off: returns false then.
       setTopic: function (power, on) {
-        if (topicsFor(st.lang).indexOf(power) < 0) return false;
-        var off = st.off.filter(function (p) { return p !== power; });
+        var shown = topicsFor(st.lang);
+        if (shown.indexOf(power) < 0) return false;
+        // every shown topic saved as off (only parked topics were left on): the page shows them all on, so a switch
+        // starts from that
+        var off = shown.every(function (p) { return st.off.indexOf(p) >= 0; }) ? st.off.filter(function (p) { return shown.indexOf(p) < 0; }) : st.off.slice();
+        off = off.filter(function (p) { return p !== power; });
         if (!on) {
           var left = topicsFor(st.lang).filter(function (p) { return p !== power && off.indexOf(p) < 0; });
           if (!left.length) return false;
           off.push(power);
         }
         st.off = off;
+        holdParked(st);   // a topic back from parking, switched on now: its held comebacks come back too
         return true;
       },
       next: function (o) {
@@ -833,8 +937,43 @@
         if (!steps.length) return null;
         var si = upFrom(power, st.p[power].si);
         if (!o.show && !knows(power, steps[si].id)) { st.rng = rng.s; return null; }
-        var t = fresh1(power, steps[si], null, true);
+        // the class cap holds him (no step above, though the ladder goes on): his own step, from its full range, not the
+        // easy half; at the very end of a ladder the easy half as before
+        var capped = si === st.p[power].si && si < steps.length - 1;
+        var t = fresh1(power, steps[si], null, !capped);
         if (t) { t.stretch = true; remember(t); }
+        st.rng = rng.s;
+        return t;
+      },
+      // Class cap (2026-12-04): a battle that has asked every question of his steps fills up from a step he knows at or
+      // below his own step (so never above his class), rather than a hit without a question. It counts as a review does.
+      // o.skip(task): true for a question the battle will not take (asked already); every known step is tried, and only
+      // the question handed back is counted and remembered. o.repeat: when every draw is skipped, the first one anyway
+      // (a question again rather than none), marked again: brain.record counts nothing for it, since he has had it in
+      // this battle already. null when nothing fits.
+      fill: function (o) {
+        o = o || {};
+        var on = active(), power = on.indexOf(o.power) >= 0 ? o.power : U.pick(on), steps = lad(power);
+        if (!steps.length) return null;
+        var top = Math.min(st.p[power].si, capOf(power), steps.length - 1), ok = [];
+        for (var i = 0; i <= top; i++) if (knows(power, steps[i].id)) ok.push(steps[i]);
+        var skip = typeof o.skip === 'function' ? o.skip : null, t = null, step = null, first = null;
+        ok = U.shuffle(ok);
+        // fresh1 hands back a skipped question only when all its 30 draws were skipped; three such rounds (a step of 18
+        // questions with one left misses it under 1% of the time) and that step counts as used up
+        for (var k = 0; k < ok.length && !t; k++) for (var j = 0; j < 3; j++) {
+          var c = fresh1(power, ok[k], null, false, false, skip);
+          if (!c) continue;
+          if (!skip || !skip(c)) { t = c; step = ok[k]; break; }
+          if (!first) first = { t: c, step: ok[k] };
+        }
+        if (!t && o.repeat && first) { t = first.t; step = first.step; t.again = true; }
+        if (t) {
+          st.n++;
+          // the rule of a kind of task is said the first times he meets it, as in brain.next
+          if (t.intro && ((st.p[power].c || {})[step.id] || 0) < INTRO) t.say = t.intro + ' ' + t.say;
+          met(power, step); remember(t);
+        }
         st.rng = rng.s;
         return t;
       },
@@ -860,7 +999,7 @@
         else {
           // the next thing he will learn: a new game he is about to visit (introVisits), else the step above his own
           var aheads = st.cb.filter(function (c) { return c.p === power && c.intro === 1; }).map(function (c) { return stepById(power, c.s); })
-            .filter(function (f) { return f && f.index > st.p[power].si; });
+            .filter(function (f) { return f && f.index > st.p[power].si && f.index <= capOf(power); });
           var ahead = aheads.length ? U.pick(aheads) : null;
           step = ahead ? ahead.step : steps[upFrom(power, st.p[power].si)]; why = 'next';
         }
@@ -928,6 +1067,8 @@
         var P = st.p[task.power], steps = lad(task.power), today = res.today != null ? res.today : 0;
         // slice 11: a by-heart check of a step he is past feeds only the record, nothing else
         if (task.bhCheck && !res.super) { heartNote(task, res, today); return out; }
+        // class cap fill: a question he has had in this battle already (brain.fill, repeat) counts nothing
+        if (task.again && !res.super) return out;
         var ft = !!(res.ok && res.firstTry && !res.helped);
         // A super hit is a task from the step above his own. Right on the first try, it proves he is ready for that step:
         // he moves up to it at once. A miss costs nothing and is not counted.
@@ -967,11 +1108,11 @@
             // fast climb until the first miss: jumps of j below his own class, then one step per right
             else if (!P.m) up = P.si < tgt ? Math.min(P.j || 1, tgt - P.si) : 1;
             else if (P.run >= 2) up = 1;                          // after a miss: two in a row for one step
-            up = Math.max(0, Math.min(up, cap - P.si));            // placement never goes past the class above his own
+            up = Math.max(0, Math.min(up, cap - P.si));            // placement never goes past the class above his own (class 0 and 1: his own)
             // slice 14: a jump of two or more for a child placed above class 1 never stops on a by-heart step or a slice 14 step (it would
             // hold him there); it lands on the next step that is neither, never past his own class's first step
             if (up > 1 && gradeOf(st, task.power) >= 2) {
-              while (P.si + up < Math.min(tgt, cap) && steps[P.si + up] && (steps[P.si + up].heart || S14_NEW[steps[P.si + up].id])) up++;
+              while (P.si + up < Math.min(tgt, cap) && steps[P.si + up] && (steps[P.si + up].heart || S14_NEW[steps[P.si + up].id] || S15_NEW[steps[P.si + up].id])) up++;
             }
           } else {
             // The steady rule: up after four first-try rights in the last five at this step, down after two misses in the
@@ -988,6 +1129,7 @@
             else if (misses >= 2) down = true;
           }
           if (up > 0 && cur.heart && !heartAllRight(cur)) up = 0;
+          up = Math.max(0, Math.min(up, capOf(task.power) - P.si));   // class cap: never above his own class (class 0 and 1)
           // a class 0 or 1 child climbing two at once never jumps over a step with `heart`, nor a step of his own class he
           // has not met: he meets each step of his class on his way (slice-11.md pass mark 1)
           var gp = gradeOf(st, task.power);
@@ -1019,7 +1161,8 @@
             stepIndex: P.si, stepCount: steps.length, stepId: s.id, stepName: s.name ? s.name[st.lang] : '',
             grade: s.grade, firstTryRate: P.ft.length ? P.ft.reduce(function (a, b) { return a + b; }, 0) / P.ft.length : null,
             answered: P.a, provenSteps: P.pr.length, comebacksFixed: P.fx,
-            comebacksWaiting: st.cb.filter(function (c) { return c.p === p && c.kind === 'same'; }).length
+            // class cap: a miss above his class never comes back, so it is not waiting
+            comebacksWaiting: st.cb.filter(function (c) { var f = c.p === p && c.kind === 'same' && stepById(p, c.s); return f && f.index <= capOf(p); }).length
           };
         });
         out.hjerte = { moments: st.hj.m, topics: clone(st.hj.t) };
@@ -1333,12 +1476,14 @@
     if (v == null) return true;
     if (typeof v !== 'object' || VISUALS.indexOf(v.type) < 0) return 'bad visual type ' + (v && v.type);
     var need = { big: ['text'], emoji: ['emoji'], dots: ['n'], clock: ['h', 'm'], frac: ['n', 'd', 'shape'], seq: ['items'], grid: ['size', 'cells'],
-      balance: ['rows'], machine: ['pairs', 'ask'], line: ['min', 'max'], scene: ['emoji', 'text'], tally: ['n'], hear: ['n'], shapes: ['items', 'want'], lab: ['scene'], tens: ['t', 'o'], orbs: ['vals'] }[v.type];
+      balance: ['rows'], machine: ['pairs', 'ask'], line: ['min', 'max'], scene: ['emoji', 'text'], tally: ['n'], hear: ['n'], shapes: ['items', 'want'], figs: ['items'], lab: ['scene'], tens: ['t', 'o'], orbs: ['vals'] }[v.type];
     for (var i = 0; i < need.length; i++) if (v[need[i]] == null) return 'visual ' + v.type + ' lacks ' + need[i];
     if (v.type === 'grid' && (v.cells.length !== v.size * v.size || [2, 3].indexOf(v.size) < 0)) return 'grid size';
     if (v.type === 'frac' && ['pie', 'bar'].indexOf(v.shape) < 0) return 'frac shape';
     if (v.type === 'clock' && (v.h < 1 || v.h > 12 || v.m < 0 || v.m > 59)) return 'clock range';
     if (v.type === 'big' && String(v.text).length > 40) return 'big text too long';
+    if (v.type === 'big' && v.above != null && (typeof v.above !== 'string' || v.above.length > 20)) return 'big: the line above is too long';
+    if (v.type === 'dots' && v.ring != null && !(Array.isArray(v.rows) && (v.ring | 0) === v.ring && v.ring >= 0 && v.ring < v.rows.length && v.rows[v.ring] > 0)) return 'dots ring: not a row';
     if (v.type === 'line' && v.at != null && (v.at < v.min || v.at > v.max)) return 'line marker out of range';
     if (v.type === 'line' && v.hop && (v.hop.from + v.hop.by < v.min || v.hop.from + v.hop.by > v.max)) return 'line hop out of range';
     if (v.type === 'dots' && (v.n < 0 || v.n > (v.groups ? 100 : 50))) return 'dots range';
@@ -1351,10 +1496,26 @@
     if (v.type === 'lab' && LABS.indexOf(v.scene) < 0) return 'lab scene ' + v.scene;
     if (v.type === 'tens' && (!(v.t >= 0 && v.t <= 2 && v.o >= 0 && v.o <= 9) || (v.t | 0) !== v.t || (v.o | 0) !== v.o || v.t * 10 + v.o < 1)) return 'tens range';
     if (v.type === 'tens' && v.swap && v.t < 1) return 'tens: the swap needs a ten';
+    if (v.type === 'figs') {
+      if (!Array.isArray(v.items) || v.items.length < 1 || v.items.length > 3) return 'figs items';
+      for (var fi = 0; fi < v.items.length; fi++) {
+        var fit = v.items[fi];
+        if (!fit || FIG_CORNERS[fit.s] == null) return 'figs: no shape ' + (fit && fit.s);
+        if (!(Math.abs(+fit.r || 0) <= FIG_TURN[fit.s])) return 'figs: ' + fit.s + ' turned ' + fit.r;
+      }
+      if (v.num != null && ['corners', 'edges', 'both'].indexOf(v.num) < 0) return 'figs num ' + v.num;
+      if ((v.num === 'edges' || v.num === 'both') && v.items.some(function (x) { return x.s === 'circle'; })) return 'figs: a circle has no edges to number';
+      if (v.mark != null && !((v.mark | 0) === v.mark && v.mark >= 0 && v.mark < v.items.length)) return 'figs mark';
+    }
     if (v.type === 'shapes' && (!Array.isArray(v.items) || !v.items.length || v.items.length > 8 || v.items.some(function (x) { return SHAPES.indexOf(x.s) < 0; }))) return 'shapes items';
     return true;
   }
   var SHAPES = ['circle', 'triangle', 'square'];
+  // slice 15, t51's shapes (`figs`): t38's three and the rectangle, each with its corners; t38's own list stays as it is.
+  // How far each may turn: a square no more than t38 turns it (on its corner it reads as a diamond), the rectangle less
+  // (it must stay inside its card), a triangle any way
+  var FIG_CORNERS = { circle: 0, triangle: 3, square: 4, rect: 4 };
+  var FIG_TURN = { circle: 0, triangle: 360, square: 20, rect: 10 };
   var LABS = ['float', 'magnet', 'ramp', 'strings', 'grid'];
   function strings(task) {
     var out = [task.prompt, task.say];
@@ -1566,6 +1727,29 @@
         }
         if (task.ui === 'fill') return near(task.fill.need, x) ? true : 'fill need ' + task.fill.need + ' vs ' + x;
         return 'eq on ' + task.ui;
+      }
+      // slice 15, Næsten det samme: the sum worked out again, and the fact the help starts from checked by its own
+      // route: a 10'er-ven (a + b = 10) that the asked sum is one more or one less than, or a pluspar the asked sum
+      // is the moved-one version of (both numbers one away from it). Never a near double (t11's) or 10 + n
+      case 'near': {
+        var nq = /^(\d+) \+ (\d+) = ▢$/.exec(k.q), nf = /^(\d+) \+ (\d+) = (\d+)$/.exec(k.kf || '');
+        if (!nq || !nf || !v || v.type !== 'big' || v.text !== k.q) return 'near: the sum is not shown';
+        var na = +nq[1], nb = +nq[2], fa = +nf[1], fb = +nf[2], fs = +nf[3], ns = na + nb;
+        if (fa + fb !== fs) return 'near: the known fact ' + k.kf + ' is wrong';
+        if (Math.abs(na - nb) === 1) return 'near: ' + na + ' + ' + nb + ' is a near double';
+        if (na < 1 || nb < 1 || na === 10 || nb === 10 || ns > 20) return 'near: ' + na + ' + ' + nb + ' is not a sum for this step';
+        if (k.f === 'move' && ns === 10) return 'near: ' + na + ' + ' + nb + ' is a 10\'er-ven';
+        if (k.f === 'move') {
+          if (fa !== fb || Math.abs(na - nb) !== 2 || Math.min(na, nb) + 1 !== fa || ns !== fs) return 'near: ' + k.q + ' is not one moved from ' + k.kf;
+        } else if (k.f === 'more' || k.f === 'less') {
+          if (fs !== 10 || na !== fa || nb - fb !== (k.f === 'more' ? 1 : -1)) return 'near: ' + k.q + ' is not one ' + k.f + ' than ' + k.kf;
+        } else return 'near: no form ' + k.f;
+        // move one writes the pluspar without its sum, so the answer is not on screen (Steve, 2026-12-04, slice 15 answer 3)
+        var nabove = k.f === 'move' ? fa + ' + ' + fb : k.kf;
+        if (k.e ? v.above !== nabove : v.above != null) return 'near: the fact above the sum is ' + (k.e ? 'missing' : 'shown on the full range');
+        var nh0 = task.how[0], nhl = task.how[task.how.length - 1];
+        if (k.f === 'move' ? nhl.text !== k.kf : nh0.text !== k.kf) return 'near: the help does not show ' + k.kf;
+        return numOpt(ns);
       }
       case 'fillcount': {
         var n = v.type === 'big' ? parseLabel(v.text) : v.n;
@@ -1789,6 +1973,30 @@
         var dealV = task.how[0].visual;
         if (!dealV || dealV.type !== 'dots' || !dealV.deal || dealV.n !== gs.n || dealV.frame || dealV.pairs || dealV.groups || dealV.cols) return 'share: the help does not first deal one to each in turn';
         return true;
+      }
+      // slice 15, Kanter og hjørner: the count worked out again from the shape drawn (FIG_CORNERS: a polygon has as many
+      // edges as corners, a circle 0 corners and is never asked about edges), and the spoken question asks what the
+      // key says. The help numbers what is counted, and on a polygon its last step names both counts
+      case 'corners': {
+        if (!v || v.type !== 'figs' || v.items.length !== 1) return 'corners: one shape';
+        var cs = v.items[0].s, cn = FIG_CORNERS[cs], cedge = k.ask === 'edges';
+        if (k.ask !== 'corners' && !cedge) return 'corners: asks ' + k.ask;
+        if (cedge && cs === 'circle') return 'corners: a circle is never asked about edges';
+        if (!(cedge ? /kanter|edges/ : /hjørner|corners/).test(task.say)) return 'corners: the spoken question does not ask about ' + k.ask;
+        var cl = task.how[task.how.length - 1];
+        if (cs !== 'circle' && !(cl.visual && cl.visual.type === 'figs' && cl.visual.num === 'both' && (cl.say.match(new RegExp('(^|\\D)' + cn + '(\\D|$)', 'g')) || []).length === 2)) return 'corners: the help does not end on ' + cn + ' corners and ' + cn + ' edges';
+        if (cs !== 'circle' && !(task.how[0].visual && task.how[0].visual.num === (cedge ? 'edges' : 'corners'))) return 'corners: the help does not number the ' + k.ask;
+        return numOpt(cn);
+      }
+      case 'findfig': {
+        var fo = task.choice.options, fcounts = fo.map(function (o) { return o.visual && o.visual.type === 'figs' && o.visual.items.length === 1 ? FIG_CORNERS[o.visual.items[0].s] : NaN; });
+        if (fo.length !== 3 || fcounts.some(function (x) { return isNaN(x); })) return 'findfig: three shape cards';
+        if (fcounts.filter(function (x, i) { return fcounts.indexOf(x) === i; }).length !== 3) return 'findfig: two cards have the same number of corners';
+        if ([0, 3, 4].indexOf(k.n) < 0 || !new RegExp('(^|\\D)' + k.n + '(\\D|$)').test(task.say)) return 'findfig: the number of corners is not spoken';
+        if (!v || v.type !== 'big' || v.text !== String(k.n)) return 'findfig: the number of corners is not shown';
+        var fm = task.how[task.how.length - 1].visual;
+        if (!fm || fm.type !== 'figs' || fm.mark !== task.choice.correct) return 'findfig: the help does not mark the right shape';
+        return exactlyOne(fo, task.choice.correct, function (o) { return fcounts[fo.indexOf(o)] === k.n; });
       }
       case 'shapes': {
         var cnt = task.shapes.items.filter(function (it) { return it.s === task.shapes.want; }).length;
@@ -2025,7 +2233,7 @@
     }
   }
 
-  var api = { START_OFF: START_OFF, SHOW_UPTO: SHOW_UPTO, create: create, verify: verify, check: check, LANGS: LANGS, POWERS: HARD, topicsFor: topicsFor, _solveEq: solveEq, _speak: speak, _fmt: fmtNum, _walkTo: walkTo };
+  var api = { START_OFF: START_OFF, SHOW_UPTO: SHOW_UPTO, create: create, verify: verify, check: check, LANGS: LANGS, POWERS: HARD, PARKED: PARKED, topicsFor: topicsFor, allTopicsFor: allTopicsFor, _solveEq: solveEq, _speak: speak, _fmt: fmtNum, _walkTo: walkTo };
   G.Brain = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

@@ -9,6 +9,10 @@ window.G = window.G || {};
   var MEM_ONLY = FRESH && qs.get('keep') !== '1';
 
   G.LANGS = ['da', 'en'];
+  // Parked game languages (Steve, 2026-12-04: English hidden "for now, so we don't need to test that as well"): kept in
+  // the code, so G.setLang still takes them, but no screen offers them. Empty this list to bring English back.
+  G.LANGS_PARKED = ['en'];
+  G.LANGS_SHOWN = G.LANGS.filter(function (l) { return G.LANGS_PARKED.indexOf(l) < 0; });
   G.fast = qs.get('fast') === '1';
   G.robot = G.robot || { screen: null };
   G.screens = G.screens || {};
@@ -183,6 +187,17 @@ window.G = window.G || {};
   // power, whichever is more. The weakest of a region sits at 0.9 and the strongest at 1.1, so the map still offers an
   // easier and a harder one. G.wildKraft stays the wild one's own power (region pacing and the long-run checks read it).
   G.MEET_LOW = 0.9; G.MEET_HIGH = 1.1;
+  // the power of the strongest Gromonster on his team (the starter alone before he has a team)
+  G.bestKraft = function (p) {
+    p = p || G.profile; if (!p) return G.KRAFT0;
+    var team = (p.team || []).filter(Boolean);
+    if (!team.length && p.starter) team = [p.starter];
+    return team.length ? Math.max.apply(null, team.map(function (k) { return G.kraftOf(k, p); })) : G.KRAFT0;
+  };
+  // 2026-12-04, always a wild one to fight: the weakest wild one on his map never meets him above the power of his
+  // strongest Gromonster. A child who misses a lot can fall behind the world's pace, with every wild one on the map
+  // stronger than his team; then the weakest comes down to his level, so there is one he can fight. The map's pill and
+  // the battle both read this power. It is worked out from the save each time, so the same save gives the same powers.
   G.metKraft = function (id, p) {
     p = p || G.profile;
     var own = G.wildKraft(id), c = G.creatures[id];
@@ -192,7 +207,9 @@ window.G = window.G || {};
       .sort(function (a, b) { return G.wildKraft(a) - G.wildKraft(b) || (a < b ? -1 : a > b ? 1 : 0); });
     var r = mine.indexOf(id), n = mine.length;
     var share = n > 1 ? G.MEET_LOW + (G.MEET_HIGH - G.MEET_LOW) * r / (n - 1) : 1;
-    return Math.max(own, Math.round(G.kraftOf(lead, p) * share));
+    var at = Math.max(own, Math.round(G.kraftOf(lead, p) * share));
+    if (G.wildOnMap(null, p)[0] === id) at = Math.min(at, Math.max(G.KRAFT0, G.bestKraft(p)));
+    return at;
   };
   // Slice 10: the order he met the wild ones in (a battle he leaves counts), so the map's next adventure is the one he
   // met least recently and the same one stops coming back
@@ -237,7 +254,9 @@ window.G = window.G || {};
   G.data = load();
   G.settings = G.data.settings;
   if (G.LANGS.indexOf(G.settings.lang) < 0) G.settings.lang = 'da';
-  G.lang = G.settings.lang;
+  // a game set to a parked language plays in Danish (with no button to switch back it would be stuck in English), but
+  // its saved choice is kept, so it opens in English again once the language comes back (Codex review of the answers)
+  G.lang = G.LANGS_SHOWN.indexOf(G.settings.lang) >= 0 ? G.settings.lang : (G.LANGS_SHOWN[0] || 'da');
   G.profile = null; G.slot = -1; G.brain = null;
 
   G.save = function () {
@@ -246,9 +265,11 @@ window.G = window.G || {};
     try { localStorage.setItem(KEY, JSON.stringify(G.data)); } catch (e) { /* storage full or blocked: play on */ }
   };
 
-  G.setLang = function (l) {
+  // keep: play in l without saving it as the grown-up's choice (start-up, when the saved one is parked)
+  G.setLang = function (l, keep) {
     if (G.LANGS.indexOf(l) < 0) return;
-    G.lang = G.settings.lang = l;
+    G.lang = l;
+    if (!keep) G.settings.lang = l;
     document.documentElement.lang = l;
     if (G.brain && G.brain.setLang) { try { G.brain.setLang(l); } catch (e) { console.error(e); } }
     G.save();
@@ -342,21 +363,39 @@ window.G = window.G || {};
   };
   // the wild ones on the map now: every one in an open region that is not a friend yet, the weakest first.
   // A wild one with its own mark (`appears`, data/creatures.js) shows once team power has reached it (now or before,
-  // p.peak), and one he has met in a battle stays, so a weaker team after a swap never hides one (2026-11-29, question 1).
-  G.wildOnMap = function (regionId, p) {
-    p = p || G.profile; if (!p) return [];
+  // p.peak), and one he has met in a battle stays (not one met as a visitor, below), so a weaker team after a swap never
+  // hides one (2026-11-29, question 1).
+  function dueWild(p) {
     var tk = Math.max(G.teamKraft(p), p.peak | 0);
     return G.wildIds().filter(function (id) {
-      var c = G.creatures[id];
-      return (!regionId || c.region === regionId) && G.unlocked(c.region, p) && !G.isCaught(id, p) &&
-        (!c.appears || tk >= c.appears || !!p.dex[id]);
-    }).sort(function (a, b) { return G.wildKraft(a) - G.wildKraft(b); });
+      var c = G.creatures[id], e = p.dex[id];
+      return G.unlocked(c.region, p) && !G.isCaught(id, p) && (!c.appears || tk >= c.appears || (!!e && !e.visit));
+    }).sort(function (a, b) { return G.wildKraft(a) - G.wildKraft(b) || (a < b ? -1 : a > b ? 1 : 0); });
+  }
+  // a wild one that is out by the world's pace: he may pick it as a friend once he has beaten it
+  G.isDue = function (id, p) { p = p || G.profile; return !!p && dueWild(p).indexOf(id) >= 0; };
+  // 2026-12-04 (Steve: "Make it 0 days"): on a day when no wild one is out by the world's pace (a child ahead of the
+  // pace has made friends of every one in the open regions), the next one to come visits: the weakest wild one that is
+  // not a friend yet, from a region not open yet or before its own mark. He can fight it (it is the weakest on his map,
+  // so it meets him at most at his strongest's power, G.metKraft) and every win gives power, but it can not be picked
+  // as a friend until it is out by the pace (G.isDue), so the wild ones still last about a month.
+  G.visitorOf = function (p) {
+    p = p || G.profile; if (!p || dueWild(p).length) return null;
+    return G.wildIds().filter(function (id) { return !G.isCaught(id, p); })
+      .sort(function (a, b) { return G.wildKraft(a) - G.wildKraft(b) || (a < b ? -1 : a > b ? 1 : 0); })[0] || null;
+  };
+  G.wildOnMap = function (regionId, p) {
+    p = p || G.profile; if (!p) return [];
+    var list = dueWild(p);
+    if (!list.length) { var v = G.visitorOf(p); if (v) list = [v]; }
+    return regionId ? list.filter(function (id) { return G.creatures[id].region === regionId; }) : list;
   };
   G.beatenToday = function (id) { var dl = G.ensureDaily(); return !!dl && dl.beaten.indexOf(id) >= 0; };
   // who he can pick as today's friend: those he beat today that are still wild. Empty once he has picked.
   G.friendChoices = function () {
     var dl = G.ensureDaily(); if (!dl || dl.friend) return [];
-    return dl.beaten.filter(function (id) { return G.creatures[id] && !G.isCaught(id); });
+    // a visitor (G.visitorOf) never goes on this list (applyOutcome); the check also keeps an older save's list honest
+    return dl.beaten.filter(function (id) { return G.creatures[id] && !G.isCaught(id) && G.isDue(id); });
   };
   G.friendToday = function () { var dl = G.ensureDaily(); return dl ? dl.friend : null; };
   // he picks one: it becomes a friend, takes the first empty place on the team, and its power may open a region
@@ -403,14 +442,18 @@ window.G = window.G || {};
     var dl = G.ensureDaily();
     var teamFrom = G.teamKraft(p);
     p.sparks += Math.max(0, Math.round(+o.sparks || 0)); // kept for the grown-ups' page; the child no longer sees sparks
-    var e = p.dex[w];
+    var e = p.dex[w], due = G.isDue(w, p);
     if (!e) p.dex[w] = e = { stage: 'met', metDay: d, caughtDay: null, grownDay: null };
+    // a visitor met before it is out keeps that mark, so meeting it does not bring it out early (G.visitorOf)
+    if (e.stage === 'met' && ctx.mode !== 'intro' && !due) e.visit = 1;
     var newFriend = null;
     if (res === 'caught') {
       // only the first battle ends in a friend by itself (won on any try); it is that day's friend
       if (e.stage === 'met') { p.dex[w] = { stage: 'caught', metDay: e.metDay != null ? e.metDay : d, caughtDay: d, grownDay: null }; newFriend = w; }
       if (!dl.friend) dl.friend = w;
-    } else if (res === 'won' && ctx.mode !== 'train' && !G.isCaught(w, p)) {
+    } else if (res === 'won' && ctx.mode !== 'train' && !G.isCaught(w, p) && due) {
+      // a visitor (G.visitorOf) is beaten for power only: it is not out by the world's pace when the battle starts, so
+      // it can not be picked, also when this win's power brings it out (the card after the win said so; battle.js)
       if (dl.beaten.indexOf(w) < 0) dl.beaten.push(w);
     }
     // the first battle counts as done only once Crabbi is really a friend: a lost first battle is tried again
@@ -896,7 +939,7 @@ window.G = window.G || {};
     stage.appendChild(screensEl);
     try { if (G.fx && G.fx.init) G.fx.init(stage); } catch (e) { console.error(e); }
     fit(); window.addEventListener('resize', fit);
-    G.applyStill(); G.setLang(G.settings.lang);
+    G.applyStill(); G.setLang(G.lang, true);
     try { if (G.audio && G.audio.setVolume) G.audio.setVolume({ music: G.settings.music, sfx: G.settings.sfx }); } catch (e) { console.error(e); }
     try { if (G.audio && G.audio.setMusicOn) G.audio.setMusicOn(G.settings.musicOn !== false); } catch (e) { console.error(e); }
     // every tap: unlock audio and answer at once with a sound

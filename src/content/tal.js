@@ -107,7 +107,7 @@
   // say null: the how step's own line is said (it has no "du"), only the options apply
   function Wl(h, say, o) {
     if (say != null) h.wild = say;
-    if (o) ['Vis', 'Text', 'Count', 'Lead', 'Take'].forEach(function (k) { if (Object.prototype.hasOwnProperty.call(o, k.toLowerCase())) h['wild' + k] = o[k.toLowerCase()]; });
+    if (o) ['Vis', 'Text', 'Count', 'Lead', 'Take', 'Key', 'Keep'].forEach(function (k) { if (Object.prototype.hasOwnProperty.call(o, k.toLowerCase())) h['wild' + k] = o[k.toLowerCase()]; });
     return h;
   }
   // the whole fact in words: "4 plus 3 er 7." (the sum's own order)
@@ -379,6 +379,73 @@
         // the sum is written in the rows' order, x then x + 1 ("4 + 5 = 9" beside rows of 4 and 5; Codex review)
         Wl(H(U, L, x + ' + ' + (x + 1) + ' = ' + s, { type: 'dots', n: dd + 1, rows: [x, x + 1], w: x + 1, add: x + 1, more: 1 }, more + ' ' + is(L, s)), more + ' ' + fact(U, L, q.replace('▢', s)))
       ], tx({ da: 'Ja! Et pluspar og så én mere.', en: 'Right! A double and one more.' }, L));
+    }
+  });
+
+  /* ---------------- grade 1, slice 15: use what you know ----------------
+     t50 Næsten det samme (slice-15.md point 1): a sum worked out from a fact he knows by heart, in the ways EMU names.
+     Three forms, numbers to 20:
+       more  one more than a 10'er-ven: 7 + 4 from 7 + 3 = 10 (answer 11)
+       less  one less than a 10'er-ven: 7 + 2 from 7 + 3 = 10 (answer 9)
+       move  move one: 7 + 5 is the same as 6 + 6 (two numbers 2 apart; never a 10'er-ven such as 6 + 4)
+     Never a sum t11 asks (two numbers 1 apart) and never 10 + n. Easy half: the known fact is written small above the
+     sum (numbers only, not spoken); full range: the sum alone. Three number cards. The help shows the fact in a
+     ten-frame and then one more or one gone; move one has its own three pictures that keep the total (the two rows as
+     asked, one berry moved from the long row to the short one, the two equal rows). Praise is one short word. */
+  var T50_FORMS = ['more', 'less', 'move'];
+  function t50Fact(p) {
+    var s = p.a + p.b;
+    return p.f === 'move' ? (s / 2) + ' + ' + (s / 2) + ' = ' + s : p.a + ' + ' + (10 - p.a) + ' = 10';
+  }
+  step({
+    id: 't50', grade: 1, name: { da: 'Næsten det samme', en: 'Nearly the same' },
+    pick: function (U, L, E) {
+      var f = U.pick(T50_FORMS), a, b, x;
+      if (f === 'more') { a = U.int(2, 9); b = 11 - a; }
+      else if (f === 'less') { a = U.int(1, 8); b = 9 - a; }
+      else { x = U.pick([1, 2, 3, 5, 6, 7, 9]); if (U.chance(0.5)) { a = x + 2; b = x; } else { a = x; b = x + 2; } }
+      // t11's near doubles (5 + 6, 4 + 5) and 10 + n are left out
+      if (Math.abs(a - b) === 1 || a === 10 || b === 10) return null;
+      return { f: f, a: a, b: b, e: E ? 1 : 0 };
+    },
+    key: function (p) { return p.f + ':' + p.a + '+' + p.b + (p.e ? ':e' : ''); },
+    // with or without the fact written above, the same sum is the same question
+    same: function (p) { return 'near:' + p.a + '+' + p.b; },
+    make: function (p, L, U) {
+      var s = p.a + p.b, q = p.a + ' + ' + p.b + ' = ▢', kf = t50Fact(p), done = p.a + ' + ' + p.b + ' = ' + s, how;
+      if (p.f === 'move') {
+        var h = s / 2, w = Math.max(p.a, p.b), longRow = p.a > p.b ? 0 : 1;
+        var moveOne = tx({ da: 'Flyt én over.', en: 'Move one over.' }, L);
+        var same = tx({ da: 'Nu er de lige lange.', en: 'Now they are the same length.' }, L);
+        how = [
+          // the two rows as asked; the one to move is ringed at the end of the long row
+          Wl(H(U, L, p.a + ' + ' + p.b, { type: 'dots', n: s, rows: [p.a, p.b], w: w, ring: longRow }, moveOne), tx({ da: 'Jeg flytter én over.', en: 'I move one over.' }, L)),
+          // one berry moved from the long row to the short one, ringed where it landed
+          Wl(H(U, L, h + ' + ' + h, { type: 'dots', n: s, rows: [h, h], w: w, ring: 1 - longRow }, same), null),
+          Wl(H(U, L, kf, { type: 'dots', n: s, rows: [h, h], w: w, add: h }, fact(U, L, kf)), fact(U, L, kf) + ' ' + fact(U, L, done))
+        ];
+      } else {
+        var more = p.f === 'more', m = 10 - p.a;
+        var said = more ? tx({ da: 'Én mere er 11.', en: 'One more is 11.' }, L) : tx({ da: 'Én mindre er 9.', en: 'One less is 9.' }, L);
+        var changed = more ? { type: 'dots', n: 11, frame: 10, add: p.b, more: 1 } : { type: 'dots', n: 9, frame: 10, add: p.b };
+        how = [
+          // the 10'er-ven in a ten-frame: a in the first colour, the rest to 10 in the second. On its turn the wild one
+          // says it knows it by heart first (council unit 1-3: a first-person line)
+          Wl(H(U, L, kf, { type: 'dots', n: 10, frame: 10, add: m }, fact(U, L, kf)), tx(WILD.heart, L) + ' ' + fact(U, L, kf)),
+          // one more beside it (ringed, in the second frame), or one gone (its place empty): "10 + 1 = 11". A key step, so
+          // a later watch of the wild one still says how (council round 2: Codex)
+          Wl(H(U, L, more ? '10 + 1 = 11' : '10 ' + MINUS + ' 1 = 9', changed, said), null, { key: true }),
+          // the sum asked, over the same picture: a step of its own, so the wild one's turn also shows the picture above
+          // (its last step picks the answer and draws no picture; council unit 1-3)
+          Wl(H(U, L, done, changed, fact(U, L, done)), null)
+        ];
+      }
+      var t = eqChoice(U, L, q, s, p.f === 'more' ? [10, 12, 9, 13] : p.f === 'less' ? [10, 8, 11, 7] : [s - 1, s + 1, s - 2, s + 2], how, praise1(U, L), { min: 0, max: 20 });
+      // the easy half: the fact he knows, written small above the sum (not spoken). Move one shows the pluspar without
+      // its sum ("6 + 6"), so the answer is not on screen (Steve, 2026-12-04, slice 15 answer 3)
+      if (p.e) t.visual.above = p.f === 'move' ? (s / 2) + ' + ' + (s / 2) : kf;
+      t.key = { type: 'near', q: q, f: p.f, kf: kf, e: p.e };
+      return t;
     }
   });
 
@@ -802,6 +869,92 @@
         ],
         praise: praise1(U, L),
         key: { type: 'share' }
+      };
+    }
+  });
+
+  /* ---------------- grade 1, slice 15: corners and edges ----------------
+     t51 Kanter og hjørner (slice-15.md point 2), on the shapes t38 draws plus a rectangle (sides 1.6 to 1), in the
+     picture `figs` (one shape, or a row of them, with its corners or edges numbered 1, 2, 3 ...). Three forms:
+       corners  "Hvor mange hjørner?" on one shape (any of the four), three number cards
+       edges    "Hvor mange kanter?" on a triangle, square or rectangle (never the circle: whether it has 0 edges or one
+                curved edge is taught both ways), three number cards
+       find     "Find figuren med 4 hjørner." (0, 3 or 4): three shape cards with three different corner counts
+     A circle has 0 corners. The help numbers the corners (or edges) and says the count; on a polygon its last step says
+     the teacher's link, as many edges as corners ("4 hjørner og 4 kanter."). At most three help steps. t38 and its
+     shape list stay as they are. Easy half: the shapes stand straight. */
+  var CORNERS = { circle: 0, triangle: 3, square: 4, rect: 4 };
+  var T51_FORMS = ['corners', 'edges', 'find'];
+  // a shape for t51: squares turn a little (t38's rule), the rectangle less (it must stay inside its card), triangles
+  // any way; nothing turns in the easy half
+  function t51Fig(U, s, E) {
+    var r = E ? 0 : s === 'triangle' ? U.int(0, 11) * 30 : s === 'square' ? U.pick([-20, -10, 0, 10, 20]) : s === 'rect' ? U.pick([-10, -5, 0, 5, 10]) : 0;
+    return { s: s, r: r, c: U.int(0, 4) };
+  }
+  step({
+    id: 't51', grade: 1, name: { da: 'Kanter og hjørner', en: 'Edges and corners' },
+    pick: function (U, L, E) {
+      var f = U.pick(T51_FORMS);
+      if (f === 'find') {
+        var n = U.pick([0, 3, 4]), four = U.pick(['square', 'rect']);
+        return { f: f, n: n, items: U.shuffle(['circle', 'triangle', four]).map(function (s) { return t51Fig(U, s, E); }) };
+      }
+      return { f: f, it: t51Fig(U, U.pick(f === 'edges' ? ['triangle', 'square', 'rect'] : ['circle', 'triangle', 'square', 'rect']), E) };
+    },
+    key: function (p) {
+      var k = function (it) { return it.s.charAt(0) + it.s.charAt(1) + it.r + it.c; };
+      return p.f === 'find' ? 'find' + p.n + ':' + p.items.map(k).join('') : p.f + ':' + k(p.it);
+    },
+    // the same question whatever order the cards come in (council unit 1-3)
+    same: function (p) { return p.f === 'find' ? 'fig' + p.n + ':' + p.items.map(function (it) { return it.s; }).sort().join(',') : 'fig' + p.f + ':' + p.it.s; },
+    make: function (p, L, U) {
+      var figs = function (items, o) { var v = { type: 'figs', items: items }; if (o) Object.keys(o).forEach(function (k) { v[k] = o[k]; }); return v; };
+      var CO = { da: ['hjørne', 'hjørner'], en: ['corner', 'corners'] }, ED = { da: ['kant', 'kanter'], en: ['edge', 'edges'] };
+      var word = function (W, n) { return n + ' ' + (W[L] || W.en)[n === 1 ? 0 : 1]; };
+      var both = function (n) { return tx({ da: '{a} og {b}.', en: '{a} and {b}.' }, L, { a: word(CO, n), b: word(ED, n) }); };
+      if (p.f === 'find') {
+        var right = -1;
+        p.items.forEach(function (it, i) { if (CORNERS[it.s] === p.n) right = i; });
+        var ask = tx({ da: 'Find figuren med {n} hjørner', en: 'Find the shape with {n} corners' }, L, p);
+        var count = tx({ da: 'Tæl hjørnerne.', en: 'Count the corners.' }, L);
+        var has = tx({ da: 'Den har {w}.', en: 'It has {w}.' }, L, { w: word(CO, p.n) });
+        var opts = p.items.map(function (it) { return { visual: figs([it]) }; });
+        return {
+          ui: 'choice', prompt: ask, say: ask + '.',
+          // the number of corners asked, shown big (a child who cannot read sees it; and the wild one's turn has a place
+          // to draw its numbered shapes, council unit 1-3)
+          visual: big(p.n),
+          choice: { options: opts, correct: right, cols: 3 },
+          how: [
+            Wl(H(U, L, count, figs(p.items, { num: 'corners' }), count), tx({ da: 'Jeg tæller hjørnerne.', en: 'I count the corners.' }, L)),
+            Wl(H(U, L, word(CO, p.n), figs(p.items, { num: 'corners', mark: right }), has), null, { keep: true })
+          ],
+          praise: praise1(U, L),
+          key: { type: 'findfig', n: p.n }
+        };
+      }
+      var it = p.it, n = CORNERS[it.s], edges = p.f === 'edges';
+      var askC = edges ? tx({ da: 'Hvor mange kanter?', en: 'How many edges?' }, L) : tx({ da: 'Hvor mange hjørner?', en: 'How many corners?' }, L);
+      var how;
+      if (it.s === 'circle') {
+        var round = tx(SHAPE_T.circle.rule, L), none = tx({ da: 'Den har {w}.', en: 'It has {w}.' }, L, { w: word(CO, 0) });
+        how = [Wl(H(U, L, round, figs([it]), round), null), Wl(H(U, L, word(CO, 0), figs([it]), none), null, { keep: true })];
+      } else {
+        var W = edges ? ED : CO, counted = seq(1, n) + '. ' + word(W, n) + '.';
+        how = [
+          Wl(H(U, L, word(W, n), figs([it], { num: edges ? 'edges' : 'corners' }), counted),
+            (edges ? tx({ da: 'Jeg tæller kanterne.', en: 'I count the edges.' }, L) : tx({ da: 'Jeg tæller hjørnerne.', en: 'I count the corners.' }, L)) + ' ' + seq(1, n) + '.'),
+          // the teacher's link: as many edges as corners
+          Wl(H(U, L, word(CO, n) + ', ' + word(ED, n), figs([it], { num: 'both' }), both(n)), null, { keep: true })
+        ];
+      }
+      return {
+        ui: 'choice', prompt: askC, say: askC,
+        visual: figs([it]),
+        choice: U.numChoice(n, n === 0 ? [1, 3, 4] : n === 3 ? [4, 2, 5] : [3, 5, 6], L, 3, { min: 0, max: 8 }),
+        how: how,
+        praise: praise1(U, L),
+        key: { type: 'corners', ask: p.f }
       };
     }
   });
@@ -1627,11 +1780,12 @@
   // Slice 11 put six class 1 steps (t39 to t44) in after t05; the old class 1 steps keep their order after them.
   // Slice 14 put five number-sense steps (t45 to t49) in after t07, before the two by-heart steps (Steve 2026-12-03: at
   // 70% right a child needed about 900 answers to reach them after t44, about 230 after t07; slice-14.md question 1).
+  // Slice 15 put t51 (corners and edges) after t49 and t50 (use what you know) right after t11 (slice-15.md point 3).
   var ORDER = ['t01', 't36', 't37', 't38', 't02', 't03', 't04', 't05',
     't39', 't40', 't06', 't07',
-    't45', 't46', 't47', 't48', 't49',
+    't45', 't46', 't47', 't48', 't49', 't51',
     't41', 't42', 't43', 't44',
-    't18', 't08', 't11', 't34', 't09', 't10',
+    't18', 't08', 't11', 't50', 't34', 't09', 't10',
     't12', 't17', 't13', 't35', 't16', 't19', 't14', 't15',
     't20', 't22', 't25', 't23', 't24',
     't26', 't21', 't27', 't28', 't29',

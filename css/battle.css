@@ -170,6 +170,7 @@ html.still .bt-xp{animation:bt-xpstill 1.4s linear both}
 .bt-how.is-step .bt-how-main,.bt-how.is-step .bt-how-vis{animation:rise-in .4s var(--out) both}
 .bt-how-vis{display:none;flex:0 0 40%;height:100%;position:relative;border-radius:var(--r-s);background:rgba(255,255,255,.05)}
 .bt-how.has-vis .bt-how-vis{display:block}
+.bt-how-vis.is-wide{flex-basis:62%}
 .bt-how-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px}
 .bt-how-text{font-size:32px;line-height:1.25;font-weight:800;color:#fff}
 .bt-how-dots{display:flex;gap:10px}
@@ -262,6 +263,7 @@ html.still .bt-xp{animation:bt-xpstill 1.4s linear both}
 .tk.is-locked{pointer-events:none}
 .tk-vis{position:relative;flex:0 0 36%;border-radius:var(--r-m);background:rgba(255,255,255,.05);border:2px solid var(--line)}
 .tk-vis.w30{flex-basis:30%}.tk-vis.w34{flex-basis:34%}.tk-vis.w40{flex-basis:40%}.tk-vis.w44{flex-basis:44%}.tk-vis.w46{flex-basis:46%}.tk-vis.w50{flex-basis:50%}
+.tk-vis.is-wide{flex-basis:60%}
 .tk-ans{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 .tk.is-soft .tk-ans{opacity:.75;transition:opacity .3s}
 
@@ -270,6 +272,9 @@ html.still .bt-xp{animation:bt-xpstill 1.4s linear both}
 .vis>svg{width:92%;height:90%;display:block;overflow:visible}
 .vb-t{font-family:var(--display);font-weight:700;white-space:nowrap;line-height:1;color:#fff;text-shadow:0 4px 0 var(--ink),0 0 24px rgba(255,255,255,.18);-webkit-text-stroke:3px var(--ink);paint-order:stroke fill}
 .vb-t.l1{font-size:min(74cqh,52cqw)}.vb-t.l2{font-size:min(60cqh,30cqw)}.vb-t.l3{font-size:min(40cqh,17cqw)}.vb-t.l4{font-size:min(30cqh,9.5cqw)}
+.vis-big.has-above{flex-direction:column;gap:3cqh}
+.vb-above{font-family:var(--display);font-weight:700;white-space:nowrap;line-height:1;font-size:min(22cqh,9cqw);color:rgba(244,248,255,.72);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
+.vis-big.has-above .vb-t{font-size:min(40cqh,17cqw)}
 .vb-blank{display:inline-flex;align-items:center;justify-content:center;width:.95em;height:1.08em;margin:0 .1em;vertical-align:-.12em;font-size:.82em;color:#5df2b0;
   border:.07em dashed #5df2b0;border-radius:.2em;background:rgba(93,242,176,.12);-webkit-text-stroke:0;animation:glow-pulse 1.6s ease-in-out infinite}
 .vis-emoji{flex-direction:column;gap:2cqh}

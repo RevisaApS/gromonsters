@@ -624,7 +624,8 @@ window.G = window.G || {};
     }
     // ms: his answer time (slice 11's by-heart record reads it; nothing he sees or hears changes with it)
     function record(task, ok, helped, ms) {
-      var rec = { power: task.power, step: task.step, ok: !!ok, firstTry: !!ok, helped: !!helped };
+      // a question he has had in this battle already (brain.fill, repeat) is never a first try
+      var rec = { power: task.power, step: task.step, ok: !!ok, firstTry: !!ok && !task.again, helped: !!helped };
       S.records.push(rec);
       brainRecord(task, { ok: rec.ok, firstTry: rec.firstTry, helped: rec.helped, today: today, ms: ms });
     }
@@ -640,7 +641,7 @@ window.G = window.G || {};
     }
     // the topics this battle may use: those that are on for this player (the parent page), from the brain
     function topics() {
-      var all = (G.Brain && G.Brain.POWERS) || ['tal', 'ord', 'logik'];
+      var all = (G.Brain && G.Brain.topicsFor && G.Brain.topicsFor(G.lang)) || ['tal', 'ord', 'logik'];
       try { if (brain && brain.topics) { var on = brain.topics(); if (on && on.length) return on; } } catch (e) { console.error('brain.topics', e); }
       return all;
     }
@@ -659,6 +660,14 @@ window.G = window.G || {};
       // above in one of his topics, rather than a hit without a question
       var order = [own].concat(others).filter(function (p) { return hard.indexOf(p) >= 0; });
       for (var k = 0; k < order.length; k++) { var up = stretchTask(order[k]); if (up) return up; }
+      // the class cap holds him at the top of his class (the step above is his own, asked already): a step he knows at
+      // or below his own, never a hit without a question; when every one of those has been asked too, one again
+      var skip = function (t) { return !t.ui || t.ui === 'breathe' || seen(t); };
+      for (var again = 0; again < 2; again++) for (k = 0; k < order.length; k++) {
+        task = null;
+        try { task = brain && brain.fill ? brain.fill({ power: order[k], today: today, skip: skip, repeat: again === 1 }) : null; } catch (e) { console.error('brain.fill', e); }
+        if (task && task.ui && task.ui !== 'breathe' && (again || !seen(task))) return task;
+      }
       return null;
     }
 
@@ -751,7 +760,8 @@ window.G = window.G || {};
       unsay(task.say || task.prompt);
       var res = inp.kind === 'answer' ? check(task, inp.value) : null;
       // one row per task he answers: right on the first try, or shown how (a miss or "?")
-      plogTask('answer', task, { first_try: !!(res && res.ok), shown: !(res && res.ok), idk: inp.kind !== 'answer', secs: secs, answer_ms: answerMs, by_heart: task.bhCheck ? true : undefined, super: superTry, hinted: hinted || undefined });
+      // a question he has had in this battle already (brain.fill, repeat) is marked again and is never a first try
+      plogTask('answer', task, { first_try: !!(res && res.ok) && !task.again, shown: !(res && res.ok), idk: inp.kind !== 'answer', secs: secs, answer_ms: answerMs, by_heart: task.bhCheck ? true : undefined, super: superTry, hinted: hinted || undefined, again: task.again ? true : undefined });
       if (res && res.ok) {
         if (superTry) {
           S.records.push({ power: task.power, step: task.step, ok: true, firstTry: false, helped: false, stretch: true, kind: 'super' });
@@ -762,8 +772,9 @@ window.G = window.G || {};
         panel.classList.remove('is-super');
         return;
       }
-      // a miss or "?": soft, no blame, then the how. A missed super hit costs only the chance.
-      S.streak = 0;
+      // a miss or "?": soft, no blame, then the how. A missed super hit costs only the chance. A question again
+      // (brain.fill, repeat) leaves the streak as it was, right or missed
+      if (!task.again) S.streak = 0;
       setPhase('busy');
       if (S.ui) { S.ui.lock(); S.ui.el.classList.add('is-soft'); }
       sfx('miss');
@@ -807,7 +818,7 @@ window.G = window.G || {};
       if (S.ui) { S.ui.lock(); S.ui.el.classList.add('is-right'); }
       var smart = !!res.smart, big = superTry || smart;
       sfx(big ? 'super' : 'right');
-      if (!superTry) { S.firstTry++; S.streak++; }
+      if (!superTry && !task.again) { S.firstTry++; S.streak++; }
       S.sparks += 3 + (smart ? 2 : 0);
       var praise = res.praise || task.praise;
       // praise is shown; it is spoken only when the voice is free (he may have answered while the task was still being read)
@@ -890,6 +901,9 @@ window.G = window.G || {};
         // (the apple while "æb – le" is clapped). Play review 2026-11-22.
         var sv = pics[i];
         how.classList.toggle('has-vis', !!sv);
+        // a row of shapes ("Find figuren") gets a wider picture, so each shape is drawn bigger (Steve, 2026-12-04, slice 15
+        // answer 5)
+        howVis.classList.toggle('is-wide', !!sv && sv.type === 'figs' && (sv.items || []).length > 1);
         if (sv) G.TaskUI.visual(howVis, sv, { fighter: wild ? wildC.id : me().id });
         howVis.classList.remove('is-anim'); void howVis.offsetWidth; howVis.classList.add('is-anim');
         var visAt = Date.now();
@@ -915,7 +929,7 @@ window.G = window.G || {};
     async function spellHow(task, wild) {
       var word = String(task.spell.word), letters = word.split(''), lang = (task.key && task.key.lang) || G.lang;
       var pic = task.visual && task.visual.type === 'emoji' ? task.visual : null;
-      howVis.innerHTML = '';
+      howVis.innerHTML = ''; howVis.classList.remove('is-wide');
       how.classList.toggle('has-vis', !!pic);
       if (pic) G.TaskUI.visual(howVis, { type: 'emoji', emoji: pic.emoji });
       howText.textContent = '';
@@ -1127,7 +1141,7 @@ window.G = window.G || {};
       function restoreVis() {
         if (!vbox || !kept) return;
         vbox.innerHTML = ''; kept.forEach(function (n) { vbox.appendChild(n); }); kept = null;
-        vbox.classList.remove('is-thinkvis');
+        vbox.classList.remove('is-thinkvis', 'is-wide');
       }
       try {
         for (var i = 0; i < beats.length; i++) {
@@ -1140,6 +1154,9 @@ window.G = window.G || {};
             vbox.innerHTML = '';
             vbox.classList.add('is-thinkvis');
             var sv = b.vis.type === 'big' && String(b.vis.text).trim() === String(b.text || '').trim() ? null : b.vis;
+            // a row of shapes ("Find figuren") gets a wider picture while the wild one works it, as in the help (Steve,
+            // 2026-12-05); the answer cards beside it narrow for that time
+            vbox.classList.toggle('is-wide', !!sv && sv.type === 'figs' && (sv.items || []).length > 1);
             if (sv) G.TaskUI.visual(vbox, sv, { fighter: wildC.id, fast: !first });   // a repeat watch: the fast swap
             if (b.text) txt('div', 'tk-thinktext', b.text, vbox);
           } else if (!b.hold) restoreVis();   // a count keeps the picture it counts on (slice 12)
@@ -1454,7 +1471,11 @@ window.G = window.G || {};
       var todayMark = null;
       if (G.todayMark && ((res === 'won' && mode === 'catch') || res === 'caught')) {
         var taken = res === 'caught' ? wildC.id : o.friendToday || null;
-        todayMark = G.todayMark(el('div', 'bt-today'), taken ? { state: 'filled', id: taken } : { state: 'ready', id: wildC.id });
+        // a visitor (G.visitorOf, 2026-12-04) can not be picked yet: the ring stays empty. Nothing else can be picked on a
+        // visitor's day (none is out by the pace), so empty is what camp shows too
+        var visitor = !taken && res === 'won' && o.canBeFriend === false;
+        todayMark = G.todayMark(el('div', 'bt-today'), taken ? { state: 'filled', id: taken } :
+          visitor ? { state: 'open', id: null } : { state: 'ready', id: wildC.id });
         card.appendChild(todayMark);
         if (res === 'won' && taken) {
           pic.classList.add('is-away', 'is-bye');

@@ -270,12 +270,13 @@
     });
   }
   // the how of the task, step by step, its pictures drawn where the question's picture is; the last one picks the answer
+  // and draws no picture, unless the step keeps its own (h.keep, slice 15: t51's numbered shapes stay while it picks)
   function howBeats(t, out) {
     var hs = t.how || [];
     hs.forEach(function (h, k) {
-      var end = k === hs.length - 1;
-      out.push(B({ name: end ? 'the answer: ' + (h.text || '').slice(0, 40) : 'how, part ' + (k + 1) + ': ' + (h.text || '').slice(0, 40), say: howSay(h), key: end,
-        vis: end ? null : howVis(h), text: end ? null : h.text, show: end ? t.choice.correct : undefined,
+      var end = k === hs.length - 1, pic = !end || !!h.keep;
+      out.push(B({ name: end ? 'the answer: ' + (h.text || '').slice(0, 40) : 'how, part ' + (k + 1) + ': ' + (h.text || '').slice(0, 40), say: howSay(h), key: end || !!h.key,
+        vis: pic ? howVis(h) : null, text: pic ? h.text : null, show: end ? t.choice.correct : undefined,
         // with no picture of its own, the choices are what it looks over
         light: end ? [act('[data-act="opt-' + t.choice.correct + '"]')] : t.visual ? [act('.tk-vis')] : (t.choice.options || []).map(function (o, i) { return act('[data-act="opt-' + i + '"]'); }) }));
       if (!end) counts(h, out);
@@ -410,14 +411,14 @@
      wildText). The task itself is not changed: the help he follows keeps its own lines. */
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function wildView(task) {
-    if (!Array.isArray(task.how) || !task.how.some(function (h) { return h && (own(h, 'wild') || own(h, 'wildVis') || own(h, 'wildText') || h.wildCount || h.wildLead != null || h.wildTake); })) return task;
+    if (!Array.isArray(task.how) || !task.how.some(function (h) { return h && (own(h, 'wild') || own(h, 'wildVis') || own(h, 'wildText') || h.wildCount || h.wildLead != null || h.wildTake || h.wildKey || h.wildKeep); })) return task;
     var t = {};
     Object.keys(task).forEach(function (k) { t[k] = task[k]; });
     t.how = task.how.map(function (h) {
       if (!h) return h;
       var w = own(h, 'wild') ? h.wild : h.say;
       return { say: w, text: own(h, 'wildText') ? h.wildText : (own(h, 'wild') && h.text === h.say ? h.wild : h.text),
-        visual: own(h, 'wildVis') ? h.wildVis : h.visual, count: h.wildCount || null, lead: h.wildLead, take: h.wildTake | 0 };
+        visual: own(h, 'wildVis') ? h.wildVis : h.visual, count: h.wildCount || null, lead: h.wildLead, take: h.wildTake | 0, key: !!h.wildKey, keep: !!h.wildKeep };
     });
     return t;
   }
