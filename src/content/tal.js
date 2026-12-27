@@ -367,7 +367,7 @@
     make: function (p, L, U) {
       var s = p.a + p.b, q = p.a + ' + ' + p.b + ' = ▢', x = Math.min(p.a, p.b), dd = 2 * x;
       // a save from before slice 11 can hold a t11 comeback that is a pluspar (4 + 4): it gets the pluspar help
-      if (p.a === p.b) return eqChoice(U, L, q, s, [s + 1, s - 1, s + 2, s - 2], rowsHow(U, L, p.a), tx(PLUSPAR_PRAISE, L));
+      if (p.a === p.b) return eqChoice(U, L, q, s, [s + 1, s - 1, s + 2, s - 2], rowsHow(U, L, p.a), tx(PLUSPAR_PRAISE, L), { min: 0, max: 20 });
       // the pluspar first ("6 plus 6 er 12."), then one more
       var dbl = x + ' + ' + x + ' = ' + dd;
       var more = tx({ da: 'Og så én mere.', sv: 'Och sedan en till.', no: 'Og så én til.', en: 'And then one more.' }, L);
@@ -378,7 +378,7 @@
         Wl(H(U, L, dbl, { type: 'dots', n: dd, rows: [x, x], w: x + 1, add: x }, U.sp(dbl, L) + '.'), null, { vis: big(dbl) }),
         // the sum is written in the rows' order, x then x + 1 ("4 + 5 = 9" beside rows of 4 and 5; Codex review)
         Wl(H(U, L, x + ' + ' + (x + 1) + ' = ' + s, { type: 'dots', n: dd + 1, rows: [x, x + 1], w: x + 1, add: x + 1, more: 1 }, more + ' ' + is(L, s)), more + ' ' + fact(U, L, q.replace('▢', s)))
-      ], tx({ da: 'Ja! Et pluspar og så én mere.', en: 'Right! A double and one more.' }, L));
+      ], tx({ da: 'Ja! Et pluspar og så én mere.', en: 'Right! A double and one more.' }, L), { min: 0, max: 20 });
     }
   });
 
@@ -517,7 +517,8 @@
     key: function (p) { return p.a + '+' + p.a; },
     make: function (p, L, U) {
       var s = 2 * p.a, e = p.a + ' + ' + p.a, q = e + ' = ▢';
-      var ch = U.numChoice(s, [s + 1, s - 1, p.a, s + 2], L, 3, { min: 0 });
+      // class 1 counts to 20: a wrong card never shows more (task book check 2)
+      var ch = U.numChoice(s, [s + 1, s - 1, p.a, s + 2], L, 3, { min: 0, max: 20 });
       return { ui: 'choice', prompt: tx(COMMON.whatIs, L, { e: e }), say: sayQ(q, L, U), visual: rowsVis(p.a), choice: ch,
         how: rowsHow(U, L, p.a), praise: tx(PLUSPAR_PRAISE, L), key: { type: 'eq', q: q, dots: true } };
     }
@@ -554,7 +555,7 @@
     key: function (p) { return p.a + '+' + p.a; },
     make: function (p, L, U) {
       var s = 2 * p.a, q = p.a + ' + ' + p.a + ' = ▢';
-      return eqChoice(U, L, q, s, [s + 1, s - 1, p.a, s + 2], rowsHow(U, L, p.a, true), tx(PLUSPAR_PRAISE, L), { min: 0 });
+      return eqChoice(U, L, q, s, [s + 1, s - 1, p.a, s + 2], rowsHow(U, L, p.a, true), tx(PLUSPAR_PRAISE, L), { min: 0, max: 20 });
     }
   });
 

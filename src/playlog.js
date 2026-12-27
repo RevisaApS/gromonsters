@@ -134,7 +134,8 @@ window.G = window.G || {};
     var cfg = env.cfg || null;
     var okCfg = !!(cfg && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(cfg.url || '') && /^sb_publishable_[A-Za-z0-9_-]+$/.test(cfg.key || ''));
     var q = new URLSearchParams(env.search || '');
-    var testRun = q.get('fast') === '1' || q.get('profile') === 'new' || q.get('nolog') === '1';
+    var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(env.hostname || '');
+    var testRun = q.get('fast') === '1' || q.get('profile') === 'new' || q.get('nolog') === '1' || (local && q.has('try'));
     if (!okCfg || testRun || typeof env.fetch !== 'function') { var n = Object.create(NONE); n.why = !okCfg ? 'no-sync' : testRun ? 'test-run' : 'no-fetch'; return n; }
 
     var store = env.storage, T = env.setTimeout || setTimeout, CT = env.clearTimeout || clearTimeout;
@@ -142,7 +143,7 @@ window.G = window.G || {};
     var online = env.online || function () { return true; };
     var allowed = env.allowed || function () { return true; };
     var who = env.player || function () { return '-'; };
-    var test = q.get('test') === '1' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(env.hostname || '');
+    var test = q.get('test') === '1' || local;
     var version = typeof cfg.version === 'string' && TOKEN.test(cfg.version) ? cfg.version : null;
     var keyMark = hash(cfg.key);
     function get(k) { try { return store ? store.getItem(k) : null; } catch (e) { return null; } }

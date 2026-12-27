@@ -1089,7 +1089,8 @@ window.G = window.G || {};
       home.classList.add('is-in');
       flying = c;
       // first towards the edge, stopping short of it
-      c.style.left = (PZ.at + 46) + 'px';
+      var u = (target.offsetWidth || 200) / 200;
+      c.style.left = Math.round((PZ.at + 46) * u) + 'px';
       fly(c, from || home.getBoundingClientRect(), null, 260);
       wait(G.fast ? 0 : 300).then(function () {
         if (flying !== c) return;
@@ -1327,8 +1328,25 @@ window.G = window.G || {};
       });
       return bb;
     }
+    var inFilm = !!(area.closest && area.closest('.bt.look-film')), dead = false;
+    api.onDestroy(function () { dead = true; });
+    function syncPlateSize() {
+      if (!inFilm || dead || !heaps[0]) return;
+      var nw = heaps[0].clientWidth, nh = heaps[0].clientHeight;
+      if (!nw || !nh || (nw === PW && nh === PH)) return;
+      var sc = Math.min(nw / 330, nh / 250);
+      PW = nw; PH = nh;
+      MID = Math.round(66 * sc);
+      S = Math.floor((n <= 10 ? 48 : 44) * sc);
+      if (n > 10) S = Math.min(S, Math.floor((PH - MID - 12) / 4));
+      slots = gridSlots(PW, PH, S, n);
+      [0, 1].forEach(function (p) {
+        onEls[p].forEach(function (bb) { bb.style.width = S + 'px'; bb.style.height = S + 'px'; });
+      });
+    }
     // the berries on each plate follow the count: only a new berry is made (and pops in), placed ones stay put
     function draw() {
+      syncPlateSize();
       [0, 1].forEach(function (p) {
         var mine = onPlate(p), want = sol ? sol[p] : null, list = onEls[p];
         while (list.length > mine.length) list.pop().remove();
@@ -1360,6 +1378,7 @@ window.G = window.G || {};
       for (var q2 = 0; q2 < r && at >= 0; q2++) owner[at--] = 1;
     }
     draw();
+    if (inFilm) Promise.resolve().then(function () { if (!dead) draw(); });
     return {
       solution: function (a) { sol = a || null; set([0, 0]); draw(); },
       hintEl: function () { return plates[0]; },
@@ -1384,21 +1403,47 @@ window.G = window.G || {};
     var ok = okBtn(top);
     var band = el('div', 'pl-band', null, wrap);
     band.dataset.act = 'line'; band.setAttribute('role', 'button');
+    var inFilm = !!(area.closest && area.closest('.bt.look-film')), dead = false;
+    api.onDestroy(function () { dead = true; });
     var VW = Math.round(band.clientWidth) || 1000, VH = Math.round(band.clientHeight) || 150, PAD = 34, Y = Math.round(VH * 0.42);
     var X0 = PAD, X1 = VW - PAD;
+    function filmFit() { return inFilm && !!(area.closest && area.closest('.bt.look-film.is-fit')); }
+    function syncBand() {
+      if (!inFilm || dead) return;
+      var nw = Math.round(band.clientWidth), nh = Math.round(band.clientHeight);
+      if (!nw || !nh) return;
+      var fit = filmFit();
+      var pad = fit ? 44 : 34, y = Math.round(nh * (fit ? 0.44 : 0.42));
+      VW = nw; VH = nh; PAD = pad; Y = y; X0 = PAD; X1 = VW - PAD;
+    }
     function X(n) { return X0 + (n - min) / span * (X1 - X0); }
     function draw() {
-      var s = '<line x1="' + (X0 - 16) + '" y1="' + Y + '" x2="' + (X1 + 16) + '" y2="' + Y + '" stroke="#f4f8ff" stroke-width="7" stroke-linecap="round"/>';
+      syncBand();
+      var fit = filmFit();
+      var lnW = fit ? 9 : 7, tBig = fit ? 26 : 20, tSm = fit ? 15 : 12, swBig = fit ? 6 : 5, swSm = fit ? 4 : 3;
+      var fSz = fit ? 44 : 34, fDy = fit ? 66 : 54, col = fit ? '#fffaf0' : '#f4f8ff';
+      var solR = fit ? 28 : 22, mkR = fit ? 18 : 14, mkY = fit ? 28 : 22, mkW = fit ? 20 : 15, mkH = fit ? 34 : 26;
+      var s = '<line x1="' + (X0 - 16) + '" y1="' + Y + '" x2="' + (X1 + 16) + '" y2="' + Y + '" stroke="' + col + '" stroke-width="' + lnW + '" stroke-linecap="round"/>';
       for (var n = min; n <= max; n++) {
         var lab = marks.indexOf(n) >= 0, x = X(n).toFixed(1);
-        s += '<line class="pl-tick" data-n="' + n + '" x1="' + x + '" y1="' + (Y - (lab ? 20 : 12)) + '" x2="' + x + '" y2="' + (Y + (lab ? 20 : 12)) + '" stroke="#f4f8ff" stroke-width="' + (lab ? 5 : 3) + '" stroke-linecap="round"/>';
-        if (lab) s += '<text class="pl-lab" data-n="' + n + '" x="' + x + '" y="' + (Y + 54) + '" font-family="Fredoka,sans-serif" font-weight="700" font-size="34" fill="#f4f8ff" text-anchor="middle">' + n + '</text>';
+        s += '<line class="pl-tick" data-n="' + n + '" x1="' + x + '" y1="' + (Y - (lab ? tBig : tSm)) + '" x2="' + x + '" y2="' + (Y + (lab ? tBig : tSm)) + '" stroke="' + col + '" stroke-width="' + (lab ? swBig : swSm) + '" stroke-linecap="round"/>';
+        if (lab) s += '<text class="pl-lab" data-n="' + n + '" x="' + x + '" y="' + (Y + fDy) + '" font-family="Fredoka,sans-serif" font-weight="700" font-size="' + fSz + '" fill="' + col + '" text-anchor="middle">' + n + '</text>';
       }
-      if (sol != null) s += '<circle class="pl-sol" cx="' + X(sol).toFixed(1) + '" cy="' + Y + '" r="22" fill="none" stroke="#5df2b0" stroke-width="5" stroke-dasharray="8 6"/>';
+      if (sol != null) {
+        var sx = X(sol).toFixed(1);
+        if (fit) {
+          s += '<g class="pl-sol">' +
+            '<circle cx="' + sx + '" cy="' + Y + '" r="' + (solR + 6) + '" fill="rgba(93,242,176,.18)" stroke="rgba(93,242,176,.42)" stroke-width="12"/>' +
+            '<circle cx="' + sx + '" cy="' + Y + '" r="' + solR + '" fill="rgba(93,242,176,.22)" stroke="#5df2b0" stroke-width="5"/>' +
+            '</g>';
+        } else {
+          s += '<circle class="pl-sol" cx="' + sx + '" cy="' + Y + '" r="' + solR + '" fill="none" stroke="#5df2b0" stroke-width="5" stroke-dasharray="8 6"/>';
+        }
+      }
       if (at != null) {
-        var ax = X(at).toFixed(1);
-        s += '<g class="pl-mark"><circle cx="' + ax + '" cy="' + Y + '" r="14" fill="#ffc93c" stroke="#0b1430" stroke-width="4"/>' +
-          '<path d="M' + ax + ' ' + (Y - 22) + 'l-15 -26h30z" fill="#ffc93c" stroke="#0b1430" stroke-width="4" stroke-linejoin="round"/></g>';
+        var ax = X(at).toFixed(1), ink = fit ? '#2b1428' : '#0b1430';
+        s += '<g class="pl-mark"><circle cx="' + ax + '" cy="' + Y + '" r="' + mkR + '" fill="#ffc93c" stroke="' + ink + '" stroke-width="4"/>' +
+          '<path d="M' + ax + ' ' + (Y - mkY) + 'l-' + mkW + ' -' + mkH + 'h' + (mkW * 2) + 'z" fill="#ffc93c" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/></g>';
       }
       band.innerHTML = svg(VW, VH, s, 'pl-svg');
       ok.classList.toggle('is-off', at == null); ok.classList.toggle('is-ready', at != null);
@@ -1406,6 +1451,7 @@ window.G = window.G || {};
     }
     // the nearest whole number under a point on the screen
     function numAt(cx, cy) {
+      if (inFilm && (Math.round(band.clientWidth) !== VW || Math.round(band.clientHeight) !== VH)) draw();
       var sv = band.querySelector('svg'), m = sv && sv.getScreenCTM ? sv.getScreenCTM() : null;
       if (!m) return null;
       var pt = sv.createSVGPoint(); pt.x = cx; pt.y = cy;
@@ -1449,6 +1495,7 @@ window.G = window.G || {};
     });
     ok.addEventListener('click', function () { if (api.locked) return; if (at == null) { sfx('locked'); return; } sfx('tap'); api.submit(at); });
     draw();
+    if (inFilm) Promise.resolve().then(function () { if (!dead) draw(); });
     return {
       solution: function (k) { sol = k == null ? null : k | 0; at = null; draw(); },
       hintEl: function () { return band; },
@@ -1603,35 +1650,38 @@ window.G = window.G || {};
 
   /* the ramps: 1040 x 260, a lane of 130 each. The same length of ramp, the steep one starts its ball higher */
   // len: the ramp; the ball starts `run` from its foot (the same on both ramps), so on the steep one it starts higher
-  var RAMP = { len: 132, run: 114, foot: 196, floor: 118, r: 16, g: 900, mu: 8 };
-  function rampGeo(angle) {
-    var a = angle * Math.PI / 180, h = RAMP.len * Math.sin(a), dx = RAMP.len * Math.cos(a), acc = RAMP.g * Math.sin(a);
-    var t1 = Math.sqrt(2 * RAMP.run / acc), v = acc * t1, d = RAMP.run * Math.sin(a) * RAMP.mu, t2 = 2 * d / v;
-    return { a: a, h: h, dx: dx, acc: acc, t1: t1, v: v, d: d, t2: t2, T: t1 + t2 };
+  var RAMP = { len: 132, run: 114, foot: 196, floor: 118, laneH: 130, h: 260, r: 16, g: 900, mu: 8 };
+  // Film look uses taller lanes (1040 x 360, down to ~y 604) with larger balls & wedges and identical roll distance (run * mu = 912).
+  var RAMP_FILM = { len: 192, run: 156, foot: 216, floor: 165, laneH: 180, h: 360, r: 25, g: 900, mu: 5.846 };
+  function rampGeo(angle, cfg) {
+    var R = cfg || RAMP;
+    var a = angle * Math.PI / 180, h = R.len * Math.sin(a), dx = R.len * Math.cos(a), acc = R.g * Math.sin(a);
+    var t1 = Math.sqrt(2 * R.run / acc), v = acc * t1, d = R.run * Math.sin(a) * R.mu, t2 = 2 * d / v;
+    return { a: a, h: h, dx: dx, acc: acc, t1: t1, v: v, d: d, t2: t2, T: t1 + t2, R: R };
   }
   // the ball's centre and how far it has rolled (for its turn), t seconds after both are let go
   function rampBall(geo, y0, t) {
-    var r = RAMP.r, s, x, y;
+    var R = geo.R || RAMP, r = R.r, s, x, y;
     var nx = Math.sin(geo.a), ny = -Math.cos(geo.a);   // the ball sits on the ramp, its centre one radius off it
     if (t < geo.t1) {
       s = 0.5 * geo.acc * t * t;
-      var along = RAMP.run - s;
-      x = RAMP.foot - along * Math.cos(geo.a) + nx * r; y = y0 + RAMP.floor - along * Math.sin(geo.a) + ny * r;
+      var along = R.run - s;
+      x = R.foot - along * Math.cos(geo.a) + nx * r; y = y0 + R.floor - along * Math.sin(geo.a) + ny * r;
       return { x: x, y: y, roll: s };
     }
     var u = Math.min(t - geo.t1, geo.t2), b = geo.v / geo.t2, f = geo.v * u - 0.5 * b * u * u;
-    return { x: RAMP.foot + f, y: y0 + RAMP.floor - r, roll: RAMP.run + f };
+    return { x: R.foot + f, y: y0 + R.floor - r, roll: R.run + f };
   }
-  function rampLaneSvg(parent, i, angle, ball) {
-    var y0 = i * 130, geo = rampGeo(angle);
+  function rampLaneSvg(parent, i, angle, ball, cfg) {
+    var R = cfg || RAMP, y0 = i * R.laneH, geo = rampGeo(angle, R);
     var lane = add(parent, 'g', { 'class': 'nt-lane' });
-    add(lane, 'rect', { x: 4, y: y0 + 4, width: 1032, height: 122, rx: 20, 'class': 'nt-lanebg' });
-    add(lane, 'path', { d: 'M24 ' + (y0 + RAMP.floor) + 'H1016', stroke: '#c9d6ff', 'stroke-width': 6, 'stroke-linecap': 'round' });
-    for (var m = 1; m <= 8; m++) add(lane, 'path', { d: 'M' + (RAMP.foot + m * 100) + ' ' + (y0 + RAMP.floor + 4) + 'v8', stroke: 'rgba(201,214,255,.5)', 'stroke-width': 3 });
-    var top = [RAMP.foot - geo.dx, y0 + RAMP.floor - geo.h];
-    add(lane, 'path', { d: 'M' + top[0].toFixed(1) + ' ' + top[1].toFixed(1) + 'L' + RAMP.foot + ' ' + (y0 + RAMP.floor) + 'H' + top[0].toFixed(1) + 'Z', fill: '#c98a4b', stroke: '#0b1430', 'stroke-width': 5, 'stroke-linejoin': 'round' });
-    var b = add(lane, 'g', { 'class': 'nt-ball' }, ballSvg(ball, RAMP.r));
-    function at(t) { var p = rampBall(geo, y0, t); b.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + (p.roll / RAMP.r * 57.3).toFixed(0) + ')'); }
+    add(lane, 'rect', { x: 4, y: y0 + 4, width: 1032, height: R.laneH - 8, rx: 20, 'class': 'nt-lanebg' });
+    add(lane, 'path', { d: 'M24 ' + (y0 + R.floor) + 'H1016', stroke: '#c9d6ff', 'stroke-width': 6, 'stroke-linecap': 'round' });
+    for (var m = 1; m <= 8; m++) add(lane, 'path', { d: 'M' + (R.foot + m * 100) + ' ' + (y0 + R.floor + 4) + 'v8', stroke: 'rgba(201,214,255,.5)', 'stroke-width': 3 });
+    var top = [R.foot - geo.dx, y0 + R.floor - geo.h];
+    add(lane, 'path', { d: 'M' + top[0].toFixed(1) + ' ' + top[1].toFixed(1) + 'L' + R.foot + ' ' + (y0 + R.floor) + 'H' + top[0].toFixed(1) + 'Z', fill: '#c98a4b', stroke: '#0b1430', 'stroke-width': 5, 'stroke-linejoin': 'round' });
+    var b = add(lane, 'g', { 'class': 'nt-ball' }, ballSvg(ball, R.r));
+    function at(t) { var p = rampBall(geo, y0, t); b.setAttribute('transform', 'translate(' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + ') rotate(' + (p.roll / R.r * 57.3).toFixed(0) + ')'); }
     at(0);
     return { lane: lane, at: at, geo: geo, ball: b };
   }
@@ -1764,7 +1814,8 @@ window.G = window.G || {};
       };
     } else {
       stage = el('div', 'nt-stage nt-ramps', null, wrap);
-      var s = svgEl(stage, 1040, 260, 'nt-svg'), lanes = [0, 1].map(function (i) { return rampLaneSvg(s, i, ts.angles[i], ts.ball); });
+      var rCfg = (area.closest && area.closest('.bt.look-film')) ? RAMP_FILM : RAMP;
+      var s = svgEl(stage, 1040, rCfg.h, 'nt-svg'), lanes = [0, 1].map(function (i) { return rampLaneSvg(s, i, ts.angles[i], ts.ball, rCfg); });
       [0, 1].forEach(function (i) {
         // the lane is the button: he taps the ramp whose ball he thinks rolls longest
         var b = el('button', 'nt-lanebtn', null, stage);
@@ -1939,8 +1990,9 @@ window.G = window.G || {};
       var mgs = magnetStageSvg(svgEl(box, TUB.w, TUB.h, 'nt-svg'), v.thing), me = magnetAt(!!v.pulls, MAGNET_T);
       mgs.at(me.my, me.ty, 0);
     } else if (v.scene === 'ramp') {
-      var s = svgEl(box, 1040, 260, 'nt-svg');
-      var lanes = [0, 1].map(function (i) { return rampLaneSvg(s, i, v.angles[i], v.ball); });
+      var rCfg2 = (box.closest && box.closest('.bt.look-film')) ? RAMP_FILM : RAMP;
+      var s = svgEl(box, 1040, rCfg2.h, 'nt-svg');
+      var lanes = [0, 1].map(function (i) { return rampLaneSvg(s, i, v.angles[i], v.ball, rCfg2); });
       lanes.forEach(function (l) { l.at(99); });
       var far = v.angles[0] > v.angles[1] ? 0 : 1;
       lanes[far].ball.classList.add('is-far');

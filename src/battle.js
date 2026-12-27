@@ -99,13 +99,50 @@ window.G = window.G || {};
     return { x: (r.left - sr.left + r.width / 2) / k, y: (r.top - sr.top + r.height / 2) / k };
   }
 
+  function hexHue(hex) {
+    if (typeof hex !== 'string') return null;
+    var s = hex.trim().replace(/^#/, '');
+    if (s.length === 3) s = s[0] + s[0] + s[1] + s[1] + s[2] + s[2];
+    if (s.length !== 6) return null;
+    var n = parseInt(s, 16);
+    if (isNaN(n)) return null;
+    var r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+    if (d === 0) return null;
+    var h = max === r ? ((g - b) / d + (g < b ? 6 : 0)) : max === g ? ((b - r) / d + 2) : ((r - g) / d + 4);
+    return h * 60;
+  }
+  function hueDiff(a, b) {
+    var ha = hexHue(a), hb = hexHue(b);
+    if (ha == null || hb == null) return 180;
+    var d = Math.abs(ha - hb) % 360;
+    return d > 180 ? 360 - d : d;
+  }
+  function pickColors(pc, wc) {
+    var pe = ELEM[pc && pc.element] || ELEM.plain;
+    var we = ELEM[wc && wc.element] || ELEM.plain;
+    var pCol = (pc && pc.color) || pe.color;
+    var wCol = (wc && wc.color) || we.color;
+    if (hueDiff(pCol, wCol) < 35 && wc && wc.color2) wCol = wc.color2;
+    return { p: pCol, w: wCol };
+  }
+
   function creature(id) {
     var c = (G.creatures || {})[id] || {};
-    return { id: id, name: loc(c.name) || (id ? id.charAt(0).toUpperCase() + id.slice(1) : '?'), element: c.element || 'plain', power: c.power || 'tal', region: c.region };
+    return { id: id, name: loc(c.name) || (id ? id.charAt(0).toUpperCase() + id.slice(1) : '?'), element: c.element || 'plain', power: c.power || 'tal', region: c.region, color: c.color || null, color2: c.color2 || null };
   }
-  function mount(host, id, flip) {
+  function mount(host, id, flip, extra) {
     var m = null;
-    try { if (G.Creature && G.Creature.mount) m = G.Creature.mount(host, id, { flip: flip, interactive: true }); } catch (e) { console.error('Creature.mount', id, e); }
+    var opts = { flip: flip, interactive: true };
+    if (extra) {
+      if (extra.light) opts.light = extra.light;
+      if (extra.noShadow) opts.noShadow = true;
+      if (extra.hopScale != null) opts.hopScale = extra.hopScale;
+      if (extra.noHappySpin) opts.noHappySpin = true;
+      if (extra.hurtFlash) opts.hurtFlash = extra.hurtFlash;
+      if (extra.onRig) opts.onRig = extra.onRig;
+    }
+    try { if (G.Creature && G.Creature.mount) m = G.Creature.mount(host, id, opts); } catch (e) { console.error('Creature.mount', id, e); }
     if (m) return m;
     // last resort: a plain picture, so a battle never stops for want of a creature host
     host.innerHTML = '<img class="bt-fallback" alt="" src="' + BASE + 'assets/creatures/' + id + '.webp">';
@@ -114,7 +151,7 @@ window.G = window.G || {};
     var nop = function () {};
     return { attack: nop, hit: nop, hop: nop, happy: nop, grow: nop, sleep: nop, wake: nop, on: nop, destroy: function () { host.innerHTML = ''; }, el: host };
   }
-  function call(m, name) { try { if (m && typeof m[name] === 'function') m[name](); } catch (e) { console.error('creature.' + name, e); } }
+  function callM(m, name) { try { if (m && typeof m[name] === 'function') m[name](); } catch (e) { console.error('creature.' + name, e); } }
 
   /* ---------- answers worked out here too, so the how and the robot never depend on one source ---------- */
   function localSolution(task) {
@@ -290,9 +327,9 @@ window.G = window.G || {};
     var region = (G.regions || {})[o.regionId || wildC.region] || {};
     var pE = ELEM[partC.element] || ELEM.plain, wE = ELEM[wildC.element] || ELEM.plain;
     var S = {
-      phase: 'enter', busy: true, fi: 0, streak: 0, xpBy: {}, xp: 0, sparks: 0, records: [], used: {},
+      phase: 'enter', busy: true, fi: 0, streak: o.streak | 0, xpBy: {}, xp: 0, sparks: 0, records: [], used: {},
       firstTry: 0, tasks: 0, broken: 0, heart: false, done: false, dead: false, result: null, task: null, solution: null, ui: null,
-      waiter: null, nextWaiter: null, strikeTold: false, quitOpen: false
+      waiter: null, nextWaiter: null, strikeTold: false, quitOpen: false, lastHit: null
     };
     S.wLifeMax = S.wLife = wildLifeOf(wildKraft, mode);
     function me() { return fighters[S.fi]; }
@@ -326,21 +363,133 @@ window.G = window.G || {};
 
     /* ---- build the stage ---- */
     root.innerHTML = '';
-    var R = el('div', 'bt bt-' + mode + ' is-enter', null, root);
+    var regId = region.id || o.regionId || wildC.region || 'forest';
+    var filmOn = !!(G.Film && G.Film.on && G.Film.on(regId));
+    var R = el('div', 'bt bt-' + mode + ' bt-reg-' + regId + (filmOn ? ' look-film' : '') + ' is-enter', null, root);
     R.addEventListener('contextmenu', function (e) { e.preventDefault(); }); // a held finger must never open a menu
     var arena = el('div', 'bt-arena', null, R);
-    arena.style.backgroundImage = 'url("' + BASE + 'assets/bg/' + (region.bg || 'arena-forest') + '.webp")';
+    if (!filmOn) arena.style.backgroundImage = 'url("' + BASE + 'assets/bg/' + (region.bg || 'arena-forest') + '.webp")';
     var wcan = el('canvas', 'bt-weather', null, arena); wcan.width = 1280; wcan.height = 470;
+    el('div', 'bt-dim', null, R);
     var beam = el('div', 'bt-beam', '<i></i><i></i><i></i>', R);
 
     function monster(side, c, flip) {
       var wrap = el('div', 'bt-mon bt-' + side, null, R);
+      var back = filmOn ? null : el('div', 'bt-back', null, wrap);
+      var shadow = el('div', 'bt-shadow', null, wrap);
       var move = el('div', 'bt-move', null, wrap);
-      var host = el('div', 'bt-host', null, move);
-      return { wrap: wrap, move: move, host: host, c: c, m: mount(host, c.id, flip) };
+      if (filmOn) back = el('div', 'bt-back', null, move);
+      var state = el('div', 'bt-state', null, move);
+      var host = el('div', 'bt-host', null, state);
+      var extra = filmOn && G.Film.creatureOpts ? G.Film.creatureOpts(regId, side, wrap, flip, c.id, BASE) : null;
+      var m = mount(host, c.id, flip, extra);
+      if (filmOn) {
+        wrap._flHandle = m;
+        if (wrap._flHopScale != null && m && m.setHopScale) m.setHopScale(wrap._flHopScale);
+      }
+      return { wrap: wrap, back: back, shadow: shadow, move: move, state: state, host: host, c: c, m: m, landTimer: 0, airTimer: 0, joyTimer: 0 };
     }
     var P = monster('p', partC, false), W = monster('w', wildC, true);
     P.e = pE; W.e = wE;
+    function syncColors() {
+      var cols = pickColors(partC, wildC);
+      if (filmOn && G.Film && G.Film.attackColor) {
+        cols.p = G.Film.attackColor(regId, partC, cols.p, cols.w);
+        cols.w = G.Film.attackColor(regId, wildC, cols.w, cols.p);
+      }
+      P.color = cols.p; W.color = cols.w;
+    }
+    syncColors();
+
+    var idleTimer = 0, idleEndTimer = 0, idleSide = null, idleMoveCls = '', hitActive = false, lastTapAt = nowMs();
+    var IDLE_MOVES = ['is-idle-hop', 'is-idle-shake', 'is-idle-lean'];
+    function fxLite() { return document.documentElement.classList.contains('fx-lite') || !!(G.fx && G.fx.level <= 1); }
+    function onStageTap() { lastTapAt = nowMs(); }
+    R.addEventListener('pointerdown', onStageTap, true);
+
+    function clearIdleMove() {
+      clearTimeout(idleEndTimer); idleEndTimer = 0;
+      if (idleSide && idleMoveCls) idleSide.wrap.classList.remove(idleMoveCls);
+      idleSide = null; idleMoveCls = '';
+    }
+    function stopIdleTimer() { clearTimeout(idleTimer); idleTimer = 0; clearIdleMove(); }
+    function sideFreeForIdle(s) {
+      var cl = s.wrap.classList;
+      return !(cl.contains('is-dizzy') || cl.contains('is-faint') || cl.contains('is-out') || cl.contains('is-low') ||
+        cl.contains('is-land') || cl.contains('is-joy') || cl.contains('is-air') || cl.contains('is-air-happy') ||
+        cl.contains('is-windup') || cl.contains('is-charge') || cl.contains('is-lunge') || cl.contains('is-lunge-super') ||
+        cl.contains('is-hurt') || cl.contains('is-hurt-super') || cl.contains('is-thinking') || cl.contains('is-teach'));
+    }
+    function scheduleIdle(delayMs) {
+      clearTimeout(idleTimer); idleTimer = 0;
+      if (S.dead || S.done || G.fast || still() || fxLite()) return;
+      var waitMs = delayMs != null ? delayMs : Math.round(5000 + Math.random() * 4000);
+      idleTimer = setTimeout(function () {
+        idleTimer = 0;
+        if (S.dead || S.done || G.fast || still() || fxLite()) return;
+        var sinceTap = nowMs() - lastTapAt;
+        if (hitActive || !(S.phase === 'task' || S.phase === 'help' || S.phase === 'fix' || S.phase === 'heart')) {
+          scheduleIdle(); return;
+        }
+        if (sinceTap < 1500) {
+          scheduleIdle(Math.max(400, 1500 - sinceTap) + Math.round(400 + Math.random() * 1200)); return;
+        }
+        var order = Math.random() < 0.5 ? [P, W] : [W, P];
+        var target = sideFreeForIdle(order[0]) ? order[0] : (sideFreeForIdle(order[1]) ? order[1] : null);
+        if (!target) { scheduleIdle(); return; }
+        clearIdleMove();
+        var cls = pick(IDLE_MOVES);
+        idleSide = target; idleMoveCls = cls;
+        target.wrap.classList.add(cls);
+        idleEndTimer = setTimeout(function () {
+          idleEndTimer = 0;
+          clearIdleMove();
+          scheduleIdle();
+        }, cls === 'is-idle-lean' ? 660 : 580);
+      }, waitMs);
+    }
+    function triggerLand(side) {
+      if (!side || S.dead || G.fast || still()) return;
+      clearTimeout(side.landTimer); side.landTimer = 0;
+      side.wrap.classList.remove('is-land');
+      void side.wrap.offsetWidth;
+      side.wrap.classList.add('is-land');
+      side.landTimer = setTimeout(function () {
+        side.landTimer = 0;
+        if (!S.dead) side.wrap.classList.remove('is-land');
+      }, 600);
+    }
+    function triggerJoy(side) {
+      if (!side || S.dead || G.fast || still()) return;
+      clearTimeout(side.joyTimer); side.joyTimer = 0;
+      side.wrap.classList.remove('is-joy');
+      void side.wrap.offsetWidth;
+      side.wrap.classList.add('is-joy');
+      side.joyTimer = setTimeout(function () {
+        side.joyTimer = 0;
+        if (!S.dead) side.wrap.classList.remove('is-joy');
+      }, 340);
+    }
+    function airShadow(side, cls, ms) {
+      if (!side || S.dead || G.fast || still()) return;
+      clearTimeout(side.airTimer); side.airTimer = 0;
+      side.wrap.classList.remove('is-air', 'is-air-happy');
+      void side.wrap.offsetWidth;
+      side.wrap.classList.add(cls);
+      side.airTimer = setTimeout(function () {
+        side.airTimer = 0;
+        if (!S.dead) side.wrap.classList.remove('is-air', 'is-air-happy');
+      }, ms);
+    }
+    function call(m, name) {
+      var side = (name === 'hop' || name === 'happy') ? (m === P.m ? P : m === W.m ? W : null) : null;
+      if (filmOn && side && G.Film && G.Film.syncHopScale) G.Film.syncHopScale(side.wrap, R);
+      callM(m, name);
+      if (side) {
+        var airMs = filmOn ? (name === 'happy' ? 1720 : 860) : (name === 'happy' ? 1420 : 740);
+        airShadow(side, name === 'happy' ? 'is-air-happy' : 'is-air', airMs);
+      }
+    }
     var dizzy = el('div', 'bt-dizzy', ICON.star + ICON.star + ICON.star, W.move);
     // HUD
     var home = el('button', 'btn btn-round bt-home', ICON.home, R);
@@ -352,9 +501,9 @@ window.G = window.G || {};
       var name = txt('span', 'bt-pname', '', row);
       var kr = el('span', 'bt-kraft', ICON.bolt + '<b class="num"></b>', row);
       kr.setAttribute('aria-label', t('b.kraft'));
-      var bar = el('div', 'bt-life', '<i></i><b class="num"></b>', box);
+      var bar = el('div', 'bt-life', '<span class="bt-ghost"></span><i></i><b class="num"></b>', box);
       bar.setAttribute('aria-label', t('b.life'));
-      return { box: box, row: row, name: name, kraft: kr.querySelector('b'), bar: bar, fill: bar.querySelector('i'), num: bar.querySelector('b') };
+      return { box: box, row: row, name: name, kraft: kr.querySelector('b'), bar: bar, ghost: bar.querySelector('.bt-ghost'), fill: bar.querySelector('i'), num: bar.querySelector('b'), lastF: 1, ghostF: 1, ghostTimer: 0 };
     }
     var hudL = lifeHud('l'), hudR = lifeHud('r');
     hudR.name.textContent = wildC.name; hudR.kraft.textContent = wildKraft;
@@ -434,21 +583,95 @@ window.G = window.G || {};
 
     function powIcon(p) { var pw = (G.powers || {})[p]; return pw && pw.icon ? pw.icon : ICON.spark; }
 
-    /* ---- weather ---- */
+    /* ---- weather & arena depth ---- */
     var weather = null;
-    try { if (G.fx && G.fx.Weather && region.weather) weather = G.fx.Weather(wcan, region.weather); } catch (e) { console.error('Weather', e); }
+    if (!filmOn) {
+      try { if (G.fx && G.fx.Weather && region.weather) weather = G.fx.Weather(wcan, region.weather); } catch (e) { console.error('Weather', e); }
+    }
+    var arenaCtl = null;
+    if (filmOn && G.Film && G.Film.mount) {
+      try {
+        arenaCtl = G.Film.mount({
+          regionId: regId, root: R, arena: arena, base: BASE
+        });
+      } catch (e) {
+        console.error('Film', e);
+        arenaCtl = null;
+      }
+      if (!arenaCtl) {
+        filmOn = false;
+        R.classList.remove('look-film', 'is-close', 'is-close-p', 'is-close-w', 'is-fit', 'fl-stack', 'fl-dusk-in', 'fl-opening', 'fl-paused', 'fl-fast', 'fl-day-fallback');
+        arena.querySelectorAll('.fl-far-cam,.fl-wave-cam,.fl-dusk-cam,.fl-mid-cam').forEach(function (n) { n.remove(); });
+        R.querySelectorAll('.fl-near,.fl-super-layer').forEach(function (n) { n.remove(); });
+        arena.style.backgroundImage = 'url("' + BASE + 'assets/bg/' + (region.bg || 'arena-forest') + '.webp")';
+      }
+    }
+    if (!arenaCtl) {
+      if (!weather) {
+        try { if (G.fx && G.fx.Weather && region.weather) weather = G.fx.Weather(wcan, region.weather); } catch (e) { console.error('Weather', e); }
+      }
+      try {
+        if (G.Arena && G.Arena.mount) {
+          arenaCtl = G.Arena.mount({
+            regionId: regId, root: R, arena: arena, weatherCanvas: wcan, weather: weather, base: BASE,
+            bgUrl: BASE + 'assets/bg/' + (region.bg || 'arena-forest') + '.webp'
+          });
+        }
+      } catch (e) { console.error('Arena', e); }
+    }
 
     /* ---- HUD state ---- */
-    function lifeBar(h, now, max) {
+    function lifeBar(h, now, max, opt) {
       var f = Math.max(0, Math.min(1, now / Math.max(1, max)));
-      h.fill.style.width = (f * 100).toFixed(1) + '%';
+      var sx = 'scaleX(' + f.toFixed(4) + ')';
+      var isSuper = !!(opt && opt.superDrain);
+      var snap = !!(opt && opt.snap);
+      if (G.fast || snap) {
+        clearTimeout(h.ghostTimer); h.ghostTimer = 0;
+        h.bar.classList.remove('is-super-drain', 'is-heal-fill');
+        h.bar.classList.add('is-snap');
+        h.fill.style.transform = sx;
+        h.ghost.style.transform = sx;
+        if (!G.fast) {
+          void h.bar.offsetWidth;
+          h.bar.classList.remove('is-snap');
+        }
+        h.lastF = h.ghostF = f;
+      } else if (f < h.lastF) {
+        h.bar.classList.remove('is-snap', 'is-heal-fill');
+        h.bar.classList.toggle('is-super-drain', isSuper);
+        h.ghost.style.transform = 'scaleX(' + Math.max(h.ghostF, h.lastF).toFixed(4) + ')';
+        h.fill.style.transform = sx;
+        h.lastF = f;
+        clearTimeout(h.ghostTimer);
+        h.ghostTimer = setTimeout(function () {
+          h.ghostTimer = 0;
+          if (S.dead) return;
+          h.ghostF = h.lastF;
+          h.ghost.style.transform = 'scaleX(' + h.lastF.toFixed(4) + ')';
+        }, isSuper ? 320 : 250);
+      } else if (f > h.lastF) {
+        clearTimeout(h.ghostTimer); h.ghostTimer = 0;
+        h.bar.classList.remove('is-snap', 'is-super-drain');
+        h.bar.classList.add('is-heal-fill');
+        h.fill.style.transform = sx;
+        h.ghost.style.transform = sx;
+        h.lastF = h.ghostF = f;
+      } else {
+        h.fill.style.transform = sx;
+        if (!h.ghostTimer) h.ghost.style.transform = sx;
+      }
       h.bar.classList.toggle('is-mid', f <= 0.5 && f > 0.25);
       h.bar.classList.toggle('is-low', f <= 0.25);
       h.num.textContent = Math.max(0, now) + ' / ' + max;
     }
-    function hud() {
-      lifeBar(hudL, me().life, me().lifeMax);
-      lifeBar(hudR, S.wLife, S.wLifeMax);
+    function hud(opt) {
+      lifeBar(hudL, me().life, me().lifeMax, opt && opt.side === P ? opt : null);
+      lifeBar(hudR, S.wLife, S.wLifeMax, opt && opt.side === W ? opt : null);
+      var pf = me().life / Math.max(1, me().lifeMax);
+      var wf = S.wLife / Math.max(1, S.wLifeMax);
+      P.wrap.classList.toggle('is-low', pf > 0 && pf <= 0.25);
+      W.wrap.classList.toggle('is-low', wf > 0 && wf <= 0.25);
       sparkNum.textContent = S.sparks;
       idk.classList.toggle('is-off', !(S.phase === 'task' || S.phase === 'help' || S.phase === 'heart' || S.phase === 'fix') || S.busy);
     }
@@ -470,11 +693,29 @@ window.G = window.G || {};
       void lineEl.offsetWidth; lineEl.classList.add('is-on');
       lineTimer = setTimeout(function () { lineEl.classList.remove('is-on'); }, ms || 2400);
     }
+    var tempTimers = [];
+    function addTempTimer(fn, ms) {
+      var id = setTimeout(function () {
+        var i = tempTimers.indexOf(id);
+        if (i >= 0) tempTimers.splice(i, 1);
+        if (!S.cleaned) fn();
+      }, ms);
+      tempTimers.push(id);
+      return id;
+    }
+    function clearTempTimers() {
+      tempTimers.forEach(clearTimeout);
+      tempTimers.length = 0;
+    }
+    function isCalmMotion() {
+      return still() || !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
     function showBanner(text, cls) {
       banner.className = 'bt-banner title ' + (cls || '');
       banner.textContent = text;
       void banner.offsetWidth; banner.classList.add('is-on');
-      setTimeout(function () { banner.classList.remove('is-on'); }, 1200);
+      var hold = (filmOn && cls && cls.indexOf('is-gold') >= 0) ? 680 : 1200;
+      addTempTimer(function () { banner.classList.remove('is-on'); }, hold);
     }
     function showBubble(html, cls) {
       bubble.className = 'bt-bubble ' + (cls || '');
@@ -482,13 +723,40 @@ window.G = window.G || {};
       void bubble.offsetWidth; bubble.classList.add('is-on');
     }
     function hideBubble() { bubble.classList.remove('is-on'); }
-    function hitXY(side) { var p = xy(side.host); return { x: p.x + (side === W ? -10 : 10), y: p.y - 4 }; }
-    function fromXY(side) { var p = xy(side.host); return { x: p.x + (side === P ? 70 : -70), y: p.y - 30 }; }
+    function filmClose(side, taskOrUi) { if (filmOn && arenaCtl && arenaCtl.close) arenaCtl.close(side, taskOrUi); }
+    function filmOpen() { if (filmOn && arenaCtl && arenaCtl.open) arenaCtl.open(); }
+    function filmSetFit(taskOrUi) { if (filmOn && arenaCtl && arenaCtl.setFit) arenaCtl.setFit(taskOrUi); }
+    function filmHowVis(sv) { if (filmOn && arenaCtl && arenaCtl.setHowVis) arenaCtl.setHowVis(how, howVis, sv); }
+    function sideXY(side) {
+      if (filmOn && G.Film && G.Film.home && !R.classList.contains('is-close') &&
+          !side.wrap.classList.contains('is-center') && !R.classList.contains('is-stagey')) {
+        var h = G.Film.home(side);
+        if (h && isFinite(h.x) && isFinite(h.y)) return h;
+      }
+      return xy(side.host);
+    }
+    function hitXY(side) { var p = sideXY(side); return { x: p.x + (side === W ? -12 : 12), y: p.y - 4 }; }
+    function fromXY(side) {
+      var p = sideXY(side);
+      if (filmOn) return { x: p.x + (side === P ? 136 : -136), y: p.y - 44 };
+      return { x: p.x + (side === P ? 80 : -80), y: p.y - 32 };
+    }
     // a number that pops over the one who was hit; a shield when the hit was blocked
     function popNumber(side, html, cls) {
-      var q = xy(side.host), f = el('div', 'bt-dmg ' + (cls || ''), html, R);
-      f.style.left = q.x + 'px'; f.style.top = (q.y - 120) + 'px';
-      setTimeout(function () { f.remove(); }, 1300);
+      var q = sideXY(side), f = el('div', 'bt-dmg ' + (cls || ''), html, R);
+      var isSuper = !!(cls && cls.indexOf('is-super') >= 0);
+      var isMark = !!(cls && cls.indexOf('is-mark') >= 0);
+      if (filmOn && !isMark && !R.classList.contains('is-close')) {
+        var lx = side === W ? (isSuper ? 815 : Math.min(q.x - 130, 860)) : Math.max(q.x + 150, 455);
+        var ty = side === W ? (isSuper ? 206 : 190) : 196;
+        f.style.left = lx + 'px';
+        f.style.top = ty + 'px';
+      } else {
+        f.style.left = q.x + 'px';
+        f.style.top = (q.y - 120) + 'px';
+      }
+      var ms = isSuper ? 1000 : (filmOn && !isMark ? 590 : 900);
+      addTempTimer(function () { f.remove(); }, ms);
     }
     function flyText(text, from, to) {
       if (!text) return;
@@ -496,41 +764,218 @@ window.G = window.G || {};
       f.style.left = from.x + 'px'; f.style.top = from.y + 'px';
       void f.offsetWidth;
       f.style.transform = 'translate(' + (to.x - from.x) + 'px,' + (to.y - from.y) + 'px) scale(1.25)';
-      setTimeout(function () { f.classList.add('is-pop'); }, 280);
-      setTimeout(function () { f.remove(); }, 900);
+      addTempTimer(function () { f.classList.add('is-pop'); }, 280);
+      addTempTimer(function () { f.remove(); }, 900);
+    }
+    function clearHitClasses() {
+      R.classList.remove('is-striking');
+      [P, W].forEach(function (s) {
+        clearTimeout(s.joyTimer); s.joyTimer = 0;
+        s.wrap.classList.remove('is-windup', 'is-charge', 'is-lunge', 'is-lunge-super', 'is-hurt', 'is-hurt-super', 'is-power', 'is-joy');
+        if (filmOn && G.Film && G.Film.syncHopScale) G.Film.syncHopScale(s.wrap, R);
+      });
+      hudL.bar.classList.remove('is-super-drain', 'is-heal-fill');
+      hudR.bar.classList.remove('is-super-drain', 'is-heal-fill');
     }
 
-    /* ---- one attack, either way ---- */
+    /* ---- one attack, either way (three steps: build-up, hit, settle) ---- */
     async function strikeAnim(from, to, opt) {
+      filmOpen();
       opt = opt || {};
-      call(from.m, 'attack');
-      from.wrap.classList.add('is-windup');
-      if (!opt.quick) sfx(opt.big ? 'charge' : 'tap');
-      await w(opt.quick ? 150 : opt.big ? 380 : 250);
-      from.wrap.classList.remove('is-windup'); from.wrap.classList.add('is-lunge');
-      var a = fromXY(from), b = hitXY(to);
-      if (opt.text) flyText(opt.text, opt.textFrom || a, b);
-      var n = opt.big ? 3 : 1, trails = [];
-      for (var i = 0; i < n; i++) trails.push(fx('trail', { x: a.x, y: a.y - i * 26 + (n > 1 ? 26 : 0) }, b, { kind: from.e.kind, color: from.e.color, ms: 230 + i * 40 }));
-      await race(Promise.all(trails), 420);
-      // impact
-      if (!opt.blocked) { call(to.m, 'hit'); to.wrap.classList.remove('is-hurt'); void to.wrap.offsetWidth; to.wrap.classList.add('is-hurt'); }
-      fx('burst', b.x, b.y, { kind: opt.blocked ? 'shield' : 'hit', count: opt.big ? 30 : 16, color: opt.blocked ? '#bdf4ff' : '#ffffff' });
-      fx('burst', b.x, b.y, { kind: from.e.kind, count: opt.big ? 22 : 10, color: from.e.color });
-      fx('shake', opt.big ? R : to.wrap, opt.big ? 0.9 : 0.5);
-      if (opt.big && !still()) fx('flash', from.e.color, 160);
-      sfx(opt.blocked ? 'shield' : opt.hitSfx || 'hit');
-      if (opt.damage != null) takeLife(to, opt.damage, opt.blocked);
-      await w(200);
-      from.wrap.classList.remove('is-lunge');
-      setTimeout(function () { to.wrap.classList.remove('is-hurt'); }, 500);
+      var isSuper = !!opt.isSuper;
+      var isSmart = !isSuper && !!opt.smart;
+      var kind = opt.hitKind || (isSuper ? 'super' : from === W ? 'wild' : 'normal');
+      var t0 = opt.t0 != null ? opt.t0 : nowMs();
+      var lh = { kind: kind, t0: t0, build: null, impact: null, settle: null, end: null };
+      S.lastHit = lh;
+      function markT() { return Math.round(nowMs() - t0); }
+      var calm = isCalmMotion();
+      var filmCalm = filmOn && calm;
+      var filmFull = filmOn && !fxLite();
+      var col = from.color || from.e.color;
+      var a, b, postSuperDizzy = false, usedFilmWave = false;
+      hitActive = true;
+      clearIdleMove();
+
+      try {
+        if (isSuper) {
+          // Step 1: Build-up (~560 ms) — panel sinks, camera pushes in, scene dims, fighter crouches & charges
+          lh.build = markT();
+          a = fromXY(from);
+          if (!calm) {
+            R.classList.add('is-striking');
+            if (filmOn && G.Film && G.Film.syncHopScale) {
+              G.Film.syncHopScale(P.wrap, R);
+              G.Film.syncHopScale(W.wrap, R);
+            }
+            from.wrap.classList.add('is-charge');
+          }
+          sfx('charge');
+          if (!filmCalm) {
+            fx('gather', a.x + 12, a.y + 8, { kind: from.e.kind, color: col, count: 32, radius: 175, ms: 540, spiral: true, orb: true, orbSize: 80 });
+          }
+          await w(245);
+          if (!filmCalm) {
+            call(from.m, 'attack');
+            if (filmFull && arenaCtl && arenaCtl.superCharge) arenaCtl.superCharge();
+          }
+          await w(315);
+
+          // Step 2: Hit (~720 ms: 270 ms wave sweep + 110 ms hit-stop + 340 ms heavy knock-back & drain)
+          from.wrap.classList.remove('is-charge');
+          if (!calm) from.wrap.classList.add('is-lunge-super');
+          sfx('whoosh');
+          a = fromXY(from); b = hitXY(to);
+          if (opt.text && !filmCalm) flyText(opt.text, opt.textFrom || a, b);
+          if (!calm) {
+            usedFilmWave = !!(filmOn && arenaCtl && arenaCtl.superWave && arenaCtl.superWave(a, b, {
+              element: from === P ? partC.element : wildC.element,
+              kind: from.e.kind,
+              travelMs: 270,
+              holdMs: 110,
+              breakMs: 350
+            }));
+            if (!usedFilmWave) {
+              fx('wave', a, b, { kind: from.e.kind, color: col, travelMs: 270, holdMs: 110, breakMs: filmFull ? 400 : 320, fullScreen: filmFull });
+            }
+          }
+          await w(270);
+
+          // Contact & hit-stop (110 ms where both fighters hold still)
+          lh.impact = markT();
+          b = hitXY(to);
+          sfx(opt.blocked ? 'shield' : 'superhit');
+          if (!calm) fx('ring', b.x, b.y, filmOn
+            ? { color: opt.blocked ? '#9ee8ff' : col, double: false, soft: true, size: 32, grow: 220, ms: 260, thick: 15, alpha: 0.76 }
+            : { color: opt.blocked ? '#9ee8ff' : col, double: true, size: 22, grow: 215, ms: 460, thick: 13 });
+          await w(110);
+
+          // Release hit-stop: hard knock-back with spin, big shake, soft glow as wave breaks, large bouncy number, long drain, and fighter happy
+          if (!filmCalm) {
+            if (!opt.blocked) {
+              call(to.m, 'hit');
+              if (!calm) { to.wrap.classList.remove('is-hurt-super'); void to.wrap.offsetWidth; to.wrap.classList.add('is-hurt-super'); }
+              if (usedFilmWave) {
+                var midX = a.x + (b.x - a.x) * 0.45, nearX = a.x + (b.x - a.x) * 0.75;
+                fx('burst', midX, b.y + 36, { kind: from.e.kind, count: 28, color: col });
+                fx('burst', nearX, b.y - 24, { kind: from.e.kind, count: 36, color: col });
+                fx('burst', b.x, b.y, { kind: from.e.kind, count: 44, color: col });
+              } else {
+                fx('burst', b.x, b.y, { kind: from.e.kind, count: 28, color: col, maxLife: 0.85 });
+              }
+              if (!(arenaCtl && arenaCtl.shake && arenaCtl.shake(R, 0.9))) fx('shake', R, 0.9);
+              if (arenaCtl && arenaCtl.superHit) arenaCtl.superHit(to === P ? 'p' : 'w', b);
+            } else {
+              fx('burst', b.x, b.y, { kind: 'shield', count: 24, color: '#bdf4ff', maxLife: 0.75 });
+            }
+          }
+          if (!filmOn) {
+            fx('impactGlow', b.x, b.y, { color: col, inMs: 360, holdMs: 40, outMs: 500, alpha: 0.40, radius: 320 });
+          }
+          if (opt.damage != null) takeLife(to, opt.damage, opt.blocked, true, false);
+          if (!filmCalm) call(from.m, 'happy');
+          // Living's happy action lasts 1.7 s; CSS fallback lasts 1.3 s. Wait for it to finish before the calm beat.
+          var happyMs = from.m && from.m.living && from.m.living() ? 1720 : 1320;
+          await w(340);
+
+          // Step 3: Settle — ease camera, dim, panel, and lunge back; show brief dizzy on wild one, then finish happy & calm beat
+          lh.settle = markT();
+          from.wrap.classList.remove('is-lunge-super');
+          R.classList.remove('is-striking');
+          await w(510);
+          to.wrap.classList.remove('is-hurt-super');
+          if (!opt.blocked && to === W && !filmCalm) {
+            postSuperDizzy = true;
+            W.wrap.classList.add('is-dizzy');
+            await w(600);
+            W.wrap.classList.remove('is-dizzy');
+            postSuperDizzy = false;
+            var rem = happyMs - 850 - 600;
+            if (rem > 0) await w(rem);
+          } else {
+            await w(Math.max(150, happyMs - 850));
+          }
+          if (filmOn && G.Film && G.Film.syncHopScale) {
+            G.Film.syncHopScale(P.wrap, R);
+            G.Film.syncHopScale(W.wrap, R);
+          }
+          lh.end = markT();
+          await w(320);
+          return;
+        }
+
+        // Normal hit & wild strike — Step 1: Build-up (165 ms player / 190 ms wild)
+        lh.build = markT();
+        a = fromXY(from); b = hitXY(to);
+        if (!calm) from.wrap.classList.add('is-windup');
+        if (!filmCalm) call(from.m, 'attack');
+        if (!opt.quick) sfx('tap');
+        var buildMs = opt.quick ? (filmOn ? 145 : 165) : 190;
+        if (!filmCalm) {
+          fx('gather', a.x, a.y, { kind: from.e.kind, color: col, count: isSmart ? 16 : 10, radius: isSmart ? 110 : 90, ms: buildMs, spiral: false, orb: false });
+        }
+        await w(buildMs);
+
+        // Step 2: Hit — snap forward & element projectile on a slight arc (170 ms in film look, 190 ms default)
+        from.wrap.classList.remove('is-windup');
+        if (!calm) from.wrap.classList.add('is-lunge');
+        sfx('whoosh');
+        if (opt.text && !filmCalm) flyText(opt.text, opt.textFrom || a, b);
+        var trailMs = filmOn ? 170 : 190;
+        if (filmCalm) {
+          await w(trailMs);
+        } else {
+          var tr = fx('trail', a, b, { kind: from.e.kind, color: col, ms: trailMs, bend: filmFull ? 0.20 : 0.14, short: true, elemShape: true, noEndBurst: true, big: filmFull });
+          await race(tr, trailMs + 40);
+        }
+
+        // Contact & hit-stop (65 ms where both fighters hold still)
+        lh.impact = markT();
+        sfx(opt.blocked ? 'shield' : opt.hitSfx || 'hit');
+        if (!calm) fx('ring', b.x, b.y, filmOn
+          ? { color: opt.blocked ? '#9ee8ff' : col, double: false, soft: true, size: isSmart ? 28 : 24, grow: isSmart ? 200 : 170, ms: isSmart ? 240 : 220, thick: isSmart ? 14 : 13, alpha: 0.74 }
+          : { color: opt.blocked ? '#9ee8ff' : col, double: isSmart, size: isSmart ? 20 : 18, grow: isSmart ? 155 : 125, ms: isSmart ? 320 : 300, thick: isSmart ? 12 : 11 });
+        else fx('impactGlow', b.x, b.y, { color: col, inMs: 350, holdMs: 40, outMs: 500, alpha: isSmart ? 0.30 : 0.24, radius: isSmart ? 270 : 240 });
+        await w(65);
+
+        // Release hit-stop: tight element burst, knock-back & squash, target-only shake, overshoot number, ghost bar drain
+        if (!filmCalm) {
+          if (!opt.blocked) {
+            call(to.m, 'hit');
+            if (!calm) { to.wrap.classList.remove('is-hurt'); void to.wrap.offsetWidth; to.wrap.classList.add('is-hurt'); }
+            fx('burst', b.x, b.y, { kind: from.e.kind, count: isSmart ? 26 : 16, color: col, tight: true, maxLife: 0.45 });
+            fx('burst', b.x, b.y, { kind: 'spark', count: isSmart ? 14 : 8, color: col, tight: true, maxLife: isSmart ? 0.36 : 0.34 });
+            fx('shake', to.wrap, isSmart ? 0.56 : 0.42);
+            if (arenaCtl && arenaCtl.hit) arenaCtl.hit(to === P ? 'p' : 'w', b, { strong: isSmart });
+          } else {
+            fx('burst', b.x, b.y, { kind: 'shield', count: 16, color: '#bdf4ff', maxLife: 0.44 });
+          }
+        }
+        if (opt.damage != null) takeLife(to, opt.damage, opt.blocked, false, isSmart);
+        await w(160);
+
+        // Step 3: Settle — attacker eases home, small joy hop for player, target springs back, particles fade out
+        lh.settle = markT();
+        from.wrap.classList.remove('is-lunge');
+        if (from === P && !opt.blocked && !filmCalm) triggerJoy(P);
+        await w(opt.quick ? 350 : 340);
+        to.wrap.classList.remove('is-hurt');
+        lh.end = markT();
+      } finally {
+        hitActive = false;
+        if (postSuperDizzy) W.wrap.classList.remove('is-dizzy');
+        if (S.dead && arenaCtl && arenaCtl.cancelHit) arenaCtl.cancelHit();
+        clearHitClasses();
+        lastTapAt = nowMs();
+        scheduleIdle();
+      }
     }
-    function takeLife(to, n, blocked) {
+    function takeLife(to, n, blocked, isSuper, isSmart) {
       if (blocked || n <= 0) { popNumber(to, ICON.guard, 'is-block'); return; }
       if (to === W) S.wLife = lifeAfter(S.wLife, n);
       else me().life = lifeAfter(me().life, n);
-      popNumber(to, '<span class="num">−' + n + '</span>', to === W ? 'is-wild' : 'is-mine');
-      hud();
+      popNumber(to, '<span class="num">−' + n + '</span>', (to === W ? 'is-wild' : 'is-mine') + (isSuper ? ' is-super' : isSmart ? ' is-smart' : ''));
+      hud({ side: to, superDrain: !!isSuper });
     }
     function sparksFly(n) {
       return; // milestone 1, slice 2: sparks no longer open anything, so they are not shown
@@ -550,7 +995,7 @@ window.G = window.G || {};
 
     /* ---- input ---- */
     function waitInput() { return new Promise(function (res) { S.waiter = res; }); }
-    function input(x) { var f = S.waiter; if (!f || S.dead) return; S.waiter = null; f(x); }
+    function input(x) { lastTapAt = nowMs(); var f = S.waiter; if (!f || S.dead) return; S.waiter = null; f(x); }
     function waitNext(autoMs) {
       var p = new Promise(function (res) { S.nextWaiter = res; });
       if (G.fast && autoMs) rawWait(autoMs).then(function () { if (S.nextWaiter) next(); });
@@ -589,6 +1034,7 @@ window.G = window.G || {};
       if (kind === 'heart' && S.heartWhy) { promptEl.textContent = S.heartWhy; promptEl.className = 'bt-prompt h is-why' + (S.heartWhy.length > 34 ? ' is-long' : ''); }
       var ghost = mode === 'intro' && kind === 'task' && task.ui === 'build' && !S.ghostShown ? (localSolution(task) || []).length : 0;
       if (ghost) S.ghostShown = true;
+      filmSetFit(task);
       S.ui = G.TaskUI.render(taskHost, task, {
         onAnswer: function (a) { input({ kind: 'answer', value: a }); },
         solution: sol == null ? null : sol,
@@ -596,6 +1042,7 @@ window.G = window.G || {};
         ghost: ghost,
         fighter: me().id   // the one fighting now walks the arrow grid (after a step-in it is not team[0])
       });
+      filmClose('p', task);
       if (!still()) { taskHost.classList.remove('rise-in'); void taskHost.offsetWidth; taskHost.classList.add('rise-in'); }
       if (!(opt && opt.quiet)) say(sayOf(task, kind));
     }
@@ -719,6 +1166,7 @@ window.G = window.G || {};
       sfx('open');
       await w(450);
       R.classList.remove('is-enter');
+      triggerLand(P); triggerLand(W);
       call(W.m, 'hop');
       var hello = t('b.appears', { name: wildC.name });
       line(hello, 2600, 'is-big');
@@ -727,6 +1175,8 @@ window.G = window.G || {};
       sfx('shield');
       await w(mode === 'intro' ? 1900 : 1100);
       await spoken();
+      lastTapAt = nowMs();
+      scheduleIdle();
     }
 
     async function turn() {
@@ -734,6 +1184,7 @@ window.G = window.G || {};
       // its turn first and shows him one, so his first task is never one he has not seen
       var needs = false;
       try { needs = !!(brain && brain.needsShow && brain.needsShow()); } catch (e) { console.error('brain.needsShow', e); }
+      if (o.wildFirst && !S.tasks) needs = true; // a try link (src/try.js)
       if (needs) { await wildTurn(); if (S.dead || S.wLife <= 0 || me().life <= 0) return; }
       // three right in a row: the wild one is dizzy and he may try a super hit on a harder task
       var superTry = false;
@@ -742,7 +1193,7 @@ window.G = window.G || {};
       var task = superTry ? stretchTask(S.lastPower || wildC.power) : null;
       if (superTry && !task) superTry = false;
       if (!task) task = nextTask();
-      if (!task) { takeLife(W, part(me().lifeMax, RULES.hit)); return; } // never stuck without a task
+      if (!task) { filmOpen(); takeLife(W, part(me().lifeMax, RULES.hit)); return; } // never stuck without a task
       S.task = task; use(task); S.tasks++; S.lastPower = task.power;
       S.solution = solutionFor(task);
       await spoken();
@@ -791,14 +1242,16 @@ window.G = window.G || {};
       panel.classList.remove('is-super');
       S.sparks += 1; sparksFly(1);
       // what he did with help still hits, small: a quarter of a normal hit (a missed super try too)
-      await strikeAnim(P, W, { damage: part(me().lifeMax, RULES.helpHit), quick: true });
+      await strikeAnim(P, W, { damage: part(me().lifeMax, RULES.helpHit), quick: true, hitKind: 'normal' });
       hud();
-      await w(450);
+      await w(120);
     }
 
     async function superOffer() {
       await spoken();
       setPhase('offer');
+      filmClose('p', true);
+      if (filmOn && arenaCtl && arenaCtl.preloadSuper) arenaCtl.preloadSuper(partC.element || 'plain');
       if (S.ui) { S.ui.destroy(); S.ui = null; }
       taskHost.innerHTML = '';
       W.wrap.classList.add('is-dizzy');
@@ -814,6 +1267,8 @@ window.G = window.G || {};
     }
 
     async function rightHit(task, res, value, superTry) {
+      var t0 = nowMs();
+      filmOpen();
       setPhase('busy');
       if (S.ui) { S.ui.lock(); S.ui.el.classList.add('is-right'); }
       var smart = !!res.smart, big = superTry || smart;
@@ -824,21 +1279,33 @@ window.G = window.G || {};
       // praise is shown; it is spoken only when the voice is free (he may have answered while the task was still being read)
       if (praise && !superTry) { line(praise, 2600, 'is-praise'); say(praise, { skip: true }); }
       if (big) showBanner(t('b.super'), 'is-gold');
-      await comet(task, value);
-      await strikeAnim(P, W, { big: big, damage: part(me().lifeMax, RULES.hit) * (superTry ? RULES.superHit : 1), quick: true });
+      var hadComet = await comet(task, value, !!(superTry || filmOn));
+      if (superTry && !hadComet) await w(180);
+      await strikeAnim(P, W, {
+        isSuper: !!superTry,
+        smart: !superTry && smart,
+        hitKind: superTry ? 'super' : 'normal',
+        t0: t0,
+        damage: part(me().lifeMax, RULES.hit) * (superTry ? RULES.superHit : 1),
+        quick: true
+      });
       sparksFly(3 + (smart ? 2 : 0));
       hud();
-      await w(big ? 750 : 550);
+      if (!superTry) {
+        var calmPad = filmOn ? Math.max(380, Math.round(1760 - (nowMs() - t0))) : 380;
+        await w(calmPad);
+      }
     }
 
     // finger to shield in one motion: what he built fuses, flies up to the starter as a comet, and the starter fires
-    async function comet(task, value) {
+    async function comet(task, value, quick) {
+      if (filmOn && isCalmMotion()) return false;
       var src = S.ui && S.ui.built ? S.ui.built() : null;
-      if (!src) return;
+      if (!src) return false;
       var st = document.getElementById('stage') || document.body, sr = st.getBoundingClientRect(), k = sr.width / (st.offsetWidth || sr.width || 1) || 1;
-      var r = src.getBoundingClientRect(), from = xy(src), to = xy(P.host), col = getComputedStyle(panel).getPropertyValue('--pow').trim() || '#ffd34d';
+      var r = src.getBoundingClientRect(), from = xy(src), to = sideXY(P), col = getComputedStyle(panel).getPropertyValue('--pow').trim() || '#ffd34d';
       to = { x: to.x + 40, y: to.y - 30 };
-      var c = el('div', 'bt-comet pow-' + (task.power || 'tal'), null, R);
+      var c = el('div', 'bt-comet pow-' + (task.power || 'tal') + (quick ? ' is-quick' : ''), null, R);
       if (task.ui === 'build') {
         c.innerHTML = '<div class="orb bt-fused"><span class="orb-v num"></span></div>';
         c.querySelector('.orb-v').textContent = String(task.build.target) + (task.build.unit ? ' ' + task.build.unit : '');
@@ -853,15 +1320,19 @@ window.G = window.G || {};
       src.style.visibility = 'hidden';
       void c.offsetWidth; c.classList.add('is-fuse');
       sfx('charge');
-      await w(200);
-      c.classList.add('is-fly');
-      c.style.transform = 'translate(' + (to.x - from.x).toFixed(0) + 'px,' + (to.y - from.y).toFixed(0) + 'px) scale(.32)';
-      fx('trail', from, to, { kind: 'spark', color: col, ms: 360 });
-      await w(380);
-      c.remove();
-      fx('burst', to.x, to.y, { kind: 'spark', count: 14, color: col });
+      try {
+        await w(quick ? 60 : 140);
+        c.classList.add('is-fly');
+        c.style.transform = 'translate(' + (to.x - from.x).toFixed(0) + 'px,' + (to.y - from.y).toFixed(0) + 'px) scale(.32)';
+        fx('trail', from, to, { kind: 'spark', color: col, ms: quick ? 140 : 260, short: true });
+        await w(quick ? 140 : 280);
+      } finally {
+        c.remove();
+      }
+      fx('burst', to.x, to.y, { kind: 'spark', count: 10, color: col, maxLife: 0.32 });
       P.wrap.classList.add('is-power');
-      setTimeout(function () { P.wrap.classList.remove('is-power'); }, 650);
+      addTempTimer(function () { if (!S.dead) P.wrap.classList.remove('is-power'); }, 520);
+      return true;
     }
 
     // opt.wild: the wild one thinks aloud on its own turn (it moves on by itself; the arrow skips ahead).
@@ -875,6 +1346,7 @@ window.G = window.G || {};
       await spoken();
       setPhase('how');
       panel.classList.add('is-how');
+      filmClose(wild ? 'w' : 'p', task);
       how.classList.toggle('is-wild', wild);
       drawFace(wild ? wildC.id : partC.id, wild);
       if (wild) powChip.innerHTML = '<img class="bt-wface" alt="" src="' + BASE + 'assets/creatures/' + wildC.id + '.webp">';
@@ -905,6 +1377,7 @@ window.G = window.G || {};
         // answer 5)
         howVis.classList.toggle('is-wide', !!sv && sv.type === 'figs' && (sv.items || []).length > 1);
         if (sv) G.TaskUI.visual(howVis, sv, { fighter: wild ? wildC.id : me().id });
+        filmHowVis(sv);
         howVis.classList.remove('is-anim'); void howVis.offsetWidth; howVis.classList.add('is-anim');
         var visAt = Date.now();
         howText.textContent = st.text || '';
@@ -922,6 +1395,8 @@ window.G = window.G || {};
       }
       S.howSay = null;
       panel.classList.remove('is-how');
+      filmHowVis(null);
+      filmSetFit(task);
       P.wrap.classList.remove('is-teach');
     }
 
@@ -930,6 +1405,7 @@ window.G = window.G || {};
       var word = String(task.spell.word), letters = word.split(''), lang = (task.key && task.key.lang) || G.lang;
       var pic = task.visual && task.visual.type === 'emoji' ? task.visual : null;
       howVis.innerHTML = ''; howVis.classList.remove('is-wide');
+      filmHowVis(null);
       how.classList.toggle('has-vis', !!pic);
       if (pic) G.TaskUI.visual(howVis, { type: 'emoji', emoji: pic.emoji });
       howText.textContent = '';
@@ -1063,10 +1539,12 @@ window.G = window.G || {};
       S.task = task; S.solution = sol; S.watch = { teach: task.teach || null };
       // its task, in the same picture he knows, locked: nothing here is his to tap but the arrow
       promptEl.textContent = task.prompt || ''; promptEl.className = 'bt-prompt h' + ((task.prompt || '').length > 34 ? ' is-long' : '');
+      filmSetFit(task);
       S.ui = G.TaskUI.render(taskHost, task, { onAnswer: function () {}, solution: null, fighter: wildC.id });
       S.ui.lock(); S.ui.el.classList.add('is-theirs');
       S.robotSent = false;
       setPhase('watch');
+      filmClose('w', task);
       W.wrap.classList.add('is-thinking');
       // its question is read out once, then a short pause, so he knows what it is solving before it thinks
       // (Steve, 2026-11-23: with no voice-over a child who cannot read did not know the question). The arrow skips ahead.
@@ -1197,11 +1675,12 @@ window.G = window.G || {};
       return true;
     }
     async function wildStrike() {
-      await strikeAnim(W, P, { hitSfx: 'wildhit', damage: wildDamage(wildKraft) });
-      await w(450);
+      await strikeAnim(W, P, { hitSfx: 'wildhit', damage: wildDamage(wildKraft), hitKind: 'wild' });
+      await w(150);
     }
     // his last Gromonster is out of life: it faints where it stands (no one is left to step in)
     async function faint() {
+      filmOpen();
       me().out = true;
       setPhase('busy');
       P.wrap.classList.add('is-faint');
@@ -1211,6 +1690,7 @@ window.G = window.G || {};
     }
     // the fighter is out of life: the next one on the team steps in with a full bar of its own
     async function stepIn() {
+      filmOpen();
       me().out = true;
       var nx = -1;
       for (var i = 0; i < fighters.length; i++) if (!fighters[i].out && fighters[i].life > 0) { nx = i; break; }
@@ -1223,9 +1703,15 @@ window.G = window.G || {};
       S.fi = nx;
       partC = creature(me().id); pE = ELEM[partC.element] || ELEM.plain;
       P.c = partC; P.e = pE; P.host.innerHTML = '';
-      P.m = mount(P.host, partC.id, false);
-      drawTeam(); drawFace(); hud();
+      syncColors();
+      P.m = mount(P.host, partC.id, false, filmOn && G.Film.creatureOpts ? G.Film.creatureOpts(regId, 'p', P.wrap, false, partC.id, BASE) : null);
+      if (filmOn) {
+        P.wrap._flHandle = P.m;
+        if (P.wrap._flHopScale != null && P.m && P.m.setHopScale) P.m.setHopScale(P.wrap._flHopScale);
+      }
+      drawTeam(); drawFace(); hud({ side: P, snap: true });
       P.wrap.classList.remove('is-out');
+      triggerLand(P);
       sfx('open');
       await w(300);
       call(P.m, 'hop');
@@ -1357,6 +1843,7 @@ window.G = window.G || {};
     }
 
     async function catchMoment() {
+      filmOpen();
       setPhase('catch');
       closeQuit();
       S.sparks += mode === 'train' ? 5 : 10;
@@ -1404,6 +1891,7 @@ window.G = window.G || {};
     }
 
     async function slipAway() {
+      filmOpen();
       setPhase('slip');
       closeQuit();
       R.classList.add('is-finale');
@@ -1450,6 +1938,7 @@ window.G = window.G || {};
     }
 
     async function resultCard() {
+      filmOpen();
       setPhase('result');
       closeQuit();
       catchName.classList.remove('is-on');
@@ -1572,6 +2061,23 @@ window.G = window.G || {};
       if (S.cleaned) return; // destroy() after finish(): a later battle's hooks are not this one's to clear
       S.cleaned = true;
       clearTimeout(lineTimer);
+      clearTempTimers();
+      clearTimeout(hudL.ghostTimer); hudL.ghostTimer = 0;
+      clearTimeout(hudR.ghostTimer); hudR.ghostTimer = 0;
+      stopIdleTimer();
+      R.removeEventListener('pointerdown', onStageTap, true);
+      clearHitClasses();
+      R.querySelectorAll('.bt-dmg,.bt-fly,.bt-comet').forEach(function (n) { n.remove(); });
+      [P, W].forEach(function (s) {
+        clearTimeout(s.landTimer); s.landTimer = 0;
+        clearTimeout(s.airTimer); s.airTimer = 0;
+        clearTimeout(s.joyTimer); s.joyTimer = 0;
+        s.wrap.classList.remove('is-land', 'is-air', 'is-air-happy', 'is-joy', 'is-dizzy', 'is-low', 'is-idle-hop', 'is-idle-shake', 'is-idle-lean');
+        s.wrap._flHandle = null;
+      });
+      fx('clearHits', filmOn);
+      try { if (arenaCtl && arenaCtl.destroy) arenaCtl.destroy(); } catch (e) { /* already gone */ }
+      arenaCtl = null;
       try { if (weather && weather.destroy) weather.destroy(); } catch (e) { /* already gone */ }
       weather = null;
       [P, W].forEach(function (s) { try { if (s.m && s.m.destroy) s.m.destroy(); } catch (e) { /* CORE may have destroyed it already */ } s.m = null; });
@@ -1615,6 +2121,9 @@ window.G = window.G || {};
           taskId: S.task ? S.task.id : null, power: S.task ? S.task.power : null, mode: mode,
           sparks: S.sparks, firstTry: S.firstTry, xp: S.xp, xpBy: Object.assign({}, S.xpBy), tasks: S.tasks, heart: S.heart, result: S.result, done: S.done,
           canStrike: false, waitingNext: !!S.nextWaiter, quitOpen: S.quitOpen,
+          colors: { p: P.color, w: W.color },
+          arena: arenaCtl && arenaCtl.state ? arenaCtl.state() : { region: regId, layers: 1, moving: 0, near: [], events: 0 },
+          lastHit: S.lastHit ? { kind: S.lastHit.kind, t0: S.lastHit.t0, build: S.lastHit.build, impact: S.lastHit.impact, settle: S.lastHit.settle, end: S.lastHit.end } : null,
           // a guess-then-test or an arrow walk is playing (Natur og teknik): his answer is in, it is handed in after
           testing: !!(S.ui && S.ui.el && S.ui.el.classList.contains('is-testing')),
           task: S.task ? JSON.parse(JSON.stringify(S.task)) : null // read-only copy, so a test can work out where a finger should go

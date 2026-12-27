@@ -5,8 +5,10 @@ window.G = window.G || {};
   var G = window.G;
   var KEY = 'gromonsters.v1';
   var qs = new URLSearchParams(location.search);
-  var FRESH = qs.get('profile') === 'new';
-  var MEM_ONLY = FRESH && qs.get('keep') !== '1';
+  // a try link (src/try.js): the part to open, on this Mac only. It never reads or writes the saved players.
+  G.trying = qs.has('try') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? qs.get('try') || 'list' : null;
+  var FRESH = !!G.trying || qs.get('profile') === 'new';
+  var MEM_ONLY = !!G.trying || (FRESH && qs.get('keep') !== '1');
 
   G.LANGS = ['da', 'en'];
   // Parked game languages (Steve, 2026-12-04: English hidden "for now, so we don't need to test that as well"): kept in
@@ -767,10 +769,13 @@ window.G = window.G || {};
       var box = G.el('div', 'cr-box' + (opts.flip ? ' flip' : ''));
       if (opts.interactive === false) box.style.pointerEvents = 'none';
       host.appendChild(box);
-      var handlers = {}, living = null, mode = 'loading', queue = [], timers = [];
+      var handlers = {}, living = null, mode = 'loading', queue = [], timers = [], pendingLight = opts.light || null;
+      var pendingHopScale = (typeof opts.hopScale === 'number' && isFinite(opts.hopScale)) ? opts.hopScale : null;
       var h = {
         el: host, id: id, _gl: false,
         on: function (n, f) { (handlers[n] = handlers[n] || []).push(f); if (living) living.on(n, f); return h; },
+        setLight: function (l) { pendingLight = l || null; if (living && living.setLight) { try { living.setLight(pendingLight); } catch (e) { console.error(e); } } return h; },
+        setHopScale: function (v) { if (typeof v !== 'number' || !isFinite(v)) return h; pendingHopScale = v; if (living && living.setHopScale) { try { living.setHopScale(pendingHopScale); } catch (e) { console.error(e); } } return h; },
         destroy: function () {
           if (mode === 'dead') return; mode = 'dead';
           timers.forEach(clearTimeout); timers = [];
@@ -822,8 +827,18 @@ window.G = window.G || {};
         if (mode === 'dead') return;
         var cfg = url === c.fallbackImg && c.fallbackRig && window.STARTER_RIGS ? STARTER_RIGS[c.fallbackRig] : rigFor(c, id);
         if (!cfg) { try { cfg = autoRig(im, c); } catch (e) { cfg = { element: c.element, bones: [] }; } }
+        if (opts.onRig) { try { opts.onRig(cfg); } catch (e) { console.error(e); } }
         if (livingCount() >= MAX_LIVING || typeof window.Living !== 'function') { fallback(url, cfg); return; }
-        try { living = window.Living(box, url, cfg); } catch (e) { console.error(e); living = null; }
+        var lcfg = cfg;
+        if (pendingLight || opts.noShadow || pendingHopScale != null || opts.noHappySpin || opts.hurtFlash) {
+          lcfg = Object.assign({}, cfg);
+          if (pendingLight) lcfg.light = pendingLight;
+          if (opts.noShadow) lcfg.noShadow = true;
+          if (pendingHopScale != null) lcfg.hopScale = pendingHopScale;
+          if (opts.noHappySpin) lcfg.noHappySpin = true;
+          if (opts.hurtFlash) lcfg.hurtFlash = opts.hurtFlash;
+        }
+        try { living = window.Living(box, url, lcfg); } catch (e) { console.error(e); living = null; }
         if (!living) { loseGL(box); fallback(url, cfg); return; }
         h._gl = true; mode = 'living';
         Object.keys(handlers).forEach(function (n) { handlers[n].forEach(function (f) { living.on(n, f); }); });
@@ -925,7 +940,7 @@ window.G = window.G || {};
     var root = G.el('div', 'screen screen-' + name);
     screensEl.appendChild(root);
     cur = G.screens[name]; curName = name; G.robot.screen = name;
-    try { sessionStorage.setItem('gromonsters.screen', name === 'camp' || name === 'map' || name === 'dex' ? name : name === 'battle' ? 'camp' : 'title'); } catch (e) { /* private mode */ }
+    if (!G.trying) try { sessionStorage.setItem('gromonsters.screen', name === 'camp' || name === 'map' || name === 'dex' ? name : name === 'battle' ? 'camp' : 'title'); } catch (e) { /* private mode */ }
     try { cur.enter(root, params || {}); } catch (e) { console.error(e); }
     // the battle places its own, under its overlays; the grown-ups' page has the switch among its settings
     if (curName === name && name !== 'battle' && name !== 'parent' && root.parentNode && !root.querySelector('.music-btn')) G.musicButton(root, name);
@@ -953,6 +968,7 @@ window.G = window.G || {};
     // resume where the child was after a reload
     var resume = null; try { resume = sessionStorage.getItem('gromonsters.screen'); } catch (e) { /* private mode */ }
     setTimeout(function () { G.preload(); }, G.fast ? 0 : 1500); // also when a reload resumes past the title
+    if (G.trying && G.screens['try']) { G.go('try'); return; }
     var last = G.data.profiles[G.data.last];
     if (!FRESH && resume && resume !== 'title' && last && last.introDone && G.openProfile(G.data.last)) { G.go(resume); return; }
     G.go('title');

@@ -20,7 +20,7 @@ window.G = window.G || {};
       if (mode === 'catch') { wk = G.metKraft(wildId, pr); G.noteMet(wildId, pr); G.save(); }
       try {
         ctl = G.Battle.start(root, {
-          wildId: wildId, partnerId: G.partnerId(), fighters: fighters, wildKraft: wk, regionId: regionId, mode: mode, brain: G.brain, today: G.today(),
+          wildId: wildId, partnerId: G.partnerId(), fighters: fighters, wildKraft: wk, regionId: regionId, mode: mode, streak: params.streak, wildFirst: params.wildFirst, brain: G.brain, today: G.today(),
           // the steps of the ladder he has watched the wild one think through (play notes 4): the next watch is faster
           watched: pr.watched, onWatched: function () { G.save(); },
           // today's friend before this battle (play notes 4): the card after a win shows whether today's friend is still to come

@@ -782,3 +782,13 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .sight-bubble.is-asleep .sb-beat{display:none}
 .sight-bubble.second.is-asleep .zz-mark{left:-16px;top:-16px}
 .sight-bubble.second .zz-moon{width:40px;height:40px}.sight-bubble.second .zz-sun{width:30px;height:30px;margin-top:18px}
+
+/* try links (src/try.js), on this Mac only */
+.try-card{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:760px;max-height:740px;overflow-y:auto;box-sizing:border-box;padding:44px 52px;text-align:center}
+.try-card h1{margin:0 0 18px;font-size:44px;line-height:1.15}
+.try-card p{margin:0 0 32px;font-size:25px;line-height:1.4}
+.try-card a{text-decoration:none}
+.try-card .try-start{font-size:34px;padding:16px 64px}
+.try-card .try-all{display:block;width:max-content;margin:30px auto 0;padding:8px 16px;font-size:20px;color:inherit;opacity:.8;text-decoration:underline}
+.try-list{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.try-list .btn{font-size:21px;padding:16px 12px}

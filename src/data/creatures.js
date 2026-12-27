@@ -10,29 +10,29 @@ window.G = window.G || {};
   }
   var list = [
     // starters, then their stage 2 (baseOf = the stage 1 id)
-    C('mosli', 'Mosli', 'forest', 'leaf', null, { rig: 'pup', starter: true, evolvesTo: 'mosli2' }),
-    C('kulli', 'Kulli', 'volcano', 'fire', null, { rig: 'lamb', starter: true, evolvesTo: 'kulli2' }),
-    C('narli', 'Narli', 'bay', 'water', null, { rig: 'narwhal', starter: true, evolvesTo: 'narli2' }),
-    C('mosli2', 'Mosgar', 'forest', 'leaf', null, { rig: 'wolf', baseOf: 'mosli' }),
-    C('kulli2', 'Ramolt', 'volcano', 'fire', null, { rig: 'ram', baseOf: 'kulli' }),
-    C('narli2', 'Narval', 'bay', 'water', null, { baseOf: 'narli', fallbackImg: 'assets/creatures/narli.webp', fallbackRig: 'narwhal' }),
+    C('mosli', 'Mosli', 'forest', 'leaf', null, { rig: 'pup', starter: true, evolvesTo: 'mosli2', color: '#64c828', color2: '#e67824' }),
+    C('kulli', 'Kulli', 'volcano', 'fire', null, { rig: 'lamb', starter: true, evolvesTo: 'kulli2', color: '#f06818', color2: '#3e7ce8' }),
+    C('narli', 'Narli', 'bay', 'water', null, { rig: 'narwhal', starter: true, evolvesTo: 'narli2', color: '#1cb8e0', color2: '#eba21c' }),
+    C('mosli2', 'Mosgar', 'forest', 'leaf', null, { rig: 'wolf', baseOf: 'mosli', color: '#44c42e', color2: '#e69422' }),
+    C('kulli2', 'Ramolt', 'volcano', 'fire', null, { rig: 'ram', baseOf: 'kulli', color: '#f05618', color2: '#5a5ee6' }),
+    C('narli2', 'Narval', 'bay', 'water', null, { baseOf: 'narli', fallbackImg: 'assets/creatures/narli.webp', fallbackRig: 'narwhal', color: '#1e82eb', color2: '#e89c20' }),
     // the 16 wild ones
-    C('crabbi', 'Crabbi', 'bay', 'water', 'tal', { kraft: 1 }),
-    C('boblo', 'Boblo', 'bay', 'water', 'ord', { kraft: 2 }),
-    C('ondi', 'Ondi', 'bay', 'water', 'logik', { rig: 'manta', kraft: 3 }),
-    C('lovi', 'Løvi', 'forest', 'leaf', 'logik', { kraft: 6 }),
-    C('elko', 'Elko', 'forest', 'leaf', 'ord', { kraft: 8 }),
-    C('kvisti', 'Kvisti', 'forest', 'leaf', 'tal', { kraft: 10 }),
-    C('glodi', 'Glødi', 'volcano', 'fire', 'tal', { kraft: 14 }),
-    C('gnisti', 'Gnisti', 'volcano', 'fire', 'logik', { kraft: 18, appears: 38 }),
-    C('rimo', 'Rimo', 'snow', 'water', 'ord', { kraft: 22 }),
-    C('kobbi', 'Kobbi', 'snow', 'water', 'tal', { kraft: 27, appears: 55 }),
-    C('lunni', 'Lunni', 'sky', 'plain', 'ord', { kraft: 50 }),
-    C('tordi', 'Tordi', 'sky', 'plain', 'logik', { kraft: 55, appears: 108 }),
-    C('glimra', 'Glimra', 'cave', 'plain', 'logik', { hover: true, kraft: 42 }),
-    C('krysto', 'Krysto', 'cave', 'plain', 'tal', { kraft: 46, appears: 92 }),
-    C('paddo', 'Paddo', 'swamp', 'leaf', 'ord', { kraft: 32 }),
-    C('lygti', 'Lygti', 'swamp', 'water', 'tal', { kraft: 37, appears: 75 })
+    C('crabbi', 'Crabbi', 'bay', 'water', 'tal', { kraft: 1, color: '#e6482e', color2: '#1ab4e0' }),
+    C('boblo', 'Boblo', 'bay', 'water', 'ord', { kraft: 2, color: '#984ee8', color2: '#18b4e6' }),
+    C('ondi', 'Ondi', 'bay', 'water', 'logik', { rig: 'manta', kraft: 3, color: '#1d78f0', color2: '#e64878' }),
+    C('lovi', 'Løvi', 'forest', 'leaf', 'logik', { kraft: 6, color: '#c4349a', color2: '#72cf20' }),
+    C('elko', 'Elko', 'forest', 'leaf', 'ord', { kraft: 8, color: '#db7224', color2: '#34c456' }),
+    C('kvisti', 'Kvisti', 'forest', 'leaf', 'tal', { kraft: 10, color: '#e6521e', color2: '#6cd41e' }),
+    C('glodi', 'Glødi', 'volcano', 'fire', 'tal', { kraft: 14, color: '#f27418', color2: '#a03ee0' }),
+    C('gnisti', 'Gnisti', 'volcano', 'fire', 'logik', { kraft: 18, appears: 38, color: '#eba018', color2: '#cc2a84' }),
+    C('rimo', 'Rimo', 'snow', 'water', 'ord', { kraft: 22, color: '#2892eb', color2: '#b042e8' }),
+    C('kobbi', 'Kobbi', 'snow', 'water', 'tal', { kraft: 27, appears: 55, color: '#2090f0', color2: '#a83ee8' }),
+    C('lunni', 'Lunni', 'sky', 'plain', 'ord', { kraft: 50, color: '#2294f0', color2: '#ef7d1c' }),
+    C('tordi', 'Tordi', 'sky', 'plain', 'logik', { kraft: 55, appears: 108, color: '#ebb614', color2: '#7b52d9' }),
+    C('glimra', 'Glimra', 'cave', 'plain', 'logik', { hover: true, kraft: 42, color: '#c936e0', color2: '#18b8d9' }),
+    C('krysto', 'Krysto', 'cave', 'plain', 'tal', { kraft: 46, appears: 92, color: '#923ee8', color2: '#14c4c4' }),
+    C('paddo', 'Paddo', 'swamp', 'leaf', 'ord', { kraft: 32, color: '#14b8b0', color2: '#58cf28' }),
+    C('lygti', 'Lygti', 'swamp', 'water', 'tal', { kraft: 37, appears: 75, color: '#12b4d9', color2: '#e8a818' })
   ];
   G.creatures = {};
   list.forEach(function (c) { G.creatures[c.id] = c; });

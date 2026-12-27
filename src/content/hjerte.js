@@ -129,7 +129,7 @@
       ['🏃', L4('Den hurtigste får flest', 'Den snabbaste får flest', 'Den raskeste får flest', 'The fastest gets the most')]]);
   m('B11', 'team', '🥅',
     L4('Du og Noah er uenige om reglerne i fodbold. Nu går legen i stå.', 'Du och Noah är oense om reglerna, och leken stannar av.', 'Du og Noah er uenige om reglene, og leken stopper opp.', 'You and Noah disagree about the rules, and the game stops.'),
-    L4('Hvad kan I gøre?', 'Vad kan ni göra?', 'Hva kan dere gjøre?', 'What can you do?'),
+    L4('Hvad kan du gøre?', 'Vad kan ni göra?', 'Hva kan dere gjøre?', 'What can you do?'),
     L4('Når I bliver enige om en regel, kan I begge lege videre.', 'När ni hittar en regel tillsammans kan ni båda leka vidare.', 'Når dere finner en regel sammen, kan dere begge leke videre.', 'When you agree on a rule together, you can both keep playing.'),
     [['🤝', L4('Blive enige om en regel', 'Hitta en regel ni båda gillar', 'Finne en regel dere begge liker', 'Find a rule you both like')], ['🏠', L4('Tage bolden med hjem', 'Ta med bollen hem', 'Ta med ballen hjem', 'Take the ball home')],
       ['📢', L4('Råbe højere end Noah', 'Skrika högre än Noah', 'Rope høyere enn Noah', 'Shout louder than Noah')]]);

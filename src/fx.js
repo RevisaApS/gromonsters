@@ -13,6 +13,47 @@ window.G = window.G || {};
   function rnd(a, b) { return a + Math.random() * (b - a); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
+  // Auto-lite performance level: 2 = full, 1 = lite (halved particles, no secondary wave layers or dim).
+  // ?fx=lite or ?fx=full forces a level for tests (full disables automatic drop).
+  var fxMode = (function () {
+    try {
+      var m = /[?&]fx=(lite|full)(?:&|$)/.exec(window.location && window.location.search ? window.location.search : '');
+      return m ? m[1] : 'auto';
+    } catch (e) { return 'auto'; }
+  })();
+  var fxLevel = fxMode === 'lite' ? 1 : 2;
+  var perfLast = 0, perfSum = 0, perfN = 0, perfSlowStreak = 0;
+
+  function setFxLevel(lv) {
+    fxLevel = lv <= 1 ? 1 : 2;
+    if (G.fx) G.fx.level = fxLevel;
+    try { if (document.documentElement) document.documentElement.classList.toggle('fx-lite', fxLevel === 1); } catch (e) { /* ignore */ }
+  }
+  setFxLevel(fxLevel);
+
+  function scaleCount(n) { return fxLevel <= 1 ? Math.max(1, Math.round(n * 0.5)) : n; }
+
+  function watchFrame(ts) {
+    if (fxMode !== 'auto' || fxLevel <= 1 || document.hidden || fast() || still()) { perfLast = 0; return; }
+    if (!perfLast) { perfLast = ts; return; }
+    var dt = ts - perfLast;
+    if (dt <= 0.5) return; // same rAF tick shared across canvases
+    perfLast = ts;
+    if (dt > 250) return; // ignore idle gaps or tab switches
+    perfSum += dt;
+    perfN++;
+    if (perfN >= 45) {
+      var avg = perfSum / perfN;
+      perfSum = 0; perfN = 0;
+      if (avg > 24) {
+        perfSlowStreak++;
+        if (perfSlowStreak >= 2) setFxLevel(1);
+      } else {
+        perfSlowStreak = 0;
+      }
+    }
+  }
+
   var probe = null;
   function toRgb(c) {
     if (!probe) { var pc = document.createElement('canvas'); pc.width = pc.height = 1; probe = pc.getContext('2d'); }
@@ -65,6 +106,212 @@ window.G = window.G || {};
     sprites.core = c;
     return c;
   }
+  function impactGlowSprite(color) {
+    var key = 'ig' + color;
+    if (sprites[key]) return sprites[key];
+    var sz = 256, h = sz / 2, c = mkCanvas(sz, sz), x = c.getContext('2d'), rgb = toRgb(color);
+    var g = x.createRadialGradient(h, h, 0, h, h, h);
+    g.addColorStop(0, rgba(mix(rgb, [255, 255, 255], 0.45), 1));
+    g.addColorStop(0.24, rgba(rgb, 0.72));
+    g.addColorStop(0.56, rgba(rgb, 0.24));
+    g.addColorStop(0.84, rgba(rgb, 0.05));
+    g.addColorStop(1, rgba(rgb, 0));
+    x.fillStyle = g; x.fillRect(0, 0, sz, sz);
+    sprites[key] = c;
+    return c;
+  }
+  function flameHeadSprite(color) {
+    var key = 'fh' + color;
+    if (sprites[key]) return sprites[key];
+    var c = mkCanvas(72, 44), x = c.getContext('2d'), rgb = toRgb(color);
+    var g = x.createLinearGradient(4, 22, 68, 22);
+    g.addColorStop(0, rgba(rgb, 0));
+    g.addColorStop(0.45, rgba(rgb, 0.85));
+    g.addColorStop(0.82, rgba(mix(rgb, [255, 240, 170], 0.55), 0.98));
+    g.addColorStop(1, 'rgba(255,255,240,0.95)');
+    x.fillStyle = g;
+    x.beginPath();
+    x.moveTo(68, 22);
+    x.bezierCurveTo(56, 5, 28, 7, 4, 22);
+    x.bezierCurveTo(28, 37, 56, 39, 68, 22);
+    x.closePath();
+    x.strokeStyle = 'rgba(12,18,36,0.5)';
+    x.lineWidth = 3;
+    x.lineJoin = 'round';
+    x.stroke();
+    x.fill();
+    var g2 = x.createRadialGradient(54, 22, 1, 54, 22, 13);
+    g2.addColorStop(0, 'rgba(255,255,255,1)');
+    g2.addColorStop(0.5, rgba(mix(rgb, [255, 235, 160], 0.6), 0.7));
+    g2.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g2; x.fillRect(36, 6, 36, 32);
+    sprites[key] = c;
+    return c;
+  }
+  function waveMainSprite(kind, color) {
+    var key = 'wm:' + kind + ':' + color;
+    if (sprites[key]) return sprites[key];
+    var w = 384, h = 240, c = mkCanvas(w, h), x = c.getContext('2d'), rgb = toRgb(color);
+    var deep = mix(rgb, [14, 24, 52], 0.42);
+    var bright = mix(rgb, [255, 255, 255], 0.58);
+    // Soft broad element body tapered smoothly to transparent at all outer edges
+    var bg = x.createLinearGradient(12, h * 0.5, w - 16, h * 0.5);
+    bg.addColorStop(0, rgba(deep, 0));
+    bg.addColorStop(0.22, rgba(deep, 0.48));
+    bg.addColorStop(0.58, rgba(rgb, 0.78));
+    bg.addColorStop(0.84, rgba(mix(rgb, [255, 255, 255], 0.28), 0.92));
+    bg.addColorStop(0.95, rgba(bright, 0.85));
+    bg.addColorStop(1, rgba(bright, 0));
+    x.fillStyle = bg;
+    x.beginPath();
+    x.moveTo(18, h * 0.5);
+    x.bezierCurveTo(w * 0.24, h * 0.12, w * 0.68, h * 0.03, w * 0.95, h * 0.28);
+    x.quadraticCurveTo(w * 1.0, h * 0.5, w * 0.95, h * 0.72);
+    x.bezierCurveTo(w * 0.68, h * 0.97, w * 0.24, h * 0.88, 18, h * 0.5);
+    x.closePath();
+    x.fill();
+    // Subtle dark outer edge so the wave reads cleanly over bright snow and sky arenas
+    var edgeGrad = x.createLinearGradient(w * 0.35, h * 0.5, w, h * 0.5);
+    edgeGrad.addColorStop(0, 'rgba(12,18,38,0)');
+    edgeGrad.addColorStop(0.55, 'rgba(12,18,38,0.36)');
+    edgeGrad.addColorStop(1, 'rgba(12,18,38,0.48)');
+    x.strokeStyle = edgeGrad;
+    x.lineWidth = 4;
+    x.stroke();
+    // Soft inner sweeping ribbon bands
+    for (var b = 0; b < 3; b++) {
+      var yo = (b - 1) * 44;
+      var rg = x.createLinearGradient(44, h * 0.5 + yo, w - 28, h * 0.5 + yo * 0.7);
+      rg.addColorStop(0, rgba(rgb, 0));
+      rg.addColorStop(0.45, rgba(mix(rgb, [255, 255, 255], 0.25), 0.45));
+      rg.addColorStop(0.85, rgba(bright, 0.72));
+      rg.addColorStop(1, rgba(bright, 0));
+      x.strokeStyle = rg;
+      x.lineWidth = b === 1 ? 26 : 16;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(54 + Math.abs(b - 1) * 26, h * 0.5 + yo * 0.55);
+      x.quadraticCurveTo(w * 0.56, h * 0.5 + yo * 1.15, w * 0.92, h * 0.5 + yo * 0.82);
+      x.stroke();
+    }
+    // Crisp bright leading crescent arc with thin dark backing so it pops on snow and cave alike
+    var cd = x.createLinearGradient(w * 0.72, 16, w * 0.72, h - 16);
+    cd.addColorStop(0, 'rgba(12,18,38,0)');
+    cd.addColorStop(0.22, 'rgba(12,18,38,0.42)');
+    cd.addColorStop(0.5, 'rgba(12,18,38,0.52)');
+    cd.addColorStop(0.78, 'rgba(12,18,38,0.42)');
+    cd.addColorStop(1, 'rgba(12,18,38,0)');
+    x.strokeStyle = cd;
+    x.lineWidth = 14;
+    x.lineCap = 'round';
+    x.beginPath();
+    x.moveTo(w * 0.76, h * 0.14);
+    x.quadraticCurveTo(w * 0.99, h * 0.5, w * 0.76, h * 0.86);
+    x.stroke();
+    var cg = x.createLinearGradient(w * 0.72, 16, w * 0.72, h - 16);
+    cg.addColorStop(0, rgba(bright, 0));
+    cg.addColorStop(0.22, rgba(bright, 0.78));
+    cg.addColorStop(0.5, 'rgba(255,255,255,0.92)');
+    cg.addColorStop(0.78, rgba(bright, 0.78));
+    cg.addColorStop(1, rgba(bright, 0));
+    x.strokeStyle = cg;
+    x.lineWidth = 9;
+    x.lineCap = 'round';
+    x.beginPath();
+    x.moveTo(w * 0.76, h * 0.14);
+    x.quadraticCurveTo(w * 0.99, h * 0.5, w * 0.76, h * 0.86);
+    x.stroke();
+    // Element motifs baked once into the sprite
+    var pp = paths();
+    if (pp) {
+      x.save();
+      var spots = [
+        [0.42, 0.34, 15, -0.35], [0.58, 0.24, 18, -0.15], [0.68, 0.46, 20, 0.08],
+        [0.52, 0.64, 17, 0.28], [0.76, 0.34, 16, -0.2], [0.78, 0.66, 16, 0.25],
+        [0.34, 0.52, 13, 0.1], [0.64, 0.76, 14, 0.38]
+      ];
+      for (var i = 0; i < spots.length; i++) {
+        var sp = spots[i], px = w * sp[0], py = h * sp[1], sz = sp[2], rot = sp[3];
+        x.save();
+        x.translate(px, py); x.rotate(rot);
+        if (kind === 'leaf') {
+          x.scale(sz, sz);
+          x.fillStyle = i % 2 ? rgba(bright, 0.72) : rgba(deep, 0.55);
+          x.fill(pp.leaf);
+          x.strokeStyle = 'rgba(255,255,255,0.55)'; x.lineWidth = 0.1; x.stroke(pp.rib);
+        } else if (kind === 'drop') {
+          x.rotate(Math.PI / 2); x.scale(sz * 0.75, sz * 0.95);
+          x.fillStyle = i % 2 ? 'rgba(235,252,255,0.72)' : rgba(bright, 0.68);
+          x.fill(pp.drop);
+        } else if (kind === 'star') {
+          x.scale(sz * 0.95, sz * 0.95);
+          x.fillStyle = i % 2 ? 'rgba(255,252,225,0.88)' : rgba(bright, 0.75);
+          x.fill(pp.star);
+        } else {
+          // ember flame tongues
+          var fg = x.createRadialGradient(4, 0, 1, 0, 0, sz * 1.4);
+          fg.addColorStop(0, 'rgba(255,252,215,0.88)');
+          fg.addColorStop(0.5, rgba(rgb, 0.55));
+          fg.addColorStop(1, rgba(rgb, 0));
+          x.fillStyle = fg;
+          x.beginPath(); x.ellipse(0, 0, sz * 1.5, sz * 0.65, 0, 0, TAU); x.fill();
+        }
+        x.restore();
+      }
+      x.restore();
+    }
+    sprites[key] = c;
+    return c;
+  }
+  function waveWakeSprite(kind, color) {
+    var key = 'ww:' + kind + ':' + color;
+    if (sprites[key]) return sprites[key];
+    var w = 384, h = 220, c = mkCanvas(w, h), x = c.getContext('2d'), rgb = toRgb(color);
+    var deep = mix(rgb, [12, 20, 48], 0.35);
+    var g = x.createLinearGradient(8, h * 0.5, w - 12, h * 0.5);
+    g.addColorStop(0, rgba(deep, 0));
+    g.addColorStop(0.35, rgba(deep, 0.35));
+    g.addColorStop(0.72, rgba(rgb, 0.45));
+    g.addColorStop(1, rgba(rgb, 0));
+    x.fillStyle = g;
+    x.beginPath();
+    x.moveTo(10, h * 0.5);
+    x.bezierCurveTo(w * 0.25, h * 0.08, w * 0.72, h * 0.06, w - 14, h * 0.36);
+    x.quadraticCurveTo(w - 6, h * 0.5, w - 14, h * 0.64);
+    x.bezierCurveTo(w * 0.72, h * 0.94, w * 0.25, h * 0.92, 10, h * 0.5);
+    x.closePath();
+    x.fill();
+    for (var s = 0; s < 4; s++) {
+      var y0 = h * (0.22 + s * 0.19);
+      var sg = x.createLinearGradient(24, y0, w - 36, y0);
+      sg.addColorStop(0, rgba(rgb, 0));
+      sg.addColorStop(0.55, rgba(mix(rgb, [255, 255, 255], 0.35), 0.4));
+      sg.addColorStop(1, rgba(rgb, 0));
+      x.strokeStyle = sg;
+      x.lineWidth = 7;
+      x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(30, y0);
+      x.quadraticCurveTo(w * 0.5, y0 + (s % 2 ? 18 : -18), w - 42, y0);
+      x.stroke();
+    }
+    sprites[key] = c;
+    return c;
+  }
+
+  function spraySprite() {
+    if (sprites.spray) return sprites.spray;
+    var c = mkCanvas(40, 40), x = c.getContext('2d');
+    var g = x.createRadialGradient(18, 17, 1, 20, 20, 18);
+    g.addColorStop(0, 'rgba(255,253,246,0.96)');
+    g.addColorStop(0.42, 'rgba(222,246,255,0.78)');
+    g.addColorStop(0.76, 'rgba(168,218,242,0.32)');
+    g.addColorStop(1, 'rgba(168,218,242,0)');
+    x.fillStyle = g;
+    x.fillRect(0, 0, 40, 40);
+    sprites.spray = c;
+    return c;
+  }
 
   var P = null;
   function paths() {
@@ -105,7 +352,7 @@ window.G = window.G || {};
 
   /* ---------- overlay: particles, trails, confetti, flash ---------- */
 
-  var OV = { canvas: null, ctx: null, stage: null, raf: 0, last: 0, parts: [], pool: [], trails: [], flashes: [] };
+  var OV = { canvas: null, ctx: null, stage: null, raf: 0, last: 0, parts: [], pool: [], trails: [], flashes: [], waves: [], glows: [], orbs: [] };
   var MAXP = 900;
 
   function ensure() {
@@ -136,6 +383,7 @@ window.G = window.G || {};
     var p = OV.pool.pop() || {};
     p.x = p.y = p.vx = p.vy = p.rot = p.vr = 0; p.g = 0; p.drag = 0; p.age = 0; p.life = 1; p.size = 4;
     p.alpha = 1; p.add = true; p.shape = 'glow'; p.col = '#fff'; p.rgb = null; p.flip = 0; p.vf = 0; p.sway = 0; p.ph = Math.random() * TAU; p.grow = 0; p.shard = 0;
+    p.mode = 0; p.tx = 0; p.ty = 0; p.ang = 0; p.rad0 = 0; p.spin = 0; p.thick = 8; p.whiteCore = false; p.soft = false; p.delay = 0; p.filmLeaf = false; p.edge = null;
     OV.parts.push(p);
     return p;
   }
@@ -195,6 +443,7 @@ window.G = window.G || {};
         p.add = p.shape === 'glow';
         break;
     }
+    return p;
   }
 
   function burst(x, y, opt) {
@@ -203,10 +452,200 @@ window.G = window.G || {};
     var kind = KIND[opt.kind] ? opt.kind : 'spark', k = KIND[kind];
     var n = Math.round(clamp(+opt.count || k.n, 1, 120));
     if (still()) n = Math.max(3, Math.round(n / 3));
+    else n = scaleCount(n);
     var col = opt.color || k.col;
+    var maxLife = opt.maxLife > 0 ? +opt.maxLife : 0;
+    var tight = !!opt.tight;
     x = +x || 0; y = +y || 0;
-    for (var i = 0; i < n; i++) spawn(kind, x, y, i, n, col);
+    for (var i = 0; i < n; i++) {
+      var p = spawn(kind, x, y, i, n, col);
+      if (p) {
+        if (tight) { p.vx *= 0.68; p.vy *= 0.68; }
+        if (maxLife && p.life > maxLife) p.life = maxLife * rnd(0.75, 1);
+      }
+    }
     wake();
+  }
+
+  // Impact ring: expands and fades with attacker's colour and a crisp white inner core.
+  function ring(x, y, opt) {
+    opt = opt || {};
+    if (fast() || document.hidden || !ensure()) return;
+    var col = opt.color || '#ffffff', rgb = toRgb(col);
+    var baseSize = clamp(+opt.size || 18, 6, 120);
+    var grow = clamp(+opt.grow || 125, 30, 360);
+    var life = clamp((+opt.ms || 340) / 1000, 0.14, 1.2);
+    var thick = clamp(+opt.thick || 10, 3, 24);
+    var alpha = clamp(+opt.alpha || 0.92, 0.1, 1);
+    var count = opt.double ? 2 : 1;
+    for (var i = 0; i < count; i++) {
+      var p = newPart(); if (!p) break;
+      p.x = +x || 0; p.y = +y || 0;
+      p.shape = 'ring'; p.add = false; p.whiteCore = !opt.soft; p.soft = !!opt.soft;
+      p.col = col; p.rgb = rgb;
+      p.size = baseSize + i * 6;
+      p.grow = i === 0 ? grow : grow * 1.26;
+      p.thick = i === 0 ? thick : thick * 0.72;
+      p.life = i === 0 ? life : life * 1.12;
+      p.alpha = i === 0 ? alpha : alpha * 0.82;
+      p.delay = i === 0 ? 0 : 0.065;
+    }
+    wake();
+  }
+
+  // Build-up gather: element particles pulled inward (or spiraling inward for super hit), plus optional growing orb.
+  function gather(x, y, opt) {
+    opt = opt || {};
+    if (fast() || document.hidden || !ensure()) return;
+    var kind = KIND[opt.kind] ? opt.kind : 'spark', col = opt.color || KIND[kind].col, rgb = toRgb(col);
+    var ms = clamp(+opt.ms || 180, 80, 1500);
+    x = +x || 0; y = +y || 0;
+    if (opt.orb) {
+      OV.orbs.push({
+        x: x, y: y, col: col, rgb: rgb, ms: ms, age: 0,
+        size: clamp(+opt.orbSize || 76, 20, 110), calm: still()
+      });
+    }
+    if (!still()) {
+      var n = scaleCount(Math.round(clamp(+opt.count || (opt.spiral ? 30 : 10), 2, 60)));
+      var rad = clamp(+opt.radius || (opt.spiral ? 170 : 92), 30, 260);
+      var spiral = !!opt.spiral;
+      var shape = kind === 'leaf' ? 'leaf' : kind === 'drop' ? 'drop' : kind === 'star' ? 'star' : kind === 'ember' ? 'ember' : 'glow';
+      for (var i = 0; i < n; i++) {
+        var p = newPart(); if (!p) break;
+        p.mode = 1; p.tx = x; p.ty = y;
+        p.ang = (i / n) * TAU + rnd(-0.28, 0.28);
+        p.rad0 = rad * rnd(0.76, 1.14);
+        p.spin = spiral ? rnd(2.2, 3.4) * (i % 2 ? 1 : 0.85) : rnd(0.15, 0.35);
+        p.x = x + Math.cos(p.ang) * p.rad0;
+        p.y = y + Math.sin(p.ang) * p.rad0;
+        p.shape = shape;
+        p.add = shape === 'glow' || shape === 'ember';
+        p.col = col; p.rgb = rgb;
+        p.size = shape === 'glow' ? rnd(5, 9) : rnd(7, 13);
+        p.rot = rnd(0, TAU); p.vr = rnd(-5, 5);
+        p.delay = spiral ? (i / n) * (ms / 1000) * 0.42 : rnd(0, 0.025);
+        p.life = Math.max(0.12, (ms / 1000) - p.delay) * rnd(0.84, 1.0);
+        p.alpha = 0.92;
+      }
+    }
+    wake();
+  }
+
+  // Soft localized radial glow centred on impact: transparent at edge, slow fade in (>=350ms) and out (>=500ms), peak <=0.45.
+  function impactGlow(x, y, opt) {
+    opt = opt || {};
+    if (fast() || document.hidden || !ensure()) return;
+    var col = opt.color || '#ffd166';
+    OV.glows.push({
+      x: +x || 640, y: +y || 320, col: col,
+      r: clamp(+opt.radius || 320, 120, 560),
+      inMs: Math.max(350, +opt.inMs || 390),
+      holdMs: clamp(+opt.holdMs || 60, 0, 400),
+      outMs: Math.max(500, +opt.outMs || 560),
+      peak: clamp(+opt.alpha || 0.40, 0.05, 0.45),
+      age: 0
+    });
+    wake();
+  }
+
+  // Wide element wave for super hit: drawn from pre-rendered offscreen sprites, then breaks into drifting element particles.
+  function wave(from, to, opt) {
+    opt = opt || {};
+    if (fast() || still() || document.hidden || !ensure()) return;
+    from = from || { x: 260, y: 260 }; to = to || { x: 1020, y: 280 };
+    var kind = KIND[opt.kind] ? opt.kind : 'star';
+    var col = opt.color || KIND[kind].col;
+    OV.waves.push({
+      ax: +from.x || 260, ay: +from.y || 260,
+      bx: +to.x || 1020, by: +to.y || 280,
+      kind: kind, col: col, rgb: toRgb(col),
+      fullScreen: !!opt.fullScreen,
+      travelMs: clamp(+opt.travelMs || 340, 140, 1200),
+      holdMs: clamp(+opt.holdMs || 110, 0, 500),
+      breakMs: clamp(+opt.breakMs || 420, 150, 1200),
+      age: 0, broke: false
+    });
+    wake();
+  }
+
+  // Painted bay sea-spray droplets drawn on the single overlay canvas (up to 40 sprites, skipped in fx-lite / reduced motion).
+  function spray(opt) {
+    opt = opt || {};
+    if (fast() || still() || fxLevel <= 1 || document.hidden || !ensure()) return;
+    var n = Math.round(clamp(+opt.count || 12, 1, 40));
+    var x0 = opt.x0 != null ? +opt.x0 : 940, x1 = opt.x1 != null ? +opt.x1 : 1220;
+    var y0 = opt.y0 != null ? +opt.y0 : 120, y1 = opt.y1 != null ? +opt.y1 : 260;
+    var vx0 = opt.vx0 != null ? +opt.vx0 : -420, vx1 = opt.vx1 != null ? +opt.vx1 : -90;
+    var vy0 = opt.vy0 != null ? +opt.vy0 : -260, vy1 = opt.vy1 != null ? +opt.vy1 : -50;
+    var s0 = opt.size0 != null ? +opt.size0 : 6, s1 = opt.size1 != null ? +opt.size1 : 15;
+    var l0 = opt.life0 != null ? +opt.life0 : 0.45, l1 = opt.life1 != null ? +opt.life1 : 0.85;
+    var grav = opt.g != null ? +opt.g : 540;
+    var drag = opt.drag != null ? +opt.drag : 1.05;
+    var alpha = clamp(opt.alpha != null ? +opt.alpha : 0.92, 0.1, 1);
+    for (var i = 0; i < n; i++) {
+      var p = newPart(); if (!p) break;
+      p.x = rnd(x0, x1); p.y = rnd(y0, y1);
+      p.vx = rnd(vx0, vx1); p.vy = rnd(vy0, vy1);
+      p.g = grav; p.drag = drag;
+      p.shape = 'spray'; p.add = false;
+      p.size = rnd(s0, s1);
+      p.life = rnd(l0, l1);
+      p.delay = opt.stagger ? rnd(0, +opt.stagger) : 0;
+      p.alpha = alpha * rnd(0.76, 1);
+    }
+    wake();
+  }
+
+  // Painted leaf drop or wind gust drawn on the single overlay canvas (up to 40 leaves, skipped in fx-lite / reduced motion).
+  function leaves(opt) {
+    opt = opt || {};
+    if (fast() || still() || fxLevel <= 1 || document.hidden || !ensure()) return;
+    var n = Math.round(clamp(+opt.count || 12, 1, 40));
+    var x0 = opt.x0 != null ? +opt.x0 : 240, x1 = opt.x1 != null ? +opt.x1 : 1040;
+    var y0 = opt.y0 != null ? +opt.y0 : 60, y1 = opt.y1 != null ? +opt.y1 : 220;
+    var vx0 = opt.vx0 != null ? +opt.vx0 : -40, vx1 = opt.vx1 != null ? +opt.vx1 : 40;
+    var vy0 = opt.vy0 != null ? +opt.vy0 : 24, vy1 = opt.vy1 != null ? +opt.vy1 : 72;
+    var s0 = opt.size0 != null ? +opt.size0 : 11, s1 = opt.size1 != null ? +opt.size1 : 17;
+    var l0 = opt.life0 != null ? +opt.life0 : 1.1, l1 = opt.life1 != null ? +opt.life1 : 1.8;
+    var grav = opt.g != null ? +opt.g : 85;
+    var drag = opt.drag != null ? +opt.drag : 1.1;
+    var sway = opt.sway != null ? +opt.sway : 48;
+    var alpha = clamp(opt.alpha != null ? +opt.alpha : 0.94, 0.1, 1);
+    var cols = Array.isArray(opt.colors) && opt.colors.length ? opt.colors : ['#5fb83b', '#88d04a', '#e2b846'];
+    for (var i = 0; i < n; i++) {
+      var p = newPart(); if (!p) break;
+      var col = cols[i % cols.length];
+      p.x = rnd(x0, x1); p.y = rnd(y0, y1);
+      p.vx = rnd(vx0, vx1); p.vy = rnd(vy0, vy1);
+      p.g = grav; p.drag = drag; p.sway = sway * rnd(0.7, 1.3);
+      p.shape = 'leaf'; p.add = false; p.filmLeaf = true;
+      p.col = col; p.rgb = toRgb(col); p.edge = opt.edge || null;
+      p.size = rnd(s0, s1);
+      p.rot = rnd(0, TAU); p.vr = rnd(-5.5, 5.5);
+      p.flip = rnd(0, TAU); p.vf = rnd(4.5, 10.5);
+      p.life = rnd(l0, l1);
+      p.delay = opt.stagger ? rnd(0, +opt.stagger) : 0;
+      p.alpha = alpha * rnd(0.82, 1);
+    }
+    wake();
+  }
+
+  function clearHits(all) {
+    OV.waves.length = 0;
+    OV.glows.length = 0;
+    OV.orbs.length = 0;
+    if (all) {
+      OV.trails.slice().forEach(function (tr) { tr.done = true; tr.resolve(); });
+      OV.trails.length = 0;
+      while (OV.parts.length) OV.pool.push(OV.parts.pop());
+      OV.flashes.length = 0;
+      if (OV.ctx) OV.ctx.clearRect(0, 0, 1280, 800);
+    } else {
+      for (var i = OV.parts.length - 1; i >= 0; i--) {
+        if (OV.parts[i].shape === 'spray' || OV.parts[i].filmLeaf) OV.pool.push(OV.parts.splice(i, 1)[0]);
+      }
+    }
   }
 
   function bezier(a, c, b, t) {
@@ -232,10 +671,12 @@ window.G = window.G || {};
       var dx = b.x - a.x, dy = b.y - a.y, dist = Math.sqrt(dx * dx + dy * dy) || 1;
       var nx = -dy / dist, ny = dx / dist;
       if (ny > 0) { nx = -nx; ny = -ny; } // arch upward
-      var bend = Math.min(220, dist * 0.28);
+      var bendFrac = opt.bend != null ? +opt.bend : 0.28;
+      var bend = Math.min(220, dist * bendFrac);
       var tr = {
         a: a, b: b, c: { x: (a.x + b.x) / 2 + nx * bend, y: (a.y + b.y) / 2 + ny * bend },
-        kind: kind, col: col, rgb: toRgb(col), ms: ms, age: 0, hist: [], done: false, resolve: null
+        kind: kind, col: col, rgb: toRgb(col), ms: ms, age: 0, hist: [], done: false, resolve: null,
+        short: !!opt.short, noEndBurst: !!opt.noEndBurst, elemShape: !!opt.elemShape, big: !!opt.big
       };
       var guard = setTimeout(function () { finish(tr); }, ms + 250);
       tr.resolve = function () { clearTimeout(guard); resolve(); };
@@ -247,9 +688,10 @@ window.G = window.G || {};
     if (tr.done) return;
     tr.done = true;
     var i = OV.trails.indexOf(tr); if (i >= 0) OV.trails.splice(i, 1);
-    if (!document.hidden && OV.ctx) {
+    if (!tr.noEndBurst && !document.hidden && OV.ctx) {
       var k = tr.kind === 'heart' ? 'heart' : tr.kind === 'star' ? 'star' : 'spark';
-      for (var n = 0; n < 7; n++) spawn(k, tr.b.x, tr.b.y, n + 1, 8, tr.col);
+      var cnt = scaleCount(7);
+      for (var n = 0; n < cnt; n++) spawn(k, tr.b.x, tr.b.y, n + 1, cnt + 1, tr.col);
       var p = newPart(); if (p) { p.x = tr.b.x; p.y = tr.b.y; p.shape = 'flare'; p.size = 70; p.life = 0.25; p.col = tr.col; p.rgb = tr.rgb; }
       wake();
     }
@@ -310,6 +752,7 @@ window.G = window.G || {};
 
   function frame(ts) {
     OV.raf = 0;
+    watchFrame(ts);
     var x = OV.ctx; if (!x) return;
     var dt = OV.last ? Math.min(0.05, (ts - OV.last) / 1000) : 1 / 60;
     OV.last = ts;
@@ -318,13 +761,25 @@ window.G = window.G || {};
     var parts = OV.parts, i, p;
     for (i = parts.length - 1; i >= 0; i--) {
       p = parts[i];
+      if (p.delay > 0) { p.delay -= dt; continue; }
       p.age += dt;
       if (p.age >= p.life) { parts[i] = parts[parts.length - 1]; parts.pop(); OV.pool.push(p); continue; }
-      var dr = Math.exp(-p.drag * dt);
-      p.vx *= dr; p.vy = p.vy * dr + p.g * dt;
-      p.x += p.vx * dt + (p.sway ? Math.cos(p.age * 3 + p.ph) * p.sway * dt : 0);
-      p.y += p.vy * dt; p.rot += p.vr * dt; p.flip += p.vf * dt;
+      if (p.mode === 1) {
+        var gk = p.age / p.life, ge = 1 - (1 - gk) * (1 - gk), gr = p.rad0 * (1 - ge), ga = p.ang + p.spin * gk;
+        var nx = p.tx + Math.cos(ga) * gr, ny = p.ty + Math.sin(ga) * gr;
+        p.vx = nx - p.x; p.vy = ny - p.y;
+        p.x = nx; p.y = ny;
+        p.rot += p.vr * dt;
+      } else {
+        var dr = Math.exp(-p.drag * dt);
+        p.vx *= dr; p.vy = p.vy * dr + p.g * dt;
+        p.x += p.vx * dt + (p.sway ? Math.cos(p.age * 3 + p.ph) * p.sway * dt : 0);
+        p.y += p.vy * dt; p.rot += p.vr * dt; p.flip += p.vf * dt;
+      }
     }
+    drawWaves(x, dt);
+    drawGlows(x, dt);
+    drawOrbs(x, dt);
     drawParts(x, false);
     x.globalCompositeOperation = 'lighter';
     drawParts(x, true);
@@ -338,20 +793,184 @@ window.G = window.G || {};
       x.fillStyle = rgba(f.rgb, 1); x.fillRect(0, 0, 1280, 800);
     }
     x.globalAlpha = 1;
-    if (parts.length || OV.trails.length || OV.flashes.length) OV.raf = requestAnimationFrame(frame);
+    if (parts.length || OV.trails.length || OV.flashes.length || OV.waves.length || OV.glows.length || OV.orbs.length) OV.raf = requestAnimationFrame(frame);
     else x.clearRect(0, 0, 1280, 800);
+  }
+
+  function spawnWaveDrift(wv, left, width, cy, height) {
+    var n = scaleCount(34);
+    var shape = wv.kind === 'leaf' ? 'leaf' : wv.kind === 'drop' ? 'drop' : wv.kind === 'star' ? 'star' : 'ember';
+    for (var i = 0; i < n; i++) {
+      var p = newPart(); if (!p) break;
+      p.x = left + rnd(0.08, 0.96) * width;
+      p.y = cy + rnd(-0.44, 0.44) * height;
+      p.vx = rnd(24, 96);
+      p.vy = rnd(-46, 34);
+      p.drag = 1.65; p.g = shape === 'ember' ? -30 : 22;
+      p.sway = rnd(18, 42);
+      p.shape = shape; p.add = shape === 'ember';
+      p.col = wv.col; p.rgb = wv.rgb;
+      p.size = shape === 'ember' ? rnd(6, 12) : rnd(9, 17);
+      p.rot = rnd(0, TAU); p.vr = rnd(-3.2, 3.2);
+      p.life = rnd(0.58, 0.84);
+      p.alpha = 0.92;
+    }
+  }
+
+  function drawWaves(x, dt) {
+    if (!OV.waves.length) return;
+    x.globalCompositeOperation = 'source-over';
+    for (var i = OV.waves.length - 1; i >= 0; i--) {
+      var wv = OV.waves[i];
+      wv.age += dt * 1000;
+      var total = wv.travelMs + wv.holdMs + wv.breakMs;
+      if (wv.age >= total) { OV.waves.splice(i, 1); continue; }
+      var k, alpha, travelT = -1;
+      if (wv.age < wv.travelMs) {
+        travelT = wv.age / wv.travelMs;
+        k = 1 - Math.pow(1 - travelT, 1.6);
+        alpha = 0.16 + 0.64 * Math.sin(k * Math.PI * 0.5);
+      } else if (wv.age < wv.travelMs + wv.holdMs) {
+        k = 1;
+        alpha = 0.80;
+      } else {
+        k = 1;
+        var bk = (wv.age - wv.travelMs - wv.holdMs) / wv.breakMs;
+        alpha = 0.80 * (1 - bk) * (1 - bk * 0.3);
+      }
+      var full = !!(wv.fullScreen && fxLevel >= 2);
+      var dir = wv.bx >= wv.ax ? 1 : -1;
+      var leadX, tailX, ww, wh, cy, left;
+      if (full) {
+        if (dir > 0) {
+          leadX = wv.ax + 60 + (Math.max(1320, wv.bx + 260) - (wv.ax + 60)) * k;
+          tailX = Math.max(-40, wv.ax - 220) + 16 * k;
+          ww = Math.max(200, leadX - tailX);
+          left = leadX - ww;
+        } else {
+          leadX = wv.ax - 60 + (Math.min(-40, wv.bx - 260) - (wv.ax - 60)) * k;
+          tailX = Math.min(1320, wv.ax + 220) - 16 * k;
+          ww = Math.max(200, tailX - leadX);
+          left = leadX;
+        }
+        wh = 240 + 720 * k;
+        cy = wv.ay + (400 - wv.ay) * k;
+      } else {
+        leadX = wv.ax + 50 + (wv.bx + 195 - (wv.ax + 50)) * k;
+        tailX = wv.ax - 145 + 15 * k;
+        ww = Math.max(150, leadX - tailX);
+        wh = 160 + 570 * k;
+        cy = wv.ay + (wv.by - wv.ay) * k + 72 * k;
+        left = leadX - ww;
+      }
+      if (!wv.broke && wv.age >= wv.travelMs + wv.holdMs) {
+        wv.broke = true;
+        spawnWaveDrift(wv, left, ww, cy, full ? Math.min(wh, 760) : wh);
+      }
+      if (travelT >= 0) {
+        var emit = fxLevel <= 1 ? 1 : 2;
+        var es = wv.kind === 'leaf' ? 'leaf' : wv.kind === 'drop' ? 'drop' : wv.kind === 'star' ? 'star' : 'ember';
+        for (var e = 0; e < emit; e++) {
+          var p = newPart(); if (!p) break;
+          p.x = dir > 0 ? (leadX - rnd(20, ww * 0.55)) : (leadX + rnd(20, ww * 0.55));
+          p.y = cy + rnd(-wh * 0.36, wh * 0.36);
+          p.vx = rnd(-40, 60) * dir; p.vy = rnd(-40, 40); p.drag = 2.2;
+          p.shape = es; p.add = es === 'ember'; p.col = wv.col; p.rgb = wv.rgb;
+          p.size = rnd(7, 13); p.rot = rnd(0, TAU); p.vr = rnd(-5, 5); p.life = rnd(0.32, 0.55);
+        }
+      }
+      var main = waveMainSprite(wv.kind, wv.col);
+      var peakCap = full ? 0.78 : 0.82;
+      if (full && dir < 0) {
+        x.save();
+        x.translate(left + ww, 0);
+        x.scale(-1, 1);
+        if (travelT >= 0 && travelT < 0.92) {
+          var wakeFadeR = travelT < 0.55 ? 1 : (0.92 - travelT) / 0.37;
+          var wakeWR = ww * 0.58, wakeHR = wh * 0.78;
+          x.globalAlpha = clamp(alpha * 0.52 * wakeFadeR, 0, 0.42);
+          x.drawImage(waveWakeSprite(wv.kind, wv.col), -ww * 0.06, cy - wakeHR * 0.5, wakeWR, wakeHR);
+        }
+        x.globalAlpha = clamp(alpha, 0, peakCap);
+        x.drawImage(main, 0, cy - wh * 0.5, ww, wh);
+        x.restore();
+      } else {
+        // Secondary trailing wake is drawn only during wave travel (dropped at contact and in fx-lite)
+        if (fxLevel >= 2 && travelT >= 0 && travelT < 0.92) {
+          var wakeFade = travelT < 0.55 ? 1 : (0.92 - travelT) / 0.37;
+          var wakeW = ww * 0.58, wakeH = wh * (full ? 0.78 : 0.74);
+          var wake = waveWakeSprite(wv.kind, wv.col);
+          x.globalAlpha = clamp(alpha * 0.52 * wakeFade, 0, 0.42);
+          x.drawImage(wake, left - ww * 0.06, cy - wakeH * 0.5, wakeW, wakeH);
+        }
+        x.globalAlpha = clamp(alpha, 0, peakCap);
+        x.drawImage(main, left, cy - wh * 0.5, ww, wh);
+      }
+    }
+    x.globalAlpha = 1;
+  }
+
+  function drawGlows(x, dt) {
+    if (!OV.glows.length) return;
+    x.globalCompositeOperation = 'source-over';
+    for (var i = OV.glows.length - 1; i >= 0; i--) {
+      var g = OV.glows[i];
+      g.age += dt * 1000;
+      var total = g.inMs + g.holdMs + g.outMs;
+      if (g.age >= total) { OV.glows.splice(i, 1); continue; }
+      var a;
+      if (g.age < g.inMs) {
+        var ti = g.age / g.inMs;
+        a = g.peak * (0.5 - 0.5 * Math.cos(Math.PI * ti));
+      } else if (g.age < g.inMs + g.holdMs) {
+        a = g.peak;
+      } else {
+        var to = (g.age - g.inMs - g.holdMs) / g.outMs;
+        a = g.peak * (0.5 + 0.5 * Math.cos(Math.PI * to));
+      }
+      var spr = impactGlowSprite(g.col);
+      x.globalAlpha = clamp(a, 0, 0.45);
+      x.drawImage(spr, g.x - g.r, g.y - g.r, g.r * 2, g.r * 2);
+    }
+    x.globalAlpha = 1;
+  }
+
+  function drawOrbs(x, dt) {
+    if (!OV.orbs.length) return;
+    for (var i = OV.orbs.length - 1; i >= 0; i--) {
+      var o = OV.orbs[i];
+      o.age += dt * 1000;
+      var k = o.age / o.ms;
+      if (k >= 1) { OV.orbs.splice(i, 1); continue; }
+      var grow = o.calm ? 0.8 : (0.18 + 0.82 * Math.pow(k, 0.72));
+      var pulse = o.calm ? 1 : (1 + 0.07 * Math.sin(o.age * 0.032));
+      var r = o.size * grow * pulse;
+      var a = k < 0.15 ? k / 0.15 : (k > 0.9 ? (1 - k) / 0.1 : 1);
+      x.globalCompositeOperation = 'source-over';
+      x.globalAlpha = clamp(a * (o.calm ? 0.5 : 0.82), 0, 0.85);
+      x.drawImage(glow(o.col), o.x - r * 1.45, o.y - r * 1.45, r * 2.9, r * 2.9);
+      x.globalCompositeOperation = 'lighter';
+      x.globalAlpha = clamp(a * (o.calm ? 0.35 : 0.9), 0, 0.9);
+      x.drawImage(core(), o.x - r * 0.65, o.y - r * 0.65, r * 1.3, r * 1.3);
+    }
+    x.globalCompositeOperation = 'source-over';
+    x.globalAlpha = 1;
   }
 
   function drawParts(x, additive) {
     var parts = OV.parts, pp = paths();
     for (var i = 0; i < parts.length; i++) {
       var p = parts[i];
-      if (p.add !== additive) continue;
-      var k = p.age / p.life, fade = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25, s = p.size, a = p.alpha * fade;
+      if (p.delay > 0 || p.add !== additive) continue;
+      var k = p.age / p.life;
+      var fade = p.mode === 1 ? (k < 0.2 ? k / 0.2 : k > 0.82 ? (1 - k) / 0.18 : 1) : (k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25);
+      var s = p.mode === 1 ? p.size * (0.65 + 0.45 * (1 - k)) : p.size;
+      var a = p.alpha * fade;
       x.globalAlpha = clamp(a, 0, 1);
       switch (p.shape) {
         case 'glow': x.drawImage(glow(p.col), p.x - s * 1.6, p.y - s * 1.6, s * 3.2, s * 3.2); break;
         case 'hot': x.drawImage(emberSprite(p.col), p.x - s * 1.4, p.y - s * 1.4, s * 2.8, s * 2.8); break;
+        case 'spray': x.drawImage(spraySprite(), p.x - s, p.y - s, s * 2, s * 2); break;
         case 'pow':
           // A quick comic-style impact star: grows and fades in a quarter second.
           var ps = s * (0.5 + k * 0.9);
@@ -372,8 +991,31 @@ window.G = window.G || {};
           break;
         case 'flare': var fs = s * (0.6 + k * 0.8); x.globalAlpha = 1 - k; x.drawImage(glow(p.col), p.x - fs, p.y - fs, fs * 2, fs * 2); break;
         case 'ring':
-          x.strokeStyle = rgba(p.rgb, 1); x.lineWidth = 8 * (1 - k) + 1; x.globalAlpha = p.alpha * (1 - k);
-          x.beginPath(); x.arc(p.x, p.y, s + p.grow * Math.sqrt(k), 0, TAU); x.stroke();
+          var rr0 = s + p.grow * Math.sqrt(k);
+          if (p.soft) {
+            var slw = (p.thick || 14) * (1 - k * 0.35);
+            var sa = p.alpha * (1 - k) * (1 - k);
+            x.strokeStyle = rgba(p.rgb, 1);
+            x.lineWidth = slw * 2.2; x.globalAlpha = sa * 0.22;
+            x.beginPath(); x.arc(p.x, p.y, rr0, 0, TAU); x.stroke();
+            x.lineWidth = slw * 1.45; x.globalAlpha = sa * 0.42;
+            x.beginPath(); x.arc(p.x, p.y, rr0, 0, TAU); x.stroke();
+            x.lineWidth = slw; x.globalAlpha = sa * 0.72;
+            x.beginPath(); x.arc(p.x, p.y, rr0, 0, TAU); x.stroke();
+            x.strokeStyle = rgba(mix(p.rgb, [255, 250, 232], 0.55), 1);
+            x.lineWidth = slw * 0.45; x.globalAlpha = sa * 0.55;
+            x.beginPath(); x.arc(p.x, p.y, rr0, 0, TAU); x.stroke();
+            break;
+          }
+          var lw = (p.thick || 8) * (1 - k * 0.78) + 1.2;
+          x.strokeStyle = 'rgba(12,18,38,0.52)'; x.lineWidth = lw + 4; x.globalAlpha = p.alpha * (1 - k) * 0.85;
+          x.beginPath(); x.arc(p.x, p.y, rr0, 0, TAU); x.stroke();
+          x.strokeStyle = rgba(p.rgb, 1); x.lineWidth = lw; x.globalAlpha = p.alpha * (1 - k);
+          x.beginPath(); x.arc(p.x, p.y, rr0, 0, TAU); x.stroke();
+          if (p.whiteCore) {
+            x.strokeStyle = '#ffffff'; x.lineWidth = Math.max(1.2, lw * 0.42); x.globalAlpha = p.alpha * (1 - k) * 0.95;
+            x.beginPath(); x.arc(p.x, p.y, rr0, 0, TAU); x.stroke();
+          }
           break;
         case 'streak':
           var len = 0.045;
@@ -400,6 +1042,7 @@ window.G = window.G || {};
       return;
     }
     var fl = p.shape === 'leaf' ? Math.cos(p.flip) : 1;
+    if (p.shape === 'leaf' && p.edge && Math.abs(fl) < 0.35) fl = fl < 0 ? -0.35 : 0.35;
     x.setTransform(c * s * fl, sn * s * fl, -sn * s, c * s, p.x, p.y);
     switch (p.shape) {
       case 'heart':
@@ -409,7 +1052,12 @@ window.G = window.G || {};
         break;
       case 'leaf':
         x.fillStyle = rgba(p.rgb, 1); x.fill(pp.leaf);
-        x.lineWidth = 0.1; x.strokeStyle = rgba(mix(p.rgb, [0, 40, 0], 0.55), 0.9); x.stroke(pp.rib);
+        if (p.edge) {
+          x.lineWidth = 0.15; x.lineJoin = 'round'; x.strokeStyle = p.edge; x.stroke(pp.leaf);
+          x.lineWidth = 0.1; x.strokeStyle = rgba(mix(p.rgb, [90, 52, 10], 0.45), 0.85); x.stroke(pp.rib);
+        } else {
+          x.lineWidth = 0.1; x.strokeStyle = rgba(mix(p.rgb, [0, 40, 0], 0.55), 0.9); x.stroke(pp.rib);
+        }
         break;
       case 'star':
         x.fillStyle = rgba(p.rgb, 1); x.fill(pp.star);
@@ -435,33 +1083,73 @@ window.G = window.G || {};
   }
 
   function drawTrails(x, dt) {
-    var list = OV.trails.slice();
+    var list = OV.trails.slice(), pp = paths();
     for (var i = 0; i < list.length; i++) {
       var tr = list[i];
       tr.age += dt * 1000;
       var k = Math.min(1, tr.age / tr.ms), pos = bezier(tr.a, tr.c, tr.b, ease(k));
-      tr.hist.unshift(pos); if (tr.hist.length > 16) tr.hist.pop();
-      var g = glow(tr.col), n = tr.hist.length;
+      var prev = tr.hist.length ? tr.hist[0] : tr.a;
+      var ang = Math.atan2(pos.y - prev.y, pos.x - prev.x);
+      var maxHist = tr.short ? 9 : 16;
+      tr.hist.unshift(pos); if (tr.hist.length > maxHist) tr.hist.pop();
+      var g = glow(tr.col), n = tr.hist.length, sc = tr.big ? 1.28 : 1;
       for (var j = n - 1; j >= 1; j--) {
-        var q = tr.hist[j], f = 1 - j / n, s = 8 + 22 * f;
-        x.globalAlpha = 0.6 * f; x.drawImage(g, q.x - s, q.y - s, s * 2, s * 2);
+        var q = tr.hist[j], f = 1 - j / n, s = ((tr.short ? 6 : 8) + (tr.short ? 16 : 22) * f) * sc;
+        x.globalAlpha = 0.55 * f; x.drawImage(g, q.x - s, q.y - s, s * 2, s * 2);
       }
-      x.globalAlpha = 1;
-      x.drawImage(g, pos.x - 44, pos.y - 44, 88, 88);
-      // A solid hot core drawn normally so the comet still reads over a bright picture.
-      x.globalCompositeOperation = 'source-over';
-      x.drawImage(emberSprite(tr.col), pos.x - 18, pos.y - 18, 36, 36);
-      x.globalCompositeOperation = 'lighter';
-      x.drawImage(core(), pos.x - 12, pos.y - 12, 24, 24);
-      if (tr.kind === 'heart' && P) {
+      x.globalAlpha = 0.92;
+      x.drawImage(g, pos.x - 40 * sc, pos.y - 40 * sc, 80 * sc, 80 * sc);
+      if (tr.elemShape && pp) {
         x.globalCompositeOperation = 'source-over';
-        x.setTransform(20, 0, 0, 20, pos.x, pos.y); x.fillStyle = rgba(tr.rgb, 1); x.fill(P.heart);
-        x.fillStyle = 'rgba(255,255,255,.75)'; x.fill(P.heartHi); x.setTransform(1, 0, 0, 1, 0, 0);
+        x.globalAlpha = 1;
+        if (tr.kind === 'leaf') {
+          x.setTransform(1, 0, 0, 1, pos.x, pos.y); x.rotate(ang + Math.PI / 2); x.scale(26 * sc, 26 * sc);
+          x.strokeStyle = 'rgba(12,18,38,0.58)'; x.lineWidth = 0.16; x.lineJoin = 'round'; x.stroke(pp.leaf);
+          x.fillStyle = rgba(tr.rgb, 1); x.fill(pp.leaf);
+          x.strokeStyle = 'rgba(255,255,255,.9)'; x.lineWidth = 0.1; x.stroke(pp.rib);
+          x.setTransform(1, 0, 0, 1, 0, 0);
+        } else if (tr.kind === 'drop') {
+          x.setTransform(1, 0, 0, 1, pos.x, pos.y); x.rotate(ang - Math.PI / 2); x.scale(21 * sc, 26 * sc);
+          x.strokeStyle = 'rgba(12,18,38,0.55)'; x.lineWidth = 0.15; x.lineJoin = 'round'; x.stroke(pp.drop);
+          x.fillStyle = rgba(tr.rgb, 0.96); x.fill(pp.drop);
+          x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(-0.18, 0.25, 0.18, 0, TAU); x.fill();
+          x.setTransform(1, 0, 0, 1, 0, 0);
+        } else if (tr.kind === 'star') {
+          x.setTransform(1, 0, 0, 1, pos.x, pos.y); x.rotate(tr.age * 0.018); x.scale(24 * sc, 24 * sc);
+          x.strokeStyle = 'rgba(12,18,38,0.62)'; x.lineWidth = 0.22; x.lineJoin = 'round'; x.stroke(pp.star);
+          x.fillStyle = rgba(tr.rgb, 1); x.fill(pp.star);
+          x.strokeStyle = 'rgba(255,255,255,.88)'; x.lineWidth = 0.09; x.stroke(pp.star);
+          x.setTransform(1, 0, 0, 1, 0, 0);
+        } else if (tr.kind === 'ember') {
+          var fh = flameHeadSprite(tr.col);
+          x.setTransform(1, 0, 0, 1, pos.x, pos.y); x.rotate(ang);
+          x.drawImage(fh, -48 * sc, -22 * sc, 72 * sc, 44 * sc);
+          x.setTransform(1, 0, 0, 1, 0, 0);
+        } else {
+          x.drawImage(emberSprite(tr.col), pos.x - 18 * sc, pos.y - 18 * sc, 36 * sc, 36 * sc);
+        }
         x.globalCompositeOperation = 'lighter';
+        x.drawImage(core(), pos.x - 11 * sc, pos.y - 11 * sc, 22 * sc, 22 * sc);
+      } else {
+        // A solid hot core drawn normally so the comet still reads over a bright picture.
+        x.globalCompositeOperation = 'source-over';
+        x.drawImage(emberSprite(tr.col), pos.x - 18, pos.y - 18, 36, 36);
+        x.globalCompositeOperation = 'lighter';
+        x.drawImage(core(), pos.x - 12, pos.y - 12, 24, 24);
+        if (tr.kind === 'heart' && pp) {
+          x.globalCompositeOperation = 'source-over';
+          x.setTransform(20, 0, 0, 20, pos.x, pos.y); x.fillStyle = rgba(tr.rgb, 1); x.fill(pp.heart);
+          x.fillStyle = 'rgba(255,255,255,.75)'; x.fill(pp.heartHi); x.setTransform(1, 0, 0, 1, 0, 0);
+          x.globalCompositeOperation = 'lighter';
+        }
       }
-      for (var e = 0; e < 2; e++) {
+      var emit = fxLevel <= 1 ? 1 : (tr.short ? 1 : 2);
+      for (var e = 0; e < emit; e++) {
         var p = newPart();
-        if (p) { p.x = pos.x + rnd(-4, 4); p.y = pos.y + rnd(-4, 4); p.vx = rnd(-30, 30); p.vy = rnd(-30, 30); p.drag = 2; p.size = rnd(3, 6); p.life = rnd(0.3, 0.55); p.col = tr.col; p.rgb = tr.rgb; }
+        if (p) {
+          p.x = pos.x + rnd(-4, 4); p.y = pos.y + rnd(-4, 4); p.vx = rnd(-30, 30); p.vy = rnd(-30, 30); p.drag = 2.4;
+          p.size = rnd(3, 6); p.life = tr.short ? rnd(0.16, 0.28) : rnd(0.3, 0.55); p.col = tr.col; p.rgb = tr.rgb;
+        }
       }
       if (k >= 1) finish(tr);
     }
@@ -475,6 +1163,9 @@ window.G = window.G || {};
     OV.trails.length = 0;
     while (OV.parts.length) OV.pool.push(OV.parts.pop());
     OV.flashes.length = 0;
+    OV.waves.length = 0;
+    OV.glows.length = 0;
+    OV.orbs.length = 0;
     if (OV.ctx) OV.ctx.clearRect(0, 0, 1280, 800);
   });
 
@@ -518,6 +1209,7 @@ window.G = window.G || {};
       }
       gone = 0;
       minDt = opt.minDt ? opt.minDt() : 0;
+      if (!minDt) watchFrame(ts);
       var dtms = last ? ts - last : 16;
       if (dtms < minDt) { raf = requestAnimationFrame(tick); return; }
       last = ts;
@@ -785,7 +1477,7 @@ window.G = window.G || {};
   };
 
   function Weather(canvas, kind) {
-    var noop = { destroy: function () {} };
+    var noop = { destroy: function () {}, push: function () {} };
     var x = canvas && canvas.getContext && canvas.getContext('2d');
     if (!x || !WEATHER[kind]) return noop;
     canvas._avW = canvas.width || 1280; canvas._avH = canvas.height || 800;
@@ -803,6 +1495,7 @@ window.G = window.G || {};
     function make(it, initial) {
       it.z = Math.random(); // depth: 0 far, 1 near
       it.x = rnd(0, W); it.ph = rnd(0, TAU); it.rot = rnd(0, TAU);
+      it.px = 0; it.py = 0; it.pvx = 0; it.pvy = 0;
       var z = it.z;
       switch (kind) {
         case 'bubbles': it.r = (7 + z * 14) * sc; it.vy = -(14 + z * 30) * sc; it.y = initial ? rnd(0, H) : H + it.r * 2; break;
@@ -833,8 +1526,24 @@ window.G = window.G || {};
       x.clearRect(0, 0, W, H);
       var add = kind === 'fireflies' || kind === 'crystals';
       if (add) x.globalCompositeOperation = 'lighter';
+      var damp = dt ? Math.exp(-2.8 * dt) : 1;
+      var spring = dt ? Math.exp(-0.85 * dt) : 1;
       for (var i = 0; i < items.length; i++) {
         var it = items[i], z = it.z;
+        if (!calm && (it.pvx || it.pvy || it.px || it.py)) {
+          if (kind === 'fireflies' || kind === 'clouds') {
+            it.px += it.pvx * dt; it.py += it.pvy * dt;
+            it.pvx *= damp; it.pvy *= damp;
+            it.px *= spring; it.py *= spring;
+            if (Math.abs(it.pvx) < 0.2 && Math.abs(it.px) < 0.2) { it.pvx = 0; it.px = 0; }
+            if (Math.abs(it.pvy) < 0.2 && Math.abs(it.py) < 0.2) { it.pvy = 0; it.py = 0; }
+          } else {
+            it.x += it.pvx * dt; it.y += it.pvy * dt;
+            it.pvx *= damp; it.pvy *= damp;
+            if (Math.abs(it.pvx) < 0.2) it.pvx = 0;
+            if (Math.abs(it.pvy) < 0.2) it.pvy = 0;
+          }
+        }
         switch (kind) {
           case 'bubbles':
             it.y += it.vy * dt; var bx = it.x + Math.sin(t * 1.3 + it.ph) * 6 * sc;
@@ -864,13 +1573,14 @@ window.G = window.G || {};
           case 'snow':
             it.y += it.vy * dt; var sx = it.x + Math.sin(t * 0.8 + it.ph) * (8 + z * 14) * sc;
             if (it.y > H + 10) make(it, false);
+            if (it.x < -30) it.x = W + 20; else if (it.x > W + 30) it.x = -20;
             x.globalAlpha = it.a;
             var sr = it.r * 2.2;
             x.drawImage(flakeSprite(), sx - sr, it.y - sr, sr * 2, sr * 2);
             break;
           case 'fireflies':
-            var fx = it.bx + Math.sin(t * it.f1 * TAU + it.ph) * 60 * sc + Math.sin(t * it.f2 * 3.1 + it.ph * 2) * 25 * sc;
-            var fy = it.by + Math.cos(t * it.f2 * TAU + it.ph) * 34 * sc;
+            var fx = it.bx + it.px + Math.sin(t * it.f1 * TAU + it.ph) * 60 * sc + Math.sin(t * it.f2 * 3.1 + it.ph * 2) * 25 * sc;
+            var fy = it.by + it.py + Math.cos(t * it.f2 * TAU + it.ph) * 34 * sc;
             var bl = 0.5 + 0.5 * Math.sin(t * TAU / it.blink + it.ph);
             x.globalAlpha = calm ? 0.6 : 0.15 + 0.85 * bl * bl;
             var fr = it.r * (1.6 + bl);
@@ -898,7 +1608,7 @@ window.G = window.G || {};
             it.x += it.vx * dt;
             if (it.x > W + 20) make(it, false);
             x.globalAlpha = it.a;
-            x.drawImage(it.spr, it.x, it.y, it.w, it.w * 0.46);
+            x.drawImage(it.spr, it.x + it.px, it.y + it.py, it.w, it.w * 0.46);
             break;
         }
       }
@@ -906,9 +1616,39 @@ window.G = window.G || {};
       return !calm; // in reduced motion the first frame stays as a still picture
     }
 
+    function push(ox, oy, strength, opt) {
+      if (ctl.dead || still() || fast()) return;
+      opt = opt || {};
+      var s = clamp(+strength || 1, 0.1, 3);
+      var px0 = (ox != null ? +ox : W * 0.5) * sc;
+      var py0 = (oy != null ? +oy : H * 0.5) * sc;
+      var rad = (opt.radius || 620) * sc;
+      var spd = (opt.speed || 220) * s * sc;
+      var gx = (opt.gx || 0) * sc, gy = (opt.gy || 0) * sc;
+      for (var i = 0; i < items.length; i++) {
+        var it = items[i], depth = 0.55 + it.z * 0.65;
+        var ix = kind === 'fireflies' ? it.bx + it.px : kind === 'clouds' ? it.x + it.w * 0.5 + it.px : it.x;
+        var iy = kind === 'fireflies' ? it.by + it.py : kind === 'clouds' ? it.y + it.w * 0.23 + it.py : it.y;
+        if (gx || gy) { it.pvx += gx * depth; it.pvy += gy * depth; }
+        var dx = ix - px0, dy = iy - py0, d = Math.sqrt(dx * dx + dy * dy) || 1;
+        var f = Math.max(0, 1 - d / rad);
+        if (f > 0) {
+          var k = spd * f * depth;
+          if (kind === 'clouds') {
+            it.pvx += (dx >= 0 ? 1 : -1) * k * 0.7;
+            it.pvy += (dy / d) * k * 0.2;
+          } else {
+            it.pvx += (dx / d) * k;
+            it.pvy += (dy / d) * k * 0.75;
+          }
+        }
+      }
+    }
+
     var loop = Loop(canvas, step, { onLost: function () { ctl.destroy(); } });
     var calmWatch = setInterval(function () { if (!(still() || fast())) loop.start(); }, 1000);
     var ctl = {
+      push: push,
       destroy: function () {
         if (ctl.dead) return;
         ctl.dead = true; loop.kill(); clearInterval(calmWatch);
@@ -1079,14 +1819,22 @@ window.G = window.G || {};
   }
 
   G.fx = {
+    level: fxLevel,
     init: function (stage) { if (stage && stage.appendChild) { try { setup(stage); } catch (e) { /* no canvas */ } } },
     burst: function (x, y, opt) { try { burst(x, y, opt); } catch (e) { /* effects never break the game */ } },
+    ring: function (x, y, opt) { try { ring(x, y, opt); } catch (e) { /* ignore */ } },
+    gather: function (x, y, opt) { try { gather(x, y, opt); } catch (e) { /* ignore */ } },
+    impactGlow: function (x, y, opt) { try { impactGlow(x, y, opt); } catch (e) { /* ignore */ } },
+    wave: function (from, to, opt) { try { wave(from, to, opt); } catch (e) { /* ignore */ } },
+    spray: function (opt) { try { spray(opt); } catch (e) { /* ignore */ } },
+    leaves: function (opt) { try { leaves(opt); } catch (e) { /* ignore */ } },
+    clearHits: function (all) { try { clearHits(all); } catch (e) { /* ignore */ } },
     trail: function (from, to, opt) { try { return trail(from, to, opt); } catch (e) { return Promise.resolve(); } },
     confetti: function (ms) { try { confetti(ms); } catch (e) { /* ignore */ } },
     flash: function (color, ms) { try { flash(color, ms); } catch (e) { /* ignore */ } },
     shake: shake,
     Aurora: function (canvas, opt) { try { return Aurora(canvas, opt); } catch (e) { return { setLevel: function () {}, destroy: function () {} }; } },
-    Weather: function (canvas, kind) { try { return Weather(canvas, kind); } catch (e) { return { destroy: function () {} }; } },
+    Weather: function (canvas, kind) { try { return Weather(canvas, kind); } catch (e) { return { destroy: function () {}, push: function () {} }; } },
     Campfire: function (canvas, opt) { try { return Campfire(canvas, opt); } catch (e) { console.error('fx.Campfire', e); return { destroy: function () {} }; } }
   };
 })();

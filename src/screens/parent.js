@@ -464,7 +464,8 @@ window.G = window.G || {};
       S = { root: root };
       G.music(null);
       root.appendChild(G.el('div', 'bg pa-bg'));
-      var g = gate(root, function () { g.remove(); page(root, manage ? 'players' : 'learn'); });
+      if (G.trying) page(root, 'learn'); // a try link (src/try.js) opens the page itself: its child is made up
+      else var g = gate(root, function () { g.remove(); page(root, manage ? 'players' : 'learn'); });
       G.homeButton(root, function () { G.go(G.profile ? 'camp' : 'title'); });
     },
     exit: function () { S = null; }

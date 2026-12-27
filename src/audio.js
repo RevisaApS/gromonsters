@@ -8,7 +8,7 @@ window.G = window.G || {};
 
   var MUSIC_NAMES = ['title', 'camp', 'map', 'battle', 'heart'];
   var SFX_NAMES = ['tap', 'pick', 'unpick', 'right', 'super', 'miss', 'hit', 'shield', 'charge', 'ready', 'special',
-    'wildhit', 'breatheIn', 'breatheOut', 'catch', 'slip', 'spark', 'aurora', 'grow', 'evolve', 'open', 'locked', 'step', 'win', 'splash', 'snap'];
+    'wildhit', 'whoosh', 'superhit', 'breatheIn', 'breatheOut', 'catch', 'slip', 'spark', 'aurora', 'grow', 'evolve', 'open', 'locked', 'step', 'win', 'splash', 'snap'];
 
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function clamp01(v) { v = +v; return isFinite(v) ? Math.max(0, Math.min(1, v)) : null; }
@@ -521,6 +521,18 @@ window.G = window.G || {};
       tone(c, o, t + 0.01, { type: 'triangle', f: 300, f2: 200, glide: 0.08, d: 0.06, v: 0.25 });
       noiseHit(c, o, t, 'lowpass', 900, 0.6, 0.002, 0.04, 0.24);
     },
+    whoosh: function (c, o, w, t) {
+      noiseHit(c, o, t, 'bandpass', 280, 1.1, 0.14, 0.18, 0.42, 2200);
+      noiseHit(c, w, t + 0.02, 'bandpass', 520, 0.9, 0.16, 0.22, 0.26, 3000);
+      tone(c, o, t, { type: 'triangle', f: 220, f2: 520, glide: 0.22, a: 0.03, d: 0.12, v: 0.22, lp: 1400 });
+    },
+    superhit: function (c, o, w, t) {
+      tone(c, o, t, { f: 145, f2: 36, glide: 0.26, d: 0.24, v: 0.95 });
+      tone(c, o, t, { type: 'triangle', f: 290, f2: 88, glide: 0.14, d: 0.14, v: 0.45, lp: 1200 });
+      noiseHit(c, o, t, 'bandpass', 900, 0.7, 0.002, 0.09, 0.55);
+      noiseHit(c, w, t + 0.01, 'lowpass', 1600, 0.5, 0.004, 0.18, 0.3);
+      [72, 79, 84].forEach(function (m) { V.bell(c, w, t + 0.03, m, 0.45, 0.16, { ratio: 2, index: 0.9, decay: 0.75 }); });
+    },
     breatheIn: function (c, o, w, t) {
       noiseHit(c, w, t, 'bandpass', 500, 0.8, 1.3, 0.45, 0.4, 1500);
       tone(c, o, t, { f: 220, f2: 330, glide: 1.4, a: 1.1, hold: 0.3, d: 0.3, v: 0.16 });
@@ -610,7 +622,7 @@ window.G = window.G || {};
   // Per-sound trims so peaks sit level (set from offline measurement, see dev/av-sound.html).
   var TRIM = {
     tap: 3.1, pick: 3, unpick: 5, right: 0.73, super: 0.68, miss: 2.6, hit: 1.9, shield: 0.8, charge: 1.25, ready: 0.75,
-    special: 0.42, wildhit: 2.3, breatheIn: 2.4, breatheOut: 2.2, catch: 0.65, slip: 1.7, spark: 1.8, aurora: 0.72,
+    special: 0.42, wildhit: 2.3, whoosh: 1.15, superhit: 0.82, breatheIn: 2.4, breatheOut: 2.2, catch: 0.65, slip: 1.7, spark: 1.8, aurora: 0.72,
     grow: 0.88, evolve: 0.38, open: 2.3, locked: 1.25, step: 5, win: 0.86, splash: 2, snap: 2.2
   };
 

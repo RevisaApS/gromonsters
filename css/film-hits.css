@@ -1,0 +1,593 @@
+/* Unit 4: full-screen film hits, bay wave layers, and bay review fixes (?look=film only).
+   Loaded right after film.css. Every rule lives under .bt.look-film so default battles never change.
+   Animates transform and opacity only; no live blur, no animated filter or box-shadow, no mix-blend-mode. */
+
+/* ---------- B9: move right fighter ~20 px right so Crabbi's left leg stays on the stone ---------- */
+.bt.look-film {
+  --film-w-x: 1030px;
+}
+
+/* ---------- B10: per-creature alpha-measured scale anchored at the feet ---------- */
+.bt.look-film .bt-host {
+  transform-origin: calc(var(--cr-gx, 0.5) * 100%) calc(var(--cr-gy, var(--film-feet-ratio)) * 100%);
+  transform: scale(var(--cr-fit-scale, 1));
+}
+.bt.look-film .bt-shadow {
+  width: calc(252px * var(--cr-sh-w, 1) * var(--cr-fit-scale, 1));
+  margin-left: calc(-126px * var(--cr-sh-w, 1) * var(--cr-fit-scale, 1));
+}
+
+/* ---------- B5: fallback to old bay arena picture if bay-day.webp cannot load ---------- */
+.bt.look-film.fl-day-fallback .bt-arena {
+  background-size: 1560px auto;
+  background-position: center -237px;
+  background-repeat: no-repeat;
+}
+.bt.look-film.fl-day-fallback .fl-wave-cam,
+.bt.look-film.fl-day-fallback .fl-sun-beam {
+  display: none;
+}
+
+/* ---------- A2 & A3: separate wave depth layer & cross-fade crest layer ---------- */
+.bt.look-film .fl-wave-cam,
+.bt.look-film .fl-dusk-cam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transition-property: transform, opacity, scale;
+  transition-duration: .7s, .6s, .55s;
+  transition-timing-function: var(--out);
+}
+.bt.look-film .fl-wave-cam { z-index: 1; }
+.bt.look-film .fl-dusk-cam { z-index: 2; }
+.bt.look-film .fl-mid-cam  { z-index: 2; }
+
+.bt.look-film .fl-wave-drift,
+.bt.look-film .fl-dusk-drift {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 800px;
+  transform-origin: 50% 50%;
+  animation: fl-drift var(--fl-dur, 26s) ease-in-out infinite alternate;
+}
+
+.bt.look-film .fl-wave-react {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: var(--wv-origin, 50% 88%);
+}
+.bt.look-film .fl-wave-crest {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform-origin: var(--wv-origin, 50% 88%);
+}
+.bt.look-film .fl-wave-crest img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Super-hit camera push ordered strictly by depth:
+   painting (1.025) < waves (1.045) < mid glints (1.052) < fighters (1.07) < near pieces (1.12) */
+.bt.look-film.is-striking .fl-far-cam,
+.bt.look-film.is-striking .fl-dusk-cam {
+  transform-origin: var(--film-cam-ox, 320px) var(--film-cam-oy, 320px);
+  scale: 1.025;
+}
+.bt.look-film.is-striking .fl-wave-cam {
+  transform-origin: var(--film-cam-ox, 320px) var(--film-cam-oy, 320px);
+  scale: 1.045;
+}
+.bt.look-film.is-striking .fl-mid-cam {
+  transform-origin: var(--film-cam-ox, 320px) var(--film-cam-oy, 320px);
+  scale: 1.052;
+}
+.bt.look-film.is-striking .bt-p {
+  transform-origin: calc(var(--film-p-size) * var(--cr-gx, 0.5)) calc(var(--film-p-size) * var(--cr-gy, var(--film-feet-ratio)) - 92px);
+  scale: 1.07;
+}
+.bt.look-film.is-striking .bt-w {
+  transform-origin: calc(var(--film-w-size) * var(--cr-gx, 0.5)) calc(var(--film-w-size) * var(--cr-gy, var(--film-feet-ratio)));
+  scale: 1.07;
+}
+.bt.look-film.is-striking .fl-near {
+  transform-origin: var(--film-cam-ox, 320px) var(--film-cam-oy, 320px);
+  scale: 1.12;
+}
+
+/* Soft edge vignette on super hit so dusk lifting + hit never exceed flash brightness limits */
+.bt.look-film .bt-dim {
+  background: radial-gradient(ellipse 72% 68% at 52% 46%,
+    rgba(28, 12, 34, 0) 0%,
+    rgba(24, 10, 32, .38) 68%,
+    rgba(16, 6, 24, .72) 100%);
+  transition: opacity .48s var(--out);
+}
+.bt.look-film.is-striking .bt-dim {
+  opacity: .26;
+}
+
+/* A2: no old rule moves the hidden task panel by 430 px while it is off screen */
+.bt.look-film:not(.is-close) .bt-panel,
+.bt.look-film.is-striking:not(.is-close) .bt-panel {
+  opacity: 0;
+  transform: none;
+  pointer-events: none;
+}
+.bt.look-film.is-striking:not(.is-close) .bt-panel {
+  transition: none;
+  visibility: hidden;
+}
+
+/* ---------- B3 & B12: keep bottom-left shell whole and never lift its cut bottom edge ---------- */
+.bt.look-film .fl-near-sway-left {
+  animation-name: fl-near-sway-left;
+}
+@keyframes fl-near-sway-left {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(calc(var(--fl-sway, 0.7deg) * 1.6)); }
+}
+
+/* ---------- #16 & #20: open-bay praise/message line sits at the top between life boxes at today's size ---------- */
+.bt.look-film:not(.is-close) .bt-line {
+  left: 685px;
+  top: 18px;
+  max-width: 520px;
+  padding: 12px 26px;
+  font-size: 28px;
+  line-height: 1.2;
+}
+.bt.look-film:not(.is-close) .bt-line.is-big {
+  font-size: 32px;
+}
+
+/* ---------- B4: warm pre-drawn opacity glow behind active fighters; dim without see-through ---------- */
+.bt.look-film .bt-back {
+  display: block;
+  inset: auto;
+  left: var(--cr-glow-x, 50%);
+  top: var(--cr-glow-y, 54%);
+  right: auto;
+  bottom: auto;
+  width: var(--cr-glow-w, 88%);
+  height: var(--cr-glow-h, 82%);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: none;
+  transition: opacity .32s var(--out);
+}
+.bt.look-film .bt-p.is-power .bt-back {
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    rgba(255, 236, 166, .48) 0%,
+    rgba(255, 206, 86, .28) 38%,
+    rgba(255, 182, 48, .10) 70%,
+    rgba(255, 182, 48, 0) 100%);
+  opacity: 1;
+}
+.bt.look-film .bt-p.is-teach .bt-back {
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    rgba(196, 255, 218, .46) 0%,
+    rgba(116, 240, 178, .26) 38%,
+    rgba(93, 242, 176, .09) 70%,
+    rgba(93, 242, 176, 0) 100%);
+  opacity: 1;
+}
+.bt.look-film .bt-p.is-heal .bt-back {
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    rgba(186, 255, 206, .46) 0%,
+    rgba(98, 230, 134, .26) 38%,
+    rgba(88, 224, 122, .09) 70%,
+    rgba(88, 224, 122, 0) 100%);
+  opacity: 1;
+}
+.bt.look-film.is-wildturn .bt-w .bt-back {
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    rgba(255, 200, 146, .44) 0%,
+    rgba(255, 148, 102, .25) 40%,
+    rgba(255, 126, 86, .08) 72%,
+    rgba(255, 126, 86, 0) 100%);
+  opacity: 1;
+}
+
+/* #15: watching fighter is only a little dimmer, never washed out or see-through */
+.bt.look-film.is-wildturn .bt-p .bt-host {
+  opacity: 1;
+  filter: brightness(.84) saturate(.90);
+  transition: none;
+}
+.bt.look-film .bt-p.is-faint .bt-move {
+  transform: translateY(34px) rotate(-14deg);
+  opacity: 1;
+  filter: none;
+  transition: transform .9s var(--out);
+}
+.bt.look-film .bt-p.is-faint .bt-host {
+  opacity: 1;
+  filter: brightness(.66) saturate(.48);
+  transition: none;
+}
+
+/* B2 companion: CSS fallback hit uses transform only (no animated filter on tablet) */
+.bt.look-film .cr-fb.fb-hit {
+  animation: fl-fb-hit .6s var(--out);
+}
+@keyframes fl-fb-hit {
+  0%, 100% { transform: none; }
+  20%      { transform: translateX(-8%) rotate(-5deg); }
+  50%      { transform: translateX(4%); }
+}
+
+/* ---------- A1 & A4: full-screen normal & super hit leaps, water shadows, on-rock knockback ---------- */
+.bt.look-film .bt-p.is-windup .bt-move {
+  transform: translate3d(-32px, 6px, 0) scale(1.06, .93) rotate(-5deg);
+}
+.bt.look-film .bt-w.is-windup .bt-move {
+  transform: translate3d(32px, 6px, 0) scale(1.06, .93) rotate(5deg);
+}
+.bt.look-film .bt-p.is-charge .bt-move {
+  transform: translate3d(-44px, 10px, 0) scale(1.10, .89) rotate(-8deg);
+}
+
+/* Leap out over the open water between the rocks, keeping the head under y 104 */
+.bt.look-film .bt-p.is-lunge .bt-move {
+  transform: translate3d(var(--film-lunge-p-x, 205px), -24px, 0) scale(.97, 1.04) rotate(6deg);
+  transition: transform .13s cubic-bezier(.18, .86, .34, 1);
+}
+.bt.look-film .bt-w.is-lunge .bt-move {
+  transform: translate3d(var(--film-lunge-w-x, -195px), -24px, 0) scale(.97, 1.04) rotate(-6deg);
+  transition: transform .13s cubic-bezier(.18, .86, .34, 1);
+}
+.bt.look-film .bt-p.is-lunge-super .bt-move {
+  transform: translate3d(var(--film-lunge-super-x, 105px), -2px, 0) scale(.99, 1.01) rotate(5deg);
+  transition: transform .14s cubic-bezier(.15, .9, .3, 1);
+}
+
+/* #17: Painted super-hit curling wave layers (main sweep behind both fighters at z 2 in front of bay,
+   low brief copy at z 4, attacker at z 5). Animated via WAAPI transform & opacity only. */
+.bt.look-film .fl-super-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.bt.look-film .fl-super-back  { z-index: 2; }
+.bt.look-film .fl-super-front { z-index: 4; }
+.bt.look-film .fl-super-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 800px;
+  transform-origin: 50% 50%;
+}
+.bt.look-film .fl-super-glow {
+  position: absolute;
+  pointer-events: none;
+  transform-origin: 18% 72%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.bt.look-film .fl-super-img {
+  position: absolute;
+  display: block;
+  object-fit: contain;
+  transform-origin: 18% 72%;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.bt.look-film.is-striking .bt-p,
+.bt.look-film .bt-mon.is-lunge-super {
+  z-index: 5;
+}
+
+/* Match Living's per-creature y 104 head limit for the CSS fallback hop / happy animation */
+@keyframes fl-fb-hop {
+  0%, 100% { transform: none; }
+  20%      { transform: scale(1.08, .9); }
+  55%      { transform: translateY(var(--cr-fb-hop-y, -22%)); }
+  85%      { transform: scale(1.06, .94); }
+}
+.bt.look-film .cr-fb.fb-hop {
+  animation: fl-fb-hop .65s var(--out);
+}
+.bt.look-film .cr-fb.fb-happy {
+  animation: fl-fb-hop .65s var(--out) 2;
+}
+
+/* Shadow shrinks and softens strictly with the real hop height (--cr-hop-lift: 0 grounded .. 1 full 100 px hop) */
+.bt.look-film .bt-mon.is-air .bt-shadow {
+  animation: fl-sh-air .85s var(--out);
+}
+.bt.look-film .bt-mon.is-air-happy .bt-shadow {
+  animation: fl-sh-air-happy 1.7s var(--out);
+}
+@keyframes fl-sh-air {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  20%      { transform: scale(1.04, 1.02); opacity: 1; }
+  50%      { transform: scale(calc(1 - .26 * var(--cr-hop-lift, 1)), calc(1 - .30 * var(--cr-hop-lift, 1))); opacity: calc(1 - .46 * var(--cr-hop-lift, 1)); }
+  80%      { transform: scale(1.04, 1.02); opacity: 1; }
+}
+@keyframes fl-sh-air-happy {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  8%       { transform: scale(1.04, 1.02); opacity: 1; }
+  22%      { transform: scale(calc(1 - .28 * var(--cr-hop-lift, 1)), calc(1 - .32 * var(--cr-hop-lift, 1))); opacity: calc(1 - .50 * var(--cr-hop-lift, 1)); }
+  35%      { transform: scale(1.05, 1.03); opacity: 1; }
+  46%      { transform: scale(1.03, 1.02); opacity: 1; }
+  57%      { transform: scale(calc(1 - .16 * var(--cr-hop-lift, 1)), calc(1 - .18 * var(--cr-hop-lift, 1))); opacity: calc(1 - .29 * var(--cr-hop-lift, 1)); }
+  68%      { transform: scale(1.04, 1.02); opacity: 1; }
+  78%      { transform: scale(1); opacity: 1; }
+}
+
+/* Shadow crosses the water directly below the airborne fighter (~0.36 at centre, soft edges, no double-dimming) */
+.bt.look-film .bt-p.is-lunge .bt-shadow {
+  translate: var(--film-sh-lunge-p-x, 215px) var(--film-sh-lunge-p-y, 62px);
+  transform: scale(1.06, 1.38);
+  opacity: 1;
+  transition: translate .13s cubic-bezier(.18, .86, .34, 1), transform .13s var(--out), opacity .13s var(--out);
+}
+.bt.look-film .bt-w.is-lunge .bt-shadow {
+  translate: var(--film-sh-lunge-w-x, -195px) var(--film-sh-lunge-w-y, 46px);
+  transform: scale(1.06, 1.38);
+  opacity: 1;
+  transition: translate .13s cubic-bezier(.18, .86, .34, 1), transform .13s var(--out), opacity .13s var(--out);
+}
+.bt.look-film .bt-mon.is-lunge .bt-shadow::before {
+  opacity: 0;
+}
+.bt.look-film .bt-mon.is-lunge .bt-shadow::after,
+.bt.look-film .bt-mon.is-hover.is-lunge .bt-shadow::after {
+  left: -4%;
+  top: 0;
+  width: 108%;
+  height: 100%;
+  transform: none;
+  opacity: 1;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    rgba(18, 22, 42, .36) 0%,
+    rgba(20, 24, 46, .33) 22%,
+    rgba(24, 28, 52, .22) 50%,
+    rgba(28, 30, 56, .08) 76%,
+    rgba(28, 30, 56, 0) 100%);
+}
+/* Super-hit leap stops at the front edge of the left rock, keeping its shadow grounded under the feet */
+.bt.look-film .bt-p.is-lunge-super .bt-shadow {
+  translate: var(--film-sh-lunge-super-x, 108px) var(--film-sh-lunge-super-y, 10px);
+  transform: scale(.92, .84);
+  opacity: .76;
+  transition: translate .14s cubic-bezier(.15, .9, .3, 1), transform .14s var(--out), opacity .14s var(--out);
+}
+.bt.look-film .bt-mon.is-lunge-super .bt-shadow::before {
+  opacity: .55;
+}
+
+/* Hit fighter is pushed back across its rock, never off the rock or screen edge */
+.bt.look-film .bt-p.is-hurt .bt-move {
+  animation: fl-knock-l .40s var(--out);
+}
+.bt.look-film .bt-w.is-hurt .bt-move {
+  animation: fl-knock-r .40s var(--out);
+}
+.bt.look-film .bt-w.is-hurt-super .bt-move {
+  animation: fl-knock-super .78s var(--out);
+}
+.bt.look-film .bt-p.is-hurt .bt-shadow {
+  animation: fl-sh-hurt-l .40s var(--out);
+}
+.bt.look-film .bt-w.is-hurt .bt-shadow {
+  animation: fl-sh-hurt-r .40s var(--out);
+}
+.bt.look-film .bt-w.is-hurt-super .bt-shadow {
+  animation: fl-sh-hurt-super .78s var(--out);
+}
+
+@keyframes fl-knock-l {
+  0%, 100% { transform: none; }
+  20%      { transform: translate3d(-42px, 5px, 0) scale(.88, 1.10) rotate(-5.5deg); }
+  48%      { transform: translate3d(-16px, 2px, 0) scale(1.04, .95) rotate(2deg); }
+  78%      { transform: translate3d(4px, 0, 0) scale(.99, 1.01); }
+}
+@keyframes fl-knock-r {
+  0%, 100% { transform: none; }
+  20%      { transform: translate3d(38px, 5px, 0) scale(.88, 1.10) rotate(5.5deg); }
+  48%      { transform: translate3d(14px, 2px, 0) scale(1.04, .95) rotate(-2deg); }
+  78%      { transform: translate3d(-4px, 0, 0) scale(.99, 1.01); }
+}
+@keyframes fl-knock-super {
+  0%, 100% { transform: none; }
+  16%      { transform: translate3d(var(--cr-knock-super-x, 34px), -12px, 0) scale(.84, 1.14) rotate(8deg); }
+  36%      { transform: translate3d(calc(var(--cr-knock-super-x, 34px) * 0.72), 6px, 0) scale(1.08, .90) rotate(-5deg); }
+  58%      { transform: translate3d(calc(var(--cr-knock-super-x, 34px) * 0.32), -3px, 0) scale(.96, 1.04) rotate(3deg); }
+  78%      { transform: translate3d(-5px, 2px, 0) scale(1.02, .98) rotate(-1.5deg); }
+  90%      { transform: translate3d(2px, 0, 0); }
+}
+@keyframes fl-sh-hurt-l {
+  0%, 100% { translate: 0 0; transform: scale(1); opacity: 1; }
+  20%      { translate: -42px 0; transform: scale(.82, .78); opacity: .66; }
+  48%      { translate: -16px 0; transform: scale(.96, .94); opacity: .90; }
+  78%      { translate: 4px 0; transform: scale(.99, .99); opacity: .98; }
+}
+@keyframes fl-sh-hurt-r {
+  0%, 100% { translate: 0 0; transform: scale(1); opacity: 1; }
+  20%      { translate: 38px 0; transform: scale(.82, .78); opacity: .66; }
+  48%      { translate: 14px 0; transform: scale(.96, .94); opacity: .90; }
+  78%      { translate: -4px 0; transform: scale(.99, .99); opacity: .98; }
+}
+@keyframes fl-sh-hurt-super {
+  0%, 100% { translate: 0 0; transform: scale(1); opacity: 1; }
+  16%      { translate: var(--cr-knock-super-x, 34px) 0; transform: scale(.70, .66); opacity: .50; }
+  36%      { translate: calc(var(--cr-knock-super-x, 34px) * 0.72) 0; transform: scale(.94, .92); opacity: .86; }
+  58%      { translate: calc(var(--cr-knock-super-x, 34px) * 0.32) 0; transform: scale(.88, .84); opacity: .76; }
+  78%      { translate: -5px 0; transform: scale(.97, .96); opacity: .94; }
+  90%      { translate: 2px 0; transform: scale(1); opacity: 1; }
+}
+
+/* Super! banner sits high between the two life boxes (centre x 684, y 56..130) and fades before leap (~640 ms) */
+.bt.look-film .bt-banner.is-gold {
+  left: 424px;
+  right: 336px;
+  top: 56px;
+  font-size: 74px;
+  line-height: 1;
+  text-shadow: 0 4px 0 #231026, 0 0 22px rgba(255, 201, 60, .65);
+}
+.bt.look-film .bt-banner.is-gold.is-on {
+  animation: fl-super-banner .64s var(--out) both;
+}
+@keyframes fl-super-banner {
+  0%   { opacity: 0; transform: scale(1.48) rotate(-6deg); }
+  18%  { opacity: 1; transform: scale(.96) rotate(-4deg); }
+  28%  { opacity: 1; transform: scale(1.02) rotate(-4deg); }
+  66%  { opacity: 1; transform: scale(1) rotate(-4deg); }
+  100% { opacity: 0; transform: scale(.96) rotate(-4deg) translateY(-10px); }
+}
+
+/* Large, readable damage numbers clear of the life boxes and faces on the open sunset bay */
+.bt.look-film .bt-dmg {
+  font-size: 78px;
+  -webkit-text-stroke: 9px #231026;
+  text-shadow: 0 5px 0 #231026;
+}
+.bt.look-film .bt-dmg:not(.is-super):not(.is-mark) {
+  animation: bt-dmg .56s var(--out) both;
+}
+.bt.look-film .bt-dmg.is-smart {
+  font-size: 88px;
+}
+.bt.look-film .bt-dmg.is-super {
+  font-size: 108px;
+  -webkit-text-stroke: 11px #231026;
+  text-shadow: 0 6px 0 #231026;
+}
+.bt.look-film .bt-dmg.is-block svg {
+  filter: none;
+}
+
+/* ---------- B1: win & catch positions — wild centred on region win spot (y 715), player on its rock ---------- */
+.bt.look-film .bt-w.is-center {
+  transform: translate3d(
+    calc(var(--film-win-x, 640px) - var(--film-w-x)),
+    calc(var(--film-win-feet-y, 715px) - var(--film-w-feet-y)),
+    0
+  ) scale(1.16);
+}
+.bt.look-film.is-stagey .bt-p {
+  transform: translate3d(16px, 8px, 0) scale(1.03);
+}
+.bt.look-film .bt-catchname {
+  top: 22px;
+  color: #fffaf0;
+  text-shadow: 0 5px 0 #231026, 0 10px 24px rgba(24, 10, 30, .55);
+}
+.bt.look-film .bt-beam {
+  height: 780px;
+  mix-blend-mode: normal;
+  background: linear-gradient(180deg,
+    rgba(190, 248, 255, .42) 0%,
+    rgba(255, 240, 176, .24) 55%,
+    rgba(255, 240, 176, 0) 100%);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.bt.look-film .bt-beam i {
+  filter: none;
+  background: linear-gradient(180deg,
+    rgba(255, 255, 245, 0) 0%,
+    rgba(255, 252, 224, .34) 42%,
+    rgba(255, 252, 224, 0) 100%);
+}
+
+/* ---------- Pause, light effects, and reduced motion ---------- */
+.bt.look-film.fl-paused .fl-wave-drift,
+.bt.look-film.fl-paused .fl-dusk-drift {
+  animation-play-state: paused;
+}
+
+/* #5: stop wave & dusk-covered layer animations once paused or dusk is fully in */
+.bt.look-film.fl-paused .fl-wave-drift,
+.bt.look-film.fl-paused .fl-dusk-drift,
+.bt.look-film.fl-paused .fl-wave-crest,
+.bt.look-film.fl-dusk-in .fl-wave-drift,
+.bt.look-film.fl-dusk-in .fl-wave-crest,
+.bt.look-film.fl-dusk-in .fl-fall-streak,
+.bt.look-film.fl-dusk-in .fl-sun-beam {
+  animation: none !important;
+}
+
+html.fx-lite .bt.look-film .fl-wave-crest {
+  display: none;
+}
+
+html.still .bt.look-film.is-striking .fl-far-cam,
+html.still .bt.look-film.is-striking .fl-dusk-cam,
+html.still .bt.look-film.is-striking .fl-wave-cam,
+html.still .bt.look-film.is-striking .fl-mid-cam,
+html.still .bt.look-film.is-striking .fl-near,
+html.still .bt.look-film.is-striking .bt-mon {
+  scale: 1;
+}
+html.still .bt.look-film .fl-wave-drift,
+html.still .bt.look-film .fl-dusk-drift,
+html.still .bt.look-film .fl-wave-crest,
+html.still .bt.look-film .bt-mon.is-hurt .bt-move,
+html.still .bt.look-film .bt-mon.is-hurt-super .bt-move,
+html.still .bt.look-film .bt-mon.is-hurt .bt-shadow,
+html.still .bt.look-film .bt-mon.is-hurt-super .bt-shadow,
+html.still .bt.look-film .bt-mon.is-air .bt-shadow,
+html.still .bt.look-film .bt-mon.is-air-happy .bt-shadow {
+  animation: none !important;
+}
+html.still .bt.look-film .bt-dmg:not(.is-super):not(.is-mark) {
+  animation: fl-dmg-still .56s linear both !important;
+}
+html.still .bt.look-film .bt-dmg.is-super {
+  animation: fl-dmg-still .85s linear both !important;
+}
+html.still .bt.look-film .bt-banner.is-gold.is-on {
+  animation: fl-dmg-still .64s linear both !important;
+}
+@keyframes fl-dmg-still {
+  0%   { opacity: 0; }
+  16%  { opacity: 1; }
+  76%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bt.look-film.is-striking .fl-far-cam,
+  .bt.look-film.is-striking .fl-dusk-cam,
+  .bt.look-film.is-striking .fl-wave-cam,
+  .bt.look-film.is-striking .fl-mid-cam,
+  .bt.look-film.is-striking .fl-near,
+  .bt.look-film.is-striking .bt-mon {
+    scale: 1;
+  }
+  .bt.look-film .fl-wave-drift,
+  .bt.look-film .fl-dusk-drift,
+  .bt.look-film .fl-wave-crest,
+  .bt.look-film .bt-mon.is-hurt .bt-move,
+  .bt.look-film .bt-mon.is-hurt-super .bt-move,
+  .bt.look-film .bt-mon.is-hurt .bt-shadow,
+  .bt.look-film .bt-mon.is-hurt-super .bt-shadow,
+  .bt.look-film .bt-mon.is-air .bt-shadow,
+  .bt.look-film .bt-mon.is-air-happy .bt-shadow {
+    animation: none !important;
+  }
+  .bt.look-film .bt-dmg:not(.is-super):not(.is-mark) {
+    animation: fl-dmg-still .56s linear both !important;
+  }
+  .bt.look-film .bt-dmg.is-super {
+    animation: fl-dmg-still .85s linear both !important;
+  }
+  .bt.look-film .bt-banner.is-gold.is-on {
+    animation: fl-dmg-still .64s linear both !important;
+  }
+}

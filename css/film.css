@@ -1,0 +1,3312 @@
+/* Painted film-style arena look (?look=film). Every rule lives under .bt.look-film
+   so default battles are completely untouched. Animate only transform and opacity;
+   no live blur, no animated filter or box-shadow, no mix-blend-mode or CSS masks. */
+
+.bt.look-film {
+  --film-p-size: 484px;
+  --film-w-size: 480px;
+  --film-p-x: 300px;
+  --film-p-feet-y: 412px;
+  --film-w-x: 1010px;
+  --film-w-feet-y: 436px;
+  --film-feet-ratio: 0.826;
+  /* Unit 2 close-up fighter corners (feet-anchored near y 785; starter ~224 px visible wide) */
+  --film-close-p-x: 122px;
+  --film-close-p-y: 785px;
+  --film-close-p-scale: 0.88;       /* ~224 px visible wide */
+  --film-close-w-x: 1158px;
+  --film-close-w-y: 785px;
+  --film-close-w-scale: 0.84;       /* ~227 px visible wide */
+  /* Wild one's turn: wild stands ~1.2x larger (~265 px visible) while player watches slightly smaller */
+  --film-close-wt-p-x: 116px;
+  --film-close-wt-p-y: 786px;
+  --film-close-wt-p-scale: 0.80;
+  --film-close-wt-w-x: 1146px;
+  --film-close-wt-w-y: 786px;
+  --film-close-wt-w-scale: 0.98;
+  /* Side-by-side close-up (:not(.fl-stack)): ~20% smaller & lower so highest point clears y 592 by >= 14 px */
+  --film-close-sbs-p-y: 792px;
+  --film-close-sbs-p-scale: 0.66;
+  --film-close-sbs-w-y: 792px;
+  --film-close-sbs-w-scale: 0.64;
+  --film-close-wt-sbs-p-y: 792px;
+  --film-close-wt-sbs-p-scale: 0.62;
+  --film-close-wt-sbs-w-y: 792px;
+  --film-close-wt-sbs-w-scale: 0.68;
+  /* Unit 2/5 close-up task canvas boxes (1280 x 800 stage) */
+  --film-task-top: 160px;           /* below left life box & team faces (y 154) */
+  --film-task-bottom: 20px;         /* bottom edge y = 780 */
+  --film-task-x: 40px;              /* full-width upper band: x 40..1240 (1200 px) */
+  --film-task-safe-w: 744px;        /* lower safe band between fighters: x 268..1012 (>= 24 px air both sides) */
+  --film-task-upper-h: 348px;       /* side-by-side upper zone: y 236..584 */
+  --film-head-h: 68px;              /* prompt row: y 160..228 */
+  --film-side-w: 92px;              /* '?' / skip arrow column */
+  --film-side-right: 12px;          /* stage x 1136..1228 */
+  --film-side-top: 84px;            /* stage y 320..412 (clear of wild fighter & think dots) */
+  /* Cream stone palette */
+  --film-cream-top: #fffaf0;
+  --film-cream-bot: #ffe9c4;
+  --film-cream-ink: #3a2030;
+  --film-cream-edge: #b88456;
+  --film-cream-rim: #ebd0a6;
+  --film-gold-dash: #ffd987;
+  background: var(--film-bg, #7c7ea8);
+}
+.bt.look-film.is-close-w,
+.bt.look-film.is-wildturn {
+  --film-task-safe-w: 744px;        /* x 268..1012, clear of wild fighter on its turn */
+  --film-task-upper-h: 320px;       /* y 236..556, clear above wild fighter */
+}
+.bt.look-film.is-fit:not(.fl-stack) {
+  --film-task-upper-h: 360px;       /* side-by-side upper band: y 244..604, centred on y 424 */
+}
+.bt.look-film.is-fit:not(.fl-stack).is-close-w,
+.bt.look-film.is-fit:not(.fl-stack).is-wildturn {
+  --film-task-upper-h: 356px;       /* side-by-side wild turn: y 244..600, clear above wild fighter */
+}
+
+/* Hide old arena backdrop gradient, weather canvas, and backing glow */
+.bt.look-film .bt-arena {
+  background-image: none;
+  background-color: var(--film-bg, #7c7ea8);
+}
+.bt.look-film .bt-arena::after,
+.bt.look-film .bt-weather,
+.bt.look-film .bt-back {
+  display: none;
+}
+
+/* ---------- Painted backdrop, dusk, waves & sun breath ---------- */
+.bt.look-film .fl-far-cam,
+.bt.look-film .fl-mid-cam {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.bt.look-film .fl-mid-cam { z-index: 1; }
+
+.bt.look-film .fl-backdrop {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 800px;
+  transform-origin: 50% 50%;
+  animation: fl-drift var(--fl-dur, 26s) ease-in-out infinite alternate;
+}
+/* Small scale bleed (1.016 = ~10px per side) ensures no edge ever shows during drift or shake */
+@keyframes fl-drift {
+  0%   { transform: translate3d(calc(var(--fl-dx, 4.5px) * -1), calc(var(--fl-dy, 2px) * -1), 0) scale(1.016); }
+  50%  { transform: translate3d(var(--fl-dx, 4.5px), var(--fl-dy, 2px), 0) scale(1.016); }
+  100% { transform: translate3d(calc(var(--fl-dx, 4.5px) * -0.6), var(--fl-dy, 2px), 0) scale(1.016); }
+}
+
+.bt.look-film .fl-art {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.bt.look-film .fl-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.bt.look-film .fl-dusk {
+  z-index: 2;
+  background-color: #2a1830;
+  transition: opacity .42s ease-out;
+}
+.bt.look-film.is-close .fl-dusk {
+  transition: opacity .34s ease-out;
+}
+/* #4: wide, ultra-soft patch (<= 0.20, no box edge) over the dusk glow behind prompt & question */
+.bt.look-film.is-fit .fl-dusk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--film-dusk-patch, radial-gradient(ellipse 52% 46% at 50% 42%, rgba(26, 10, 32, .20) 0%, rgba(26, 10, 32, .12) 52%, rgba(26, 10, 32, 0) 86%));
+}
+
+.bt.look-film .fl-wave-wrap {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+.bt.look-film .fl-wave-move {
+  width: 100%;
+  height: 100%;
+  animation: fl-wave var(--wv-dur, 6s) ease-in-out infinite alternate;
+}
+.bt.look-film .fl-wave-move img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes fl-wave {
+  0%   { transform: translate3d(var(--wv-x0, calc(var(--wv-dx, 2px) * -0.5)), var(--wv-y0, calc(var(--wv-dy, 6px) * -0.5)), 0); }
+  100% { transform: translate3d(var(--wv-x1, calc(var(--wv-dx, 2px) * 0.5)), var(--wv-y1, calc(var(--wv-dy, 6px) * 0.5)), 0); }
+}
+
+/* Soft pale sprites running down a waterfall layer (transform and opacity only) */
+.bt.look-film .fl-fall-streak {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: fl-fall-streak var(--st-dur, 1.5s) linear infinite;
+}
+@keyframes fl-fall-streak {
+  0%   { transform: translate3d(0, 0, 0) rotate(var(--st-tilt, 0deg)); opacity: 0; }
+  18%  { opacity: var(--st-peak, 0.34); }
+  76%  { opacity: var(--st-peak, 0.34); }
+  100% { transform: translate3d(var(--st-dx, 0px), var(--st-dy, 120px), 0) rotate(var(--st-tilt, 0deg)); opacity: 0; }
+}
+
+/* Slow warm breathing halo around the sun: opacity strictly 0.0 to 0.25, no flash */
+.bt.look-film .fl-sun-glow {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  background: var(--sun-grad, radial-gradient(circle at 50% 50%,
+    rgba(255, 240, 196, .95) 0%,
+    rgba(255, 212, 146, .48) 36%,
+    rgba(255, 190, 126, 0) 72%));
+  opacity: .12;
+  animation: fl-sun-breathe var(--sun-dur, 9.6s) ease-in-out infinite alternate;
+}
+@keyframes fl-sun-breathe {
+  0%   { opacity: var(--sun-op-min, .02); }
+  100% { opacity: var(--sun-op-max, .23); }
+}
+
+/* Wide soft light beams breathing slowly from the sun (opacity 0.05 to 0.18, no blur or blend mode) */
+.bt.look-film .fl-sun-beam {
+  position: absolute;
+  z-index: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  transform-origin: 50% 6%;
+  transform: rotate(var(--bm-ang, 0deg));
+  background: var(--bm-grad, radial-gradient(ellipse 50% 50% at 50% 42%,
+    rgba(255, 250, 214, .95) 0%,
+    rgba(244, 236, 180, .52) 44%,
+    rgba(232, 228, 168, 0) 76%));
+  opacity: var(--bm-still, 0.10);
+  animation: fl-beam-breathe var(--bm-dur, 12s) ease-in-out infinite alternate;
+}
+@keyframes fl-beam-breathe {
+  0%   { opacity: var(--bm-min, .05); }
+  100% { opacity: var(--bm-max, .18); }
+}
+
+.bt.look-film .fl-cv {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 800px;
+  display: block;
+  pointer-events: none;
+}
+
+/* ---------- Near foreground pieces (in front of fighters z-3, under HUD z-6 & panel z-7) ---------- */
+.bt.look-film .fl-near {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+  transition: transform .7s var(--out), opacity .6s var(--out), scale .55s var(--out);
+}
+.bt.look-film .fl-near-piece {
+  position: absolute;
+  pointer-events: none;
+}
+.bt.look-film .fl-near-left  { transform-origin: 0% 100%; }
+.bt.look-film .fl-near-right { transform-origin: 100% 100%; }
+.bt.look-film .fl-near-top   { transform-origin: 50% 0%; }
+
+.bt.look-film .fl-near-sway {
+  width: 100%;
+  height: 100%;
+  animation: fl-near-sway var(--fl-sway-dur, 8s) ease-in-out infinite alternate;
+}
+.bt.look-film .fl-near-sway-left  { transform-origin: 0% 100%; }
+.bt.look-film .fl-near-sway-right { transform-origin: 100% 100%; }
+.bt.look-film .fl-near-sway-top   { transform-origin: 50% 0%; }
+.bt.look-film .fl-near-sway img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@keyframes fl-near-sway {
+  0%   { transform: rotate(calc(var(--fl-sway, 1deg) * -1)); }
+  100% { transform: rotate(var(--fl-sway, 1deg)); }
+}
+
+/* Pause all film layer motion for reduced motion, fx-lite, G.fast, or document.hidden; picture stays */
+.bt.look-film.fl-paused .fl-backdrop,
+.bt.look-film.fl-paused .fl-wave-move,
+.bt.look-film.fl-paused .fl-fall-streak,
+.bt.look-film.fl-paused .fl-sun-glow,
+.bt.look-film.fl-paused .fl-sun-beam,
+.bt.look-film.fl-paused .fl-near-sway,
+html.still .bt.look-film .fl-backdrop,
+html.still .bt.look-film .fl-wave-move,
+html.still .bt.look-film .fl-fall-streak,
+html.still .bt.look-film .fl-sun-glow,
+html.still .bt.look-film .fl-sun-beam,
+html.still .bt.look-film .fl-near-sway,
+html.fx-lite .bt.look-film .fl-backdrop,
+html.fx-lite .bt.look-film .fl-wave-move,
+html.fx-lite .bt.look-film .fl-fall-streak,
+html.fx-lite .bt.look-film .fl-sun-glow,
+html.fx-lite .bt.look-film .fl-sun-beam,
+html.fx-lite .bt.look-film .fl-near-sway {
+  animation: none !important;
+}
+.bt.look-film.fl-paused .fl-backdrop,
+html.still .bt.look-film .fl-backdrop,
+html.fx-lite .bt.look-film .fl-backdrop {
+  transform: scale(1.016);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bt.look-film .fl-backdrop,
+  .bt.look-film .fl-wave-move,
+  .bt.look-film .fl-fall-streak,
+  .bt.look-film .fl-sun-glow,
+  .bt.look-film .fl-sun-beam,
+  .bt.look-film .fl-near-sway {
+    animation: none !important;
+  }
+  .bt.look-film .fl-backdrop {
+    transform: scale(1.016);
+  }
+  .bt.look-film .fl-fall-streak {
+    display: none;
+  }
+}
+html.still .bt.look-film .fl-fall-streak,
+html.fx-lite .bt.look-film .fl-fall-streak,
+html.fx-lite .bt.look-film .fl-sun-beam,
+html.fx-lite .bt.look-film .fl-cv {
+  display: none;
+}
+
+/* ---------- Fighters standing on the rocks ---------- */
+.bt.look-film .bt-p {
+  width: var(--film-p-size);
+  height: var(--film-p-size);
+  left: calc(var(--film-p-x) - var(--film-p-size) * var(--cr-gx, 0.5));
+  top: calc(var(--film-p-feet-y) - var(--film-p-size) * var(--cr-gy, var(--film-feet-ratio)));
+}
+.bt.look-film .bt-w {
+  width: var(--film-w-size);
+  height: var(--film-w-size);
+  left: calc(var(--film-w-x) - var(--film-w-size) * var(--cr-gx, 0.5));
+  top: calc(var(--film-w-feet-y) - var(--film-w-size) * var(--cr-gy, var(--film-feet-ratio)));
+}
+.bt.look-film .bt-move,
+.bt.look-film .bt-state {
+  transform-origin: calc(var(--cr-gx, 0.5) * 100%) calc(var(--cr-gy, var(--film-feet-ratio)) * 100%);
+}
+
+/* Two-part contact shadow pinned directly to each creature's rig ground point:
+   ::after  = tight cool violet-brown contact core directly under the feet (never black)
+   ::before = softer longer cast shadow falling toward the viewer and away from the sun */
+.bt.look-film .bt-shadow {
+  left: calc(var(--cr-gx, 0.5) * 100%);
+  top: calc(var(--cr-gy, var(--film-feet-ratio)) * 100%);
+  bottom: auto;
+  width: calc(252px * var(--cr-sh-w, 1));
+  height: 46px;
+  margin-left: calc(-126px * var(--cr-sh-w, 1));
+  margin-top: -19px;
+  border-radius: 0;
+  background: none;
+  transform-origin: 50% 50%;
+}
+.bt.look-film .bt-shadow::before,
+.bt.look-film .bt-shadow::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.bt.look-film .bt-shadow::after {
+  left: 4%;
+  top: 14%;
+  width: 92%;
+  height: 64%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    rgba(28, 16, 34, .65) 0%,
+    rgba(28, 16, 34, .62) 34%,
+    rgba(36, 20, 44, .46) 62%,
+    rgba(44, 26, 54, .14) 84%,
+    rgba(44, 26, 54, 0) 100%);
+}
+.bt.look-film .bt-shadow::before {
+  top: 26%;
+  width: 146%;
+  height: 112%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%,
+    rgba(36, 20, 46, .34) 0%,
+    rgba(36, 20, 46, .30) 28%,
+    rgba(44, 26, 56, .16) 62%,
+    rgba(48, 28, 60, 0) 94%);
+}
+/* Sun cast shadow direction driven per region (bay default: sun behind & between rocks) */
+.bt.look-film .bt-p .bt-shadow::before {
+  left: var(--film-sh-p-left, -54%);
+  transform: rotate(var(--film-sh-p-rot, -7deg));
+}
+.bt.look-film .bt-w .bt-shadow::before {
+  left: var(--film-sh-w-left, 8%);
+  transform: rotate(var(--film-sh-w-rot, 7deg));
+}
+
+/* Hovering/flying creatures float above the stone with a softer, smaller shadow on the rock */
+.bt.look-film .bt-mon.is-hover .bt-shadow::after {
+  transform: scale(0.72, 0.72);
+  opacity: 0.44;
+}
+.bt.look-film .bt-p.is-hover .bt-shadow::before {
+  transform: scale(0.76, 0.76) rotate(var(--film-sh-p-rot, -7deg));
+  opacity: 0.56;
+}
+.bt.look-film .bt-w.is-hover .bt-shadow::before {
+  transform: scale(0.76, 0.76) rotate(var(--film-sh-w-rot, 7deg));
+  opacity: 0.56;
+}
+.bt.look-film .bt-mon.is-hover .cr-fb {
+  margin-top: -20px;
+}
+
+/* Plain static look with no filter for CSS fallback (no WebGL) and no animated filters on fighters */
+.bt.look-film .bt-fallback {
+  animation: none;
+}
+.bt.look-film .cr-fb img,
+.bt.look-film .bt-fallback,
+.bt.look-film .cr-box.fb-sleep .cr-fb,
+.bt.look-film .bt-host {
+  filter: none;
+}
+.bt.look-film .bt-p.is-heal .bt-host,
+.bt.look-film .bt-p.is-power .bt-host,
+.bt.look-film .bt-p.is-teach .bt-host,
+.bt.look-film.is-wildturn .bt-w .bt-host,
+.bt.look-film.is-wildturn .bt-p .bt-host {
+  filter: none;
+}
+.bt.look-film.is-wildturn .bt-p .bt-host {
+  opacity: 1;
+}
+.bt.look-film.is-wildturn .bt-w {
+  transform: translateX(-54px) scale(1.06);
+}
+.bt.look-film .bt-p.is-faint .bt-move {
+  transform: translateY(34px) rotate(-14deg);
+  filter: none;
+  opacity: .58;
+  transition: transform .9s var(--out), opacity .9s var(--out);
+}
+
+/* ---------- Entrance, striking, step-in, centre & leave overrides for larger boxes ---------- */
+.bt.look-film.is-enter .bt-p { transform: translateX(-620px); }
+.bt.look-film.is-enter .bt-w { transform: translateX(620px); }
+.bt.look-film .bt-p.is-out   { transform: translateX(-620px); opacity: 0; }
+.bt.look-film .bt-w.is-leave {
+  transform: translateX(580px);
+  opacity: 0;
+  transition: transform 1.2s var(--out), opacity 1s .2s;
+}
+
+.bt.look-film .bt-w.is-center {
+  transform: translate(-370px, 130px) scale(1.10);
+}
+.bt.look-film.is-stagey .bt-p {
+  transform: translate(40px, 140px) scale(1.02);
+}
+
+.bt.look-film .fl-far-cam,
+.bt.look-film .fl-mid-cam {
+  transition-property: transform, opacity, scale;
+  transition-duration: .7s, .6s, .55s;
+  transition-timing-function: var(--out);
+}
+.bt.look-film.is-striking .bt-arena { scale: 1; }
+.bt.look-film.is-striking .fl-far-cam { transform-origin: 300px 320px; scale: 1.028; }
+.bt.look-film.is-striking .fl-mid-cam { transform-origin: 300px 320px; scale: 1.055; }
+.bt.look-film.is-striking .fl-near    { transform-origin: 300px 320px; scale: 1.10; }
+.bt.look-film.is-striking .bt-p {
+  transform-origin: calc(var(--film-p-size) * var(--cr-gx, 0.5)) calc(var(--film-p-size) * var(--cr-gy, var(--film-feet-ratio)) - 92px);
+  scale: 1.06;
+}
+.bt.look-film.is-striking .bt-w {
+  transform-origin: calc(300px - (var(--film-w-x) - var(--film-w-size) * var(--cr-gx, 0.5))) calc(320px - (var(--film-w-feet-y) - var(--film-w-size) * var(--cr-gy, var(--film-feet-ratio))));
+  scale: 1.06;
+}
+html.still .bt.look-film.is-striking .fl-far-cam,
+html.still .bt.look-film.is-striking .fl-mid-cam,
+html.still .bt.look-film.is-striking .fl-near,
+html.still .bt.look-film.is-striking .bt-mon {
+  scale: 1;
+}
+
+/* ---------- Slim, high-contrast HUD over bright sunset sky ---------- */
+/* Warm dark plum plate (~62% opacity) guarantees >= 5.5:1 for white text even on bright clouds;
+   border + padding totals match battle.css so outer box size and positions do not move or shrink. */
+.bt.look-film .bt-hud {
+  padding: 9px 17px 11px;
+  background: linear-gradient(180deg, rgba(36, 18, 42, .60), rgba(24, 12, 30, .66));
+  border: 2px solid rgba(255, 232, 204, .22);
+  border-radius: 20px;
+  box-shadow: 0 4px 14px rgba(26, 12, 32, .22);
+}
+.bt.look-film .bt-hud-name {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(20, 8, 24, .88), 0 0 8px rgba(20, 8, 24, .45);
+}
+.bt.look-film .bt-life {
+  background: #231228;
+  border: 3px solid rgba(28, 12, 32, .86);
+  box-shadow: inset 0 2px 4px rgba(14, 6, 20, .55);
+}
+.bt.look-film .bt-life b {
+  text-shadow: 0 1px 2px rgba(18, 8, 24, .92), 0 0 5px rgba(18, 8, 24, .75);
+}
+.bt.look-film.is-wildturn .bt-hud-r {
+  border-color: #ff8a6a;
+  box-shadow: 0 0 0 3px #ff8a6a, 0 4px 16px rgba(255, 138, 106, .42);
+}
+.bt.look-film .bt-line {
+  background: rgba(34, 16, 40, .94);
+  border-color: rgba(255, 224, 168, .52);
+  color: #fffaf0;
+}
+/* While close, move any showing speech/praise line up between the two life boxes (x 425..945, y 14..78),
+   clear of the task prompt, on one row with nothing cut short. */
+.bt.look-film.is-close .bt-line {
+  left: 685px;
+  top: 18px;
+  max-width: 520px;
+  padding: 9px 22px;
+  font-size: 20px;
+  line-height: 1.15;
+  white-space: nowrap;
+  background: rgba(34, 16, 40, .96);
+}
+.bt.look-film.is-close .bt-line.is-big {
+  font-size: 21px;
+}
+
+/* "Its turn" banner on wild one's turn: ~84 px tall, between fighters on the open bay, faded before dusk finishes (~640 ms) */
+.bt.look-film .bt-banner.is-turn {
+  left: 380px;
+  right: 420px;
+  top: 224px;
+  font-size: 76px;
+  line-height: 1.1;
+  color: #ffe3cc;
+  text-shadow: 0 4px 0 #2a1426, 0 0 24px rgba(255, 138, 106, .75);
+}
+.bt.look-film .bt-banner.is-turn.is-on {
+  animation: fl-turn-banner .64s var(--out) both;
+}
+@keyframes fl-turn-banner {
+  0%   { opacity: 0; transform: scale(1.28) translateY(8px); }
+  18%  { opacity: 1; transform: scale(1) translateY(0); }
+  66%  { opacity: 1; transform: scale(1) translateY(0); }
+  100% { opacity: 0; transform: scale(.96) translateY(-12px); }
+}
+@keyframes fl-turn-banner-still {
+  0%   { opacity: 0; }
+  18%  { opacity: 1; }
+  66%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* ============================================================================
+   Unit 2: Close-up choreography & light cream-stone tasks (choice, fill, build)
+   ============================================================================ */
+
+/* #1 & #9: fighters stay touchable (poke/stroke) and keep original 0.7 s / 1.2 s timing for
+   entrance, step-in, win pose, and leaving; 0.38 s move is only for closing and opening. */
+.bt.look-film .bt-mon {
+  transition-property: transform, opacity, scale;
+  transition-duration: .7s, .6s, .55s;
+  transition-timing-function: var(--spring), ease, var(--out);
+}
+.bt.look-film.is-close .bt-mon:not(.is-enter):not(.is-center):not(.is-leave),
+.bt.look-film.fl-opening:not(.is-stagey) .bt-mon:not(.is-enter):not(.is-center):not(.is-leave) {
+  transition-property: transform, opacity, scale;
+  transition-duration: .38s, .34s, .38s;
+  transition-timing-function: cubic-bezier(.22, 1, .36, 1), ease-out, var(--out);
+}
+.bt.look-film .bt-p,
+.bt.look-film .bt-w {
+  transform-origin: calc(var(--cr-gx, 0.5) * 100%) calc(var(--cr-gy, var(--film-feet-ratio)) * 100%);
+}
+
+/* #5: fade foreground near pieces & water glitter to 0 on dusk, then stop and hide everything under dusk */
+.bt.look-film.is-close .fl-near {
+  opacity: 0;
+  transition: opacity .36s ease-out;
+}
+.bt.look-film.is-close .fl-mid-cam {
+  opacity: 0;
+  transition: opacity .36s ease-out;
+}
+.bt.look-film.fl-dusk-in .fl-near,
+.bt.look-film.fl-dusk-in .fl-mid-cam,
+.bt.look-film.fl-dusk-in .fl-wave-cam,
+.bt.look-film.fl-dusk-in .fl-sun-glow,
+.bt.look-film.fl-dusk-in .fl-cv {
+  visibility: hidden;
+}
+.bt.look-film.fl-dusk-in .fl-backdrop,
+.bt.look-film.fl-dusk-in .fl-wave-move,
+.bt.look-film.fl-dusk-in .fl-sun-glow,
+.bt.look-film.fl-dusk-in .fl-near-sway {
+  animation: none !important;
+}
+
+/* #19: per-creature measured corner scale & X keep wild in x 1036..1272 and player in x 8..244 */
+.bt.look-film.is-close.is-fit:not(.is-close-w) .bt-p {
+  transform: translate3d(
+    calc(var(--cr-close-x, var(--film-close-p-x)) - var(--film-p-x)),
+    calc(var(--film-close-p-y) - var(--film-p-feet-y)),
+    0
+  ) scale(var(--cr-close-scale, var(--film-close-p-scale)));
+}
+.bt.look-film.is-close.is-fit:not(.is-close-w) .bt-w {
+  transform: translate3d(
+    calc(var(--cr-close-x, var(--film-close-w-x)) - var(--film-w-x)),
+    calc(var(--film-close-w-y) - var(--film-w-feet-y)),
+    0
+  ) scale(var(--cr-close-scale, var(--film-close-w-scale)));
+}
+
+/* Wild one's turn: wild stands larger inside x 1036..1272 with thinking dots above; player watches inside x 8..244 */
+.bt.look-film.is-close.is-close-w.is-fit .bt-p {
+  transform: translate3d(
+    calc(var(--cr-close-wt-x, var(--film-close-wt-p-x)) - var(--film-p-x)),
+    calc(var(--film-close-wt-p-y) - var(--film-p-feet-y)),
+    0
+  ) scale(var(--cr-close-wt-scale, var(--film-close-wt-p-scale)));
+}
+.bt.look-film.is-close.is-close-w.is-fit .bt-w {
+  transform: translate3d(
+    calc(var(--cr-close-wt-x, var(--film-close-wt-w-x)) - var(--film-w-x)),
+    calc(var(--film-close-wt-w-y) - var(--film-w-feet-y)),
+    0
+  ) scale(var(--cr-close-wt-scale, var(--film-close-wt-w-scale)));
+}
+/* Side-by-side close-up (:not(.fl-stack)): smaller & lower in both corners so highest point stays >= 14 px under the task */
+.bt.look-film.is-close.is-fit:not(.fl-stack):not(.is-close-w) .bt-p {
+  transform: translate3d(
+    calc(var(--cr-close-sbs-x, var(--film-close-p-x)) - var(--film-p-x)),
+    calc(var(--film-close-sbs-p-y) - var(--film-p-feet-y)),
+    0
+  ) scale(var(--cr-close-sbs-scale, var(--film-close-sbs-p-scale)));
+}
+.bt.look-film.is-close.is-fit:not(.fl-stack):not(.is-close-w) .bt-w {
+  transform: translate3d(
+    calc(var(--cr-close-sbs-x, var(--film-close-w-x)) - var(--film-w-x)),
+    calc(var(--film-close-sbs-w-y) - var(--film-w-feet-y)),
+    0
+  ) scale(var(--cr-close-sbs-scale, var(--film-close-sbs-w-scale)));
+}
+.bt.look-film.is-close.is-close-w.is-fit:not(.fl-stack) .bt-p {
+  transform: translate3d(
+    calc(var(--cr-close-wt-sbs-x, var(--film-close-wt-p-x)) - var(--film-p-x)),
+    calc(var(--film-close-wt-sbs-p-y) - var(--film-p-feet-y)),
+    0
+  ) scale(var(--cr-close-wt-sbs-scale, var(--film-close-wt-sbs-p-scale)));
+}
+.bt.look-film.is-close.is-close-w.is-fit:not(.fl-stack) .bt-w {
+  transform: translate3d(
+    calc(var(--cr-close-wt-sbs-x, var(--film-close-wt-w-x)) - var(--film-w-x)),
+    calc(var(--film-close-wt-sbs-w-y) - var(--film-w-feet-y)),
+    0
+  ) scale(var(--cr-close-wt-sbs-scale, var(--film-close-wt-sbs-w-scale)));
+}
+.bt.look-film.is-close.is-close-w.is-fit .bt-w .bt-think {
+  left: 50%;
+  top: 10%;
+  transform: translate(-50%, -40%) scale(1);
+}
+.bt.look-film .bt-w:not(.is-thinking) .bt-think {
+  opacity: 0;
+  visibility: hidden;
+  transition: none;
+}
+.bt.look-film.is-close.is-fit .bt-shadow {
+  opacity: .42;
+}
+
+/* ---------- Panel visibility: hidden on open bay, forward in close-up ---------- */
+.bt.look-film .bt-panel {
+  transition: opacity .22s ease-out, transform .26s ease-out;
+}
+.bt.look-film:not(.is-close) .bt-panel,
+.bt.look-film.is-striking:not(.is-close) .bt-panel {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0) scale(.97);
+  pointer-events: none;
+}
+.bt.look-film.is-close .bt-panel {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition: opacity .28s ease-out, transform .34s cubic-bezier(.22, 1, .36, 1);
+}
+/* #1: in fitted close-up, empty panel canvas passes taps through to corner fighters, while every
+   interactive task control stays pointer-events:auto above the fighters (panel z 7 > fighter z 3). */
+.bt.look-film.is-fit.is-close .bt-panel {
+  pointer-events: none;
+}
+.bt.look-film.is-fit.is-close .bt-head button,
+.bt.look-film.is-fit.is-close .bt-side button,
+.bt.look-film.is-fit.is-close .bt-offer button,
+.bt.look-film.is-fit.is-close .bt-panel.is-how .bt-how {
+  pointer-events: auto;
+}
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk:not(.is-locked) button,
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk:not(.is-locked) [role="button"],
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk:not(.is-locked) .fl-cells,
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk:not(.is-locked) .pl-band,
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk:not(.is-locked) .vis-emoji.is-talker,
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk:not(.is-locked) .rp-piece,
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk:not(.is-locked) .gv-berry,
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk:not(.is-locked) .sv-berry,
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk:not(.is-locked) .nt-stage,
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk:not(.is-locked) .st-board,
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk.is-testing .nt-wrap,
+.bt.look-film.is-fit.is-close .bt-panel:not(.is-busy) .tk.is-testing .st-board {
+  pointer-events: auto;
+}
+
+/* ---------- Fitted close-up canvas (no dark box, owns the space) ---------- */
+.bt.look-film.is-fit .bt-panel,
+.bt.look-film.is-fit.is-wildturn .bt-panel,
+.bt.look-film.is-fit .bt-panel.is-heart,
+.bt.look-film.is-fit .bt-panel.is-super {
+  left: var(--film-task-x);
+  right: var(--film-task-x);
+  top: var(--film-task-top);
+  bottom: var(--film-task-bottom);
+  padding: 0;
+  gap: 8px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* Prompt header: centred at the top of the task area (y 160..228, below life boxes & team faces) */
+.bt.look-film.is-fit .bt-head {
+  height: var(--film-head-h);
+  flex: 0 0 var(--film-head-h);
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+}
+.bt.look-film.is-fit .bt-powchip {
+  flex: 0 0 54px;
+  height: 54px;
+  border: 3px solid var(--film-cream-ink);
+  box-shadow: 0 4px 0 rgba(36, 16, 32, .65);
+}
+.bt.look-film.is-fit.is-wildturn .bt-powchip {
+  flex-basis: 64px;
+  height: 64px;
+  background: #ff8a6a;
+}
+.bt.look-film.is-fit .bt-prompt {
+  flex: 0 1 auto;
+  max-width: 940px;
+  padding: 4px 30px;
+  border-radius: 999px;
+  background: var(--film-prompt-patch, radial-gradient(ellipse 88% 92% at 50% 50%, rgba(24, 10, 30, .20) 0%, rgba(24, 10, 30, .10) 56%, rgba(24, 10, 30, 0) 94%));
+  text-align: center;
+  font-size: 38px;
+  line-height: 1.16;
+  color: #ffffff;
+  -webkit-text-stroke: 3.5px #261028;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 6px rgba(20, 8, 26, .92), 0 0 18px rgba(24, 10, 30, .55);
+}
+.bt.look-film.is-fit .bt-prompt.is-long {
+  font-size: 33px;
+  line-height: 1.12;
+}
+.bt.look-film.is-fit .bt-prompt.is-think {
+  color: #fff3b8;
+}
+.bt.look-film.is-fit .bt-tag {
+  background: rgba(28, 12, 34, .76);
+  border-color: #5df2b0;
+  color: #88ffd0;
+}
+.bt.look-film.is-fit .bt-speak {
+  flex: 0 0 66px;
+  width: 66px;
+  height: 66px;
+  background: linear-gradient(180deg, var(--film-cream-top), var(--film-cream-bot));
+  color: var(--film-cream-ink);
+  border: 3px solid var(--film-cream-rim);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .85), 0 5px 0 var(--film-cream-edge), 0 10px 18px rgba(24, 10, 26, .34);
+  transition: transform .14s var(--spring), opacity .2s;
+}
+
+/* Body & fixed-home '?' / skip-arrow button (stage x 1136..1228, y 336..428: always clear of answers & fighters) */
+.bt.look-film.is-fit .bt-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: block;
+}
+.bt.look-film.is-fit .bt-task {
+  position: absolute;
+  inset: 0;
+}
+.bt.look-film.is-fit .bt-side {
+  position: absolute;
+  right: var(--film-side-right);
+  top: var(--film-side-top);
+  width: var(--film-side-w);
+  height: var(--film-side-w);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 0;
+  padding-left: 0;
+}
+.bt.look-film.is-fit .bt-idk,
+.bt.look-film.is-fit .bt-watch-next {
+  width: 88px;
+  height: 88px;
+  background: linear-gradient(180deg, #fff7e2 0%, #f4cd7e 100%);
+  color: var(--film-cream-ink);
+  border: 3px solid #ffe6ae;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .85), 0 7px 0 #a3702b, 0 12px 20px rgba(24, 10, 26, .38);
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .bt-idk .h {
+  font-size: 50px;
+  color: var(--film-cream-ink);
+  text-shadow: none;
+}
+.bt.look-film.is-fit .bt-idk.is-off {
+  filter: none;
+  opacity: .38;
+  pointer-events: none;
+}
+
+/* ---------- Task layout geometry: side-by-side (upper full width) vs stacked (top + middle safe band) ---------- */
+/* Default fitted layout: side-by-side across y 244..604, centred on y 424 */
+.bt.look-film.is-fit .tk {
+  top: 8px;
+  left: 0;
+  right: 132px;
+  bottom: auto;
+  height: var(--film-task-upper-h);
+  gap: 24px;
+  align-items: center;
+}
+.bt.look-film.is-fit .tk-vis {
+  height: 100%;
+  flex: 0 0 40%;
+  border-radius: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.bt.look-film.is-fit .tk-vis.w30 { flex-basis: 34%; }
+.bt.look-film.is-fit .tk-vis.w34 { flex-basis: 36%; }
+.bt.look-film.is-fit .tk-vis.w40 { flex-basis: 38%; }
+.bt.look-film.is-fit .tk-vis.w44 { flex-basis: 42%; }
+.bt.look-film.is-fit .tk-vis.w46 { flex-basis: 42%; }
+.bt.look-film.is-fit .tk-vis.w50 { flex-basis: 46%; }
+.bt.look-film.is-fit .tk-vis.is-wide { flex-basis: 50%; }
+.bt.look-film.is-fit:not(.fl-stack) .tk-choice.tk-grow {
+  right: 118px;
+  gap: 20px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-grow .tk-vis {
+  flex-basis: 52%;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-grow .vis-seq .vs-row {
+  gap: 1.4cqw;
+  --sz: min(84cqh, calc((98cqw - (var(--n) - 1) * 1.4cqw) / var(--n)));
+}
+.bt.look-film.is-fit:not(.fl-stack) .vis-scene .vsc-t {
+  font-size: clamp(26px, min(14cqh, 8.2cqw), 36px);
+  line-height: 1.2;
+}
+.bt.look-film.is-fit .tk-ans {
+  height: 100%;
+  justify-content: center;
+}
+
+/* Stacked layout (small visual or no visual): question centred above, answers strictly between fighters */
+.bt.look-film.is-fit.fl-stack .tk {
+  inset: 0;
+  height: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.bt.look-film.is-fit.fl-stack .tk-vis {
+  flex: 0 0 268px;
+  width: min(960px, calc(100% - 224px));
+  height: 268px;
+}
+.bt.look-film.is-fit.fl-stack .tk-ans {
+  flex: 0 1 auto;
+  width: var(--film-task-safe-w);
+  max-width: var(--film-task-safe-w);
+  height: auto;
+}
+
+/* Stacked choice specifics: big centred cards (~244 px tall) in the safe zone between fighters */
+.bt.look-film.is-fit.fl-stack .tk-choice .ch-grid {
+  width: 100%;
+  height: 254px;
+  gap: 22px;
+  padding-bottom: 10px;
+}
+.bt.look-film.is-fit.fl-stack .tk-choice .ch-grid:has(.ch-cardwrap),
+.bt.look-film.is-fit.fl-stack .tk-choice .ch-grid[style*="--rows: 2"],
+.bt.look-film.is-fit.fl-stack .tk-choice .ch-grid[style*="--rows:2"] {
+  height: 292px;
+  gap: 18px;
+}
+.bt.look-film.is-fit.fl-stack .tk-choice.tk-stack .tk-vis {
+  flex: 0 0 268px;
+  width: min(960px, calc(100% - 224px));
+  height: 268px;
+}
+.bt.look-film.is-fit.fl-stack .tk-choice.tk-stack .tk-ans {
+  height: 254px;
+}
+.bt.look-film.is-fit.fl-stack .tk-choice.tk-stack .ch-grid {
+  height: 100%;
+}
+/* No-visual long choice rows stay centred in the upper safe band clear of corner fighters */
+.bt.look-film.is-fit.fl-stack .tk-choice:not(:has(.tk-vis)):has(.ch-grid.is-rows) {
+  justify-content: flex-start;
+  padding-top: 0;
+}
+.bt.look-film.is-fit.fl-stack .tk-choice:not(:has(.tk-vis)) .tk-ans:has(.ch-grid.is-rows) {
+  width: min(800px, calc(100% - 260px));
+  max-width: 800px;
+  height: var(--film-task-upper-h);
+}
+.bt.look-film.is-fit.fl-stack .tk-choice:not(:has(.tk-vis)) .ch-grid.is-rows {
+  height: 100%;
+}
+
+/* Side-by-side single-row choice cards: tall cream stones (~320 px) centred on y 424 */
+.bt.look-film.is-fit:not(.fl-stack) .tk-choice:not(:has(.ch-grid.is-rows)) .ch-grid {
+  height: min(100%, 330px);
+  margin: auto 0;
+  gap: 20px;
+  padding-bottom: 10px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-choice .ch-grid:has(.ch-cardwrap),
+.bt.look-film.is-fit:not(.fl-stack) .tk-choice .ch-grid[style*="--rows: 2"],
+.bt.look-film.is-fit:not(.fl-stack) .tk-choice .ch-grid[style*="--rows:2"] {
+  height: 100%;
+}
+
+/* Heart moment story picture sits above the left visual column, never over choices, breathe ring, or prompt */
+.bt.look-film.is-fit .bt-story {
+  left: 120px;
+  top: 244px;
+  width: 244px;
+  height: 244px;
+  z-index: 8;
+  border: 4px solid var(--film-cream-rim);
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  box-shadow: 0 8px 0 var(--film-cream-edge), 0 16px 28px rgba(24, 10, 26, .42);
+}
+.bt.look-film.is-fit .bt-story .bt-story-e {
+  font-size: 136px;
+}
+.bt.look-film.is-fit .bt-panel.has-story .tk {
+  height: var(--film-task-upper-h);
+}
+.bt.look-film.is-fit .bt-panel.has-story .tk-vis .vis-scene {
+  top: 252px;
+  bottom: 0;
+  justify-content: center;
+  padding: 4px 12px 0;
+}
+.bt.look-film.is-fit .bt-panel.has-story .tk-vis .vis-scene .vsc-e {
+  display: none;
+}
+.bt.look-film.is-fit .bt-panel.has-story .tk-vis .vis-scene .vsc-t {
+  font-size: clamp(26px, min(30cqh, 8cqw), 34px);
+  line-height: 1.2;
+}
+.bt.look-film.is-fit .bt-panel.has-story .tk-choice .tk-ans {
+  justify-content: center;
+  padding-top: 0;
+}
+
+/* ---------- Visual boxes & loose math/text on warm dusk ---------- */
+.bt.look-film.is-fit .vis-big {
+  background: radial-gradient(ellipse 74% 84% at 50% 50%, rgba(26, 10, 32, .20) 0%, rgba(26, 10, 32, .10) 54%, rgba(26, 10, 32, 0) 90%);
+}
+.bt.look-film.is-fit .vis-big .vb-t {
+  color: #ffffff;
+  -webkit-text-stroke: 5px #261028;
+  paint-order: stroke fill;
+  text-shadow: 0 5px 0 rgba(30, 12, 34, .78), 0 10px 24px rgba(20, 8, 24, .55);
+}
+/* Target numbers ~130 px in build; sums ("4 + 1 = ?") ~150 px in stacked choice */
+.bt.look-film.is-fit .vis-big .vb-t.l1 { font-size: min(80cqh, 54cqw, 168px); }
+.bt.look-film.is-fit .vis-big .vb-t.l2 { font-size: min(76cqh, 32cqw, 156px); }
+.bt.look-film.is-fit .vis-big .vb-t.l3 { font-size: min(72cqh, 16cqw); }
+.bt.look-film.is-fit .vis-big .vb-t.l4 { font-size: min(56cqh, 11.5cqw, 128px); }
+.bt.look-film.is-fit .vis-big.has-above .vb-above {
+  font-size: min(26cqh, 10cqw);
+}
+.bt.look-film.is-fit .vis-big.has-above .vb-t {
+  font-size: min(50cqh, 15.5cqw);
+}
+.bt.look-film.is-fit .vis-big .vb-above {
+  color: #ffffff;
+  -webkit-text-stroke: 2.5px #261028;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 6px rgba(20, 8, 26, .95);
+}
+/* #4: empty '?' gaps use lighter cream-gold (#fff5cc) with crisp dark plum stroke (>= 7:1 everywhere) */
+@keyframes fl-gap-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: .45; }
+}
+.bt.look-film.is-fit .vis-big .vb-blank {
+  position: relative;
+  border: 0;
+  background: rgba(28, 12, 34, .52);
+  color: #fff5cc;
+  border-radius: .22em;
+  -webkit-text-stroke: 3px #261028;
+  paint-order: stroke fill;
+  text-shadow: 0 3px 8px rgba(20, 8, 26, .95);
+  animation: none;
+}
+.bt.look-film.is-fit .vis-big .vb-blank::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: .08em dashed #fff0b8;
+  pointer-events: none;
+  animation: fl-gap-pulse 1.8s ease-in-out infinite;
+}
+/* #13: pictures he counts on or looks at (vis-emoji, e.g. the bee) fill their box (~240 px high) */
+.bt.look-film.is-fit .tk-vis .vis-emoji .pic.ve-e,
+.bt.look-film.is-fit .tk-vis .vis-emoji img.ve-e {
+  height: min(240px, 90cqh);
+  width: auto;
+  max-width: 92%;
+  object-fit: contain;
+}
+.bt.look-film.is-fit .tk-vis .vis-emoji:has(.ve-c) .pic.ve-e,
+.bt.look-film.is-fit .tk-vis .vis-emoji:has(.ve-c) img.ve-e {
+  height: min(210px, 76cqh);
+}
+.bt.look-film.is-fit .tk-vis .vis-emoji .ve-e:not(img) {
+  font-size: min(210px, 84cqh);
+  line-height: 1;
+}
+.bt.look-film.is-fit .vis-emoji .ve-c,
+.bt.look-film.is-fit .vis-scene .vsc-t,
+.bt.look-film.is-fit .vis-orbs .vo-s {
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(20, 8, 26, .95);
+}
+
+/* #11: question tiles (seq, grid, machine) are quieter than cream answers: soft plum with a cream line */
+.bt.look-film.is-fit .vis-seq .vs-it:not(.is-gap),
+.bt.look-film.is-fit .vis-grid .vg-c:not(.is-gap):not(.is-blank),
+.bt.look-film.is-fit .vis-mach .vm-io:not(.is-gap) {
+  background: rgba(44, 22, 52, .52);
+  color: #fffaf0;
+  border: 3px solid rgba(255, 236, 204, .58);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 214, .14), 0 6px 14px rgba(18, 6, 24, .26);
+  text-shadow: 0 2px 4px rgba(20, 8, 26, .8);
+}
+.bt.look-film.is-fit .vis-seq .vs-it.is-gap,
+.bt.look-film.is-fit .vis-grid .vg-c.is-gap,
+.bt.look-film.is-fit .vis-mach .vm-io.is-gap {
+  position: relative;
+  background: rgba(28, 12, 34, .52);
+  border: 0;
+  color: #fff5cc;
+  -webkit-text-stroke: 2.5px #261028;
+  paint-order: stroke fill;
+  text-shadow: 0 2px 6px rgba(20, 8, 26, .95);
+  box-shadow: none;
+  animation: none;
+}
+.bt.look-film.is-fit .vis-seq .vs-it.is-gap::before,
+.bt.look-film.is-fit .vis-grid .vg-c.is-gap::before,
+.bt.look-film.is-fit .vis-mach .vm-io.is-gap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 4px dashed #fff0b8;
+  pointer-events: none;
+  animation: fl-gap-pulse 1.8s ease-in-out infinite;
+}
+
+/* Wild thinkTurn temporary visual + caption never overlap inside .tk-vis (no grey box border) */
+.bt.look-film.is-fit .tk-vis.is-thinkvis {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: none;
+  border: 0;
+}
+.bt.look-film.is-fit .tk-vis.is-thinkvis .vis {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+.bt.look-film.is-fit .tk-thinktext {
+  font-size: 30px;
+  color: #fffaf0;
+  text-shadow: 0 2px 6px rgba(20, 8, 26, .95);
+}
+
+/* ---------- Choice: warm cream stones, big 100-128 px numbers, rows & picture cards ---------- */
+.bt.look-film.is-fit .ch-card,
+.bt.look-film .bt-comet .ch-card {
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  color: var(--film-cream-ink);
+  border: 3px solid var(--film-cream-rim);
+  border-radius: 26px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .9),
+    inset 0 -3px 0 rgba(186, 134, 82, .22),
+    0 8px 0 var(--film-cream-edge),
+    0 14px 24px rgba(24, 10, 26, .34);
+  transition: transform .12s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .ch-card:active {
+  transform: translateY(5px) scale(.98);
+}
+
+/* #11: answers he can tap are always warm cream, also when holding a picture (dots, mushrooms,
+   clocks, fractions, tally, tens); white/pale strokes and numbers get dark plum versions here. */
+.bt.look-film.is-fit .ch-card:has(.ch-vis),
+.bt.look-film .bt-comet .ch-card:has(.ch-vis) {
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  color: var(--film-cream-ink);
+  border: 3px solid var(--film-cream-rim);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .9),
+    inset 0 -3px 0 rgba(186, 134, 82, .22),
+    0 8px 0 var(--film-cream-edge),
+    0 14px 24px rgba(24, 10, 26, .34);
+}
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .ch-lbl,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .ch-rowlbl,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .ve-c,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vis-big .vb-t,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vis-big .vb-above,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vh-btn {
+  color: var(--film-cream-ink);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vis-big {
+  background: none;
+}
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vd-off {
+  fill: rgba(58, 32, 48, .08);
+  stroke: rgba(58, 32, 48, .36);
+}
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vd-more circle[stroke="#f4f8ff"],
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vd-svg rect[stroke="#f4f8ff"],
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vt-svg line[stroke="#f4f8ff"],
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vt-bar,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vt-frame,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vf-svg rect[stroke="#f4f8ff"],
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vf-svg circle[stroke="#f4f8ff"],
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vf-pie > circle,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vl-svg line[stroke="#f4f8ff"] {
+  stroke: var(--film-cream-ink);
+}
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vd-svg rect[stroke="#f4f8ff"],
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vt-bar,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) rect.vt-frame {
+  fill: rgba(58, 32, 48, .07);
+}
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vd-svg line[stroke^="rgba(244,248,255"],
+.bt.look-film.is-fit .ch-card:has(.ch-vis) line.vt-frame {
+  stroke: rgba(58, 32, 48, .30);
+}
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vt-svg line[stroke="#ffc93c"],
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vl-svg line[stroke="#ffd34d"] {
+  stroke: #b55d12;
+}
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vt-num,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vl-n,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vbal-svg text[fill="#fff"] {
+  fill: var(--film-cream-ink);
+}
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vf-svg [fill="rgba(255,255,255,.1)"] {
+  fill: rgba(58, 32, 48, .12);
+  stroke: var(--film-cream-ink);
+}
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vf-pie path,
+.bt.look-film.is-fit .ch-card:has(.ch-vis) .vf-bar rect:not([fill="none"]) {
+  stroke: var(--film-cream-ink);
+}
+
+/* Big numbers (120-130 px for up to 4 choices) & legible labels */
+.bt.look-film.is-fit .ch-lbl.l1 {
+  font-size: clamp(54px, min(72cqh, 74cqw), 130px);
+}
+.bt.look-film.is-fit .ch-lbl.l2 {
+  font-size: clamp(42px, min(62cqh, 58cqw), 120px);
+}
+.bt.look-film.is-fit .ch-lbl.l3 {
+  font-size: clamp(30px, min(46cqh, 24cqw), 68px);
+}
+.bt.look-film.is-fit .ch-lbl.l3.is-5 {
+  font-size: clamp(34px, min(52cqh, 30cqw), 78px);
+}
+.bt.look-film.is-fit .ch-lbl.l4 {
+  font-size: clamp(24px, min(38cqh, 11cqw), 36px);
+}
+.bt.look-film.is-fit .ch-lbl.is-sub {
+  font-size: clamp(24px, min(24cqh, 15cqw), 36px);
+}
+/* Side-by-side choice cards scale numbers, faces & words with the taller 320 px stones (words >= 34 px) */
+.bt.look-film.is-fit:not(.fl-stack) .ch-grid:not(.is-rows) .ch-emo {
+  font-size: min(54cqh, 72cqw);
+}
+.bt.look-film.is-fit:not(.fl-stack) .ch-lbl.l1 {
+  font-size: clamp(68px, min(72cqh, 74cqw), 148px);
+}
+.bt.look-film.is-fit:not(.fl-stack) .ch-lbl.l2 {
+  font-size: clamp(52px, min(64cqh, 58cqw), 132px);
+}
+.bt.look-film.is-fit:not(.fl-stack) .ch-lbl.l3 {
+  font-size: clamp(34px, min(46cqh, 26cqw), 74px);
+}
+.bt.look-film.is-fit:not(.fl-stack) .ch-lbl.l3.is-5 {
+  font-size: clamp(36px, min(52cqh, 30cqw), 82px);
+}
+.bt.look-film.is-fit:not(.fl-stack) .ch-lbl.l4 {
+  font-size: clamp(34px, min(38cqh, 18cqw), 44px);
+  white-space: normal;
+  line-height: 1.12;
+}
+.bt.look-film.is-fit:not(.fl-stack) .ch-lbl.is-sub {
+  font-size: clamp(34px, min(22cqh, 18cqw), 40px);
+  white-space: normal;
+  line-height: 1.14;
+}
+
+/* Long text rows & speakers */
+.bt.look-film.is-fit .ch-grid.is-rows {
+  gap: 14px;
+}
+.bt.look-film.is-fit .ch-grid.is-rows .ch-card {
+  padding: 10px 24px;
+  min-height: 82px;
+  border-radius: 24px;
+}
+.bt.look-film.is-fit .ch-grid.is-rows .ch-rowlbl {
+  font-size: 29px;
+  color: var(--film-cream-ink);
+}
+.bt.look-film.is-fit:not(.fl-stack) .ch-grid.is-rows {
+  height: 100%;
+  gap: 16px;
+  padding-bottom: 10px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .ch-grid.is-rows .ch-card {
+  padding: 12px 26px;
+  min-height: 94px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .ch-grid.is-rows .ch-rowlbl {
+  font-size: 31px;
+  line-height: 1.18;
+}
+.bt.look-film.is-fit:not(.fl-stack) .ch-say {
+  flex: 0 0 84px;
+  width: 84px;
+  min-height: 84px;
+}
+.bt.look-film.is-fit .ch-say {
+  flex: 0 0 76px;
+  width: 76px;
+  min-height: 76px;
+  background: linear-gradient(180deg, #fff6e0 0%, #f5cf86 100%);
+  color: var(--film-cream-ink);
+  border: 3px solid #ffe4a8;
+  box-shadow: 0 6px 0 #9e6d2e, 0 10px 18px rgba(24, 10, 26, .32);
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .ch-say.ch-say-card {
+  min-width: 74px;
+  height: 74px;
+}
+.bt.look-film.is-fit .ch-cardwrap {
+  gap: 18px;
+}
+
+/* Choice states: picked, right, soft miss, sol, think, hint, caught, theirs */
+.bt.look-film.is-fit .ch-card.is-picked {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 5px #ffd34d, 0 8px 0 var(--film-cream-edge), 0 14px 24px rgba(24, 10, 26, .36);
+}
+.bt.look-film.is-fit .tk.is-right .ch-card.is-picked {
+  border-color: #58e07a;
+  background: linear-gradient(180deg, #ebfff1 0%, #bbf7cd 100%);
+  color: #163a22;
+  box-shadow: 0 0 0 6px #58e07a, 0 0 32px rgba(88, 224, 122, .78), 0 8px 0 #269145;
+  transform: scale(1.04);
+}
+.bt.look-film.is-fit .tk.is-soft .ch-card.is-picked {
+  border-color: #ffb561;
+  box-shadow: 0 0 0 5px rgba(255, 181, 97, .85), 0 6px 0 var(--film-cream-edge);
+}
+.bt.look-film.is-fit .tk.is-soft .ch-card:not(.is-picked) {
+  opacity: .72;
+}
+.bt.look-film.is-fit .ch-card.is-sol {
+  border-color: #5df2b0;
+  box-shadow: 0 8px 0 var(--film-cream-edge), 0 0 0 6px rgba(93, 242, 176, .95), 0 0 28px rgba(93, 242, 176, .7);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+@keyframes fl-sol-pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.035); }
+}
+.bt.look-film.is-fit .ch-card.is-hint,
+.bt.look-film.is-fit .orb.is-hint,
+.bt.look-film.is-fit .fl-cell.is-hint {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 5px #ffd34d, 0 0 22px rgba(255, 211, 77, .72);
+}
+.bt.look-film.is-fit .tk.is-caught .ch-card.is-picked {
+  border-color: #ff7a6a;
+  box-shadow: 0 0 0 6px #ff7a6a, 0 0 26px rgba(255, 122, 106, .72);
+}
+
+/* Wild one's turn (is-theirs): same cream family, clearly locked / not his to tap */
+.bt.look-film.is-fit .tk.is-theirs .ch-card,
+.bt.look-film.is-fit .tk.is-theirs .orb {
+  cursor: default;
+  opacity: .88;
+}
+.bt.look-film.is-fit .tk.is-theirs .ch-card.is-think,
+.bt.look-film.is-fit .tk.is-theirs .orb.is-think,
+.bt.look-film.is-fit .tk.is-theirs .ch-card.is-picked {
+  opacity: 1;
+}
+
+/* No animated filter on is-think in film look; clear gold glow + scale only */
+.bt.look-film.is-fit .tk .is-think {
+  filter: none;
+  z-index: 3;
+}
+.bt.look-film.is-fit .tk button.is-think,
+.bt.look-film.is-fit .tk .vs-it.is-think,
+.bt.look-film.is-fit .tk .vg-c.is-think,
+.bt.look-film.is-fit .tk .ch-card.is-think,
+.bt.look-film.is-fit .tk .tk-vis.is-think {
+  transform: scale(1.06);
+  transition: transform .2s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .tk .ch-grid.is-rows .ch-card.is-think {
+  transform: none;
+}
+.bt.look-film.is-fit .tk .ch-card.is-think,
+.bt.look-film.is-fit .tk .orb.is-think,
+.bt.look-film.is-fit .tk .vs-it.is-think,
+.bt.look-film.is-fit .tk .vg-c.is-think,
+.bt.look-film.is-fit .tk .tk-vis.is-think {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 5px #ffd34d, 0 0 28px rgba(255, 211, 77, .85);
+}
+.bt.look-film.is-fit .tk .tk-vis.is-think {
+  border-radius: 24px;
+}
+
+/* ---------- Fill: bar (~172 px), pie, dots (>= 104 px with bright cream-outlined stars) ---------- */
+.bt.look-film.is-fit.fl-stack .tk-fill .tk-vis {
+  flex: 0 0 196px;
+  height: 196px;
+}
+.bt.look-film.is-fit .tk-fill {
+  right: 136px;
+}
+.bt.look-film.is-fit.fl-stack .tk-fill .tk-ans {
+  height: 320px;
+  flex-direction: row;
+  gap: 28px;
+  align-items: center;
+  justify-content: center;
+}
+/* #14: empty bar & pie use soft cream (0.16) cells with clear cream lines so parts show before filling */
+.bt.look-film.is-fit .tk-fill .fl-bar {
+  height: 172px;
+  max-width: 630px;
+  border: 4px solid #fff4dc;
+  border-radius: 28px;
+  background: rgba(255, 246, 228, .16);
+  box-shadow:
+    0 8px 0 rgba(36, 16, 36, .42),
+    0 14px 26px rgba(20, 8, 24, .28);
+}
+.bt.look-film.is-fit .tk-fill .fl-bar .fl-cell {
+  border-right: 4px solid rgba(255, 244, 220, .86);
+  transition: none;
+}
+.bt.look-film.is-fit .tk-fill .fl-bar .fl-cell:last-child {
+  border-right: 0;
+}
+.bt.look-film.is-fit .tk-fill .fl-bar .fl-cell.is-on {
+  background: linear-gradient(180deg, #fff6d4 0%, #ffcb4d 100%);
+  box-shadow: inset 0 -5px 0 rgba(184, 114, 24, .32), inset 0 2px 0 rgba(255, 255, 255, .85);
+}
+.bt.look-film.is-fit .tk-fill .fl-bar .fl-cell.is-sol {
+  background: rgba(93, 242, 176, .36);
+  box-shadow: inset 0 0 0 5px #5df2b0, inset 0 0 22px rgba(93, 242, 176, .85);
+}
+.bt.look-film.is-fit .tk-fill .fl-pie {
+  max-height: 310px;
+}
+.bt.look-film.is-fit .tk-fill .fl-pie .fl-cell {
+  transition: none;
+}
+.bt.look-film.is-fit .tk-vis .vf-bar rect:not([fill="none"]),
+.bt.look-film .bt-how-vis .vf-bar rect:not([fill="none"]),
+.bt.look-film.is-fit .tk-fill .fl-pie .fl-cell,
+.bt.look-film.is-fit .tk-vis .vf-pie path,
+.bt.look-film .bt-how-vis .vf-pie path {
+  stroke: #fff4dc;
+  stroke-width: 4;
+}
+.bt.look-film.is-fit .tk-fill .fl-pie .fl-cell,
+.bt.look-film.is-fit .tk-vis .vf-svg [fill="rgba(255,255,255,.1)"],
+.bt.look-film .bt-how-vis .vf-svg [fill="rgba(255,255,255,.1)"] {
+  fill: rgba(255, 246, 228, .16);
+  stroke: #fff4dc;
+  stroke-width: 4;
+}
+.bt.look-film .bt-how-vis .vf-bar rect:not([fill="none"]):not([fill="rgba(255,255,255,.1)"]),
+.bt.look-film .bt-how-vis .vf-pie path:not([fill="rgba(255,255,255,.1)"]) {
+  fill: var(--pow, #ffc93c);
+  stroke: #fff4dc;
+  stroke-width: 4;
+}
+.bt.look-film.is-fit .tk-fill .fl-pie .fl-cell.is-on {
+  fill: #ffcb4d;
+  stroke: #fff4dc;
+  stroke-width: 4;
+}
+.bt.look-film.is-fit .tk-fill .fl-pie .fl-cell.is-sol {
+  fill: rgba(93, 242, 176, .42);
+  stroke: #5df2b0;
+  stroke-width: 6;
+}
+.bt.look-film.is-fit .tk-fill .fl-pie > circle,
+.bt.look-film.is-fit .tk-vis .vf-pie > circle,
+.bt.look-film .bt-how-vis .vf-pie > circle,
+.bt.look-film.is-fit .tk-vis .vf-bar rect[fill="none"],
+.bt.look-film .bt-how-vis .vf-bar rect[fill="none"] {
+  stroke: #fff4dc;
+  stroke-width: 5;
+}
+/* #12: two rows of stars 24 px apart; tick >= 32 px clear of '?' button */
+.bt.look-film.is-fit .tk-fill .fl-dots {
+  grid-template-columns: repeat(var(--cols), minmax(0, 100px));
+  row-gap: 24px;
+  column-gap: 16px;
+}
+.bt.look-film.is-fit .tk-fill .fl-dots .fl-cell {
+  width: 100px;
+  height: 100px;
+  background: rgba(42, 20, 50, .38);
+  border: 3px dashed rgba(255, 226, 172, .74);
+  color: rgba(255, 244, 218, .22);
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .tk-fill .fl-dots .fl-cell svg {
+  width: 64px;
+  height: 64px;
+}
+.bt.look-film.is-fit .tk-fill .fl-dots .fl-cell svg path {
+  fill: rgba(255, 244, 218, .22);
+  stroke: #fff3d6;
+  stroke-width: 1.8;
+}
+.bt.look-film.is-fit .tk-fill .fl-dots .fl-cell.is-on {
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, #ffd875 100%);
+  border: 3px solid #fff3c4;
+  color: #d97a00;
+  filter: none;
+  box-shadow: 0 6px 0 #9e6518, 0 0 22px rgba(255, 216, 117, .65);
+}
+.bt.look-film.is-fit .tk-fill .fl-dots .fl-cell.is-on svg path {
+  fill: #d97a00;
+  stroke: #5c3008;
+  stroke-width: 1.5;
+}
+.bt.look-film.is-fit .tk-fill .fl-dots .fl-cell.is-sol {
+  border: 5px solid #5df2b0;
+  box-shadow: 0 0 0 5px rgba(93, 242, 176, .95), 0 0 28px rgba(93, 242, 176, .75);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+.bt.look-film.is-fit .tk-fill .fl-ok {
+  width: 104px;
+  height: 104px;
+  transition: transform .14s var(--spring), opacity .2s;
+}
+/* Side-by-side fill: stars, bar & pie as large as they fit inside y 244..604 (centre y 424) */
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill {
+  right: 116px;
+  gap: 18px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill .tk-vis {
+  flex: 0 0 24%;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill .tk-ans {
+  gap: 18px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill .fl-bar {
+  height: 196px;
+  max-width: 660px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill .fl-pie {
+  max-height: 348px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill .fl-dots {
+  grid-template-columns: repeat(var(--cols), minmax(0, 128px));
+  row-gap: 24px;
+  column-gap: 14px;
+  width: 100%;
+  justify-content: center;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill .fl-dots .fl-cell {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  max-width: 128px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill .fl-dots .fl-cell svg {
+  width: 66%;
+  height: 66%;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill .fl-ok {
+  width: 110px;
+  height: 110px;
+}
+.bt.look-film.is-fit .tk-fill .fl-ok.is-off,
+.bt.look-film.is-fit .tk-build .bd-ok.is-off,
+.bt.look-film.is-fit .pk-ok.is-off {
+  background: rgba(46, 24, 54, .56);
+  border: 4px solid rgba(255, 242, 214, .82);
+  color: rgba(255, 248, 232, .88);
+  text-shadow: none;
+  box-shadow: 0 4px 12px rgba(20, 8, 26, .28);
+  filter: none;
+  opacity: 1;
+}
+.bt.look-film.is-fit .tk-fill .fl-ok.is-off:active,
+.bt.look-film.is-fit .tk-build .bd-ok.is-off:active,
+.bt.look-film.is-fit .pk-ok.is-off:active {
+  transform: none;
+  box-shadow: 0 4px 12px rgba(20, 8, 26, .28);
+}
+.bt.look-film.is-fit .tk.is-gathering .fl-cells {
+  filter: none;
+}
+
+/* ---------- Build: soft plum trough pot (~120 px), target ~130 px, large orbs (116 / 100 / 88 px) ---------- */
+.bt.look-film.is-fit.fl-stack .tk-build .tk-vis {
+  flex: 0 0 170px;
+  height: 170px;
+}
+.bt.look-film.is-fit.fl-stack .tk-build .tk-ans {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  gap: 8px;
+  padding-top: 0;
+}
+.bt.look-film.is-fit .tk-build .bd-pot {
+  width: 100%;
+  height: 120px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 60px;
+  background: linear-gradient(180deg, rgba(24, 10, 32, .56) 0%, rgba(48, 22, 56, .48) 100%);
+  box-shadow:
+    inset 0 6px 16px rgba(12, 4, 18, .64),
+    inset 0 -3px 0 rgba(255, 214, 148, .58),
+    0 2px 0 rgba(255, 214, 148, .26),
+    0 10px 22px rgba(18, 6, 22, .26);
+  transition: transform .16s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .tk-build .bd-pot.is-full,
+.bt.look-film.is-fit .tk.is-right .bd-pot {
+  box-shadow:
+    inset 0 6px 16px rgba(12, 4, 18, .48),
+    inset 0 0 0 3px #58e07a,
+    0 0 28px rgba(88, 224, 122, .72);
+}
+.bt.look-film.is-fit .tk-build .bd-pot.is-over {
+  box-shadow:
+    inset 0 6px 16px rgba(12, 4, 18, .48),
+    inset 0 0 0 3px #ff9f5a,
+    0 0 24px rgba(255, 159, 90, .68);
+}
+.bt.look-film.is-fit .tk.is-caught .bd-pot {
+  box-shadow:
+    inset 0 6px 16px rgba(12, 4, 18, .48),
+    inset 0 0 0 3px #ff7a6a,
+    0 0 26px rgba(255, 122, 106, .72);
+}
+.bt.look-film.is-fit .tk.is-gathering .bd-pot {
+  box-shadow:
+    inset 0 6px 16px rgba(12, 4, 18, .56),
+    inset 0 -4px 0 rgba(255, 217, 135, .82),
+    0 0 24px rgba(255, 217, 135, .36);
+}
+.bt.look-film.is-fit .tk-build .bd-empty {
+  width: 86px;
+  height: 86px;
+  border: 3px dashed var(--film-gold-dash);
+  background: rgba(255, 217, 135, .10);
+}
+.bt.look-film.is-fit .tk-build .bd-empty.is-ghost {
+  border-color: #5df2b0;
+  background: rgba(93, 242, 176, .16);
+  animation: fl-gap-pulse 1.6s ease-in-out infinite;
+}
+.bt.look-film.is-fit .tk-build .bd-x,
+.bt.look-film.is-fit .tk-build .bd-total {
+  color: #fffaf0;
+  font-size: 48px;
+  text-shadow: 0 3px 0 rgba(36, 16, 32, .78);
+}
+.bt.look-film.is-fit .tk-build .bd-ok {
+  height: 86px;
+  padding: 0 26px;
+  border-radius: 44px;
+  font-size: 28px;
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .tk-build .bd-note {
+  height: 26px;
+  font-size: 23px;
+  color: #ffe39b;
+  text-shadow: 0 2px 5px rgba(20, 8, 26, .95);
+}
+
+/* Orb & coin tray: 116 px (<= 6), 100 px (7-8), 88 px (9+); numbers ~half the orb */
+.bt.look-film.is-fit .tk-build .bd-tray {
+  gap: 12px;
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.bt.look-film.is-fit.is-close-w .tk-build .bd-tray {
+  gap: 10px 8px;
+}
+.bt.look-film.is-fit .tk-build .orb,
+.bt.look-film .bt-comet .orb {
+  width: 116px;
+  height: 116px;
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  color: var(--film-cream-ink);
+  border: 3px solid var(--film-cream-rim);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .92),
+    inset 0 -4px 0 rgba(186, 134, 82, .22),
+    0 7px 0 var(--film-cream-edge),
+    0 12px 18px rgba(24, 10, 26, .34);
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .tk-build .orb .orb-v,
+.bt.look-film .bt-comet .orb .orb-v {
+  color: var(--film-cream-ink);
+  font-size: 56px;
+  line-height: 1.18;
+}
+.bt.look-film.is-fit .tk-build .orb.o-l,
+.bt.look-film.is-fit .tk-build .orb.o-xl {
+  width: 116px;
+  height: 116px;
+}
+.bt.look-film.is-fit .tk-build .orb.o-xl .orb-v { font-size: 42px; }
+.bt.look-film.is-fit .tk-build .orb.coin .orb-v { font-size: 46px; }
+.bt.look-film.is-fit .tk-build .orb.coin .orb-u { font-size: 16px; color: #5c3648; }
+
+.bt.look-film.is-fit .tk-build .orb.in-pot { width: 92px; height: 92px; }
+.bt.look-film.is-fit .tk-build .orb.in-pot .orb-v { font-size: 44px; }
+.bt.look-film.is-fit .tk-build .orb.in-pot.o-xl .orb-v { font-size: 34px; }
+.bt.look-film.is-fit .tk-build .orb.in-pot.coin .orb-v { font-size: 36px; }
+.bt.look-film.is-fit .tk-build .orb.in-pot.coin .orb-u { font-size: 14px; }
+
+.bt.look-film.is-fit .tk-build .orb.is-used {
+  opacity: .22;
+  transform: scale(.84);
+  filter: none;
+  pointer-events: none;
+}
+.bt.look-film.is-fit .tk-build .orb.is-sol {
+  border-color: #5df2b0;
+  box-shadow: 0 7px 0 var(--film-cream-edge), 0 0 0 6px rgba(93, 242, 176, .95), 0 0 26px rgba(93, 242, 176, .72);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+
+/* Gold & silver Danish coins: unmistakable coin metals with >= 10:1 dark plum numbers */
+.bt.look-film.is-fit .tk-build .orb.coin {
+  background: linear-gradient(180deg, #fff2b8 0%, #f5c242 100%);
+  border: 3px solid #ffe58f;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .85), 0 7px 0 #996514, 0 12px 18px rgba(24, 10, 26, .34);
+}
+.bt.look-film.is-fit .tk-build .orb.coin.is-silver {
+  background: linear-gradient(180deg, #f5f7fb 0%, #cfd8e8 100%);
+  border: 3px solid #e7edf7;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .9), 0 7px 0 #66738a, 0 12px 18px rgba(24, 10, 26, .34);
+}
+
+/* 7 to 8 orbs: 100 px each, balanced 4+3 / 4+4 rows */
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) {
+  max-width: 500px;
+  gap: 14px;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb,
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb.o-l,
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb.o-xl {
+  width: 100px;
+  height: 100px;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb .orb-v {
+  font-size: 48px;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb.o-xl .orb-v {
+  font-size: 36px;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb.coin .orb-v {
+  font-size: 40px;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb.coin .orb-u {
+  font-size: 15px;
+}
+
+/* 9 or more orbs (up to 16): 86 px each, cleanly 2 rows inside 744 px safe band; two-digit numbers stay whole */
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(9)),
+.bt.look-film.is-fit .tk-build .bd-tray.is-lots {
+  gap: 10px 8px;
+}
+.bt.look-film.is-fit.is-close-w .tk-build .bd-tray:has(.orb:nth-child(9)),
+.bt.look-film.is-fit.is-close-w .tk-build .bd-tray.is-lots {
+  gap: 10px 5px;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(9)) .orb,
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(9)) .orb.o-l,
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(9)) .orb.o-xl,
+.bt.look-film.is-fit .tk-build .bd-tray.is-lots .orb,
+.bt.look-film.is-fit .tk-build .bd-tray.is-lots .orb.o-l,
+.bt.look-film.is-fit .tk-build .bd-tray.is-lots .orb.o-xl {
+  width: 86px;
+  height: 86px;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(9)) .orb .orb-v,
+.bt.look-film.is-fit .tk-build .bd-tray.is-lots .orb .orb-v {
+  font-size: 40px;
+  line-height: 1.18;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(9)) .orb.o-l .orb-v,
+.bt.look-film.is-fit .tk-build .bd-tray.is-lots .orb.o-l .orb-v {
+  font-size: 36px;
+  line-height: 1.18;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(9)) .orb.o-xl .orb-v,
+.bt.look-film.is-fit .tk-build .bd-tray.is-lots .orb.o-xl .orb-v {
+  font-size: 30px;
+  line-height: 1.18;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(9)) .orb.coin .orb-v,
+.bt.look-film.is-fit .tk-build .bd-tray.is-lots .orb.coin .orb-v {
+  font-size: 32px;
+  line-height: 1.15;
+}
+.bt.look-film.is-fit .tk-build .bd-tray:has(.orb:nth-child(9)) .orb.coin .orb-u,
+.bt.look-film.is-fit .tk-build .bd-tray.is-lots .orb.coin .orb-u {
+  font-size: 13px;
+}
+/* Side-by-side build: left visual stays above left fighter (y 244..604); right pot + orbs stay
+   strictly between fighters (x <= 1018) so orbs scale up to 128 / 116 / 88 px cleanly */
+.bt.look-film.is-fit:not(.fl-stack) .tk-build {
+  right: 222px;
+  height: auto;
+  min-height: var(--film-task-upper-h);
+  align-items: flex-start;
+  gap: 24px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .tk-vis {
+  flex: 0 0 390px;
+  height: var(--film-task-upper-h);
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .tk-ans {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 388px;
+  justify-content: center;
+  gap: 12px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-pot {
+  height: 130px;
+  border-radius: 65px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-empty {
+  width: 92px;
+  height: 92px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray {
+  gap: 14px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray .orb,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray .orb.o-l,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray .orb.o-xl {
+  width: 128px;
+  height: 128px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray .orb .orb-v {
+  font-size: 62px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray .orb.o-xl .orb-v {
+  font-size: 46px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray .orb.coin .orb-v {
+  font-size: 50px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) {
+  max-width: 540px;
+  gap: 14px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb.o-l,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb.o-xl {
+  width: 116px;
+  height: 116px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb .orb-v {
+  font-size: 56px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb.o-xl .orb-v {
+  font-size: 42px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(7)):not(:has(.orb:nth-child(9))) .orb.coin .orb-v {
+  font-size: 44px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(9)),
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray.is-lots {
+  gap: 10px 6px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(9)) .orb,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(9)) .orb.o-l,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(9)) .orb.o-xl,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray.is-lots .orb,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray.is-lots .orb.o-l,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray.is-lots .orb.o-xl {
+  width: 88px;
+  height: 88px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(9)) .orb .orb-v,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray.is-lots .orb .orb-v {
+  font-size: 40px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(9)) .orb.o-xl .orb-v,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray.is-lots .orb.o-xl .orb-v {
+  font-size: 32px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray:has(.orb:nth-child(9)) .orb.coin .orb-v,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-tray.is-lots .orb.coin .orb-v {
+  font-size: 34px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-pot .orb.in-pot,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-pot .orb.in-pot.o-l,
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-pot .orb.in-pot.o-xl {
+  width: 98px;
+  height: 98px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-pot .orb.in-pot .orb-v {
+  font-size: 46px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-pot .orb.in-pot.o-xl .orb-v {
+  font-size: 36px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-pot .orb.in-pot.coin .orb-v {
+  font-size: 38px;
+}
+
+/* ---------- Help (.bt-how): centred & larger; wide pictures on top across full width, square side-by-side; no boxes ---------- */
+.bt.look-film.is-fit .bt-how {
+  left: 12px;
+  right: 12px;
+  top: calc(var(--film-head-h) + 8px);
+  bottom: auto;
+  height: var(--film-task-upper-h);
+  padding: 12px 20px;
+  gap: 28px;
+  border: 0;
+  border-radius: 32px;
+  box-shadow: none;
+  background: radial-gradient(ellipse 90% 90% at 50% 50%, rgba(28, 12, 34, .12) 0%, rgba(28, 12, 34, .06) 72%, rgba(28, 12, 34, 0) 100%);
+}
+.bt.look-film.is-fit:not(.fl-stack) .bt-how {
+  top: calc(var(--film-head-h) + 16px);
+  height: var(--film-task-upper-h);
+}
+/* Text-only help steps sit strictly between both fighters (x 260..1020) and centre on y 430 */
+.bt.look-film.is-fit .bt-how:not(.has-vis) {
+  left: 220px;
+  right: 220px;
+  top: calc(var(--film-head-h) + 8px);
+  height: 388px;
+  padding: 16px 24px;
+}
+.bt.look-film.is-fit .bt-how-vis {
+  flex: 0 0 46%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.bt.look-film.is-fit .bt-how-vis .vis > svg {
+  width: 96%;
+  height: 96%;
+}
+.bt.look-film.is-fit .bt-how-vis.is-wide {
+  flex-basis: 56%;
+}
+/* Wide help visuals (aspect > 1.5:1 — number line, rows, wide grids, orb sums): full width on top,
+   with face, >= 42 px text and arrow in one centred row below strictly between corner fighters (x 268..1012). */
+.bt.look-film.is-fit .bt-panel.is-how .bt-how.has-vis.fl-how-wide {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr) 116px 180px;
+  grid-template-rows: 274px auto;
+  column-gap: 20px;
+  row-gap: 20px;
+  align-items: center;
+  height: auto;
+  padding: 8px 16px 16px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .bt-panel.is-how .bt-how.has-vis.fl-how-wide {
+  top: calc(var(--film-head-h) + 10px);
+  grid-template-rows: 320px auto;
+  row-gap: 22px;
+}
+.bt.look-film.is-fit .bt-panel.is-how .bt-how.has-vis.fl-how-wide .bt-how-vis {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  height: 274px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .bt-panel.is-how .bt-how.has-vis.fl-how-wide .bt-how-vis {
+  height: 320px;
+}
+.bt.look-film.is-fit .bt-panel.is-how .bt-how.has-vis.fl-how-wide .bt-how-vis .vis > svg {
+  width: 98%;
+  height: 96%;
+}
+.bt.look-film.is-fit .bt-panel.is-how .bt-how.has-vis.fl-how-wide .bt-how-main {
+  grid-column: 2;
+  grid-row: 2;
+}
+.bt.look-film.is-fit .bt-panel.is-how .bt-how.has-vis.fl-how-wide .bt-how-next {
+  grid-column: 3;
+  grid-row: 2;
+}
+.bt.look-film.is-fit .bt-how-face {
+  width: 120px;
+  height: 120px;
+  flex-basis: 120px;
+  border: 4px solid #5df2b0;
+  background: radial-gradient(circle at 50% 40%, #522e58, #281230);
+}
+.bt.look-film.is-fit .bt-how.is-wild .bt-how-face {
+  border-color: #ff8a6a;
+}
+.bt.look-film.is-fit .bt-how-text {
+  font-size: 42px;
+  line-height: 1.2;
+  color: #fffaf0;
+  text-shadow: 0 2px 6px rgba(20, 8, 26, .92);
+}
+.bt.look-film.is-fit .bt-how-next {
+  flex: 0 0 116px;
+  width: 116px;
+  height: 116px;
+}
+.bt.look-film.is-fit .bt-sl {
+  background: rgba(34, 14, 42, .38);
+  border: 3px dashed #ffe6a3;
+  color: #fff2cc;
+  line-height: 1.18;
+  transition: transform .25s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .bt-sl.is-on {
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  border: 3px solid var(--film-cream-rim);
+  color: var(--film-cream-ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .9), 0 5px 0 var(--film-cream-edge);
+}
+.bt.look-film.is-fit .bt-sw {
+  color: #b8ffd8;
+  line-height: 1.18;
+  text-shadow: 0 3px 8px rgba(20, 8, 26, .92);
+}
+/* Unit 3 help visuals inside .bt-how-vis: keep strings, grids, and arrows large, warm-toned, and never clipped */
+.bt.look-film.is-fit .bt-how-vis .sg-wrap.is-still {
+  gap: 16px;
+  padding: 6px 0;
+  align-items: center;
+  justify-content: center;
+}
+.bt.look-film.is-fit .bt-how-vis .sg-wrap.is-still .sg-row {
+  width: 100%;
+}
+.bt.look-film.is-fit .bt-how-vis .sg-wrap.is-still .sg-str {
+  width: auto;
+  height: 142px;
+  max-width: 100%;
+  aspect-ratio: 700 / 110;
+  background: rgba(32, 14, 40, .42);
+  border: 0;
+  box-shadow: inset 0 4px 12px rgba(12, 4, 18, .36);
+  border-radius: 22px;
+}
+.bt.look-film.is-fit .bt-how-vis .sg-wrap.is-still .sg-row.is-sol .sg-str {
+  border: 4px dashed #5df2b0;
+  animation: none;
+}
+.bt.look-film.is-fit .bt-how-vis .vis-lab .st-board {
+  height: 68cqh;
+}
+.bt.look-film.is-fit .bt-how-vis .vis-lab .st-row.is-still {
+  gap: 8px;
+}
+.bt.look-film.is-fit .bt-how-vis .vis-lab .st-row.is-still .st-slot {
+  width: min(22cqh, 12cqw);
+  height: min(22cqh, 12cqw);
+  border-radius: 14px;
+}
+.bt.look-film.is-fit .bt-how-vis .vis-lab .st-row.is-still .st-slot.is-full {
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  border: 3px solid var(--film-cream-rim);
+  color: var(--film-cream-ink);
+  box-shadow: 0 4px 0 var(--film-cream-edge);
+}
+.bt.look-film.is-fit .bt-how-vis .vis-lab .st-row.is-still .st-slot.is-sol {
+  border: 4px solid #5df2b0;
+  animation: none;
+}
+.bt.look-film.is-fit .bt-how-vis .nt-lanebg {
+  fill: rgba(34, 14, 42, .42);
+  stroke: none;
+}
+/* Help step orbs (vis-orbs) match the warm cream stone family and scale generously */
+.bt.look-film.is-fit .vis-orbs .vo-row {
+  gap: 22px;
+}
+.bt.look-film.is-fit .vis-orbs .vo-orb {
+  width: 124px;
+  height: 124px;
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  color: var(--film-cream-ink);
+  border: 3px solid var(--film-cream-rim);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .92), 0 7px 0 var(--film-cream-edge), 0 12px 18px rgba(24, 10, 26, .34);
+}
+.bt.look-film.is-fit .bt-how.fl-how-wide .vis-orbs .vo-orb {
+  width: 138px;
+  height: 138px;
+}
+.bt.look-film.is-fit .vis-orbs .vo-orb .orb-v {
+  color: var(--film-cream-ink);
+  font-size: 58px;
+}
+.bt.look-film.is-fit .bt-how.fl-how-wide .vis-orbs .vo-orb .orb-v {
+  font-size: 64px;
+}
+.bt.look-film.is-fit .vis-orbs .vo-plus {
+  font-size: 62px;
+  color: #fffaf0;
+  text-shadow: 0 3px 6px rgba(24, 10, 28, .85);
+}
+
+/* ---------- Result card & Leave modal: cream card, dark plum text, gold buttons (>= 7:1) ---------- */
+.bt.look-film .bt-over {
+  background: rgba(22, 10, 28, .66);
+}
+.bt.look-film .bt-card {
+  background: linear-gradient(180deg, #fffdf5 0%, #f7ebd2 100%);
+  border: 4px solid var(--film-cream-rim);
+  border-radius: 34px;
+  color: var(--film-cream-ink);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, .94),
+    inset 0 -4px 0 rgba(186, 134, 82, .22),
+    0 12px 0 var(--film-cream-edge),
+    0 24px 48px rgba(20, 8, 24, .52);
+}
+.bt.look-film .bt-card-title {
+  color: var(--film-cream-ink);
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.bt.look-film .bt-card-name {
+  color: var(--film-cream-ink);
+  text-shadow: none;
+}
+.bt.look-film .bt-card-pic {
+  background: radial-gradient(circle, rgba(255, 206, 118, .48), rgba(255, 206, 118, 0) 70%);
+}
+.bt.look-film .bt-stat {
+  background: rgba(184, 132, 86, .12);
+  border: 2px solid rgba(184, 132, 86, .34);
+  color: var(--film-cream-ink);
+}
+.bt.look-film .bt-stat b {
+  color: var(--film-cream-ink);
+}
+.bt.look-film .bt-stat-l {
+  color: #4d2c40;
+}
+.bt.look-film .bt-mark {
+  border-color: var(--film-cream-ink);
+}
+.bt.look-film .bt-mark.is-yes {
+  background: #58e07a;
+  color: #163020;
+}
+.bt.look-film .bt-mark.is-yes.is-super {
+  background: #ffd34d;
+  color: var(--film-cream-ink);
+}
+.bt.look-film .bt-mark.is-help {
+  background: #e8d5be;
+  color: var(--film-cream-ink);
+  border-color: #6b4658;
+}
+.bt.look-film .bt-mark.is-help .h {
+  color: var(--film-cream-ink);
+  text-shadow: none;
+}
+.bt.look-film .bt-xprow {
+  background: rgba(66, 158, 92, .16);
+  border: 2px solid rgba(42, 122, 66, .48);
+}
+.bt.look-film .bt-card .bt-mate {
+  border-color: var(--film-cream-ink);
+  background: #fffdf5;
+}
+.bt.look-film .bt-xpico {
+  color: #1d6b35;
+  filter: none;
+}
+.bt.look-film .bt-xptext {
+  color: #1e4029;
+  text-shadow: none;
+}
+.bt.look-film .bt-quit-keep {
+  color: #4d2c40;
+}
+.bt.look-film .bt-card .btn-gold,
+.bt.look-film .bt-card .bt-done,
+.bt.look-film .bt-quit .bt-quit-no {
+  background: linear-gradient(180deg, #fff1a8 0%, #ffc83d 100%);
+  border: 3px solid #e6a825;
+  color: var(--film-cream-ink);
+  text-shadow: none;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .82), 0 8px 0 #a86a00, 0 14px 22px rgba(36, 16, 32, .24);
+}
+.bt.look-film .bt-card .btn-gold:active,
+.bt.look-film .bt-card .bt-done:active,
+.bt.look-film .bt-quit .bt-quit-no:active {
+  transform: translateY(5px) scale(.98);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .75), 0 3px 0 #a86a00, 0 6px 10px rgba(36, 16, 32, .22);
+}
+.bt.look-film .bt-quit .bt-quit-yes {
+  background: linear-gradient(180deg, #f9edd6 0%, #ebd4b0 100%);
+  border: 3px solid #cca474;
+  color: var(--film-cream-ink);
+  text-shadow: none;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .85), 0 8px 0 #9e744a, 0 14px 22px rgba(36, 16, 32, .20);
+}
+.bt.look-film .bt-quit .bt-quit-yes:active {
+  transform: translateY(5px) scale(.98);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .75), 0 3px 0 #9e744a, 0 6px 10px rgba(36, 16, 32, .18);
+}
+.bt.look-film .bt-card .bt-again.btn-green {
+  background: linear-gradient(180deg, #d8ffe4 0%, #7ee89c 100%);
+  border: 3px solid #3eb564;
+  color: #1b3826;
+  text-shadow: none;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .82), 0 8px 0 #267841, 0 14px 22px rgba(36, 16, 32, .22);
+}
+
+/* ---------- Super hit offer: two big gold & cream stone buttons in the middle ---------- */
+.bt.look-film.is-fit .bt-offer {
+  left: 50%;
+  right: auto;
+  top: calc(var(--film-head-h) + 74px);
+  bottom: auto;
+  width: 720px;
+  height: 224px;
+  transform: translateX(-50%);
+  gap: 28px;
+}
+.bt.look-film.is-fit .bt-offer-yes {
+  flex: 1.5;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #fff1a8 0%, #ffc83d 100%);
+  border: 4px solid #ffe999;
+  color: var(--film-cream-ink);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .85), 0 10px 0 #a86a00, 0 18px 30px rgba(24, 10, 26, .42);
+  animation: none;
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .bt-offer-yes svg {
+  color: var(--film-cream-ink);
+}
+.bt.look-film.is-fit .bt-offer-no {
+  flex: 0 0 236px;
+  border-radius: 32px;
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  border: 4px solid var(--film-cream-rim);
+  color: var(--film-cream-ink);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, .9), 0 10px 0 var(--film-cream-edge), 0 18px 30px rgba(24, 10, 26, .38);
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .bt-offer-yes:active,
+.bt.look-film.is-fit .bt-offer-no:active {
+  transform: translateY(6px) scale(.98);
+}
+
+/* ============================================================================
+   Unit 3: Close-up layouts & warm cream-stone styling for all remaining kinds
+   (spell, shapes, match, secret, beats, give, place, test, steps, strings, breathe)
+   ============================================================================ */
+
+/* Shared picture stone & confirm tick inside Unit 3 close-ups */
+.bt.look-film.is-fit .pk-pic {
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  color: var(--film-cream-ink);
+  border: 3px solid var(--film-cream-rim);
+  border-radius: 26px;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .92),
+    inset 0 -3px 0 rgba(186, 134, 82, .22),
+    0 7px 0 var(--film-cream-edge),
+    0 12px 20px rgba(24, 10, 26, .34);
+  transition: transform .12s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .pk-pic:active {
+  transform: translateY(4px) scale(.97);
+}
+.bt.look-film.is-fit .pk-ok {
+  width: 114px;
+  height: 114px;
+  flex: 0 0 114px;
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .pk-ok svg {
+  width: 62px;
+  height: 62px;
+}
+.bt.look-film.is-fit .pk-ok.is-off {
+  background: rgba(42, 20, 48, .26);
+  border: 3px solid rgba(255, 240, 212, .54);
+  color: rgba(255, 244, 222, .64);
+  text-shadow: none;
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
+.bt.look-film.is-fit .pk-ok.is-off:active {
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Spell: big picture above, dashed gold -> cream letter slots mid, >= 100 px cream tiles below ---------- */
+.bt.look-film.is-fit.fl-stack .tk-spell {
+  justify-content: flex-start;
+  gap: 14px;
+  padding-top: 2px;
+}
+.bt.look-film.is-fit.fl-stack .tk-spell .tk-vis {
+  flex: 0 0 216px;
+  height: 216px;
+  width: min(960px, calc(100% - 224px));
+}
+.bt.look-film.is-fit.fl-stack .tk-spell .tk-vis .vis-emoji .pic.ve-e {
+  width: min(96cqh, 96cqw);
+  height: min(96cqh, 96cqw);
+}
+.bt.look-film.is-fit.fl-stack .tk-spell .tk-vis .vis-emoji .ve-e {
+  font-size: min(84cqh, 84cqw);
+}
+.bt.look-film.is-fit.fl-stack .tk-spell .tk-ans {
+  width: 920px;
+  max-width: calc(100% - 224px);
+  flex: 1 1 auto;
+  justify-content: flex-start;
+  gap: 20px;
+}
+.bt.look-film.is-fit .tk.is-gathering .sp-slots {
+  filter: none;
+}
+.bt.look-film.is-fit .sp-slots {
+  gap: 14px;
+}
+.bt.look-film.is-fit .sp-slots:has(.sp-slot:nth-child(7)) {
+  gap: 10px;
+}
+.bt.look-film.is-fit .sp-slot {
+  width: 104px;
+  height: 108px;
+  border-radius: 22px;
+  background: rgba(34, 14, 42, .34);
+  border: 4px dashed #ffe6a3;
+  color: #fff2cc;
+  font-size: 60px;
+  line-height: 1.18;
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .sp-slots:has(.sp-slot:nth-child(7)) .sp-slot {
+  width: 100px;
+  height: 104px;
+  font-size: 56px;
+}
+.bt.look-film.is-fit .sp-slot.is-full {
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  border: 3px solid var(--film-cream-rim);
+  color: var(--film-cream-ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .92),
+    inset 0 -3px 0 rgba(186, 134, 82, .22),
+    0 6px 0 var(--film-cream-edge),
+    0 12px 18px rgba(24, 10, 26, .34);
+}
+.bt.look-film.is-fit .sp-slot.is-ghost {
+  color: #b8ffd8;
+  border-color: #5df2b0;
+  background: rgba(24, 48, 38, .34);
+  text-shadow: 0 2px 6px rgba(14, 24, 18, .9);
+}
+.bt.look-film.is-fit .sp-slot.is-think {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 5px #ffd34d, 0 0 24px rgba(255, 211, 77, .65);
+  transform: scale(1.06);
+}
+.bt.look-film.is-fit .sp-tray {
+  max-width: 720px;
+  gap: 14px;
+  margin-top: 0;
+}
+.bt.look-film.is-fit .sp-tray:has(.sp-tile:nth-child(7)) {
+  max-width: 600px;
+  gap: 12px;
+}
+.bt.look-film.is-fit .sp-tile {
+  width: 104px;
+  height: 104px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  color: var(--film-cream-ink);
+  border: 3px solid var(--film-cream-rim);
+  font-size: 58px;
+  line-height: 1.18;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .92),
+    inset 0 -4px 0 rgba(186, 134, 82, .22),
+    0 7px 0 var(--film-cream-edge),
+    0 12px 18px rgba(24, 10, 26, .34);
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .sp-tray:has(.sp-tile:nth-child(7)) .sp-tile {
+  width: 100px;
+  height: 100px;
+  font-size: 54px;
+}
+.bt.look-film.is-fit .sp-tile:active {
+  transform: translateY(4px) scale(.96);
+}
+.bt.look-film.is-fit .sp-tile.is-used {
+  opacity: .22;
+  transform: scale(.84);
+  pointer-events: none;
+}
+.bt.look-film.is-fit .sp-tile.is-sol {
+  border-color: #5df2b0;
+  box-shadow: 0 7px 0 var(--film-cream-edge), 0 0 0 6px rgba(93, 242, 176, .95), 0 0 26px rgba(93, 242, 176, .72);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+
+/* ---------- Shapes: large 4x2 cream stones (166 px) + 122 px tick centred on y 424 ---------- */
+.bt.look-film.is-fit .tk-shapes {
+  top: 8px;
+  left: 0;
+  right: 112px;
+  bottom: auto;
+  height: var(--film-task-upper-h);
+}
+.bt.look-film.is-fit .sh-wrap {
+  gap: 32px;
+  align-items: center;
+  justify-content: center;
+}
+.bt.look-film.is-fit .sh-grid {
+  grid-template-columns: repeat(4, 166px);
+  grid-template-rows: repeat(2, 166px);
+  gap: 16px;
+}
+.bt.look-film.is-fit .tk-shapes .pk-ok {
+  width: 122px;
+  height: 122px;
+}
+.bt.look-film.is-fit .sh-cell {
+  padding: 8px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  border: 3px solid var(--film-cream-rim);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .92),
+    inset 0 -3px 0 rgba(186, 134, 82, .22),
+    0 7px 0 var(--film-cream-edge),
+    0 12px 20px rgba(24, 10, 26, .34);
+  transition: transform .12s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .sh-cell:active {
+  transform: translateY(4px) scale(.96);
+}
+.bt.look-film.is-fit .sh-cell.is-on {
+  background: linear-gradient(180deg, #ebfff2 0%, #c6f9da 100%);
+  border: 5px solid #5df2b0;
+  box-shadow: 0 0 0 4px rgba(93, 242, 176, .72), 0 7px 0 #269145, 0 12px 22px rgba(24, 10, 26, .36);
+  transform: scale(1.03);
+}
+.bt.look-film.is-fit .sh-cell.is-sol {
+  border: 4px dashed #5df2b0;
+  box-shadow: 0 7px 0 var(--film-cream-edge), 0 0 0 6px rgba(93, 242, 176, .92), 0 0 24px rgba(93, 242, 176, .68);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+.bt.look-film.is-fit .sh-cell.is-think {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 6px #ffd34d, 0 7px 0 var(--film-cream-edge), 0 0 26px rgba(255, 211, 77, .65);
+  transform: scale(1.05);
+}
+
+/* ---------- Match (rhyme puzzle): 1.25x target+dock above, 3 matching 217x175 pieces below ---------- */
+.bt.look-film.is-fit.fl-stack .tk-match .tk-ans {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+.bt.look-film.is-fit .rp-wrap {
+  flex-direction: column;
+  gap: 34px;
+  align-items: center;
+  justify-content: center;
+}
+.bt.look-film.is-fit .rp-spot {
+  width: 490px;
+  height: 250px;
+}
+.bt.look-film.is-fit .rp-target {
+  width: 250px;
+  height: 250px;
+}
+.bt.look-film.is-fit .rp-dock,
+.bt.look-film.is-fit .rp-piece.is-docked {
+  left: 180px;
+  width: 310px;
+  height: 250px;
+}
+.bt.look-film.is-fit .rp-tray {
+  flex-direction: row;
+  gap: 20px;
+}
+.bt.look-film.is-fit .rp-piece {
+  width: 208px;
+  height: 168px;
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .rp-piece.is-drag {
+  transition: none;
+}
+.bt.look-film.is-fit .rp-target .pz-edge path,
+.bt.look-film.is-fit .rp-piece .pz-edge path {
+  fill: #fff8eb;
+  stroke: #402145;
+  stroke-width: 7;
+}
+.bt.look-film.is-fit .rp-dock .pz-ghost path {
+  fill: rgba(34, 14, 42, .28);
+  stroke: #ffe6a3;
+  stroke-width: 6;
+}
+.bt.look-film.is-fit .rp-spot.is-joined .pz-edge {
+  filter: none;
+}
+.bt.look-film.is-fit .rp-spot.is-joined .pz-edge path,
+.bt.look-film.is-fit .tk.is-right .rp-spot .pz-edge path {
+  stroke: #58e07a;
+  stroke-width: 8;
+}
+.bt.look-film.is-fit .rp-piece.is-sol {
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+.bt.look-film.is-fit .rp-piece.is-sol .pz-edge path {
+  stroke: #5df2b0;
+  stroke-width: 9;
+}
+.bt.look-film.is-fit .rp-target.is-think .pz-edge path,
+.bt.look-film.is-fit .rp-piece.is-think .pz-edge path {
+  stroke: #ffd34d;
+  stroke-width: 10;
+}
+
+/* ---------- Secret word: picture cards + slots + chest above, >= 102 px cream tiles below ---------- */
+.bt.look-film.is-fit.fl-stack .tk-secret .tk-ans {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+.bt.look-film.is-fit .sw-wrap {
+  display: grid;
+  grid-template-columns: auto 186px;
+  grid-template-rows: auto auto;
+  column-gap: 36px;
+  row-gap: 26px;
+  align-items: center;
+  justify-items: center;
+  justify-content: center;
+  align-content: center;
+  height: 100%;
+}
+.bt.look-film.is-fit .sw-cols {
+  grid-column: 1;
+  grid-row: 1;
+  gap: 16px;
+}
+.bt.look-film.is-fit .sw-col {
+  gap: 12px;
+}
+.bt.look-film.is-fit .sw-pic {
+  width: 140px;
+  height: 140px;
+}
+.bt.look-film.is-fit .sw-pic.is-now,
+.bt.look-film.is-fit .sw-pic.is-think {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 5px #ffd34d, 0 7px 0 var(--film-cream-edge), 0 0 26px rgba(255, 211, 77, .65);
+}
+.bt.look-film.is-fit .sp-slot.sw-slot {
+  width: 102px;
+  height: 102px;
+  font-size: 58px;
+  line-height: 1.18;
+}
+.bt.look-film.is-fit .sw-chest {
+  grid-column: 2;
+  grid-row: 1;
+  width: 186px;
+  height: 186px;
+  flex: 0 0 186px;
+}
+.bt.look-film.is-fit .sw-chest.is-think {
+  transform: scale(1.06);
+}
+.bt.look-film.is-fit .sw-tray {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 500px;
+  gap: 14px;
+}
+.bt.look-film.is-fit .sw-tray .sp-tile {
+  width: 102px;
+  height: 102px;
+  font-size: 56px;
+  line-height: 1.18;
+}
+
+/* ---------- Beats: big 288 px cream picture, 308 px drum, 6 clear 44 px gold dots, 98 px undo & 122 px tick ---------- */
+.bt.look-film.is-fit .tk-beats {
+  top: 8px;
+  left: 0;
+  right: 112px;
+  bottom: auto;
+  height: var(--film-task-upper-h);
+}
+.bt.look-film.is-fit .bb-wrap {
+  gap: 34px;
+}
+.bt.look-film.is-fit .bb-pic {
+  width: 288px;
+  height: 288px;
+}
+.bt.look-film.is-fit .bb-pic.is-think {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 6px #ffd34d, 0 7px 0 var(--film-cream-edge), 0 0 28px rgba(255, 211, 77, .65);
+}
+.bt.look-film.is-fit .bb-drum {
+  width: 308px;
+  height: 308px;
+  border: 5px solid #ffe4a8;
+  background: radial-gradient(circle at 50% 44%, rgba(255, 240, 206, .34), rgba(46, 20, 54, .54) 74%);
+  box-shadow: 0 10px 0 rgba(36, 16, 36, .58), 0 18px 28px rgba(20, 8, 24, .38);
+  transition: transform .12s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .bb-drum.is-think {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 6px #ffd34d, 0 10px 0 rgba(36, 16, 36, .58), 0 0 30px rgba(255, 211, 77, .7);
+}
+.bt.look-film.is-fit .bb-side {
+  gap: 24px;
+}
+.bt.look-film.is-fit .bb-dots {
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 999px;
+  background: rgba(34, 14, 42, .38);
+  border: 2px solid rgba(255, 228, 178, .26);
+}
+.bt.look-film.is-fit .bb-dot {
+  width: 44px;
+  height: 44px;
+  background: rgba(28, 12, 34, .36);
+  border: 3px dashed #ffe6a3;
+}
+.bt.look-film.is-fit .bb-dot.is-on {
+  background: linear-gradient(180deg, #fff3b8 0%, #ffc93c 100%);
+  border: 3px solid #fff7d6;
+  box-shadow: 0 0 14px rgba(255, 201, 60, .72);
+}
+.bt.look-film.is-fit .bb-dot.is-sol {
+  border: 3px solid #5df2b0;
+  background: rgba(93, 242, 176, .32);
+}
+.bt.look-film.is-fit .bb-again {
+  width: 98px;
+  height: 98px;
+  background: linear-gradient(180deg, #fff6e0 0%, #f5cf86 100%);
+  color: var(--film-cream-ink);
+  border: 3px solid #ffe4a8;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .85), 0 6px 0 #9e6d2e, 0 10px 18px rgba(24, 10, 26, .34);
+  transition: transform .14s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .bb-again svg {
+  width: 48px;
+  height: 48px;
+}
+.bt.look-film.is-fit .tk-beats .pk-ok {
+  width: 122px;
+  height: 122px;
+}
+.bt.look-film.is-fit .bb-again.is-off {
+  background: rgba(42, 20, 48, .26);
+  border: 3px solid rgba(255, 240, 212, .54);
+  color: rgba(255, 244, 222, .64);
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
+
+/* ---------- Give (one plate & two equal plates): large porcelain plates above, berries below ---------- */
+.bt.look-film.is-fit.fl-stack .tk-give .tk-ans {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+.bt.look-film.is-fit .gv-plate {
+  border: 5px solid #402145;
+  background: radial-gradient(ellipse at 50% 50%, #fffdf6 0 54%, #eadbc0 55% 60%, #fffdf6 61%);
+  box-shadow: 0 9px 0 var(--film-cream-edge), 0 16px 26px rgba(24, 10, 26, .38);
+}
+.bt.look-film.is-fit .tk.is-right .gv-plate {
+  border-color: #58e07a;
+  box-shadow: 0 9px 0 #269145, 0 0 28px rgba(88, 224, 122, .72);
+}
+.bt.look-film.is-fit .gv-plate.is-sol {
+  border-color: #5df2b0;
+  box-shadow: 0 0 0 6px rgba(93, 242, 176, .88), 0 9px 0 var(--film-cream-edge);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+.bt.look-film.is-fit .gv-plate.is-think {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 6px #ffd34d, 0 9px 0 var(--film-cream-edge);
+}
+
+/* One plate: plate + tick above, 2x5 berry tray (102 px berries) centered between fighters below */
+.bt.look-film.is-fit .gv-wrap:not(.sv-wrap) {
+  display: grid;
+  grid-template-columns: 480px 116px;
+  grid-template-rows: 268px auto;
+  column-gap: 32px;
+  row-gap: 26px;
+  align-items: center;
+  justify-items: center;
+  justify-content: center;
+  align-content: center;
+  height: 100%;
+}
+.bt.look-film.is-fit .gv-wrap:not(.sv-wrap) .gv-plate {
+  grid-column: 1;
+  grid-row: 1;
+  width: 480px;
+  height: 268px;
+  flex: 0 0 480px;
+}
+.bt.look-film.is-fit .gv-wrap:not(.sv-wrap) .gv-heap {
+  width: 430px;
+  gap: 4px 6px;
+}
+.bt.look-film.is-fit .gv-wrap:not(.sv-wrap) .gv-heap .gv-berry {
+  width: 82px;
+  height: 82px;
+}
+.bt.look-film.is-fit .gv-wrap:not(.sv-wrap) .pk-ok {
+  grid-column: 2;
+  grid-row: 1;
+  width: 116px;
+  height: 116px;
+}
+.bt.look-film.is-fit .gv-wrap:not(.sv-wrap) .gv-tray {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-columns: repeat(5, 102px);
+  gap: 14px;
+  padding: 14px 20px;
+  border-radius: 28px;
+  background: rgba(34, 14, 42, .32);
+  border: 2px solid rgba(255, 228, 178, .24);
+}
+.bt.look-film.is-fit .gv-wrap:not(.sv-wrap) .gv-tray .gv-berry {
+  width: 102px;
+  height: 102px;
+  background: rgba(34, 14, 42, .22);
+  border: 3px dashed rgba(255, 230, 163, .52);
+}
+.bt.look-film.is-fit .gv-berry.is-sol,
+.bt.look-film.is-fit .gv-wrap:not(.sv-wrap) .gv-tray .gv-berry.is-sol {
+  border: 5px solid #5df2b0;
+  box-shadow: 0 0 0 5px rgba(93, 242, 176, .95), 0 0 28px rgba(93, 242, 176, .75);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+.bt.look-film.is-fit .gv-berry.is-drag,
+.bt.look-film.is-fit .gv-wrap:not(.sv-wrap) .gv-tray .gv-berry.is-drag {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  animation: none;
+  transition: none;
+}
+.bt.look-film.is-fit .sv-heap .sv-on.is-sol {
+  border: 0;
+  box-shadow: none;
+  animation: none;
+}
+.bt.look-film.is-fit .sv-heap .sv-on.is-sol .gv-img {
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #5df2b0, 0 0 28px rgba(93, 242, 176, .75);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+
+/* Two plates: two 392x296 plates side by side + tick above, pile of berries centered below */
+.bt.look-film.is-fit .sv-wrap {
+  display: grid;
+  grid-template-columns: auto 112px;
+  grid-template-rows: 296px auto;
+  column-gap: 26px;
+  row-gap: 24px;
+  align-items: center;
+  justify-items: center;
+  justify-content: center;
+  align-content: start;
+  padding-top: 8px;
+  height: 100%;
+}
+.bt.look-film.is-fit .sv-wrap .sv-plates {
+  grid-column: 1;
+  grid-row: 1;
+  gap: 24px;
+}
+.bt.look-film.is-fit .sv-wrap .sv-plate {
+  width: 392px;
+  height: 296px;
+  flex: 0 0 392px;
+  border-radius: 74px;
+}
+.bt.look-film.is-fit .sv-wrap .pk-ok {
+  grid-column: 2;
+  grid-row: 1;
+  width: 112px;
+  height: 112px;
+}
+.bt.look-film.is-fit .sv-wrap .sv-tray {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 672px;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 26px;
+  background: rgba(34, 14, 42, .32);
+  border: 2px solid rgba(255, 228, 178, .24);
+}
+.bt.look-film.is-fit .sv-wrap .sv-tray .gv-berry {
+  width: 56px;
+  height: 56px;
+}
+.bt.look-film.is-fit .sv-wrap .sv-tray.is-think,
+.bt.look-film.is-fit .sv-wrap .sv-plates.is-think {
+  box-shadow: 0 0 0 5px #ffd34d, 0 0 26px rgba(255, 211, 77, .6);
+  border-radius: 28px;
+}
+
+/* ---------- Place (number line): big number & tick above, taller 224 px number line centred on y 424 ---------- */
+.bt.look-film.is-fit .tk-place {
+  top: 8px;
+  left: 0;
+  right: 112px;
+  bottom: auto;
+  height: var(--film-task-upper-h);
+}
+.bt.look-film.is-fit .pl-wrap {
+  width: 100%;
+  height: 100%;
+  gap: 12px;
+  justify-content: center;
+  padding-top: 0;
+}
+.bt.look-film.is-fit .pl-top {
+  gap: 36px;
+  height: 118px;
+}
+.bt.look-film.is-fit .pl-num {
+  font-size: 114px;
+  line-height: 1.15;
+  color: #fffaf0;
+  -webkit-text-stroke: 4px #2a1426;
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 rgba(36, 16, 32, .68), 0 12px 24px rgba(24, 10, 22, .45);
+}
+.bt.look-film.is-fit .pl-top .pk-ok {
+  width: 116px;
+  height: 116px;
+}
+.bt.look-film.is-fit .pl-band {
+  width: 100%;
+  height: 224px;
+  max-height: none;
+  flex: 0 0 224px;
+  border-radius: 28px;
+  background: rgba(30, 12, 36, .40);
+  border: 0;
+  box-shadow: inset 0 4px 12px rgba(12, 4, 18, .38);
+}
+.bt.look-film.is-fit .pl-sol {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+.bt.look-film.is-fit .pl-lab.is-think {
+  fill: #ffd34d;
+}
+.bt.look-film.is-fit .pl-mark.is-think circle,
+.bt.look-film.is-fit .pl-mark.is-think path {
+  fill: #ffe885;
+  stroke: #ffffff;
+}
+
+/* ---------- Test (float, magnet, ramp): large scene above + 2 cards below; ramps almost full width ---------- */
+.bt.look-film.is-fit.fl-stack .tk-test .tk-ans {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+  justify-content: flex-start;
+  padding-top: 4px;
+}
+.bt.look-film.is-fit .nt-wrap.nt-float,
+.bt.look-film.is-fit .nt-wrap.nt-magnet {
+  flex-direction: column;
+  gap: 22px;
+  justify-content: flex-start;
+  align-items: center;
+}
+.bt.look-film.is-fit .nt-float .nt-stage,
+.bt.look-film.is-fit .nt-magnet .nt-stage {
+  height: 326px;
+  width: auto;
+  aspect-ratio: 520 / 300;
+  padding: 8px 12px;
+  border-radius: 30px;
+  background: rgba(30, 12, 36, .38);
+  border: 0;
+  box-shadow: inset 0 4px 12px rgba(12, 4, 18, .36);
+}
+.bt.look-film.is-fit .nt-float .nt-choices,
+.bt.look-film.is-fit .nt-magnet .nt-choices {
+  flex-direction: row;
+  gap: 36px;
+}
+.bt.look-film.is-fit .nt-pick,
+.bt.look-film .bt-comet .nt-pick {
+  width: 220px;
+  height: 210px;
+  padding: 14px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  border: 3px solid var(--film-cream-rim);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .9),
+    inset 0 -3px 0 rgba(186, 134, 82, .22),
+    0 8px 0 var(--film-cream-edge),
+    0 14px 24px rgba(24, 10, 26, .34);
+  transition: transform .12s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .nt-magnet .nt-pick svg [stroke="#f4f8ff"],
+.bt.look-film.is-fit .nt-float .nt-pick:first-child svg [stroke="#f4f8ff"],
+.bt.look-film .bt-comet .nt-pick svg [stroke="#f4f8ff"] {
+  stroke: var(--film-cream-ink);
+}
+.bt.look-film.is-fit .nt-pick:active {
+  transform: translateY(4px) scale(.97);
+}
+.bt.look-film.is-fit .nt-pick.is-picked,
+.bt.look-film.is-fit .nt-pick.is-think {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 6px #ffd34d, 0 8px 0 var(--film-cream-edge), 0 14px 24px rgba(24, 10, 26, .4);
+}
+.bt.look-film.is-fit .tk.is-right .nt-pick.is-picked {
+  border-color: #58e07a;
+  box-shadow: 0 0 0 6px #58e07a, 0 8px 0 #269145, 0 0 28px rgba(88, 224, 122, .72);
+}
+.bt.look-film.is-fit .nt-pick.is-sol {
+  border-color: #5df2b0;
+  box-shadow: 0 8px 0 var(--film-cream-edge), 0 0 0 6px rgba(93, 242, 176, .95), 0 0 26px rgba(93, 242, 176, .72);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+.bt.look-film.is-fit .nt-stage.is-think {
+  box-shadow: 0 0 0 5px #ffd34d, 0 0 26px rgba(255, 211, 77, .6);
+}
+/* Ramp: full height down to y 604 (y 244..604, centre y 424) with 1040x360 viewBox */
+.bt.look-film.is-fit:not(.fl-stack) .tk-test {
+  top: 8px;
+  left: 0;
+  right: 116px;
+  bottom: auto;
+  height: var(--film-task-upper-h);
+}
+.bt.look-film.is-fit .nt-wrap.nt-ramp {
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.bt.look-film.is-fit .nt-stage.nt-ramps {
+  width: auto;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1040 / 360;
+}
+.bt.look-film.is-fit .nt-lanebg {
+  fill: rgba(30, 12, 36, .42);
+  stroke: none;
+}
+.bt.look-film.is-fit .nt-lanebtn {
+  border-radius: 24px;
+}
+.bt.look-film.is-fit .nt-lanebtn.is-picked,
+.bt.look-film.is-fit .nt-lanebtn.is-think {
+  border: 5px solid #ffd34d;
+  box-shadow: inset 0 0 0 2px rgba(255, 211, 77, .45), 0 0 24px rgba(255, 211, 77, .55);
+}
+.bt.look-film.is-fit .tk.is-right .nt-lanebtn.is-picked {
+  border-color: #58e07a;
+  box-shadow: 0 0 28px rgba(88, 224, 122, .72);
+}
+.bt.look-film.is-fit .nt-lanebtn.is-sol {
+  border: 5px dashed #5df2b0;
+  box-shadow: 0 0 24px rgba(93, 242, 176, .75);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+
+/* ---------- Steps (empty & laid row): taller 352 px grid left, larger step row, 108 px arrows & 114 px play ---------- */
+.bt.look-film.is-fit .tk-steps {
+  top: 8px;
+  left: 0;
+  right: 112px;
+  bottom: auto;
+  height: var(--film-task-upper-h);
+}
+.bt.look-film.is-fit .st-wrap {
+  gap: 28px;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+.bt.look-film.is-fit .st-board {
+  height: 352px;
+  max-width: 440px;
+  flex: 0 0 auto;
+}
+.bt.look-film.is-fit .st-svg {
+  border: 4px solid rgba(255, 232, 188, .55);
+  border-radius: 20px;
+  box-shadow: 0 10px 24px rgba(24, 10, 26, .42);
+}
+.bt.look-film.is-fit .st-side {
+  gap: 22px;
+  align-items: center;
+}
+.bt.look-film.is-fit .st-row {
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 24px;
+  background: rgba(30, 12, 36, .38);
+  border: 0;
+  box-shadow: inset 0 4px 12px rgba(12, 4, 18, .36);
+}
+.bt.look-film.is-fit .st-row:has(.st-slot:nth-child(7)) {
+  display: grid;
+  grid-template-columns: repeat(4, 80px);
+  gap: 10px;
+}
+.bt.look-film.is-fit .st-row.is-think {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 4px #ffd34d, 0 0 22px rgba(255, 211, 77, .55);
+}
+.bt.look-film.is-fit .st-slot {
+  width: 86px;
+  height: 86px;
+  border-radius: 18px;
+  background: rgba(34, 14, 42, .34);
+  border: 3px dashed #ffe6a3;
+  color: var(--film-cream-ink);
+  transition: transform .12s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .st-row:has(.st-slot:nth-child(7)) .st-slot {
+  width: 80px;
+  height: 80px;
+}
+.bt.look-film.is-fit .st-slot.is-full {
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  border: 3px solid var(--film-cream-rim);
+  color: var(--film-cream-ink);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .9), 0 5px 0 var(--film-cream-edge);
+}
+.bt.look-film.is-fit .st-slot.is-sel,
+.bt.look-film.is-fit .st-slot.is-think {
+  border: 4px solid #ffd34d;
+  box-shadow: 0 0 0 4px #ffd34d, 0 5px 0 var(--film-cream-edge);
+  transform: scale(1.06);
+}
+.bt.look-film.is-fit .st-slot.is-new {
+  background: linear-gradient(180deg, #ebfff2 0%, #c6f9da 100%);
+  border: 3px solid #5df2b0;
+  box-shadow: 0 5px 0 #269145;
+}
+.bt.look-film.is-fit .st-slot.is-sol {
+  border: 5px solid #5df2b0;
+  box-shadow: 0 5px 0 var(--film-cream-edge), 0 0 0 5px rgba(93, 242, 176, .95), 0 0 28px rgba(93, 242, 176, .75);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+.bt.look-film.is-fit .st-pad {
+  gap: 12px;
+}
+.bt.look-film.is-fit .st-key {
+  width: 108px;
+  height: 108px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--film-cream-top) 0%, var(--film-cream-bot) 100%);
+  color: var(--film-cream-ink);
+  border: 3px solid var(--film-cream-rim);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, .92),
+    inset 0 -3px 0 rgba(186, 134, 82, .22),
+    0 7px 0 var(--film-cream-edge),
+    0 12px 18px rgba(24, 10, 26, .34);
+  transition: transform .12s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .st-key:active {
+  transform: translateY(4px) scale(.95);
+}
+.bt.look-film.is-fit .st-key.is-sol {
+  border: 5px solid #5df2b0;
+  box-shadow: 0 7px 0 var(--film-cream-edge), 0 0 0 5px rgba(93, 242, 176, .95), 0 0 28px rgba(93, 242, 176, .75);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+.bt.look-film.is-fit .st-go {
+  width: 114px;
+  height: 114px;
+  flex: 0 0 114px;
+  margin-left: 4px;
+}
+.bt.look-film.is-fit .st-go.is-off {
+  background: rgba(42, 20, 48, .26);
+  border: 3px solid rgba(255, 240, 212, .54);
+  color: rgba(255, 244, 222, .64);
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
+
+/* ---------- Strings: longer (924 px) & taller (162 px) strings with 80 px warm speaker & 126 px tick ---------- */
+.bt.look-film.is-fit .tk-strings {
+  top: 8px;
+  left: 0;
+  right: 116px;
+  bottom: auto;
+  height: var(--film-task-upper-h);
+}
+.bt.look-film.is-fit .sg-wrap {
+  gap: 22px;
+  width: 100%;
+  height: 100%;
+  justify-content: center;
+}
+.bt.look-film.is-fit .sg-row {
+  gap: 24px;
+}
+.bt.look-film.is-fit .sg-str {
+  width: 924px;
+  height: 162px;
+  flex: 0 0 924px;
+  padding: 0 18px 0 0;
+  border-radius: 28px;
+  background: rgba(30, 12, 36, .44);
+  border: 0;
+  box-shadow: inset 0 4px 12px rgba(12, 4, 18, .38), 0 8px 20px rgba(24, 10, 26, .28);
+  transition: transform .12s var(--spring), opacity .2s;
+}
+.bt.look-film.is-fit .sg-str .sg-svg path {
+  stroke: #fffaf0;
+  stroke-width: 8;
+}
+.bt.look-film.is-fit .sg-ear {
+  width: 80px;
+  height: 80px;
+  flex: 0 0 80px;
+  background: linear-gradient(180deg, #fff6e0 0%, #f5cf86 100%);
+  border: 3px solid #ffe4a8;
+  color: var(--film-cream-ink);
+  box-shadow: 0 4px 0 #9e6d2e;
+}
+.bt.look-film.is-fit .sg-pick {
+  width: 126px;
+  height: 126px;
+  flex: 0 0 126px;
+}
+.bt.look-film.is-fit .sg-row.is-picked .sg-str,
+.bt.look-film.is-fit .sg-str.is-think {
+  border-color: #ffd34d;
+  box-shadow: 0 0 0 5px #ffd34d, 0 8px 22px rgba(24, 10, 26, .36);
+}
+.bt.look-film.is-fit .sg-row.is-sol .sg-str,
+.bt.look-film.is-fit .sg-row.is-sol .sg-pick {
+  border-color: #5df2b0;
+  box-shadow: 0 0 0 6px rgba(93, 242, 176, .92);
+  animation: fl-sol-pulse 1.3s ease-in-out infinite;
+}
+
+/* ---------- Breathe (heart moment): story picture left, largest fitting ring (316 px) & >= 28 px helper text ---------- */
+.bt.look-film.is-fit .tk-breathe .tk-ans {
+  gap: 24px;
+}
+.bt.look-film.is-fit .tk-breathe .br-wrap {
+  gap: 10px;
+}
+.bt.look-film.is-fit .tk-breathe .br-ring {
+  width: 316px;
+  height: 316px;
+}
+.bt.look-film.is-fit .tk-breathe .br-glow {
+  border: 11px solid #ff82ac;
+  background: radial-gradient(circle, rgba(255, 130, 172, .42) 0, rgba(255, 130, 172, .14) 60%, rgba(255, 130, 172, 0) 74%);
+  box-shadow: 0 0 38px rgba(255, 130, 172, .68), inset 0 0 26px rgba(255, 172, 204, .48);
+  transition: opacity .2s;
+}
+.bt.look-film.is-fit .tk-breathe .br-ring.is-good .br-glow {
+  border-color: #ffd6e6;
+  box-shadow: 0 0 52px rgba(255, 170, 208, .92), inset 0 0 34px rgba(255, 196, 222, .68);
+}
+.bt.look-film.is-fit .tk-breathe .br-ring.is-sol .br-glow {
+  border-color: #5df2b0;
+}
+.bt.look-film.is-fit .tk-breathe .br-lbl {
+  font-size: 64px;
+  line-height: 1.15;
+  color: #fffaf0;
+  text-shadow: 0 3px 8px rgba(24, 10, 28, .92);
+}
+.bt.look-film.is-fit .tk-breathe .br-dots {
+  gap: 16px;
+}
+.bt.look-film.is-fit .tk-breathe .br-dot {
+  width: 30px;
+  height: 30px;
+  background: rgba(34, 14, 42, .34);
+  border: 3px solid #ff9ec0;
+}
+.bt.look-film.is-fit .tk-breathe .br-dot.is-on {
+  background: #ff82ac;
+  border-color: #ffd6e6;
+}
+.bt.look-film.is-fit .tk-breathe .br-help {
+  max-width: 320px;
+  font-size: 28px;
+  line-height: 1.28;
+  color: #fffaf0;
+  text-align: center;
+  text-shadow: 0 2px 5px rgba(24, 10, 28, .92);
+}
+
+/* ---------- Reduced motion (plain fade, no movement) & G.fast (no transition at all) ---------- */
+html.still .bt.look-film .fl-dusk,
+html.still .bt.look-film .fl-near,
+html.still .bt.look-film .fl-mid-cam,
+html.still .bt.look-film .bt-panel {
+  transition-property: opacity !important;
+  transition-duration: .22s !important;
+  transition-timing-function: ease !important;
+}
+html.still .bt.look-film:not(.is-close) .bt-panel,
+html.still .bt.look-film.is-striking:not(.is-close) .bt-panel {
+  transform: none !important;
+}
+html.still .bt.look-film .bt-mon {
+  transition: none !important;
+}
+html.still .bt.look-film .bt-banner.is-turn.is-on {
+  animation-name: fl-turn-banner-still;
+}
+html.still .bt.look-film .ch-card.is-sol,
+html.still .bt.look-film .orb.is-sol,
+html.still .bt.look-film .sp-tile.is-sol,
+html.still .bt.look-film .sh-cell.is-sol,
+html.still .bt.look-film .rp-piece.is-sol,
+html.still .bt.look-film .gv-plate.is-sol,
+html.still .bt.look-film .gv-berry.is-sol,
+html.still .bt.look-film .sv-on.is-sol .gv-img,
+html.still .bt.look-film .fl-cell.is-sol,
+html.still .bt.look-film .pl-sol,
+html.still .bt.look-film .nt-pick.is-sol,
+html.still .bt.look-film .nt-lanebtn.is-sol,
+html.still .bt.look-film .st-slot.is-sol,
+html.still .bt.look-film .st-key.is-sol,
+html.still .bt.look-film .sg-row.is-sol .sg-str,
+html.still .bt.look-film .sg-row.is-sol .sg-pick,
+html.still .bt.look-film .vb-blank,
+html.still .bt.look-film .vb-blank::before,
+html.still .bt.look-film .vs-it.is-gap,
+html.still .bt.look-film .vs-it.is-gap::before,
+html.still .bt.look-film .vg-c.is-gap,
+html.still .bt.look-film .vg-c.is-gap::before,
+html.still .bt.look-film .vm-io.is-gap,
+html.still .bt.look-film .vm-io.is-gap::before,
+html.still .bt.look-film .bd-empty.is-ghost {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bt.look-film .fl-dusk,
+  .bt.look-film .fl-near,
+  .bt.look-film .fl-mid-cam,
+  .bt.look-film .bt-panel {
+    transition-property: opacity !important;
+    transition-duration: .22s !important;
+    transition-timing-function: ease !important;
+  }
+  .bt.look-film:not(.is-close) .bt-panel,
+  .bt.look-film.is-striking:not(.is-close) .bt-panel {
+    transform: none !important;
+  }
+  .bt.look-film .bt-mon {
+    transition: none !important;
+  }
+  .bt.look-film .bt-banner.is-turn.is-on {
+    animation-name: fl-turn-banner-still;
+  }
+  .bt.look-film .ch-card.is-sol,
+  .bt.look-film .orb.is-sol,
+  .bt.look-film .sp-tile.is-sol,
+  .bt.look-film .sh-cell.is-sol,
+  .bt.look-film .rp-piece.is-sol,
+  .bt.look-film .gv-plate.is-sol,
+  .bt.look-film .gv-berry.is-sol,
+  .bt.look-film .sv-on.is-sol .gv-img,
+  .bt.look-film .fl-cell.is-sol,
+  .bt.look-film .pl-sol,
+  .bt.look-film .nt-pick.is-sol,
+  .bt.look-film .nt-lanebtn.is-sol,
+  .bt.look-film .st-slot.is-sol,
+  .bt.look-film .st-key.is-sol,
+  .bt.look-film .sg-row.is-sol .sg-str,
+  .bt.look-film .sg-row.is-sol .sg-pick,
+  .bt.look-film .vb-blank,
+  .bt.look-film .vb-blank::before,
+  .bt.look-film .vs-it.is-gap,
+  .bt.look-film .vs-it.is-gap::before,
+  .bt.look-film .vg-c.is-gap,
+  .bt.look-film .vg-c.is-gap::before,
+  .bt.look-film .vm-io.is-gap,
+  .bt.look-film .vm-io.is-gap::before,
+  .bt.look-film .bd-empty.is-ghost {
+    animation: none !important;
+  }
+}
+
+.bt.look-film.fl-fast,
+.bt.look-film.fl-fast *,
+html.still .bt.look-film.fl-fast,
+html.still .bt.look-film.fl-fast * {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+}
