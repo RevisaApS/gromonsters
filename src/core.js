@@ -926,10 +926,40 @@ window.G = window.G || {};
   // ---------- stage and router ----------
   var stage, screensEl, cur = null, curName = null;
   G.screenId = 0;
+  // The size that is really seen. A tablet's browser can give window.innerHeight without its own bars taken off, and send no
+  // resize when they come: the stage was then as high as the whole screen and its top was cut off (Steve's tablet,
+  // 2026-12-29). So the smallest of the three sizes counts. An open keyboard is no reason to shrink the game.
+  var FIELD = /^(INPUT|TEXTAREA|SELECT)$/, closing = false;   // closing: a text field was just left, the keyboard is on its way down
+  function seen() {
+    var d = document.documentElement, v = window.visualViewport, a = document.activeElement;
+    var w = Math.min(window.innerWidth, d.clientWidth || Infinity), h = Math.min(window.innerHeight, d.clientHeight || Infinity);
+    var typing = closing || (!!a && (FIELD.test(a.tagName) || a.isContentEditable));
+    if (v && !typing && Math.abs(v.scale - 1) < 0.01 && v.width > 0 && v.height > 0) { w = Math.min(w, v.width); h = Math.min(h, v.height); }
+    return { w: w, h: h };
+  }
   function fit() {
-    var s = Math.min(window.innerWidth / 1280, window.innerHeight / 800);
+    var v = seen();
+    if (!(v.w > 0 && v.h > 0)) return;   // no size yet: a later call has one
+    var s = Math.min(v.w / 1280, v.h / 800);
     G.scale = s;
+    stage.style.left = v.w / 2 + 'px'; stage.style.top = v.h / 2 + 'px';
     stage.style.transform = 'scale(' + s + ') translate(-640px,-400px)';
+  }
+  // every sign that the size may have changed, and a few looks while the browser settles after opening or turning
+  function keepFit() {
+    var R = (G.clock && G.clock.real) || window, shut = 0;   // the real clock: a note card stands the game's own still
+    function soon() { fit(); [100, 400, 1000, 2500].forEach(function (ms) { R.setTimeout(fit, ms); }); }
+    window.addEventListener('resize', fit);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+    if (window.ResizeObserver) new ResizeObserver(fit).observe(document.documentElement);
+    ['orientationchange', 'pageshow', 'load'].forEach(function (n) { window.addEventListener(n, soon); });
+    ['fullscreenchange', 'visibilitychange'].forEach(function (n) { document.addEventListener(n, soon); });
+    document.addEventListener('focusout', function (ev) {
+      if (!ev.target || !FIELD.test(ev.target.tagName)) return;
+      closing = true; R.clearTimeout(shut);
+      shut = R.setTimeout(function () { closing = false; fit(); }, 800);
+    });
+    soon();
   }
   G.go = function (name, params) {
     if (!G.screens[name]) { console.error('No screen', name); return; }
@@ -953,7 +983,7 @@ window.G = window.G || {};
     screensEl = G.el('div', 'screens'); screensEl.id = 'screens';
     stage.appendChild(screensEl);
     try { if (G.fx && G.fx.init) G.fx.init(stage); } catch (e) { console.error(e); }
-    fit(); window.addEventListener('resize', fit);
+    keepFit();
     G.applyStill(); G.setLang(G.lang, true);
     try { if (G.audio && G.audio.setVolume) G.audio.setVolume({ music: G.settings.music, sfx: G.settings.sfx }); } catch (e) { console.error(e); }
     try { if (G.audio && G.audio.setMusicOn) G.audio.setMusicOn(G.settings.musicOn !== false); } catch (e) { console.error(e); }
@@ -970,7 +1000,11 @@ window.G = window.G || {};
     setTimeout(function () { G.preload(); }, G.fast ? 0 : 1500); // also when a reload resumes past the title
     if (G.trying && G.screens['try']) { G.go('try'); return; }
     var last = G.data.profiles[G.data.last];
-    if (!FRESH && resume && resume !== 'title' && last && last.introDone && G.openProfile(G.data.last)) { G.go(resume); return; }
+    if (!FRESH && resume && resume !== 'title' && last && last.introDone && G.openProfile(G.data.last)) {
+      // a reload drops the full screen, and this way in skips the title that asks for it: the first tap takes it back
+      document.addEventListener('click', function () { if (G.install) G.install.full(); }, { capture: true, once: true });
+      G.go(resume); return;
+    }
     G.go('title');
   };
 })();

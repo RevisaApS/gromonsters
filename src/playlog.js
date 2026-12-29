@@ -367,7 +367,7 @@ window.G = window.G || {};
 
   var opened = 0, closedAt = -1e9, hidden = false, at = null; // at: the player whose time runs since `opened`
   function screenNow() { try { return G.current ? G.current() : null; } catch (e) { return null; } }
-  function app() { try { return matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true; } catch (e) { return false; } }
+  function app() { try { return !document.fullscreenElement && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true; } catch (e) { return false; } }
   function logOpen(back, handover) {
     opened = Date.now(); at = playerLabel();
     raw('open', { handover: handover, back: back, w: window.innerWidth, h: window.innerHeight, lang: G.lang, app: app(), screen: screenNow(), online: navigator.onLine !== false });

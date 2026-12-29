@@ -5,37 +5,84 @@
      G.install.offered()   true on the published page (or with ?install=1) when not already running as an app
      G.install.ready()     true when the browser's own install dialog can be shown now
      G.install.prompt()    shows it -> Promise of 'accepted' | 'dismissed' | 'none'
+     G.install.app()       how far the app itself is: 'none' | 'adding' (he said yes, the tablet is at work) | 'look' (it should
+                           be on the home screen, but this browser cannot say so) | 'late' (the browser can say, and it is not there)
+                           | 'ready' (the browser sees it there)
+     G.install.canFull()   true where full() has something to give: an Android tablet or phone, in the browser
+     G.install.full()      the whole screen for the game without any app, from a tap; nothing where it is not wanted
      G.install.platform()  'ios' | 'android' | 'other'
      G.install.onChange(fn) -> a function that stops the calls
    It also starts sw.js there, which keeps a copy of what the tablet has loaded so the game still opens without a network. */
 window.G = window.G || {};
 (function () {
   'use strict';
-  var G = window.G, offer = null, installed = false, subs = [];
+  var G = window.G, offer = null, state = 'none', subs = [], R = { now: function () { return performance.now(); }, setTimeout: window.setTimeout.bind(window), clearTimeout: window.clearTimeout.bind(window) };
   var qs = new URLSearchParams(location.search);
   var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   var onSite = !local || qs.get('install') === '1';
   function tell() { subs.slice().forEach(function (f) { try { f(); } catch (e) { console.error(e); } }); }
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); offer = e; tell(); });
-  window.addEventListener('appinstalled', function () { offer = null; installed = true; tell(); });
+  /* The browser says `accepted` at once, and then the tablet works in silence for up to some minutes before the icon is on
+     the home screen (Steve, 2026-12-29: "nothing tells me what's going on"). `appinstalled` may come before the icon does.
+     The sure sign is getInstalledRelatedApps: it names this app (manifest, related_applications) once it is really there.
+     Where the browser has no such list, or it stays empty, the state goes to 'look': the title then asks him to look himself. */
+  // Steve's tablet, 2026-12-29: two minutes, then "look at the home screen", and nothing there. An empty list is now 'late',
+  // which never sends him looking: he plays in full screen, and the state still turns 'ready' if the app comes after all.
+  // On the boys' tablet it did come, after some minutes: five before it is called missing.
+  var LOOK_AFTER = 300000, STOP_AFTER = 900000, EVERY = 3000, began = 0, asking = 0;
+  function to(s) { if (state !== s) { state = s; tell(); } }
+  function there() {
+    try { return navigator.getInstalledRelatedApps ? navigator.getInstalledRelatedApps().then(function (a) { return !!(a && a.length); }, function () { return false; }) : Promise.resolve(false); }
+    catch (e) { return Promise.resolve(false); }
+  }
+  // only Chrome on a tablet or phone can be trusted when it names no app: elsewhere the list is empty though the app is there
+  function canTell() { return !!navigator.getInstalledRelatedApps && G.install.platform() === 'android' && !/SamsungBrowser/.test(navigator.userAgent); }
+  function follow() {
+    R.clearTimeout(asking);
+    there().then(function (yes) {
+      if (state === 'ready') return;
+      if (yes) { offer = null; to('ready'); return; }
+      var t = R.now() - began;
+      if (t > LOOK_AFTER) to(canTell() ? 'late' : 'look');
+      if (t < STOP_AFTER) { R.clearTimeout(asking); asking = R.setTimeout(follow, EVERY); }
+    });
+  }
+  // a new yes starts the wait again; the event only starts it when the browser's own menu did the asking
+  function adding() { offer = null; began = R.now(); to('adding'); follow(); }
+  window.addEventListener('appinstalled', function () { if (state === 'ready') return; if (state === 'none' || R.now() - began > STOP_AFTER) adding(); });
+  if (onSite && !standalone()) there().then(function (yes) { if (yes) { offer = null; to('ready'); } });
   function standalone() {
+    // the page in full screen from a tap looks like an app to the browser, but is none
+    if (document.fullscreenElement) return false;
     try { return matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true; }
     catch (e) { return false; }
   }
   G.install = {
-    offered: function () { return onSite && !installed && !standalone(); },
+    offered: function () { return onSite && !standalone(); },
+    app: function () { return state; },
+    canFull: function () { return onSite && !standalone() && !!document.documentElement.requestFullscreen && G.install.platform() === 'android'; },
+    full: function () {
+      var d = document.documentElement;
+      if (document.fullscreenElement || !G.install.canFull()) return;
+      try {
+        Promise.resolve(d.requestFullscreen({ navigationUI: 'hide' })).then(function () {
+          return screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape');
+        }).catch(function () { /* the browser says no: the game plays in its window */ });
+      } catch (e) { /* same */ }
+    },
     ready: function () { return !!offer; },
     platform: function () {
       var ua = navigator.userAgent || '';
       if (/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
-      return /Android/.test(ua) ? 'android' : 'other';
+      // Chrome on a big tablet asks for the computer version of a page and then calls itself Linux: a finger tells them apart
+      return /Android/.test(ua) || (/Linux|CrOS/.test(ua) && navigator.maxTouchPoints > 0) ? 'android' : 'other';
     },
     prompt: function () {
       if (!offer) return Promise.resolve('none');
       var e = offer; offer = null; // the browser lets an offer be shown once
       try {
         return Promise.resolve(e.prompt()).then(function () { return e.userChoice; })
-          .then(function (c) { tell(); return (c && c.outcome) || 'dismissed'; }, function () { tell(); return 'none'; });
+          .then(function (c) { if (c && c.outcome === 'accepted') adding(); else tell(); return (c && c.outcome) || 'dismissed'; }, function () { tell(); return 'none'; });
       } catch (er) { tell(); return Promise.resolve('none'); }
     },
     onChange: function (fn) { subs.push(fn); return function () { subs = subs.filter(function (f) { return f !== fn; }); }; }
