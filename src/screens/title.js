@@ -167,6 +167,15 @@ window.G = window.G || {};
       langs.appendChild(b);
     });
     if (langs.children.length) root.appendChild(langs);
+    var bInfo = G.buildInfo && G.buildInfo();
+    var showPill = !!(bInfo && (bInfo.channel === 'test' || bInfo.channel === 'local'));
+    root.classList.toggle('has-build-pill', showPill);
+    if (showPill) {
+      var pill = G.el('div', 'build-pill is-' + bInfo.channel);
+      pill.dataset.act = 'build-pill';
+      pill.textContent = G.buildLabel('pill');
+      root.appendChild(pill);
+    }
     installButton(root);
     G.musicButton(root, 'title'); // drawn here, since a language change draws the whole title again
 

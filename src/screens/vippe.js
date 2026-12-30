@@ -47,6 +47,7 @@ window.G = window.G || {};
   }
   function ask() {
     if (S.done >= ROUNDS) { finish(); return; }
+    if (S.log) S.log.ask();
     S.q = make(LADDER[S.grade][S.step]); S.put = []; S.flip = S.done % 2 === 1; S.given = S.flip ? S.sr : S.sl; S.open = S.flip ? S.sl : S.sr; S.over = 0; S.busy = false; S.sum.innerHTML = ''; S.root.classList.remove('is-level');
     S.who = S.who.length > 1 ? S.who : mix(mates()).sort(function (a, b) { return (S.met.indexOf(a) >= 0) - (S.met.indexOf(b) >= 0); });
     [S.fl, S.fr].forEach(function (box) {
@@ -96,19 +97,21 @@ window.G = window.G || {};
     [S.fl, S.fr].forEach(function (box) { var o = G.creaturePoses(box._form); if (o && o.happy) { var im = box.querySelector('img'); if (im) { var n = new Image(); n.onload = function () { im.src = n.src; }; n.src = o.happy; } } });
     S.stars.children[S.done].classList.add('on'); S.done++;
     // up a step when it came without tipping over, down one after two misses
+    var prevStep = S.step;
     if (S.over === 0) S.step = Math.min(LADDER[S.grade].length - 1, S.step + 1); else if (S.over > 1) S.step = Math.max(0, S.step - 1);
     kept[G.profile.id + ':' + S.grade] = S.step;
+    if (S.log) S.log.round({ grade: S.grade, step: prevStep, step_after: S.step, slips: S.over });
     var my = S; S.timer = setTimeout(function () { if (S === my) ask(); }, G.fast ? 60 : 2600);
   }
-  function finish() { var b = S.back; G.playEnd(S.root, S.met.slice(0, 5), function () { G.go('vippe', { back: b }); }); }
+  function finish() { var b = S.back; if (S.log) S.log.end(true); G.playEnd(S.root, S.met.slice(0, 5), function () { G.go('vippe', { back: b, again: true }); }); }
   (G.smallGames = G.smallGames || []).push({ id: 'vippe', cls: 'vp-open', icon: '<i></i>', label: 'vippe.head', ready: G.vippe.ready });
   G.screens.vippe = {
     enter: function (root, params) {
       if (!G.profile) { G.go('title'); return; }
       var back = (params && params.back) || 'camp';
       if (!G.vippe.ready()) { G.go(back); return; }
-      var g = grade();
-      S = { root: root, done: 0, met: [], who: [], back: back, grade: g, step: kept[G.profile.id + ':' + g] || 0 };
+      var g = grade(), st0 = kept[G.profile.id + ':' + g] || 0;
+      S = { root: root, done: 0, met: [], who: [], back: back, grade: g, step: st0, log: G.miniLog ? G.miniLog('vippe', { back: back, grade: g, step: st0, again: !!(params && params.again) }) : null };
       G.music('camp');
       root.appendChild(G.el('div', 'bg vp-bg'));
       root.appendChild(G.el('div', 'vp-stump'));
@@ -122,6 +125,6 @@ window.G = window.G || {};
       G.homeButton(root, function () { G.go(back); });
       ask(); G.say(G.t('vippe.head'));
     },
-    exit: function () { if (S) clearTimeout(S.timer); S = null; }
+    exit: function () { if (S) { if (S.log) S.log.end(false); clearTimeout(S.timer); } S = null; }
   };
 })();

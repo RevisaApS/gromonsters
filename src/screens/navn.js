@@ -48,10 +48,11 @@ window.G = window.G || {};
   function show(c) { return S.grade < 2 ? c.toUpperCase() : c.toLowerCase(); }
   function say() { if (S && S.id) G.say(nameOf(S.id) + '.', { cut: true }); }
   function ask() {
-    if (S.done.length >= S.rounds) { last = S.done.slice(); var b = S.back; S.box.remove(); G.playEnd(S.root, S.done, function () { G.go('navn', { back: b }); }); return; }
+    if (S.done.length >= S.rounds) { last = S.done.slice(); var b = S.back; if (S.log) S.log.end(true); S.box.remove(); G.playEnd(S.root, S.done, function () { G.go('navn', { back: b, again: true }); }); return; }
+    if (S.log) S.log.ask();
     var st = LADDER[S.grade][S.step], left = mix(pool().filter(function (id) { return S.done.indexOf(id) < 0; }));
     left.sort(function (a, b) { return (nameOf(a).length > st.max) - (nameOf(b).length > st.max) || (last.indexOf(a) >= 0) - (last.indexOf(b) >= 0); });
-    S.id = left[0]; S.slip = 0; S.miss = 0; S.pos = 0; S.busy = false;
+    S.id = left[0]; S.slip = 0; S.miss = 0; S.hinted = false; S.pos = 0; S.busy = false;
     var q = S.q = make(nameOf(S.id), st, S.grade > 2), form = G.formId(G.profile, S.id);
     S.pic.className = 'nv-pic ' + G.tierClass(form); S.pic.innerHTML = ''; S.pic.appendChild(G.picture(form, 'nv-wake', true)); S.pic.appendChild(G.picture(form, 'nv-shade', true)); wake(0);
     S.sign.innerHTML = ''; S.sign.classList.remove('is-done'); S.sign.style.setProperty('--n', Math.max(6, q.all.length));
@@ -70,7 +71,7 @@ window.G = window.G || {};
     b.style.animationDelay = ''; b.classList.remove('pop-in', 'is-no'); void b.offsetWidth;
     if (c !== want) {
       S.slip++; S.miss++; b.classList.add('is-no'); G.sfx('miss');
-      if (S.miss > 1) [].some.call(S.tray.children, function (x) { if (x._c === want && !x.classList.contains('is-used')) { x.classList.add('is-hint'); return true; } });
+      if (S.miss > 1) { S.hinted = true; [].some.call(S.tray.children, function (x) { if (x._c === want && !x.classList.contains('is-used')) { x.classList.add('is-hint'); return true; } }); }
       return;
     }
     S.miss = 0; [].forEach.call(S.tray.children, function (x) { x.classList.remove('is-hint'); });
@@ -82,8 +83,10 @@ window.G = window.G || {};
     if (o && o.happy) new Image().src = o.happy;   // fetched while the last colour comes up
     S.up = setTimeout(function () { if (S !== was) return; S.pic.classList.add('is-happy'); if (o && o.happy && im) { var h = new Image(); h.onload = function () { im.src = h.src; }; h.src = o.happy; } }, G.fast ? 5 : 460);
     S.cry = setTimeout(function () { if (S === was) G.cry(form); }, G.fast ? 10 : 950);
+    var prevStep = S.step;
     if (S.slip === 0) S.step = Math.min(LADDER[S.grade].length - 1, S.step + 1); else if (S.slip > Math.min(3, S.q.at.length)) S.step = Math.max(0, S.step - 1);
     kept[G.profile.id + ':' + S.grade] = S.step;
+    if (S.log) S.log.round({ grade: S.grade, step: prevStep, step_after: S.step, slips: S.slip, hinted: S.hinted });
     var my = S; S.timer = setTimeout(function () { if (S === my) ask(); }, G.fast ? 60 : 2600);
   }
   G.screens.navn = {
@@ -91,8 +94,8 @@ window.G = window.G || {};
       if (!G.profile) { G.go('title'); return; }
       var back = (params && params.back) || 'dex';
       if (!G.navn.ready()) { G.go(back); return; }
-      var g = Math.max(0, Math.min(3, G.profile.grade | 0));
-      S = { root: root, done: [], back: back, grade: g, step: kept[G.profile.id + ':' + g] || 0, rounds: Math.min(ROUNDS, pool().length) };
+      var g = Math.max(0, Math.min(3, G.profile.grade | 0)), st0 = kept[G.profile.id + ':' + g] || 0;
+      S = { root: root, done: [], back: back, grade: g, step: st0, rounds: Math.min(ROUNDS, pool().length), log: G.miniLog ? G.miniLog('navn', { back: back, grade: g, step: st0, again: !!(params && params.again) }) : null };
       G.music('camp');
       root.appendChild(G.screensNew ? G.el('div', 'bg bg-dex-new') : G.el('div', 'bg bg-camp dex-bg')); root.appendChild(G.el('div', 'gs-shade'));
       S.box = G.el('div', 'nv-box'); root.appendChild(S.box);
@@ -104,6 +107,6 @@ window.G = window.G || {};
       G.homeButton(root, function () { G.go(back); });
       ask();
     },
-    exit: function () { if (S) { clearTimeout(S.timer); clearTimeout(S.cry); clearTimeout(S.up); } S = null; }
+    exit: function () { if (S) { if (S.log) S.log.end(false); clearTimeout(S.timer); clearTimeout(S.cry); clearTimeout(S.up); } S = null; }
   };
 })();

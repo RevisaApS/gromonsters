@@ -83,6 +83,8 @@ window.G = window.G || {};
     var old = c.done.map(key).indexOf(key(vals));
     if (old >= 0) return usedBefore(old);
     c.done.push(vals); S.picked = []; S.misses = 0; G.save();
+    if (S.log) S.log.round({ grade: S.cls, step: S.cls, step_after: S.cls, slips: S.lockSlips | 0, hinted: !!S.lockHinted });
+    S.lockSlips = 0; S.lockHinted = false;
     S.busy = true; drawLocks();
     G.sfx('snap'); setTimeout(function () { G.sfx('right'); }, 160);
     if (S.pal) S.pal.hop();
@@ -92,7 +94,7 @@ window.G = window.G || {};
   // over the number: the sum shows what it came to, and the cards go back. No word, no loss.
   function tooMuch(sum) {
     var my = S, row = S.rows[S.c.done.length];
-    S.busy = true; S.misses++;
+    S.busy = true; S.misses++; S.lockSlips = (S.lockSlips | 0) + 1;
     row.querySelector('.cs-sum').innerHTML += '<i>=</i><b class="num is-over">' + sum + '</b>';
     row.classList.add('is-shake'); G.sfx('miss');
     G.wait(1100).then(function () { if (S !== my) return; S.busy = false; S.picked = []; drawLocks(); if (S.misses >= 3) hint(); });
@@ -105,6 +107,7 @@ window.G = window.G || {};
   // his GroMonster lights the next card of a way he has not used
   function hint() {
     if (!S || S.busy || S.c.open || S.c.done.length >= 3) return;
+    S.lockHinted = true;
     var c = S.c, done = c.done.map(key), ways = waysOf(c.op, c.n, c.cards).filter(function (w) { return done.indexOf(w) < 0; }).sort(function (a, b) { return a.length - b.length; });
     var have = S.picked.map(function (k) { return c.cards[k]; });
     function rest(w) { var a = w.split(' ').map(Number); return have.every(function (v) { var i = a.indexOf(v); if (i < 0) return false; a.splice(i, 1); return true; }) ? a : null; }
@@ -125,6 +128,7 @@ window.G = window.G || {};
       id = G.TREE_THINGS.filter(function (x) { return !has(x); })[0] || null;
       if (id) mine().push({ id: id, from: 'chest', at: G.today() });
       c.open = true; c.gave = id; G.save();
+      if (S.log) S.log.end(true);
     }
     S.root.classList.add('is-opening'); S.busy = true;
     if (!quiet) G.sfx('open');
@@ -142,8 +146,9 @@ window.G = window.G || {};
   G.screens.chest = {
     enter: function (root, params) {
       if (!G.profile) { G.go('title'); return; }
-      var c = today(), team = (G.profile.team || []).filter(Boolean);
-      S = { root: root, c: c, picked: [], misses: 0, busy: false, rows: [], cards: [], pal: null };
+      var c = today(), team = (G.profile.team || []).filter(Boolean), cls = classOf(), back = (params && params.back) || 'camp';
+      var active = !c.open && c.done.length < 3;
+      S = { root: root, c: c, cls: cls, picked: [], misses: 0, lockSlips: 0, lockHinted: false, busy: false, rows: [], cards: [], pal: null, log: active && G.miniLog ? G.miniLog('chest', { back: back, grade: cls, step: cls }) : null };
       root.classList.add('cs-screen');
       G.music('camp');
       root.appendChild(G.el('div', 'bg cs-bg'));
@@ -171,6 +176,6 @@ window.G = window.G || {};
       G.tap(sp, function () { ask(true); }, 'none'); root.appendChild(sp);
       ask();
     },
-    exit: function () { if (S && S.pal && S.pal.destroy) S.pal.destroy(); S = null; }
+    exit: function () { if (S) { if (S.log) S.log.end(false); if (S.pal && S.pal.destroy) S.pal.destroy(); } S = null; }
   };
 })();

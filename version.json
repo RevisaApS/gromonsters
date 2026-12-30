@@ -1,0 +1,11 @@
+{
+  "version": "0.17.0",
+  "codename": "Velkomst",
+  "tag": "v0.17.0",
+  "channel": "prod",
+  "commit": "955f8b54",
+  "branch": "main",
+  "dirty": false,
+  "builtAt": "2026-12-30T13:07Z",
+  "token": "v0.17.0-velkomst+955f8b54"
+}

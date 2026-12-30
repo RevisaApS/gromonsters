@@ -61,6 +61,7 @@ window.G = window.G || {};
   function ask() {
     var q = S.q = round(S.done, LADDER[S.grade][S.step]); S.slip = 0;
     if (!q || S.done.length >= ROUNDS) { finish(); return; }
+    if (S.log) S.log.ask();
     S.busy = false; S.row.innerHTML = ''; S.row.classList.toggle('is-four', q.three.length > 3); S.text.textContent = G.facts[q.id];
     q.three.forEach(function (id, i) {
       var form = G.formId(G.profile, id), b = G.el('button', 'gs-pick pop-in ' + (q.shade ? 'is-shade' : G.tierClass(form))); b.type = 'button';
@@ -77,9 +78,11 @@ window.G = window.G || {};
     if (id !== S.q.id) { S.slip++; b.style.animationDelay = ''; b.classList.remove('pop-in'); b.classList.add('is-no'); G.sfx('miss'); G.say(G.facts[S.q.id], { cut: true }); return; }
     S.busy = true; b.classList.add('is-yes'); G.sfx('right'); G.say(G.creatures[G.formId(G.profile, id)].name + '.', { cut: true });
     S.done.push(id); S.stars.children[S.done.length - 1].classList.add('on');
+    var prevStep = S.step;
     if (S.slip === 0) S.step = Math.min(2, S.step + 1); else if (S.slip > 1 || S.low) S.step = Math.max(0, S.step - 1);   // down after two misses, also when they come one at a time
     S.low = S.slip > 0;
     kept[G.profile.id + ':' + S.grade] = S.step;
+    if (S.log) S.log.round({ grade: S.grade, step: prevStep, step_after: S.step, slips: S.slip });
     if (S.q.shade) wake(b, G.formId(G.profile, id));
     [].forEach.call(S.row.children, function (x) { if (x !== b) x.classList.add('is-off2'); });
     var my = S; S.timer = setTimeout(function () { if (S === my) ask(); }, G.fast ? 60 : S.q.shade ? 2300 : 1500);
@@ -90,7 +93,7 @@ window.G = window.G || {};
     if (o && o.happy && im) { var n = new Image(); n.onload = function () { im.src = n.src; }; n.src = o.happy; }
     S.cry = setTimeout(function () { if (S === my) G.cry(form); }, G.fast ? 10 : 850);
   }
-  function finish() { var b = S.back; last = S.done.slice(); S.busy = true; S.row.remove(); S.text.textContent = ''; G.playEnd(S.root, S.done, function () { G.go('guess', { back: b }); }); }
+  function finish() { var b = S.back; last = S.done.slice(); S.busy = true; if (S.log) S.log.end(true); S.row.remove(); S.text.textContent = ''; G.playEnd(S.root, S.done, function () { G.go('guess', { back: b, again: true }); }); }
   // the end of a small game (also the seesaw, vippe.js): the friends he played with hop and can be tapped, the stars stay, and one button for again
   G.playEnd = function (root, ids, again) {
     root.classList.add('gs-done'); var row = G.el('div', 'gs-row');
@@ -115,8 +118,8 @@ window.G = window.G || {};
       if (!G.profile) { G.go('title'); return; }
       var back = (params && params.back) || 'dex';
       if (!G.guess.ready()) { G.go(back); return; }
-      var g = (G.profile.grade | 0) > 0 ? 1 : 0;
-      S = { root: root, back: back, done: [], busy: false, grade: g, step: kept[G.profile.id + ':' + g] || 0 };
+      var g = (G.profile.grade | 0) > 0 ? 1 : 0, st0 = kept[G.profile.id + ':' + g] || 0;
+      S = { root: root, back: back, done: [], busy: false, grade: g, step: st0, log: G.miniLog ? G.miniLog('guess', { back: back, grade: g, step: st0, again: !!(params && params.again) }) : null };
       G.music('camp');
       root.appendChild(G.screensNew ? G.el('div', 'bg bg-dex-new') : G.el('div', 'bg bg-camp dex-bg'));
       root.appendChild(G.el('div', 'gs-shade'));
@@ -127,6 +130,6 @@ window.G = window.G || {};
       G.homeButton(root, function () { G.go(back); });
       ask();
     },
-    exit: function () { if (S) { clearTimeout(S.timer); clearTimeout(S.cry); } S = null; if (G.voice && G.voice.stop) G.voice.stop(); }   // a long sentence does not follow him out
+    exit: function () { if (S) { if (S.log) S.log.end(false); clearTimeout(S.timer); clearTimeout(S.cry); } S = null; if (G.voice && G.voice.stop) G.voice.stop(); }   // a long sentence does not follow him out
   };
 })();

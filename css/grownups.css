@@ -12,6 +12,9 @@
 .gu-nav .ico{width:26px;height:26px}
 .gu-nav.on{background:#fff;color:#17213f}.gu-nav.on small{color:#55628a}.gu-nav.on i{background:#e6ebf8}
 .gu-nav.is-last{margin-top:auto}
+.gu-ver{padding:6px 10px 2px;font-size:13px;line-height:1.25;font-weight:700;color:#8fa2cf;text-align:left;word-break:break-word;user-select:text;-webkit-user-select:text}
+.gu-ver.is-test{color:#ffd35c}
+.gu-ver.is-local{color:#7ee6ff}
 .gu-pic{width:50px;height:50px;flex:none;object-fit:contain}
 .gu-main{flex:1;min-width:0;padding:22px 26px 20px;display:flex;flex-direction:column;gap:14px}
 .gu-head{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:66px}
@@ -121,6 +124,12 @@
 .set-group{padding-bottom:4px}.set-group .gu-title{margin-bottom:2px}
 .set-group .set-row.is-line{padding:5px 0;min-height:62px;background:none;border:0;border-top:1px solid var(--ln);border-radius:0;grid-template-columns:auto 1fr}
 .set-group .set-row > :last-child{justify-self:end}
+.set-code{font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:1px;user-select:text;-webkit-user-select:text}
+.set-ver-card{padding:4px 18px}.set-ver-card .set-row.is-line{border-top:0;min-height:54px}
+.set-ver{text-align:right;line-height:1.25;user-select:text;-webkit-user-select:text}
+.set-ver b{display:block;font-size:17px;font-weight:800;color:var(--fg)}
+.set-ver small{display:block;font-size:14px;font-weight:700;color:var(--dim)}
+.gu .set-guide{width:100%;min-height:60px;background:#fff}
 .set-group .seg{flex-wrap:nowrap}
 .set-group .set-range{width:170px;height:48px}.set-group .set-music .set-range{width:130px;flex:none}
 .gu .set-offline{font-size:17px;font-weight:800;color:var(--fg)}

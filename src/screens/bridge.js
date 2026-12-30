@@ -141,7 +141,7 @@ window.G = window.G || {};
     face(S.b, 'happy'); bounce(S.b, 2, 26); go(S.b, [{ x: S.b.x + 50, y: S.b.y }], 500);
     later(function () {
       var ms = walk(S.a, S.xr + 58);
-      later(function () { face(S.a, 'happy'); bounce(S.a, 3, 38); bounce(S.b, 3, 30); G.sfx('right'); S.stars.children[S.done].classList.add('on'); S.done++; burst('leaf', S.xr + 120, TOP - 120, 14, 380, 150); later(next, 1900); }, ms + 30);
+      later(function () { face(S.a, 'happy'); bounce(S.a, 3, 38); bounce(S.b, 3, 30); G.sfx('right'); S.stars.children[S.done].classList.add('on'); S.done++; if (S.mlog) S.mlog.round({ grade: S.grade, reach: S.reach, slips: S.missed | 0, hinted: !!S.hinted }); burst('leaf', S.xr + 120, TOP - 120, 14, 380, 150); later(next, 1900); }, ms + 30);
     }, 420);
   }
   // too short: out it goes, the end dips, and so do its toes
@@ -174,7 +174,7 @@ window.G = window.G || {};
   function hintIn(ms) { hintOff(); S.hintT = setTimeout(hint, ms, S); }
   function hintOff() { clearTimeout(S.hintT); if (S.handA) { S.handA.cancel(); S.handA = null; } S.hand.classList.remove('is-in'); }
   function hint(v) {
-    if (S !== v || S.f || S.phase === 'busy') return; var k, ms = 2200;
+    if (S !== v || S.f || S.phase === 'busy') return; var k, ms = 2200; S.hinted = true;
     if (S.phase === 'tape') { var y = TOP + 26, x = S.xl + S.out + OVER + 44, z = S.xr + OVER + 44; k = [[x, y, 0, 0], [x, y, 1, .15], [z, y, 1, .8], [z, y, 0, 1]]; }
     // along the log, then up and down. After two that did not fit it stops at the right number
     else { var a = LOG.x + S.sx, b = S.missed > 1 ? LOG.x + S.gap * S.u : a + 3 * S.u, h = LOG.y - 180; ms = 3000; k = S.deep > 0 ? [[a, h, 0, 0], [a, h, 1, .15], [a, h + 60, 1, .35], [a, h - 20, 1, .55], [a, h + 60, 1, .8], [a, h + 60, 0, 1]] : [[a, h, 0, 0], [a, h, 1, .1], [b, h, 1, .42], [b, h + 60, 1, .56], [b, h - 14, 1, .7], [b, h + 60, 1, .86], [b, h + 60, 0, 1]]; }
@@ -190,25 +190,26 @@ window.G = window.G || {};
   function unsay(k) { if (G.voice && G.voice.unsay) G.voice.unsay(G.t(k === 'saw' ? 'bridge.saw' : 'bridge.measure')); }
   function next() { anim(S.box, [{ opacity: 1 }, { opacity: 0 }], { duration: 240, fill: 'forwards' }); later(function () { [].forEach.call(S.box.getAnimations ? S.box.getAnimations() : [], function (a) { a.cancel(); }); ask(); }, 260); }
   function ask() {
-    if (S.done >= ROUNDS) { var b = S.back0; S.box.remove(); S.over = true; G.playEnd(S.root, S.met, function () { G.go('bridge', { back: b, again: true }); }); return; }
+    if (S.done >= ROUNDS) { var b = S.back0; if (S.mlog) S.mlog.end(true); S.box.remove(); S.over = true; G.playEnd(S.root, S.met, function () { G.go('bridge', { back: b, again: true }); }); return; }
     var r = S.level.gaps[S.done]; do { S.gap = visit ? r[0] + G.rand(r[1] - r[0] + 1) : S.level.first[S.done]; } while (S.gap === S.was); S.was = S.gap;
-    S.xl = 640 - S.gap * S.u / 2; S.xr = S.xl + S.gap * S.u; S.last = 0; S.missed = 0; S.read = null; S.saw.classList.remove('is-in'); S.mark.classList.remove('is-in'); S.kerf.style.opacity = 0; S.off.el.style.opacity = 0;
+    S.xl = 640 - S.gap * S.u / 2; S.xr = S.xl + S.gap * S.u; S.last = 0; S.missed = 0; S.hinted = false; S.read = null; S.saw.classList.remove('is-in'); S.mark.classList.remove('is-in'); S.kerf.style.opacity = 0; S.off.el.style.opacity = 0;
+    if (S.mlog) S.mlog.ask();
     S.cl.style.transform = at(S.xl - EDGE, TOP - 85); S.cr.style.transform = at(S.xr + EDGE, TOP - 85) + ' scaleX(-1)';
     [S.a, S.b].forEach(function (t) { if (t) t.el.remove(); }); var ids = pair(S.done); S.a = stand(ids[0], S.xl - 150, false); S.b = stand(ids[1], S.xr + 158, true); var one = S.met.indexOf(ids[0]) < 0 ? ids[0] : ids[1]; if (S.met.indexOf(one) < 0) S.met.push(one);
     fresh(); S.clip.style.opacity = S.kase.style.opacity = 1; S.kase.classList.remove('is-read'); S.kase.classList.toggle('is-blank', S.done > 0); glow(false); pull(0); say('bridge.measure'); aloud('measure'); S.phase = 'tape'; anim(S.box, [{ opacity: 0 }, { opacity: 1 }], 300); hintIn(S.done ? 8000 : 900);
     (S.done < ROUNDS - 1 ? pair(S.done + 1) : []).forEach(function (id) { id = G.formId(G.profile, id); var o = G.creaturePoses(id) || {}; [G.creatureImg(id), o.happy, o.hurt].forEach(function (u) { if (u) { var i = new Image(); i.src = u; } }); });
   }
   function log(c) { var e = el(c, S.box), t = { el: e, x: 0, y: 0, r: 0 }; t.wood = canvas('', e, S.long * S.u, LOG.h); return t; }
-  // in the play place of the camp that grows, as the waffle, from class 2 (his own class, or the one his maths has come to): measuring length (school-levels.md:
+  // in the play place of the camp by the fire, as the waffle, from class 2 (his own class, or the one his maths has come to): measuring length (school-levels.md:
   // Fælles Mål, "måle længde", and the draft plan's geometry and measuring)
-  if (G.campHome && G.campHome()) (G.smallGames = G.smallGames || []).push({ id: 'bridge', cls: 'gs-open is-bridge', icon: '<i></i>', label: 'bridge.measure', ready: function () { return Math.max(G.mathsAt(), G.profile.grade | 0) >= 2; } });
+  if (G.fireCamp && G.fireCamp()) (G.smallGames = G.smallGames || []).push({ id: 'bridge', cls: 'gs-open is-bridge', icon: '<i></i>', label: 'bridge.measure', ready: function () { return Math.max(G.mathsAt(), G.profile.grade | 0) >= 2; } });
   G.bridge = { levels: LEVEL };   // for the test script
   G.screens.bridge = {
     enter: function (root, params) {
       if (!G.profile) { G.go('title'); return; }
-      var back = (params && params.back) || 'camp', v;
-      var lv = LEVEL[G.numbersTo()];
-      S = v = { level: lv, u: lv.u, long: lv.long, root: root, back0: back, again: !!(params && params.again), said: {}, done: 0, met: [], timers: [], bits: [], phase: 'busy', out: 0, font: getComputedStyle(document.documentElement).getPropertyValue('--display') || 'sans-serif' };
+      var back = (params && params.back) || 'camp', reach = G.numbersTo(), g = G.profile.grade | 0, v;
+      var lv = LEVEL[reach];
+      S = v = { level: lv, grade: g, reach: reach, u: lv.u, long: lv.long, root: root, back0: back, again: !!(params && params.again), said: {}, done: 0, met: [], timers: [], bits: [], phase: 'busy', out: 0, font: getComputedStyle(document.documentElement).getPropertyValue('--display') || 'sans-serif', mlog: G.miniLog ? G.miniLog('bridge', { back: back, grade: g, reach: reach, again: !!(params && params.again) }) : null };
       G.music('camp'); el('bg br-bg', root); S.box = el('br-box', root); S.cl = el('br-cliff', S.box); S.cr = el('br-cliff', S.box); el('br-stump is-l', S.box); el('br-stump is-r', S.box);
       S.work = log('br-log'); S.work.rule = canvas('br-rule', S.work.el, S.long * S.u, 38); S.off = log('br-log is-off'); S.kerf = el('br-kerf', S.box); S.saw = el('br-saw', S.box); S.mark = el('br-mark', S.box);
       S.clip = el('br-clip', S.box); S.clip.style.width = S.long * S.u + 'px'; S.tape = canvas('br-tape', S.clip, S.long * S.u, 38); S.kase = el('br-case', S.box, '<div><b></b></div>'); S.num = S.kase.querySelector('b'); S.ring = el('br-ring', S.box, '<div></div>'); S.hand = el('br-hand', S.box, HAND); S.head = el('br-head', S.box);
@@ -217,7 +218,7 @@ window.G = window.G || {};
       S.log = new Image(); S.log.src = DIR + 'log.webp'; var font = document.fonts && document.fonts.load ? document.fonts.load('600 20px ' + S.font) : null;
       Promise.all([S.log.decode().catch(function () {}), font]).catch(function () {}).then(function () { if (S !== v) return; ruler(S.tape, S.long, 38); ask(); });
     },
-    exit: function () { if (!S) return; clearTimeout(S.hintT); S.timers.forEach(clearTimeout); unsay('measure'); unsay('saw'); S = null; visit++; },
+    exit: function () { if (!S) return; if (S.mlog) S.mlog.end(false); clearTimeout(S.hintT); S.timers.forEach(clearTimeout); unsay('measure'); unsay('saw'); S = null; visit++; },
     // for the test script
     _state: function () { return S && { done: S.done, phase: S.phase, over: !!S.over, gap: S.gap, read: S.read, saw: S.at, deep: S.deep, last: S.last, dip: !!S.dip, stick: !!S.stick, step: S.u, tape: [S.xl + S.out + OVER + 42, TOP + 18], handle: [LOG.x + S.sx, LOG.y - 170], log: LOG.x, left: S.xl, right: S.xr, over1: S.a && S.a.x > S.xr }; }
   };

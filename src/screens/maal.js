@@ -58,9 +58,10 @@ window.G = window.G || {};
 
   function pic(id) { return G.picture(id, friend(id) ? '' : 'shadow', true); }
   function ask() {
-    if (S.done.length >= ROUNDS) { last = S.seen.slice(); var b = S.back; S.box.remove(); G.playEnd(S.root, S.done, function () { G.go('maal', { back: b }); }); return; }
+    if (S.done.length >= ROUNDS) { last = S.seen.slice(); var b = S.back; if (S.log) S.log.end(true); S.box.remove(); G.playEnd(S.root, S.done, function () { G.go('maal', { back: b, again: true }); }); return; }
     var q = S.q = make(LADDER[S.grade][S.step], S.seen.concat(last)); if (!q) { G.go(S.back); return; }
-    S.order = q.slice().sort(function (a, b) { return a.cm - b.cm; }); S.pos = 0; S.slip = 0; S.miss = 0; S.busy = false;
+    if (S.log) S.log.ask();
+    S.order = q.slice().sort(function (a, b) { return a.cm - b.cm; }); S.pos = 0; S.slip = 0; S.miss = 0; S.hinted = false; S.busy = false;
     S.box.innerHTML = ''; S.box.className = 'ml-box n' + q.length;
     var row = S.row = G.el('div', 'ml-row'); S.box.appendChild(row);
     q.forEach(function (g, i) {
@@ -74,12 +75,14 @@ window.G = window.G || {};
   function pick(g) {
     if (S.busy || g.el.classList.contains('is-set')) return;
     var want = S.order[S.pos]; g.el.style.animationDelay = ''; g.el.classList.remove('pop-in', 'is-no'); void g.el.offsetWidth;
-    if (g !== want) { S.slip++; S.miss++; g.el.classList.add('is-no'); G.sfx('miss'); if (S.miss > 1) want.el.classList.add('is-hint'); return; }
+    if (g !== want) { S.slip++; S.miss++; g.el.classList.add('is-no'); G.sfx('miss'); if (S.miss > 1) { S.hinted = true; want.el.classList.add('is-hint'); } return; }
     S.miss = 0; S.pos++; g.el.classList.remove('is-hint'); g.el.classList.add('is-set'); g.el.appendChild(G.el('b', 'ml-no', String(S.pos)));
     if (S.pos < S.order.length) { G.sfx('pick'); return; }
     S.busy = true; G.sfx('right');
+    var prevStep = S.step;
     if (S.slip === 0) S.step = Math.min(LADDER[S.grade].length - 1, S.step + 1); else if (S.slip > 2) S.step = Math.max(0, S.step - 1);
     kept[G.profile.id + ':' + S.grade] = S.step;
+    if (S.log) S.log.round({ grade: S.grade, step: prevStep, step_after: S.step, slips: S.slip, hinted: S.hinted });
     var mine = S.order.filter(function (x) { return friend(x.id) && S.done.indexOf(x.id) < 0; });
     S.done.push(mine.length ? mine[mine.length - 1].id : G.profile.starter); S.order.forEach(function (x) { S.seen.push(x.id); });
     S.stars.children[S.done.length - 1].classList.add('on');
@@ -122,8 +125,8 @@ window.G = window.G || {};
       if (!G.profile) { G.go('title'); return; }
       var back = (params && params.back) || 'dex';
       if (!G.maal.ready()) { G.go(back); return; }
-      var g = Math.max(0, Math.min(3, G.profile.grade | 0));
-      S = { root: root, back: back, grade: g, step: kept[G.profile.id + ':' + g] || 0, done: [], seen: [] };
+      var g = Math.max(0, Math.min(3, G.profile.grade | 0)), st0 = kept[G.profile.id + ':' + g] || 0;
+      S = { root: root, back: back, grade: g, step: st0, done: [], seen: [], log: G.miniLog ? G.miniLog('maal', { back: back, grade: g, step: st0, again: !!(params && params.again) }) : null };
       G.music('camp');
       root.appendChild(G.el('div', 'bg vp-bg'));
       S.box = G.el('div', 'ml-box'); root.appendChild(S.box);
@@ -133,6 +136,6 @@ window.G = window.G || {};
       G.homeButton(root, function () { G.go(back); });
       ask();
     },
-    exit: function () { if (S) clearTimeout(S.timer); S = null; }
+    exit: function () { if (S) { if (S.log) S.log.end(false); clearTimeout(S.timer); } S = null; }
   };
 })();

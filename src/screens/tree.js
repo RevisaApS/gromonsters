@@ -26,7 +26,7 @@ window.G = window.G || {};
 
   function on() { return !!(G.isOn('tree') && G.screensNew && G.profile && G.brain && G.brain.progress); }
   function still() { return G.isStill() || G.fast; }
-  function list(p) { return Array.isArray(p.treeThings) ? p.treeThings.filter(function (t) { return t && typeof t.id === 'string' && !(t.pos && G.campHome && G.campHome()) && !/^camp-/.test(t.id); }) : []; }   // what stands in the camp by the fire (camp-home.js) does not hang here too
+  function list(p) { return Array.isArray(p.treeThings) ? p.treeThings.filter(function (t) { return t && typeof t.id === 'string' && !/^camp-/.test(t.id); }) : []; }   // legacy camp-* entries are ignored here
   function parse(id) { var m = /^skill-([a-z]+)-([a-z]+)-(.+)$/.exec(id); if (!m) return null;
     var key = m[2] + '/' + m[3]; if (Object.prototype.hasOwnProperty.call(RENAMED, key)) key = RENAMED[key];
     return { region: m[1], topic: m[2], step: key.slice(m[2].length + 1), key: key }; }

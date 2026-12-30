@@ -40,10 +40,10 @@ window.G = window.G || {};
   G.i18n.add({
     da: { 'pa.players': 'Spillere', 'pa.del': 'Slet spiller', 'pa.delQ': 'Slet {name}? Hele spillet for denne spiller forsvinder.', 'pa.delYes': 'Ja, slet', 'pa.delNo': 'Nej',
       'pa.aiVoice': 'Den danske stemme er lavet med AI.', 'pa.playing': 'Spiller nu',
-      'pa.data': 'Send spilledata', 'pa.dataNote': 'Tid og rigtige svar uden barnets navn, og det, en voksen skriver til Steve.', 'pa.dataNone': 'Denne udgave af spillet sender ingenting.' },
+      'pa.data': 'Send spilledata', 'pa.dataNote': 'Tid og rigtige svar uden barnets navn, og det, en voksen skriver til Steve.', 'pa.dataNone': 'Denne udgave af spillet sender ingenting.', 'pa.code': 'Familiekode', 'pa.guide': 'Se velkomstguiden igen', 'pa.version': 'Version', 'pa.versionNote': 'Hvilken udgave af spillet der kører på denne enhed.' },
     en: { 'pa.players': 'Players', 'pa.del': 'Delete player', 'pa.delQ': 'Delete {name}? Everything in this game will be gone.', 'pa.delYes': 'Yes, delete', 'pa.delNo': 'No',
       'pa.aiVoice': 'The Danish voice is made with AI.', 'pa.playing': 'Playing now',
-      'pa.data': 'Send play data', 'pa.dataNote': 'Time and right answers without the child\'s name, and what a grown-up writes to Steve.', 'pa.dataNone': 'This copy of the game sends nothing.' }
+      'pa.data': 'Send play data', 'pa.dataNote': 'Time and right answers without the child\'s name, and what a grown-up writes to Steve.', 'pa.dataNone': 'This copy of the game sends nothing.', 'pa.code': 'Family Code', 'pa.guide': 'See the welcome again', 'pa.version': 'Version', 'pa.versionNote': 'Which build of the game is running on this device.' }
   });
   // slice 9: "Skriv til Steve", a note from a grown-up to the play data (kind feedback), and the listening page
   G.i18n.add({
@@ -122,7 +122,7 @@ window.G = window.G || {};
       all: [['Fag for alle', 'Gælder alle børn her, også dem med deres eget valg.'], ['Øv ekstra for alle', 'Vælg det, I arbejder med nu. Kun børn omkring det klassetrin får det.']],
       notes: [['Børnenes beskeder', 'Bliver på denne enhed. De slettes sammen med spilleren.'], ['Tommel ned', 'Så gemmes det også, hvad der skete på skærmen.'], ['Skriv som voksen', function () { return 'Hold to sekunder på Voksen på beskedkortet, og løs regnestykket. ' + (sends() ? 'Så sendes din besked til Steve. Ved tommel ned følger det, der skete på skærmen, med.' : 'Din besked bliver på denne enhed.'); }]],
       sound: [['pa.voice', 'pa.aiVoice'], ['pa.nature', 'Naturen kan høres i lejren og på kortet, når musikken er til.'], ['pa.slips', 'pa.slipsNote'], ['pa.finish', 'pa.finishNote'], ['pa.ask', 'pa.askNote'], ['pa.line', 'pa.lineNote'], ['Midt i en kamp', 'Et nyt valg gælder fra den næste kamp.'],
-        ['pa.guardian', 'pa.guardianNote'], ['pa.tree', 'pa.treeNote'], ['pa.data', 'pa.dataNote'], ['fbk.sw', 'Barnet kan give en tommel eller skrive. Det bliver på denne enhed.'], ['pa.offline', 'pa.offNote']],
+        ['pa.guardian', 'pa.guardianNote'], ['pa.tree', 'pa.treeNote'], ['pa.data', 'pa.dataNote'], ['pa.code', 'Jeres egen tilfældige kode. Skriv den ned: den skal bruges, når I spørger os om jeres data.'], ['fbk.sw', 'Barnet kan give en tommel eller skrive. Det bliver på denne enhed.'], ['pa.offline', 'pa.offNote'], ['pa.version', 'pa.versionNote']],
       write: [['Beskeden', function () { return sends() ? 'Sendes sammen med spilledata.' : G.t(canSend() ? 'pa.fbOff' : 'pa.fbNoSync'); }], ['Hør stemmen', 'Alle sætninger, stemmen siger. Tryk "Lyder forkert" ved en, der er gal.']]
     },
     en: {
@@ -132,7 +132,7 @@ window.G = window.G || {};
       all: [['Subject for everyone', 'For every child here, also those with a choice of their own.'], ['Extra practice for everyone', 'Pick what you work on now. Only children at about that class get it.']],
       notes: [['The children\'s notes', 'Stay on this device. They are deleted with the player.'], ['Thumb down', 'Then what happened on the screen is kept too.'], ['Write as a grown-up', function () { return 'Hold Grown-up on the notes card for two seconds and solve the sum. ' + (sends() ? 'Then your note is sent to Steve. With a thumb down, what happened on the screen goes with it.' : 'Your note stays on this device.'); }]],
       sound: [['pa.voice', 'pa.aiVoice'], ['pa.nature', 'Nature can be heard in the camp and on the map while the music is on.'], ['pa.slips', 'pa.slipsNote'], ['pa.finish', 'pa.finishNote'], ['pa.ask', 'pa.askNote'], ['pa.line', 'pa.lineNote'], ['In a battle', 'A new choice counts from the next battle.'],
-        ['pa.guardian', 'pa.guardianNote'], ['pa.tree', 'pa.treeNote'], ['pa.data', 'pa.dataNote'], ['fbk.sw', 'The child can give a thumb or type. It stays on this device.'], ['pa.offline', 'pa.offNote']],
+        ['pa.guardian', 'pa.guardianNote'], ['pa.tree', 'pa.treeNote'], ['pa.data', 'pa.dataNote'], ['pa.code', 'Your own random code. Write it down: it is needed when you ask us about your data.'], ['fbk.sw', 'The child can give a thumb or type. It stays on this device.'], ['pa.offline', 'pa.offNote'], ['pa.version', 'pa.versionNote']],
       write: [['The note', function () { return sends() ? 'Is sent with the play data.' : G.t(canSend() ? 'pa.fbOff' : 'pa.fbNoSync'); }], ['Hear the voice', 'Every sentence the voice says. Tap "Sounds wrong" on one that is wrong.']]
     }
   };
@@ -665,9 +665,12 @@ window.G = window.G || {};
     // A copy of the game that can not send (no address in the page: this Mac, the test address; or a test visit) says Fra, and the switch rests
     var dr = line(G.t('pa.data'), toggle('playdata', sends, function (v) {
       if (!canSend()) return;
-      G.settings.playData = !!v; G.save();
-      try { G.playlog.setOn(!!v); } catch (e) { /* the log never breaks the page */ }
+      G.setPlayData(v); showCode();
     }), gt);
+    // the family's own code: there from the first yes on, also when the switch is turned off again
+    var code = G.el('div', 'set-code'), cr = line(G.t('pa.code'), code, gt); code.dataset.act = 'family-code';
+    function showCode() { code.textContent = G.settings.familyCode || ''; cr.style.display = G.settings.familyCode ? '' : 'none'; }
+    showCode();
     if (!canSend()) { dr.classList.add('is-rest'); [].forEach.call(dr.querySelectorAll('.seg-btn'), function (x) { x.setAttribute('aria-disabled', true); }); }
     // the button for the child's own notes (src/feedback.js)
     if (G.feedback) line(G.t('fbk.sw'), toggle('feedback', G.feedback.on, G.feedback.setOn), gt);
@@ -686,6 +689,20 @@ window.G = window.G || {};
       showOff();
       var stopOff = G.install.onChange(function () { if (!offNote.isConnected) { stopOff(); return; } showOff(); });
       gt.appendChild(or);
+    }
+    // the welcome once more. It makes and changes no player, and comes back here (src/screens/onboarding.js). In the right column: the left one is full
+    b.appendChild(button('gu-btn is-quiet set-guide', G.t('pa.guide'), 'guide-again', function () { G.go('onboarding', { replay: true }); }));
+    var verFull = G.buildLabel && G.buildLabel('full');
+    if (verFull) {
+      var bi = G.buildInfo && G.buildInfo();
+      var vc = card('set-group set-ver-card');
+      var verEl = G.el('div', 'set-ver'); verEl.dataset.act = 'build-version';
+      var head = bi && bi.version ? 'v' + bi.version + (bi.codename ? ' "' + bi.codename + '"' : '') : verFull;
+      var meta = bi ? [bi.channel && bi.channel !== 'prod' ? bi.channel.toUpperCase() : '', bi.channel && bi.channel !== 'prod' ? bi.branch : '', bi.commit ? bi.commit + (bi.dirty ? '*' : '') : ''].filter(Boolean).join(' · ') : '';
+      verEl.appendChild(G.el('b', '', esc(head)));
+      if (meta && meta !== head) verEl.appendChild(G.el('small', '', esc(meta)));
+      line(G.t('pa.version'), verEl, vc);
+      b.appendChild(vc);
     }
     cols.appendChild(a); cols.appendChild(b);
     body.appendChild(cols);
@@ -861,6 +878,12 @@ window.G = window.G || {};
       many.appendChild(b); b.appendChild(G.picture(G.partnerId(k.p), 'gu-pic')); b.appendChild(G.el('span', '', esc(G.profileName(k.p, k.i)) + '<small>' + G.gradeLabel(k.p.grade).full + '</small>'));
     });
     var tn = item(tablet ? 'on' : '', '<i>' + G.icon('sliders') + '</i><span>' + G.t('gu.tablet') + '</span>', 'tab-tablet', function () { page(root, 'sound'); }); tn.classList.add('is-last');
+    var sideVer = G.buildLabel && G.buildLabel('short');
+    if (sideVer) {
+      var sv = G.el('div', 'gu-ver' + (G.buildInfo && G.buildInfo().channel && G.buildInfo().channel !== 'prod' ? ' is-' + G.buildInfo().channel : ''));
+      sv.dataset.act = 'side-version'; sv.textContent = sideVer; sv.title = G.buildLabel('full');
+      side.appendChild(sv);
+    }
     pg.appendChild(side);
     var main = G.el('div', 'gu-main'), head = G.el('div', 'gu-head'), t1 = '', t2 = '', name = G.profile && esc(G.profileName(G.profile, G.slot)); pg.appendChild(main);
     if (child) {
@@ -910,7 +933,8 @@ window.G = window.G || {};
       S = { root: root, home: manage ? -1 : G.slot }; goalAt = allAt = null;
       G.music(null);
       root.appendChild(G.el('div', 'bg pa-bg'));
-      if (G.trying) { page(root, (params && params.tab) || 'overview'); return; } // a try link (src/try.js) opens the page itself: its child is made up
+      // a try link (src/try.js) opens the page itself: its child is made up. And who comes back from the welcome was here already
+      if (G.trying || (params && params.guided)) { page(root, (params && params.tab) || 'overview'); return; }
       var g = gate(root, function () { g.remove(); hb.remove(); page(root, manage ? 'players' : 'overview'); }), hb = G.homeButton(root, leave) || root.querySelector('[data-act=home]');
     },
     exit: function () { S = null; }

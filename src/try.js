@@ -18,7 +18,7 @@ window.G = window.G || {};
      turns: the line as every other turn of an ordinary battle. all: every creature in G.creatures caught, with grown starter forms for the Gromodex.
      card: the feedback card opens by itself once his first task is up. notes: made-up notes are ready on the grown-ups' page (src/feedback.js). */
   var PARTS = {
-    'camp-home-games': { title: 'The waffle and the bridge in the camp', look: 'Tap the toys by the fire. The waffle (from class 1) and the bridge (from class 2) stand with the other small games, and the first time each is played to its end it counts for a chest.',
+    'camp-home-games': { title: 'The waffle and the bridge in the camp', look: 'Tap the toys by the fire. The waffle (from class 1) and the bridge (from class 2) stand with the other small games, and playing each to its end counts towards its trophy in the tent.',
       cast: '3d', screens: 'new', grade: 2, tal: 't14', friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'elko', 'kobbi'], go: 'camp' },
     'new-waffle': { title: 'Share the waffle (a test)', look: 'Draw a finger along a line to break the waffle. Not the same on both plates? Break a piece again with a short pull, or press, hold and move one over. Five waffles.',
       cast: '3d', screens: 'new', grade: 1, tal: 't10', friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'kobbi', 'rimo'], go: 'waffle' },
@@ -155,6 +155,8 @@ window.G = window.G || {};
       grade: 1, tal: 't10', meet: 'elko' },
     'new-title': { title: 'The first screen', look: 'The players hang as wooden signs under the big gold button.',
       grade: 1, tal: 't10', go: 'title' },
+    'onboarding': { title: 'The welcome for the grown-up', look: 'The five steps before the first player: hello, the yes or no to play data, the camp, play time, all set. Nothing is saved or sent.',
+      go: 'onboarding' },
     'new-starter': { title: 'Choosing the first one', look: 'Three stones, each in its own land. Tap one, then tap the gold button.',
       go: 'setup', step: 'starter' },
     'new-dex': { title: 'The Gromodex in the tree', look: 'Friends live in lit holes in the wood, the ones he only saw are grey, the rest are dark. Tap a friend, tap a dark one.',
@@ -219,14 +221,9 @@ window.G = window.G || {};
       grade: 1, tal: 't10', go: 'map', guardian: 'won', team: ['mosli', 'crabbi', 'boblo'], friends: ['crabbi', 'boblo'], opened: ['bay'], quietTips: true },
     'guardian-volcano': { title: 'The guardian of the volcano, on the map', look: 'Magrino holds the road to the snow. Tap it for the battle on the mountain.',
       grade: 1, tal: 't10', go: 'map', guardian: 'map', team: ['mosli', 'elko', 'glodi'], friends: ['crabbi', 'boblo', 'elko', 'glodi'], power: { mosli: 22, elko: 14, glodi: 12 }, opened: ['bay', 'forest', 'volcano'], quietTips: true },
-    'camp-home-things': { title: 'Things that stay in the camp', look: 'Six things stand where this child put them. Tap one, drag one. Drag one onto the tent and it goes home. The kite hangs in the tree: drag it down. &day=30 in the address shows a full camp: eight things, and the rest in the chest in the tent.',
-      grade: 1, tal: 't10', go: 'camp', friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo'], team: ['mosli', 'crabbi', 'elko'], opened: ['bay', 'forest', 'volcano'], quietTips: true,
-      things: { post: [806, 486], flowers: [574, 726], mush: [150, 600], drum: [500, 540], boat: [1200, 470], pumpkin: [880, 604] }, hung: ['kite', 'lantern'], hangs: 4, noGift: true },
-    'camp-home-tent': { title: 'The home in the tent', look: 'Tap the tent in the camp. Tap the trophies to see how they were won, the friends who live there, the chest and the book. The arrow goes back to the fire.',
+    'camp-home-tent': { title: 'The trophy tent', look: 'Tap the tent in the camp. Tap the trophies to see how they were won, the friends who live there, and the Gromodex book. The arrow goes back to the fire.',
       grade: 0, tal: 't14', go: 'camp', played: 14, seed: 5, guardian: 'home', team: ['mosli', 'crabbi', 'elko'], opened: ['bay', 'forest', 'volcano', 'snow'], quietTips: true, whole: 'bay',
-      friends: ['crabbi', 'elko', 'lovi', 'kvisti', 'glodi', 'gnisti', 'rimo', 'kobbi', 'lygti'], things: { post: [806, 486], flowers: [560, 700] }, waits: ['gong', 'snowman', 'xylo', 'horse'], rounds: { vippe: 3, guess: 4, navn: 1, maal: 3 }, noGift: true },
-    'camp-home-chest': { title: 'A chest for something done', look: 'This child has just won over Crabbi for the first time. The chest comes after a few seconds: open it, pick one of three, put it down with a finger.',
-      grade: 1, tal: 't10', go: 'camp', friends: ['crabbi'], team: ['mosli', 'crabbi', null], opened: ['bay'], quietTips: true },
+      friends: ['crabbi', 'elko', 'lovi', 'kvisti', 'glodi', 'gnisti', 'rimo', 'kobbi', 'lygti'], rounds: { vippe: 3, navn: 1, maal: 3 } },
     sounds: { title: 'Nature sounds in the camp and on the map', look: 'Listen in the camp, then open the map. They go quiet when the voice speaks, and the music button turns them off too.',
       grade: 1, tal: 't10', go: 'camp', team: ['mosli', 'crabbi', null], friends: ['crabbi', 'elko'], opened: ['bay', 'forest'], sounds: true, quietTips: true },
     feedback: { title: 'The feedback button', look: 'Give a thumb, or write. Then the green tick. The battle waits meanwhile.',
@@ -357,7 +354,7 @@ window.G = window.G || {};
     if (part.played) playDays(part.played, part.right, part.min);
     if (part.focus) G.brain.setFocus('tal', part.focus);
     if (part.tree) treeUp(part);
-    if (G.Home) campUp(part);
+    campUp(part);
     if (part.only) part.only.forEach(function (id) { G.brain.setTopic(id, true); });
     if (part.only) G.brain.topicList().forEach(function (t) { if (part.only.indexOf(t.id) < 0) G.brain.setTopic(t.id, false); });
     G.save();
@@ -381,18 +378,12 @@ window.G = window.G || {};
     p.treeThings = all.slice(0, upTo).map(function (s, i) { return { id: 'skill-' + p.opened[i % p.opened.length] + '-' + s.topic + '-' + s.step, from: 'skill', at: s.day }; });
     if (part.tree === 'hung' && upTo) p.treeThings[upTo - 1].fresh = true;
   }
-  // The camp that grows (src/camp-home.js): what stands, hangs and waits, and what he has done. &day=30: twelve things stand.
+  // The trophy tent try link: completed regions, guardians, and small-game rounds.
   function campUp(part) {
-    var p = G.profile, d = G.today(), t = p.treeThings = p.treeThings || [], full = /[?&]day=30(&|$)/.test(location.search) && part.things;
-    var at = Object.assign({}, part.things, full && !part.waits ? { swing: [1236, 560], pond: [474, 778], nest: [742, 776], birdhouse: [716, 470], cairn: [986, 640], snowman: [66, 640] } : null);
-    if (part.hangs) ['bay', 'forest', 'bay', 'forest'].slice(0, part.hangs).forEach(function (r, i) { t.push({ id: 'skill-' + r + '-tal-t0' + (i + 1), from: 'skill', at: d }); });
-    (part.hung || []).forEach(function (id) { t.push({ id: id, from: 'chest', at: d }); });
-    Object.keys(at).forEach(function (k, i) { t.push({ id: 'camp-' + k, from: ['win', 'skill', 'region', 'game'][i % 4], at: d - 9 + i, pos: { x: at[k][0], y: at[k][1] } }); });
-    (part.waits || []).forEach(function (k) { t.push({ id: 'camp-' + k, from: 'win', at: d - 1 }); });
+    var p = G.profile, d = G.today();
     if (part.whole) G.wildIds(p).forEach(function (id) { if (G.creatures[id].region === part.whole) p.dex[id] = { stage: 'caught', metDay: d, caughtDay: d, grownDay: null }; });
     if (part.guardian === 'home') { p.guardian = { met: {}, who: {}, won: { bay: d - 6, forest: d - 2 }, tries: {}, seen: {} }; }
     if (part.rounds) p.home = { games: Object.assign({}, part.rounds) };
-    if (part.noGift) { p.home = p.home || {}; p.home.day = d; p.home.seen = G.Home.done(p); }
   }
   // Four made-up children on one tablet, for the grown-ups' page.
   var FAMILY = [
@@ -458,6 +449,7 @@ window.G = window.G || {};
   }
 
   function open(part) {
+    if (part.go === 'onboarding') { G.go('onboarding'); return; }   // before any player, so none is made
     // setup has no param to skip straight to starters; open from step 1 with no saved player
     if (part.go === 'setup') { G.go('setup', { step: part.step }); return; }
     if (part.grow) { openGrow(part); return; }

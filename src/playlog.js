@@ -57,7 +57,7 @@ window.G = window.G || {};
   var ADOPT_MS = 30000;   // a visit's copy with no heartbeat for this long belongs to a visit that is gone
   var BEAT_MS = 5000;
   var TOKEN = /^[A-Za-z0-9_.:+-]{1,40}$/;
-  var KINDS = ['open', 'close', 'battle_start', 'answer', 'watch', 'battle_end', 'friend', 'growth', 'step', 'setup', 'error', 'stall', 'feedback', 'voice_flag'];
+  var KINDS = ['open', 'close', 'screen', 'battle_start', 'answer', 'watch', 'battle_end', 'mini_start', 'mini_round', 'mini_end', 'friend', 'growth', 'step', 'setup', 'error', 'stall', 'feedback', 'voice_flag'];
   // slice 9: the only rows that carry free text, each in one named field, written by a grown-up: a note from the
   // grown-ups' page ("Skriv til Steve") or a note given as a grown-up on the notes card (src/feedback.js), and a voice line flagged on voice.html. Everything else still goes through slim().
   var FREE = { feedback: { field: 'text', max: 1000 }, voice_flag: { field: 'line', max: 300 } };
@@ -497,7 +497,42 @@ window.G = window.G || {};
     return true;
   }
 
-  G.Playlog = { create: create, nologSettle: nologSettle, playerId: playerId, newLogId: newLogId, cleanName: cleanName, withoutNames: withoutNames, noNames: noNames, idOf: idOf, cleanText: cleanText, FREE: FREE, slim: slim, details: details, DETAILS: DETAILS, fromTask: fromTask, KINDS: KINDS, MAX_QUEUE: MAX_QUEUE, BATCH: BATCH };
+  // Shared helper for the 8 small games: one run id ties mini_start, mini_round and mini_end together.
+  // Never takes names, words or task text — only numbers, booleans and fixed tokens that pass slim().
+  function miniLog(game, info) {
+    info = info || {};
+    var id = uuid().slice(0, 8), t0 = Date.now(), rt = t0, rounds = 0, clean = 0, slipsTotal = 0;
+    var step0 = typeof info.step === 'number' ? info.step : undefined, stepLast = step0, ended = false;
+    function send(kind, d) { try { if (G.playlog && G.playlog.on) G.playlog.log(kind, d); } catch (e) { /* ignore */ } }
+    var start = { mini: id, game: game, back: info.back, grade: info.grade, step: step0, reach: info.reach };
+    if (info.again) start.again = true;
+    send('mini_start', start);
+    return {
+      id: id,
+      ask: function () { rt = Date.now(); },
+      round: function (r) {
+        r = r || {};
+        rounds++;
+        var sl = Math.max(0, r.slips | 0);
+        if (sl === 0) clean++;
+        slipsTotal += sl;
+        var sAfter = typeof r.step_after === 'number' ? r.step_after : (typeof r.step === 'number' ? r.step : undefined);
+        if (sAfter !== undefined) stepLast = sAfter;
+        var d = { mini: id, game: game, round: rounds, grade: r.grade != null ? r.grade : info.grade, step: r.step, step_after: sAfter, reach: r.reach != null ? r.reach : info.reach, slips: sl, first_try: sl === 0, secs: Math.round((Date.now() - rt) / 100) / 10 };
+        if (r.hinted) d.hinted = true;
+        send('mini_round', d);
+        rt = Date.now();
+      },
+      end: function (completed) {
+        if (ended) return;
+        ended = true;
+        send('mini_end', { mini: id, game: game, completed: !!completed, rounds: rounds, clean_rounds: clean, slips_total: slipsTotal, step_from: step0, step_to: stepLast, secs: Math.round((Date.now() - t0) / 1000) });
+      }
+    };
+  }
+
+  G.miniLog = miniLog;
+  G.Playlog = { create: create, miniLog: miniLog, nologSettle: nologSettle, playerId: playerId, newLogId: newLogId, cleanName: cleanName, withoutNames: withoutNames, noNames: noNames, idOf: idOf, cleanText: cleanText, FREE: FREE, slim: slim, details: details, DETAILS: DETAILS, fromTask: fromTask, KINDS: KINDS, MAX_QUEUE: MAX_QUEUE, BATCH: BATCH };
   if (typeof module !== 'undefined' && module.exports) { module.exports = G.Playlog; return; }
 
   // ---------------- in the page ----------------

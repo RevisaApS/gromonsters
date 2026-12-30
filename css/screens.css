@@ -70,6 +70,11 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 /* install as app: only on the published page, until the game runs as an app */
 .install-btn{position:absolute;left:196px;top:24px;z-index:19;min-height:68px;font-size:24px;padding:0 22px;border-radius:999px;gap:10px;white-space:nowrap}
 .install-btn .ico{width:28px;height:28px}
+/* non-prod build pill (test & local only; never rendered on prod) */
+.build-pill{position:absolute;left:24px;top:24px;z-index:20;max-width:430px;padding:7px 16px;border-radius:999px;background:rgba(11,20,48,.9);border:2.5px solid #ffd35c;color:#ffd35c;font:800 15px/1.25 var(--body),sans-serif;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.build-pill.is-local{border-color:#6de1ff;color:#bff2ff}
+.screen-title.has-build-pill .install-btn{left:24px;top:76px}
+.screen-title.has-build-pill .install-rest{left:24px;top:84px}
 .install-over{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(3,6,15,.66)}
 .install-card{width:720px;padding:34px 40px 36px;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center}
 .install-title{display:flex;align-items:center;gap:14px;font-family:var(--display);font-size:38px;color:#fff}

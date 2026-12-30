@@ -1,20 +1,32 @@
-/* The home in the tent (night of 29 December 2026, G.campRoom in core.js): a tap on the tent goes inside.
+/* The trophy tent (G.campRoom in core.js): a tap on the tent goes inside.
    A shelf with trophies, each with a shape of its own. They are worked out from what the save already knows, so an old player finds
-   his there the first time: nothing about a trophy is stored but which ones he has seen (p.home.tro). An empty place shows the
-   soft shape of what can come, and it fills from the foot up as he gets nearer. A tap on a full one plays how it was won.
+   his there the first time: nothing about a trophy is stored but which ones he has seen (p.home.tro) and small-game rounds played (p.home.games).
+   An empty place shows the soft shape of what can come, and it fills from the foot up as he gets nearer. A tap on a full one plays how it was won.
      top shelf: a place he has finished (every GroMonster that lives there is a friend)
      middle: the first friend of each rarity, and each class he has passed in a subject (from the class he began in)
      low: a small game he has played to its end three times
      on the floor before the shelf: the guardians he has beaten, only while guardians are on
-   The friends who are not on the team live here. The big book opens the Gromodex. The chest keeps what does not stand in the camp:
-   a tap on a thing in it, and he has it in his hand by the fire. One way out, the arrow. No words, nothing said. Only transform and opacity move. */
+   The friends who are not on the team live here. The big book opens the Gromodex. One way out, the arrow. No words, nothing said. Only transform and opacity move. */
 window.G = window.G || {};
 (function () {
   'use strict';
   var G = window.G, DIR = 'assets/camp-home/', S = null, visit = 0;
   var BOARD = [180, 347, 507], FLOOR = 598, X0 = 246, X1 = 1034;      // the three boards of the shelf in the picture of the room, and its ends
-  var GAMES = ['vippe', 'maal', 'guess', 'navn', 'mangler', 'chest', 'waffle', 'bridge'], ROUNDS = 3;
+  var GAMES = ['vippe', 'maal', 'navn', 'chest', 'waffle', 'bridge'], ROUNDS = 3;
   G.i18n.add({ da: { 'fbk.at.home': 'I teltet' }, en: { 'fbk.at.home': 'In the tent' } });
+
+  // Count completed small games for the bottom trophy shelf (previously hooked in camp-home.js)
+  var playEnd = G.playEnd;
+  if (playEnd) G.playEnd = function () {
+    var g = G.current();
+    if (G.profile && g) {
+      var h = G.profile.home; if (!h || typeof h !== 'object' || Array.isArray(h)) h = G.profile.home = {};
+      if (!h.games || typeof h.games !== 'object') h.games = {};
+      h.games[g] = (h.games[g] | 0) + 1; G.save();
+    }
+    return playEnd.apply(this, arguments);
+  };
+  function mates() { var p = G.profile; return G.friendIds(p).filter(function (id) { return id && (p.team || []).indexOf(id) < 0; }); }
 
   function el(c, p) { var e = document.createElement('div'); e.className = c; if (p) p.appendChild(e); return e; }
   function pic(src, c, p) { var i = new Image(); i.className = c || ''; i.alt = ''; i.draggable = false; i.src = src; if (p) p.appendChild(i); return i; }
@@ -84,9 +96,9 @@ window.G = window.G || {};
     for (var i = 0; i < n; i++) (function (i) { var e = el('hm-bit ' + (cls || 'b-star'), S.air), a = i / n * 6.28 + Math.random() * .6, d = r * (.6 + Math.random() * .6), k = .6 + Math.random() * .7, q = anim(e, [{ transform: 'translate3d(' + x + 'px,' + y + 'px,0) scale(.2)', opacity: 0 }, { transform: 'translate3d(' + (x + Math.cos(a) * d * .6) + 'px,' + (y + Math.sin(a) * d * .6 - 16) + 'px,0) scale(' + k + ')', opacity: 1, offset: .3 }, { transform: 'translate3d(' + (x + Math.cos(a) * d) + 'px,' + (y + Math.sin(a) * d) + 'px,0) scale(' + k * .3 + ')', opacity: 0 }], 750 + Math.random() * 400); function off() { e.remove(); } if (q) q.onfinish = off; else off(); })(i);
   }
   function tapTrophy(t, i) {
-    if (S.scene || S.box) return;
+    if (S.scene) return;
     if (t.part < 1) { anim(i, wobble(5), 600); G.sfx('unpick'); return; }   // not yet: its shape moves a little
-    anim(i, squash, 380); G.sfx('pick'); later(function () { if (!S.scene && !S.box) scene(t); }, 180);
+    anim(i, squash, 380); G.sfx('pick'); later(function () { if (!S.scene) scene(t); }, 180);
   }
 
   /* ---------- how it was won: a short scene, about three seconds, a tap ends it ---------- */
@@ -123,7 +135,7 @@ window.G = window.G || {};
   function mate(id, at, from) {
     var b = G.el('button', 'hm-mate'); b.type = 'button'; b.dataset.act = 'home-friend-' + id; b.dataset.sfx = 'none'; el('hm-foot', b); var i = pic(small(form(id)), '', b), m = { id: id, el: b, img: i, x: at[0], y: at[1], at: at };
     i.onerror = function () { i.onerror = null; i.src = G.creatureImg(form(id)); };
-    G.tap(b, function () { if (S.scene || S.box) return; m.nap = false; anim(i, hop(54), 700); cry(form(id)); stars(m.x, m.y - 130, 5, 80, 'b-heart'); }, 'none');
+    G.tap(b, function () { if (S.scene) return; m.nap = false; anim(i, hop(54), 700); cry(form(id)); stars(m.x, m.y - 130, 5, 80, 'b-heart'); }, 'none');
     S.floor.appendChild(b); put(m); S.mates.push(m); if (from != null) walk(m, from, at[1], at[0], at[1]); return m;
   }
   function sizeAt(y) { return .8 + (y - 680) / 300; }
@@ -136,7 +148,7 @@ window.G = window.G || {};
   }
   function lively() { // one at a time does a small thing; the rest is calm
     later(function () {
-      if (!S.scene && !S.box && !document.hidden && !G.isStill()) {
+      if (!S.scene && !document.hidden && !G.isStill()) {
         S.beat++; var free = S.mates.filter(function (m) { return !m.busy; }), m = free[Math.floor(Math.random() * free.length)];
         if (m) {
           var f = m.face || 1, flip = 'scaleX(' + f + ') ', do1 = S.beat % 5;
@@ -151,19 +163,6 @@ window.G = window.G || {};
     }, 1500);
   }
 
-  /* ---------- the chest: what waits for a place in the camp ---------- */
-  function openBox() {
-    if (S.scene || S.box) return; var list = G.Home.waiting(); if (!list.length) { anim(S.trunk, wobble(4), 600); G.sfx('step'); return; }   // empty: it only moves
-    var b = S.box = el('hm-box', S.root), veil = el('hm-veil', b), n = list.length, cols = n > 21 ? 8 : n > 10 ? 7 : 5, cell = n > 21 ? 140 : n > 10 ? 160 : 210, rows = Math.ceil(n / cols); G.sfx('open'); anim(b, [{ opacity: 0 }, { opacity: 1 }], 200);
-    function shut() { if (S.box !== b) return; S.box = null; b.remove(); G.sfx('whoosh'); }
-    list.forEach(function (e, i) {
-      var k = G.Home.keyOf(e), d = G.campItem(k), row = i / cols | 0, inRow = Math.min(cols, n - row * cols), c = G.el('button', 'hm-thing'); c.type = 'button'; c.dataset.act = 'home-take-' + k; c.dataset.sfx = 'none';
-      c.style.cssText = 'width:' + cell + 'px;height:' + cell + 'px;left:' + (640 + (i % cols - (inRow - 1) / 2) * cell - cell / 2) + 'px;top:' + (420 + (row - (rows - 1) / 2) * cell - cell / 2) + 'px'; pic(d.art || 'assets/camp3d/' + (k === 'wheel' ? 'wheel-top' : k) + '.webp', '', c);
-      if (k === 'swing') pic('assets/camp3d/swing-seat.webp', '', c); G.tap(c, function () { G.sfx('catch'); G.Home.toHand(e.id); G.go('camp', { bring: true }); }, 'none'); b.appendChild(c); anim(c, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 340, delay: Math.min(i, 12) * 35, fill: 'backwards' });
-    });
-    G.tap(veil, shut, 'none'); var x = G.el('button', 'btn btn-round hm-shut', G.icon('close')); x.type = 'button'; x.dataset.act = 'home-box-close'; x.setAttribute('aria-label', G.t('fbk.close')); G.tap(x, shut); b.appendChild(x);
-  }
-
   G.screens.home = {
     enter: function (root) {
       if (!G.profile) { G.go('title'); return; }
@@ -173,13 +172,12 @@ window.G = window.G || {};
       var back = G.el('button', 'btn btn-round hm-back', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H6M12 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'); back.type = 'button'; back.dataset.act = 'home-back'; back.setAttribute('aria-label', G.t('map.camp')); G.tap(back, function () { G.go('camp'); }); root.appendChild(back);
       [150, 1130].forEach(function (x, i) { var h = pic('assets/camp3d/halo.webp', 'hm-lamp', root); h.style.left = x - 200 + 'px'; h.style.animationDelay = -i * 1.7 + 's'; }); el('hm-warm', root);
       S.shelf = el('hm-shelf', root); S.floor = el('hm-floor', root); S.air = el('hm-air', root); shelf();
-      var bk = G.el('button', 'hm-book'); bk.type = 'button'; bk.dataset.act = 'go-dex'; bk.setAttribute('aria-label', 'Gromodex'); pic(DIR + 'dexbook.webp', 'hm-full', bk); S.floor.appendChild(bk); G.tap(bk, function () { if (S.scene || S.box || S.left) return; S.left = true; anim(bk, squash, 300); later(function () { G.go('dex'); }, 240); }, 'open');
-      var full = G.Home.waiting().length, tr = S.trunk = G.el('button', 'hm-trunk' + (full ? ' is-full' : '')); tr.type = 'button'; tr.dataset.act = 'home-chest'; tr.dataset.sfx = 'none'; if (full) pic('assets/camp3d/halo.webp', 'hm-trunk-halo', tr); pic('assets/camp3d/chest' + (full ? '-open' : '') + '.webp', 'hm-full', tr); S.floor.appendChild(tr); G.tap(tr, openBox, 'none');
-      var ids = G.Home.mates(), n = ids.length, from = n ? visit++ * 5 % n : 0; ids = ids.slice(from).concat(ids.slice(0, from)); ids.slice(0, 5).forEach(function (id, i) { mate(id, SPOT[i]); }); S.rest = ids.slice(5); lively();
+      var bk = G.el('button', 'hm-book'); bk.type = 'button'; bk.dataset.act = 'go-dex'; bk.setAttribute('aria-label', 'Gromodex'); pic(DIR + 'dexbook.webp', 'hm-full', bk); S.floor.appendChild(bk); G.tap(bk, function () { if (S.scene || S.left) return; S.left = true; anim(bk, squash, 300); later(function () { G.go('dex'); }, 240); }, 'open');
+      var ids = mates(), n = ids.length, from = n ? visit++ * 5 % n : 0; ids = ids.slice(from).concat(ids.slice(0, from)); ids.slice(0, 5).forEach(function (id, i) { mate(id, SPOT[i]); }); S.rest = ids.slice(5); lively();
       G.music('camp');
     },
     exit: function () { if (!S) return; S.timers.forEach(clearTimeout); if (S.scene) S.scene.timers.forEach(clearTimeout); S = null; },
     trophies: trophies,
-    _state: function () { return S && { won: S.all.filter(function (t) { return t.part >= 1; }).map(function (t) { return t.id; }), all: S.all.map(function (t) { return [t.id, +t.part.toFixed(2)]; }), scene: !!S.scene, box: !!S.box, mates: S.mates.map(function (m) { return m.id; }), rest: S.rest.length }; }
+    _state: function () { return S && { won: S.all.filter(function (t) { return t.part >= 1; }).map(function (t) { return t.id; }), all: S.all.map(function (t) { return [t.id, +t.part.toFixed(2)]; }), scene: !!S.scene, mates: S.mates.map(function (m) { return m.id; }), rest: S.rest.length }; }
   };
 })();

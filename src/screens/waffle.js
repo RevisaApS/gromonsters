@@ -143,6 +143,7 @@ window.G = window.G || {};
     var n = [count(0), count(1)]; S.busy = false; G.sfx('step');
     S.badge.forEach(function (b, i) { b.textContent = n[i] || ''; b.classList.toggle('is-in', n[i] > 0); if (n[i] !== S.was[i] && n[i]) anim(b, [{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); }); S.was = n;
     if (n[0] === n[1]) { win(n[0]); return; }
+    S.adjusts = (S.adjusts | 0) + 1;
     face(n[0] < n[1] ? 0 : 1, 'hurt'); face(n[0] < n[1] ? 1 : 0, ''); hintIn(5200);
   }
 
@@ -296,6 +297,7 @@ window.G = window.G || {};
     S.busy = true; hintOff(); G.sfx('right'); S.root.classList.add('wf-won'); face(0, 'happy'); face(1, 'happy');
     S.sum.innerHTML = '<b>' + n + '</b><i>+</i><b>' + n + '</b><i>=</i><b>' + 2 * n + '</b>'; S.sum.classList.add('is-in'); anim(S.sum, [{ transform: 'scale(.4)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
     S.stars.children[S.done].classList.add('on'); S.done++;
+    if (S.log) S.log.round({ grade: S.grade, reach: S.reach, slips: S.adjusts | 0, hinted: !!S.hinted });
     for (var i = 1; i <= 4; i++) later(bite.bind(null, i / 4), 700 + i * 330);
     later(function () { S.mates.forEach(function (m) { anim(m, [{ transform: 'none' }, { transform: 'translateY(380px)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); }); S.sum.classList.remove('is-in'); S.badge.forEach(function (b) { b.classList.remove('is-in'); }); }, 3000);
     later(ask, 3340);
@@ -326,7 +328,7 @@ window.G = window.G || {};
     var up = l.a[1] === l.b[1], q = function (c, o) { return [p.x + c[1] * S.w * p.k + (up ? 0 : o), p.y + c[0] * S.h * p.k + (up ? o : 0)]; }; return { kind: 'line', a: q(l.a, -26), b: q(l.b, 30) };
   }
   function hint(v) {
-    if (S !== v || S.busy || S.f && !idle(S.f)) return; var w = S.way = way(), a = w.a, b = w.b;
+    if (S !== v || S.busy || S.f && !idle(S.f)) return; var w = S.way = way(), a = w.a, b = w.b; S.hinted = true;
     function at(c, s) { return 'translate3d(' + c[0] + 'px,' + c[1] + 'px,0) scale(' + s + ')'; }
     S.hand.style.transform = at(b, 1); S.hand.classList.add('is-in');
     S.handA = anim(S.hand, w.kind === 'move' ? [{ transform: at(a, 1.15), opacity: 0 }, { transform: at(a, 1), opacity: 1, offset: .12 }, { transform: at(a, .92), opacity: 1, offset: .3 }, { transform: at([(a[0] + b[0]) / 2, a[1] - 40], .92), opacity: 1, offset: .55 }, { transform: at(b, .92), opacity: 1, offset: .8 }, { transform: at(b, 1.1), opacity: 0 }]
@@ -337,9 +339,10 @@ window.G = window.G || {};
 
   /* ---------- a round ---------- */
   function ask() {
-    if (S.done >= ROUNDS) { var b = S.back0; S.box.remove(); S.root.classList.remove('wf-won'); S.over = true; G.playEnd(S.root, S.met, function () { G.go('waffle', { back: b, again: true }); }); return; }
+    if (S.done >= ROUNDS) { var b = S.back0; if (S.log) S.log.end(true); S.box.remove(); S.root.classList.remove('wf-won'); S.over = true; G.playEnd(S.root, S.met, function () { G.go('waffle', { back: b, again: true }); }); return; }
     S.root.classList.remove('wf-won'); S.pieces.slice().forEach(gone); S.mates.forEach(function (m) { m.remove(); });
-    var set = S.shapes[S.done], q = set[visit % set.length]; S.w = q.w; S.h = q.w * TILT; S.t = Math.round(q.w * .13) * 2; S.whole = true; S.shown = 0; S.was = [0, 0]; S.busy = true;
+    var set = S.shapes[S.done], q = set[visit % set.length]; S.w = q.w; S.h = q.w * TILT; S.t = Math.round(q.w * .13) * 2; S.whole = true; S.shown = 0; S.adjusts = 0; S.hinted = false; S.was = [0, 0]; S.busy = true;
+    if (S.log) S.log.ask();
     var two = pair(S.done), one = two[S.done % 2]; S.mates = two.map(function (id, i) { return seat(i, id); }); if (S.met.indexOf(one) < 0) S.met.push(one); else if (S.met.indexOf(two[1 - S.done % 2]) < 0) S.met.push(two[1 - S.done % 2]);
     var cells = []; q.m.forEach(function (r, i) { for (var j = 0; j < r.length; j++) if (r[j] === '#') cells.push([i, j]); }); S.total = cells.length;
     var p = piece(cells, {}, -1); to(p, 639 - p.C * S.w / 2, 566 - p.R * S.h / 2, 1);
@@ -347,15 +350,15 @@ window.G = window.G || {};
     later(function () { G.sfx('step'); }, 660); later(function () { S.busy = false; hintIn(S.done ? 9000 : 900); if (!S.done && !S.again) G.say(G.t('waffle.head')); }, 920);
     (S.done < ROUNDS - 1 ? pair(S.done + 1) : []).forEach(function (id) { id = G.formId(G.profile, id); var o = G.creaturePoses(id) || {}; [G.creatureImg(id), o.happy, o.hurt].forEach(function (u) { if (u) { var i = new Image(); i.src = u; } }); });   // the next two are ready
   }
-  // in the play place of the camp that grows (G.campHome), from class 1 (his own class, or the one his maths has come to): halves and two equal piles
-  // (school-levels.md: t49 and t53, the draft plan's "fleksible strategier"). Played to its end the first time it counts for a chest
-  if (G.campHome && G.campHome()) (G.smallGames = G.smallGames || []).push({ id: 'waffle', cls: 'gs-open is-waffle', icon: '<i></i>', label: 'waffle.head', ready: function () { return Math.max(G.mathsAt(), G.profile.grade | 0) >= 1; } });
+  // in the play place of the camp by the fire (G.fireCamp), from class 1 (his own class, or the one his maths has come to): halves and two equal piles
+  // (school-levels.md: t49 and t53, the draft plan's "fleksible strategier").
+  if (G.fireCamp && G.fireCamp()) (G.smallGames = G.smallGames || []).push({ id: 'waffle', cls: 'gs-open is-waffle', icon: '<i></i>', label: 'waffle.head', ready: function () { return Math.max(G.mathsAt(), G.profile.grade | 0) >= 1; } });
   G.waffle = { shapes: SHAPES, parts: parts, way: function () { return way(); }, visit: function (n) { visit = n; } };   // for the test script
   G.screens.waffle = {
     enter: function (root, params) {
       if (!G.profile) { G.go('title'); return; }
-      var back = (params && params.back) || 'camp', v;
-      S = v = { root: root, back0: back, again: !!(params && params.again), shapes: SHAPES[G.numbersTo()], done: 0, met: [], pieces: [], mates: [], timers: [], dash: [], bits: [], busy: true };
+      var back = (params && params.back) || 'camp', reach = G.numbersTo(), g = G.profile.grade | 0, v;
+      S = v = { root: root, back0: back, again: !!(params && params.again), grade: g, reach: reach, shapes: SHAPES[reach], done: 0, met: [], pieces: [], mates: [], timers: [], dash: [], bits: [], busy: true, log: G.miniLog ? G.miniLog('waffle', { back: back, grade: g, reach: reach, again: !!(params && params.again) }) : null };
       G.music('camp'); el('bg wf-bg', root); S.box = el('wf-box', root); S.back = el('wf-back', S.box); el('wf-table', S.box);
       S.badge = [el('wf-badge is-l', S.box), el('wf-badge is-r', S.box)]; S.sum = el('wf-sum', S.box); S.tip = el('wf-tip', S.box); S.hand = el('wf-hand', S.box, HAND);
       el('wf-head', S.box, G.t('waffle.head')); S.stars = G.playStars(root, ROUNDS); G.homeButton(root, function () { G.go(back); });
@@ -363,7 +366,7 @@ window.G = window.G || {};
       root.addEventListener('contextmenu', function (e) { e.preventDefault(); });   // a held finger must never open a menu
       S.squares = new Image(); S.squares.onload = S.squares.onerror = function () { if (S === v) ask(); }; S.squares.src = DIR + 'squares.webp';
     },
-    exit: function () { if (!S) return; clearTimeout(S.hintT); if (S.f) clearTimeout(S.f.t); S.timers.forEach(clearTimeout); if (G.voice && G.voice.unsay) G.voice.unsay(G.t('waffle.head')); S = null; visit++; },
+    exit: function () { if (!S) return; if (S.log) S.log.end(false); clearTimeout(S.hintT); if (S.f) clearTimeout(S.f.t); S.timers.forEach(clearTimeout); if (G.voice && G.voice.unsay) G.voice.unsay(G.t('waffle.head')); S = null; visit++; },
     // for the test script: where the squares lie on the screen
     _state: function () { return S && { done: S.done, busy: S.busy, whole: S.whole, over: !!S.over, total: S.total, finger: S.f ? (S.f.p ? 'move' : 'break') : '', way: S.way || null, plates: S.over ? null : [count(0), count(1)], pieces: S.pieces.map(function (p) { return { side: p.side, n: p.cells.length, cells: p.cells.map(function (q) { return [q[0] - p.r, q[1] - p.c]; }), slits: Object.keys(p.cuts).length, x: p.x, y: p.y, w: S.w * p.k, h: S.h * p.k, R: p.R, C: p.C }; }) }; }
   };

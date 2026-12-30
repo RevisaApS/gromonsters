@@ -603,10 +603,9 @@ window.G = window.G || {};
       V.bell(c, w, t + 0.14, 55, 0.2, 0.18, { ratio: 1.41, index: 0.5, decay: 0.22 }); // a short wooden resonance
     },
     step: function (c, o, w, t, r) {
-      var m = [76, 79][Math.floor(r() * 2)], f = mtof(m);
-      tone(c, o, t, { f: f, d: 0.09, v: 0.42 });
-      tone(c, o, t, { f: f * 4, d: 0.012, v: 0.12 });
-      V.bell(c, w, t, m + 12, 0.1, 0.06, { ratio: 2, decay: 0.2 });
+      var m = [64, 67][Math.floor(r() * 2)], f = mtof(m);
+      tone(c, o, t, { type: 'triangle', f: f, f2: f * 0.88, glide: 0.06, d: 0.07, v: 0.36, lp: 1400 });
+      V.bell(c, w, t, m + 12, 0.08, 0.05, { ratio: 2, decay: 0.14 });
     },
     // a thing dropping into the tub (Natur og teknik, slice 5): a soft wash of noise and a low plop
     splash: function (c, o, w, t) {
@@ -630,9 +629,9 @@ window.G = window.G || {};
   };
   // Per-sound trims so peaks sit level (set from offline measurement, see dev/av-sound.html).
   var TRIM = {
-    tap: 3.1, pick: 3, unpick: 5, right: 0.73, super: 0.68, miss: 2.6, hit: 1.9, shield: 0.8, charge: 1.25, ready: 0.75,
+    tap: 3.1, pick: 3, unpick: 2.2, right: 0.73, super: 0.68, miss: 2.6, hit: 1.9, shield: 0.8, charge: 1.25, ready: 0.75,
     special: 0.42, wildhit: 2.3, whoosh: 1.15, superhit: 0.82, breatheIn: 2.4, breatheOut: 2.2, catch: 0.65, slip: 1.7, spark: 1.8, aurora: 0.72,
-    grow: 0.88, evolve: 0.38, open: 2.3, locked: 1.25, step: 5, win: 0.86, splash: 2, snap: 2.2, fart: 1.6
+    grow: 0.88, evolve: 0.38, open: 2.3, locked: 1.25, step: 2.2, win: 0.86, splash: 2, snap: 2.2, fart: 1.6
   };
 
   function playSfx(eng, name, t, r, offline) {

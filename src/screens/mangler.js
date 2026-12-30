@@ -29,7 +29,8 @@ window.G = window.G || {};
 
   function head() { G.say(G.t('mangler.head'), { cut: true }); }
   function ask() {
-    if (S.done.length >= S.rounds) { last = S.done.slice(); var b = S.back; S.box.remove(); G.playEnd(S.root, S.done, function () { G.go('mangler', { back: b }); }); return; }
+    if (S.done.length >= S.rounds) { last = S.done.slice(); var b = S.back; if (S.log) S.log.end(true); S.box.remove(); G.playEnd(S.root, S.done, function () { G.go('mangler', { back: b, again: true }); }); return; }
+    if (S.log) S.log.ask();
     var st = LADDER[S.grade][S.step], left = mix(pool().filter(function (id) { return S.done.indexOf(id) < 0; }));
     left.sort(function (a, b) { return (G.facts[a].length > st.max) - (G.facts[b].length > st.max) || (last.indexOf(a) >= 0) - (last.indexOf(b) >= 0); });
     var q = S.q = make(left[0], st.n), form = G.formId(G.profile, q.id); S.slip = 0; S.busy = false;
@@ -69,9 +70,11 @@ window.G = window.G || {};
     S.busy = true; b.classList.add('is-used'); S.gap.textContent = w; S.gap.style.width = 'auto'; S.gap.classList.add('is-in'); S.sign.classList.add('is-done');
     S.pic.classList.add('is-happy'); G.sfx('right'); S.done.push(S.q.id); S.stars.children[S.done.length - 1].classList.add('on');
     // two clean ones in a row make it harder, trying every word makes it easier
+    var prevStep = S.step;
     S.clean = S.slip ? 0 : S.clean + 1;
     if (S.clean > 1) { S.step = Math.min(2, S.step + 1); S.clean = 0; } else if (S.slip > S.q.words.length - 2) S.step = Math.max(0, S.step - 1);
     kept[G.profile.id + ':' + S.grade] = S.step;
+    if (S.log) S.log.round({ grade: S.grade, step: prevStep, step_after: S.step, slips: S.slip });
     G.say(G.facts[S.q.id], { cut: true });
     // the next one when the sentence has been read; at least long enough to see it
     var my = S, go = function () { if (S === my) ask(); }, wait = G.fast ? 60 : 1800;
@@ -82,8 +85,8 @@ window.G = window.G || {};
       if (!G.profile) { G.go('title'); return; }
       var back = (params && params.back) || 'dex';
       if (!G.mangler.ready()) { G.go(back); return; }
-      var g = Math.max(1, Math.min(3, G.profile.grade | 0));
-      S = { root: root, back: back, grade: g, step: kept[G.profile.id + ':' + g] || 0, done: [], clean: 0, rounds: Math.min(ROUNDS, pool().length) };
+      var g = Math.max(1, Math.min(3, G.profile.grade | 0)), st0 = kept[G.profile.id + ':' + g] || 0;
+      S = { root: root, back: back, grade: g, step: st0, done: [], clean: 0, rounds: Math.min(ROUNDS, pool().length), log: G.miniLog ? G.miniLog('mangler', { back: back, grade: g, step: st0, again: !!(params && params.again) }) : null };
       G.music('camp');
       root.appendChild(G.screensNew ? G.el('div', 'bg bg-dex-new') : G.el('div', 'bg bg-camp dex-bg')); root.appendChild(G.el('div', 'gs-shade'));
       S.box = G.el('div', 'mg-box'); root.appendChild(S.box);
@@ -94,6 +97,6 @@ window.G = window.G || {};
       G.homeButton(root, function () { G.go(back); });
       ask();
     },
-    exit: function () { if (S) { clearTimeout(S.timer); clearTimeout(S.odd); clearTimeout(S.words); } S = null; if (G.voice && G.voice.stop) G.voice.stop(); }   // a long sentence does not follow him out
+    exit: function () { if (S) { if (S.log) S.log.end(false); clearTimeout(S.timer); clearTimeout(S.odd); clearTimeout(S.words); } S = null; if (G.voice && G.voice.stop) G.voice.stop(); }   // a long sentence does not follow him out
   };
 })();
