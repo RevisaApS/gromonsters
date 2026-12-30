@@ -1,0 +1,117 @@
+/* Tiers (src/tiers.js): silver, blue, purple, orange. One sign each, never the round topic marks, and orange
+   for legendary because gold already means "grown" and power. */
+.tier-1{--tier:#c3cede;--tier-d:#7886a3;--tier-l:#f3f7ff}
+.tier-2{--tier:#3f9bff;--tier-d:#1a5fc4;--tier-l:#a9d6ff}
+.tier-3{--tier:#b659ff;--tier-d:#6f25bd;--tier-l:#e3bcff}
+.tier-4{--tier:#ff962b;--tier-d:#c4560a;--tier-l:#ffe0a3}
+.tier-mark{display:inline-flex;align-items:center;gap:8px;line-height:1}
+.tier-sign{width:1.35em;height:1.35em;display:block;flex:none;overflow:visible;filter:drop-shadow(0 1px 1px rgba(6,11,31,.6))}
+.tg-a{fill:var(--tier);stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round;paint-order:stroke}
+.tg-b{fill:var(--tier-d)}
+.tg-c{fill:var(--tier-l)}
+.tier-mark.has-word{padding:6px 18px 6px 12px;border-radius:999px;border:var(--outline);background:linear-gradient(180deg,var(--tier-l),var(--tier) 60%);
+  font-family:var(--display);font-size:23px;color:var(--ink);text-shadow:none;white-space:nowrap;-webkit-text-stroke:0}
+.tier-mark.has-word b{font-weight:700}
+
+/* the Gromodex: the frame and the sign, also on one he has not met, so he sees there is a legendary one to find */
+.dex-cell[class*="tier-"]{border-color:var(--tier)}
+.dex-cell.tier-4:not(.unknown){background:linear-gradient(180deg,rgba(150,78,20,.88),rgba(44,24,52,.94))}
+.dex-cell.tier-3:not(.unknown){background:linear-gradient(180deg,rgba(94,44,150,.88),rgba(28,20,66,.94))}
+.dex-cell.met[class*="tier-"]{background:linear-gradient(180deg,rgba(70,80,110,.8),rgba(30,36,60,.9))}
+.dex-tier{position:absolute;left:50%;top:-15px;transform:translateX(-50%);font-size:24px}
+.dex-tiers{position:absolute;left:120px;top:100px;display:flex;gap:22px;font-size:17px;color:var(--paper-dim)}
+.dex-tier-n{display:inline-flex;align-items:center;gap:7px}
+.dex-tiers .tier-mark{font-size:17px}
+.dex-tiers .tier-n{font-size:18px;color:#fff}
+
+/* where he meets one: the map, the battle, the pick at camp, the picker and the cards */
+.sb-tier{position:absolute;left:50%;top:-20px;transform:translateX(-50%);font-size:25px;z-index:2}
+.sight-bubble.hero .sb-tier{font-size:32px;top:-26px}
+.sight-bubble[class*="tier-"]{--pow:var(--tier)}
+/* an epic or legendary one that has come out: its light turns behind it */
+.sight-bubble.special{isolation:isolate}
+.sb-rays{left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;z-index:-1}
+.tier-rays.sb-rays i{opacity:.95}.tier-rays.sb-rays i+i{opacity:.9}
+.sb-rays::before{content:"";position:absolute;inset:14%;border-radius:50%;background:radial-gradient(circle,var(--tier) 45%,transparent 72%);opacity:.8}
+.sight-bubble.special .sb-in{opacity:1}
+/* the legendary one: its sign and a bar of wins, or three lights once it is out */
+/* how hard it will be: green, yellow, red, and the red one swaps the bolt for a warning sign */
+.kraft-pill.odds-ok,.bt-kraft.odds-ok{background:linear-gradient(180deg,#a5f7b4,#35c960);color:#06350f}
+.kraft-pill.odds-hard,.bt-kraft.odds-hard{background:linear-gradient(180deg,#ffe98a,#ffb21a);color:#3a2300}
+.kraft-pill.odds-red,.bt-kraft.odds-red{background:linear-gradient(180deg,#ff8c7a,#d92c2c);color:#fff}
+.bt-kraft.odds-ok svg,.bt-kraft.odds-red svg{color:inherit}
+.kraft-pill.odds-ok .ico,.kraft-pill.odds-red .ico{color:inherit}
+.kraft-pill.odds-red .ico{width:1.1em;height:1.1em}
+.tough-side .kraft-pill .ico{width:.95em;height:.95em}
+.tough{position:absolute;left:290px;top:120px;width:700px;height:560px;z-index:31;display:flex;flex-direction:column;align-items:center;gap:16px;padding:28px 34px;border-color:#ff5b4d}
+.tough-head{font-size:46px;display:flex;align-items:center;gap:12px}
+.tough-head .ico{color:#ff6b5c;width:52px;height:52px}
+.tough-vs{flex:1;width:100%;display:grid;grid-template-columns:1fr 1.5fr;align-items:end;justify-items:center}
+.tough-side{display:flex;flex-direction:column;align-items:center;gap:8px}
+.tough-side .pic{width:120px;height:120px}
+.tough-side.is-wild .pic{width:270px;height:270px;transform:scaleX(-1);border-radius:50%;background:radial-gradient(circle,#dfe8ff 20%,#8fa3e8 48%,transparent 70%)}
+.tough-side .kraft-pill{font-size:32px;padding:4px 20px 5px 12px}
+.tough-side.is-wild .kraft-pill{font-size:52px;padding:4px 28px 6px 18px}
+.tough-btns{display:flex;gap:18px}
+.tough-btns .btn{font-size:27px;white-space:nowrap}
+.sight-bubble.is-asleep .sb-tier{opacity:.5}
+.bt-hud-tier{font-size:17px;margin:0 auto 0 2px}
+.fr-card[class*="tier-"]{border-color:var(--tier)}
+.fr-card.is-asleep[class*="tier-"]{border-color:#3a4570}
+.fr-card.is-asleep .tier-mark{filter:grayscale(1) brightness(.6)}
+.fr-card .tier-mark.has-word{font-size:18px;padding:5px 14px 5px 9px;gap:6px}
+.pk-tier{font-size:12px}
+.pk-cell .pic{width:98px;height:98px}
+.gcard .tier-mark.has-word{font-size:23px}
+
+/* becoming a friend */
+.cel-line[class*="tier-"]{border-color:var(--tier);box-shadow:0 0 34px var(--tier),0 14px 30px rgba(0,0,0,.5)}
+.bt-catchname .tier-mark{font-size:34px;margin-top:12px;animation:tier-pop .5s .5s var(--spring) both}
+.bt-collect[class*="tier-"]{border-color:var(--tier);box-shadow:0 0 0 4px var(--ink),0 0 50px var(--tier),0 30px 50px rgba(0,0,0,.5)}
+.bt-collect .tier-mark{font-size:22px}
+.evo-tier{position:absolute;left:0;right:0;top:718px;text-align:center}
+.evo-tier .tier-mark{font-size:32px;animation:tier-pop .5s .5s var(--spring) both}
+@keyframes tier-pop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+
+/* rays of light: two layers of a cone pattern turning against each other. Transform and opacity only. */
+.tier-rays{position:absolute;pointer-events:none}
+.tier-rays i{position:absolute;inset:0;border-radius:50%;opacity:.5;animation:tier-turn 26s linear infinite;
+  background:repeating-conic-gradient(from 0deg,var(--tier) 0 7deg,transparent 11deg 26deg,var(--tier) 30deg);
+  -webkit-mask-image:radial-gradient(circle,#000 12%,transparent 68%);mask-image:radial-gradient(circle,#000 12%,transparent 68%)}
+.tier-rays i+i{opacity:.35;animation-duration:38s;animation-direction:reverse;
+  background:repeating-conic-gradient(from 9deg,var(--tier-l) 0 3deg,transparent 6deg 32deg,var(--tier-l) 36deg)}
+@keyframes tier-turn{to{transform:rotate(360deg)}}
+.still .tier-rays i{animation:none!important}
+
+/* the reveal of a new friend */
+.tier-reveal{position:absolute;inset:0;z-index:45;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 50% 42%,var(--tier-d),#0a1030 46%,#050817 78%);animation:tr-in .3s var(--out)}
+@keyframes tr-in{0%{opacity:0}}
+.tier-reveal.out{opacity:0;transition:opacity .3s}
+.tier-reveal .tier-rays{left:140px;top:-164px;width:1000px;height:1000px}
+.tier-reveal.tier-1 .tier-rays{opacity:.45}
+.tier-reveal.tier-2 .tier-rays{opacity:.7}
+.tr-host{position:absolute;left:420px;top:90px;width:440px;height:440px;animation:pop-in .55s var(--spring) both}
+.tr-sign{position:absolute;left:0;right:0;top:528px;display:flex;justify-content:center;opacity:0;transform:translateY(-120px) scale(2.6)}
+.tr-sign svg{width:78px;height:78px}
+.tr-sign.is-on{opacity:1;transform:none;transition:transform .36s cubic-bezier(.5,0,.6,1.5),opacity .12s}
+.tr-name,.tr-tier{position:absolute;left:0;right:0;text-align:center;opacity:0;transform:scale(.6)}
+.tr-name{top:612px;font-size:76px;line-height:1}
+.tr-tier{top:700px}
+.tier-word{font-family:var(--display);font-weight:700;font-size:44px;letter-spacing:1px;color:var(--tier-l);text-shadow:0 3px 0 var(--ink)}
+.is-named .tr-name,.is-named .tr-tier{opacity:1;transform:none;transition:transform .45s var(--spring),opacity .2s}
+.is-named .tr-tier{transition-delay:.12s}
+
+/* an epic or legendary wild one steps into the battle */
+.bt-tier-rays{left:50%;top:50%;width:760px;height:760px;margin:-380px 0 0 -380px;animation:tier-rays-by 3.2s var(--out) both}
+.bt-tier-rays::before{content:"";position:absolute;inset:12%;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--tier-l) 22%,var(--tier) 44%,transparent 68%);opacity:.85}
+.bt-tier-rays i{opacity:.95}.bt-tier-rays i+i{opacity:.9}
+@keyframes tier-rays-by{0%{opacity:0;transform:scale(.3)}18%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:scale(1.1)}}
+.still .bt-tier-rays{animation:none!important}
+.bt-line .tier-mark.has-word{margin-left:16px;font-size:22px;vertical-align:middle}
+
+/* a slow shine across epic and legendary friends in the book */
+.dex-shine{position:absolute;inset:0;border-radius:20px;overflow:hidden;pointer-events:none}
+.dex-shine::before{content:"";position:absolute;left:-70%;top:-20%;width:50%;height:140%;transform:translateX(0) rotate(14deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);animation:dex-shine 5s ease-in-out infinite;animation-delay:var(--sd,0s)}
+@keyframes dex-shine{0%,55%{transform:translateX(0) rotate(14deg)}85%,100%{transform:translateX(520%) rotate(14deg)}}
+.still .dex-shine{display:none}

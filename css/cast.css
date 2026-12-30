@@ -1,0 +1,282 @@
+/* 3D cast battle look: foot contact shadow spots and broader ground shadow.
+   Every rule lives under .bt.cast-3d so off mode and non-battle screens never change.
+   Opacity-only animations; no live blur, no filter, no animated box-shadow, no blend modes or masks. */
+
+.bt.cast-3d .cast-feet {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  background-repeat: no-repeat;
+  opacity: var(--cast-feet-op, 1);
+  transition: opacity .16s ease-out;
+}
+
+/* Painted arenas: align .cast-feet 1:1 with .bt-host inside .bt-shadow, inheriting fit and close-up scale. */
+.bt.cast-3d.look-film .bt-p .cast-feet {
+  --cast-box: var(--film-p-size, 484px);
+}
+.bt.cast-3d.look-film .bt-w .cast-feet {
+  --cast-box: var(--film-w-size, 480px);
+}
+.bt.cast-3d.look-film .cast-feet {
+  width: var(--cast-box);
+  height: var(--cast-box);
+  left: calc(50% - var(--cr-gx, 0.5) * var(--cast-box));
+  top: calc(19px - var(--cr-gy, var(--film-feet-ratio, 0.826)) * var(--cast-box));
+  transform-origin: calc(var(--cr-gx, 0.5) * 100%) calc(var(--cr-gy, var(--film-feet-ratio, 0.826)) * 100%);
+  transform: scale(var(--cr-fit-scale, 1));
+}
+
+/* Non-painted arenas: map .cast-feet from battle.css .bt-shadow (left 24%, bottom 15%, 52% x 10%) back to full .bt-mon box. */
+.bt.cast-3d:not(.look-film) .cast-feet {
+  width: calc(100% / 0.52);
+  height: calc(100% / 0.10);
+  left: calc(-24% / 0.52);
+  top: calc(-75% / 0.10);
+}
+
+/* Stretch the broad soft shadow slightly forward and down so front paws stand inside it. */
+.bt.cast-3d.look-film .bt-p:not(.is-lunge) .bt-shadow::after {
+  left: -2%;
+  top: 18%;
+  width: 112%;
+  height: 74%;
+}
+.bt.cast-3d.look-film .bt-w:not(.is-lunge) .bt-shadow::after {
+  left: -10%;
+  top: 18%;
+  width: 112%;
+  height: 74%;
+}
+.bt.cast-3d.look-film .bt-p:not(.is-lunge) .bt-shadow::before {
+  left: calc(var(--film-sh-p-left, -54%) - 2%);
+  top: 24%;
+  width: 162%;
+  height: 120%;
+}
+.bt.cast-3d.look-film .bt-w:not(.is-lunge) .bt-shadow::before {
+  left: calc(var(--film-sh-w-left, 8%) - 14%);
+  top: 24%;
+  width: 162%;
+  height: 120%;
+}
+
+/* Close-up: spots a little weaker (in .look-film.is-close.is-fit, .bt-shadow also softens to 0.42). */
+.bt.cast-3d.is-close .cast-feet {
+  --cast-feet-op: .80;
+}
+
+/* Fade spots when feet leave the ground: opacity only. */
+.bt.cast-3d .bt-mon.is-lunge .cast-feet,
+.bt.cast-3d .bt-mon.is-lunge-super .cast-feet {
+  opacity: 0;
+  transition: opacity .12s ease-out;
+}
+.bt.cast-3d.look-film .bt-mon.is-air .cast-feet {
+  animation: cast-feet-air .85s var(--out);
+}
+.bt.cast-3d:not(.look-film) .bt-mon.is-air .cast-feet {
+  animation: cast-feet-air .72s var(--out);
+}
+.bt.cast-3d.look-film .bt-mon.is-air-happy .cast-feet {
+  animation: cast-feet-air-happy-fl 1.7s var(--out);
+}
+.bt.cast-3d:not(.look-film) .bt-mon.is-air-happy .cast-feet {
+  animation: cast-feet-air-happy 1.4s var(--out);
+}
+.bt.cast-3d .bt-mon.is-hurt-super .cast-feet {
+  animation: cast-feet-hurt-super .84s var(--out);
+}
+
+@keyframes cast-feet-air {
+  0%, 100% { opacity: var(--cast-feet-op, 1); }
+  16%      { opacity: var(--cast-feet-op, 1); }
+  38%, 62% { opacity: calc(var(--cast-feet-op, 1) * (1 - .92 * var(--cr-hop-lift, 1))); }
+  84%      { opacity: var(--cast-feet-op, 1); }
+}
+@keyframes cast-feet-air-happy-fl {
+  0%, 100% { opacity: var(--cast-feet-op, 1); }
+  8%       { opacity: var(--cast-feet-op, 1); }
+  22%      { opacity: calc(var(--cast-feet-op, 1) * (1 - .92 * var(--cr-hop-lift, 1))); }
+  35%, 46% { opacity: var(--cast-feet-op, 1); }
+  57%      { opacity: calc(var(--cast-feet-op, 1) * (1 - .86 * var(--cr-hop-lift, 1))); }
+  68%      { opacity: var(--cast-feet-op, 1); }
+}
+@keyframes cast-feet-air-happy {
+  0%, 100% { opacity: var(--cast-feet-op, 1); }
+  10%      { opacity: var(--cast-feet-op, 1); }
+  24%      { opacity: calc(var(--cast-feet-op, 1) * .08); }
+  44%      { opacity: var(--cast-feet-op, 1); }
+  66%      { opacity: calc(var(--cast-feet-op, 1) * .12); }
+  86%      { opacity: var(--cast-feet-op, 1); }
+}
+@keyframes cast-feet-hurt-super {
+  0%, 100% { opacity: var(--cast-feet-op, 1); }
+  14%, 24% { opacity: 0; }
+  36%      { opacity: calc(var(--cast-feet-op, 1) * .72); }
+  56%      { opacity: calc(var(--cast-feet-op, 1) * .22); }
+  78%      { opacity: calc(var(--cast-feet-op, 1) * .92); }
+  90%      { opacity: var(--cast-feet-op, 1); }
+}
+
+html.still .bt.cast-3d .cast-feet {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bt.cast-3d .cast-feet {
+    animation: none !important;
+  }
+}
+
+/* Steve's notes on the new ones, 2026-12-27. Mirako's skin runs through all colours, also in lists; the flies circle Rutusk. */
+.cr-box.magic-colours canvas, .cr-box.magic-colours .cr-fb img, .pic.magic-colours:not(.shadow) img { animation: magic-hue 14s linear infinite; }
+.pic.magic-colours:not(.shadow) img { animation-timing-function: steps(28); }
+@keyframes magic-hue { to { filter: hue-rotate(360deg); } }
+.cr-flies { position: absolute; left: 50%; top: 40%; width: 0; height: 0; z-index: 3; pointer-events: none; }
+.cr-flies i { position: absolute; width: 0; height: 0; animation: fly-round 3.1s linear infinite; }
+.cr-flies i:nth-child(2) { animation-duration: 4.3s; animation-delay: -1.7s; animation-direction: reverse; }
+.cr-flies i:nth-child(3) { animation-duration: 3.7s; animation-delay: -2.4s; }
+.cr-flies i:nth-child(4) { animation-duration: 5.2s; animation-delay: -.8s; animation-direction: reverse; }
+.cr-flies i::before { content: ""; position: absolute; left: -14px; top: -11px; width: 28px; height: 23px; animation: fly-buzz .13s linear infinite alternate;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 26'%3E%3Cellipse cx='10' cy='8' rx='9' ry='5' transform='rotate(24 10 8)' fill='%23e8f6ff' fill-opacity='.85' stroke='%23223' stroke-width='1.2'/%3E%3Cellipse cx='22' cy='8' rx='9' ry='5' transform='rotate(-24 22 8)' fill='%23e8f6ff' fill-opacity='.85' stroke='%23223' stroke-width='1.2'/%3E%3Cellipse cx='16' cy='16' rx='8' ry='8.5' fill='%2323283a'/%3E%3Ccircle cx='13' cy='13' r='2.6' fill='%23e8483c'/%3E%3Ccircle cx='19' cy='13' r='2.6' fill='%23e8483c'/%3E%3C/svg%3E") center / contain no-repeat; }
+@keyframes fly-round {
+  0% { transform: translate(-92px, -40px); } 13% { transform: translate(-48px, -96px); } 27% { transform: translate(22px, -84px); } 40% { transform: translate(84px, -112px); }
+  52% { transform: translate(104px, -40px); } 66% { transform: translate(40px, -10px); } 80% { transform: translate(-30px, -48px); } 100% { transform: translate(-92px, -40px); } }
+@keyframes fly-buzz { from { transform: translateY(-2px) rotate(-7deg); } to { transform: translateY(2px) rotate(7deg); } }
+.still .cr-flies i, .still .cr-flies i::before, .still .magic-colours canvas, .still .magic-colours img { animation: none !important; }
+.still .cr-flies i:nth-child(1) { transform: translate(-70px, -70px); } .still .cr-flies i:nth-child(2) { transform: translate(10px, -100px); }
+.still .cr-flies i:nth-child(3) { transform: translate(80px, -60px); } .still .cr-flies i:nth-child(4) { transform: translate(40px, -20px); }
+
+/* The Gromodex with a page for each place (src/screens/dex.js): seven signs between the title and the count. */
+.has-pages .dex-title { font-size: 42px; gap: 12px; } .has-pages .dex-title .ico { width: 42px; height: 42px; }
+.dex-tabs { position: absolute; left: 432px; top: 26px; display: flex; gap: 10px; z-index: 3; }
+.dex-tab { position: relative; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center; font-size: 36px; color: #e8d3b4; background: rgba(30, 17, 8, .82); border: 4px solid rgba(226, 180, 112, .38); cursor: pointer; }
+.dex-tab .ico { width: 36px; height: 36px; }
+.dex-tab.on { color: #2c1a0c; background: radial-gradient(circle at 50% 36%, #fff3c8, #f6c869 70%); border-color: #fff3c8; box-shadow: 0 0 20px rgba(255, 205, 110, .65); }
+.dex-tab.full::after { content: ""; position: absolute; right: -4px; top: -4px; width: 20px; height: 20px; border-radius: 50%; background: var(--gold); border: 3px solid var(--ink); }
+.dex-tab:active { transform: scale(.94); }
+
+/* what a friend tells on its card in the Gromodex (data/facts.js) */
+.gc-fact { display: flex; align-items: center; gap: 16px; text-align: left; padding: 16px 22px 16px 16px; border-radius: 26px; border: var(--outline); background: linear-gradient(180deg, #fffaf0, #fde9c4); color: #2c1a0c; font-family: var(--display); font-weight: 600; font-size: 25px; line-height: 1.25; cursor: pointer; }
+.gc-fact .ico { flex: none; width: 44px; height: 44px; padding: 8px; box-sizing: border-box; border-radius: 50%; background: var(--gold); color: var(--ink); }
+.gc-fact:active { transform: scale(.98); }
+
+/* "Hvem er det?", the listening game in the Gromodex (src/screens/guess.js) */
+.gs-open { position: absolute; left: 26px; bottom: 26px; width: 104px; height: 104px; border-radius: 50%; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 2px; background: radial-gradient(circle at 50% 34%, #ffe9a8, #ffc83d 72%); color: var(--ink); border: 5px solid var(--ink); box-shadow: 0 6px 0 #a8640f, 0 12px 20px rgba(0, 0, 0, .4); cursor: pointer; }
+.gs-open .ico { width: 44px; height: 44px; } .gs-open b { font-family: var(--display); font-size: 48px; line-height: 1; }
+.gs-open:active { transform: translateY(4px); }
+.gs-shade { position: absolute; inset: 0; background: radial-gradient(circle at 50% 56%, rgba(20, 10, 4, .1), rgba(20, 10, 4, .66)); }
+.gs-say { position: absolute; left: 150px; right: 150px; top: 40px; min-height: 150px; display: flex; align-items: center; gap: 28px; padding: 22px 40px 22px 26px; border-radius: 40px; border: var(--outline); background: linear-gradient(180deg, #fffaf0, #fde9c4); color: #2c1a0c; font-family: var(--display); font-weight: 600; font-size: 38px; line-height: 1.2; text-align: left; cursor: pointer; box-shadow: 0 10px 24px rgba(0, 0, 0, .4); }
+.gs-say .ico { flex: none; width: 100px; height: 100px; padding: 20px; box-sizing: border-box; border-radius: 50%; background: var(--gold); color: var(--ink); }
+.gs-say:active { transform: scale(.985); }
+.gs-row { position: absolute; left: 0; right: 0; top: 246px; height: 400px; display: flex; justify-content: center; align-items: center; gap: 48px; }
+.gs-pick { position: relative; width: 310px; height: 380px; display: flex; flex-direction: column; align-items: center; cursor: pointer; background: none; border: 0; }
+.gs-pick .pic { width: 310px; height: 310px; padding: 4px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle at 50% 46%, #fff3c8 0, #f6cf7c 52%, #b9762f 100%); border: 11px solid var(--tier); box-shadow: 0 0 0 5px var(--ink), 0 14px 24px rgba(0, 0, 0, .45); transition: transform .25s var(--spring); }
+.gs-name { margin-top: 14px; font-family: var(--display); font-weight: 700; font-size: 36px; color: #fff; text-shadow: 0 3px 0 #2c1a0c, 0 0 12px rgba(0, 0, 0, .6); }
+.gs-pick:active .pic { transform: scale(.96); }
+.gs-pick.is-no { animation: wobble .4s; } .gs-pick.is-no .pic { filter: grayscale(1) brightness(.6); } .gs-pick.is-off2 { opacity: .25; transition: opacity .3s; }
+.gs-pick.is-yes .pic { transform: scale(1.12); box-shadow: 0 0 0 5px var(--ink), 0 0 60px 18px rgba(255, 220, 110, .85); }
+/* a friend that hides: a dark shape on the same warm light, no name and no tier colour until it is found */
+.gs-pick.is-shade .pic { border-color: #8a5a2b; } .gs-pick.is-shade .pic img { filter: brightness(0) opacity(.78) !important; animation: none !important; } .gs-pick.is-shade .gs-name { visibility: hidden; }
+.gs-pick.was-shade.is-no .pic { filter: none; opacity: .62; }   /* it was not that one, but now he can see who it is */
+.gs-row.is-four { gap: 26px; } .gs-row.is-four .gs-pick { width: 272px; } .gs-row.is-four .gs-pick .pic { width: 272px; height: 272px; }
+.gs-stars { position: absolute; left: 0; right: 0; bottom: 38px; display: flex; justify-content: center; gap: 20px; }
+.gs-stars i { width: 64px; height: 64px; color: rgba(255, 240, 210, .28); } .gs-stars .ico { width: 64px; height: 64px; }
+.gs-stars i.on { color: var(--gold); filter: drop-shadow(0 0 10px rgba(255, 211, 77, .8)); animation: gs-star .5s var(--spring); }
+@keyframes gs-star { from { transform: scale(2.4); } to { transform: none; } }
+.gs-done .gs-say { visibility: hidden; } .gs-done .gs-row { gap: 6px; }
+.gs-hop { position: relative; padding: 0; border: 0; background: none; cursor: pointer; width: 236px; height: 236px; animation: gs-hop .7s ease-in-out infinite alternate; } .gs-hop .pic { width: 236px; height: 236px; }
+.gs-hop .gs-name { position: absolute; left: -20px; right: -20px; top: 100%; margin-top: 6px; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none; } .gs-hop.is-up .gs-name { opacity: 1; } .gs-hop.is-up .pic { animation: gs-up .42s ease-in-out 2; }
+@keyframes gs-up { 40% { transform: translateY(-34px) scale(1.12, 1.16); } 80% { transform: scale(1.1, .92); } }
+@keyframes gs-hop { from { transform: none; } to { transform: translateY(-46px); } }
+.gs-again { left: 50%; top: 84px; bottom: auto; margin-left: -65px; width: 130px; height: 130px; } .gs-again .ico { width: 54px; height: 54px; } .gs-again b { font-size: 60px; }
+.still .gs-hop, .still .gs-hop .pic, .still .gs-stars i, .still .gs-pick { animation: none !important; }
+
+/* the seesaw (src/screens/vippe.js). Everything on the plank is its child and turns with it */
+.vp-bg { background: url(../assets/play/vippe-bg.webp) center / cover no-repeat; }
+.vp-stump { position: absolute; left: 505px; top: 398px; width: 270px; height: 234px; background: url(../assets/play/vippe-stump.webp) center / contain no-repeat; filter: drop-shadow(0 12px 10px rgba(30, 40, 10, .35)); }
+.vp-plank { position: absolute; left: 80px; top: 376px; width: 1120px; height: 74px; background: url(../assets/play/vippe-plank.webp) center / 100% 100% no-repeat; transform-origin: 50% 50%; will-change: transform; transition: transform .8s cubic-bezier(.3, 1.7, .5, 1); }
+.vp-mate { position: absolute; bottom: 30px; width: 250px; height: 250px; } .vp-mate.is-l { left: -22px; } .vp-mate.is-r { right: -22px; transform: scaleX(-1); } .vp-mate .pic { width: 100%; height: 100%; }
+.vp-pile { position: absolute; bottom: 66px; width: 300px; display: flex; flex-wrap: wrap-reverse; justify-content: center; align-content: flex-start; gap: 0 4px; } .vp-pile.is-l { left: 210px; } .vp-pile.is-r { right: 210px; }
+.vp-stone { position: relative; width: 84px; height: 84px; padding: 0; border: 0; background: url(../assets/play/vippe-stone.webp) center / contain no-repeat; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 44px; color: #2c1a0c; }
+.vp-stone.n2 { width: 92px; height: 92px; font-size: 42px; } .vp-stone.n3 { width: 96px; height: 96px; font-size: 38px; } .vp-stone b { font-weight: inherit; }
+button.vp-stone { cursor: pointer; } .vp-stone.is-in { animation: vp-drop .32s ease-in; background-image: url(../assets/play/vippe-gold.webp); }
+.vp-pile.is-many .vp-stone { width: 70px; height: 70px; font-size: 32px; } .vp-pile.is-many .n3 { font-size: 27px; } .vp-pile.is-full { animation: wobble .4s; } .vp-tray .is-tried { opacity: .45; }
+@keyframes vp-drop { from { transform: translateY(-90px) scale(1.15); opacity: .4; } to { transform: none; opacity: 1; } }
+.vp-mark { position: absolute; left: 596px; top: 369px; width: 88px; height: 88px; border-radius: 50%; background: #fff6e2; border: 6px solid var(--ink); box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 58px; line-height: 1; color: var(--ink); transition: background .2s, transform .3s var(--spring); }
+.vp-mark.is-eq { background: var(--gold); transform: scale(1.3); }
+.vp-sum { position: absolute; left: 345px; right: 105px; top: 34px; height: 80px; display: flex; justify-content: center; align-items: center; gap: 22px; font-family: var(--display); font-size: 58px; color: #fff; text-shadow: 0 4px 0 #2c1a0c, 0 0 18px rgba(0, 0, 0, .55); } .vp-sum i { font-style: normal; color: var(--gold); font-size: 74px; } .vp-sum b { white-space: nowrap; } .vp-sum.is-long { font-size: 40px; gap: 14px; } .vp-sum.is-long i { font-size: 52px; } .vp-sum.is-longer { font-size: 29px; } .vp-sum.is-longer b:last-child { white-space: normal; text-align: center; line-height: 1.15; } .is-level .vp-sum { animation: gs-star .4s var(--spring); }
+.vp-tray { position: absolute; left: 0; right: 0; bottom: 14px; height: 140px; display: flex; justify-content: center; align-items: center; gap: 34px; } .vp-tray .vp-stone { width: 132px; height: 132px; font-size: 64px; filter: drop-shadow(0 8px 6px rgba(20, 30, 5, .45)); } .vp-tray .n3 { font-size: 52px; } .vp-tray .vp-stone:active { transform: scale(.93); } .is-level .vp-tray { opacity: .35; }
+.screen-vippe .gs-stars { left: 112px; right: auto; top: 30px; bottom: auto; gap: 4px; padding: 7px 14px; border-radius: 40px; background: rgba(24, 28, 58, .82); } .screen-vippe .gs-stars i, .screen-vippe .gs-stars .ico { width: 36px; height: 36px; }
+.gs-done .vp-plank, .gs-done .vp-stump, .gs-done .vp-mark, .gs-done .vp-sum, .gs-done .vp-tray { display: none; }
+.vp-open { position: absolute; left: 26px; bottom: 150px; width: 104px; height: 104px; border-radius: 50%; z-index: 4; background: radial-gradient(circle at 50% 34%, #ffe9a8, #ffc83d 72%); border: 5px solid var(--ink); box-shadow: 0 6px 0 #a8640f, 0 12px 20px rgba(0, 0, 0, .4); cursor: pointer; }
+.vp-open::before { content: ''; position: absolute; left: 9px; right: 9px; top: 38px; height: 9px; background: url(../assets/play/vippe-plank.webp) center / 100% 100% no-repeat; transform: rotate(-13deg); } .vp-open::after { content: ''; position: absolute; left: 31px; top: 44px; width: 34px; height: 32px; background: url(../assets/play/vippe-stump.webp) center / contain no-repeat; z-index: -1; }
+.vp-open i { position: absolute; width: 24px; height: 24px; background: url(../assets/play/vippe-stone.webp) center / contain no-repeat; left: 13px; top: 25px; } .vp-open:active { transform: translateY(4px); }
+.still .vp-plank, .still .vp-stone { transition: none; animation: none; }
+
+/* "Skriv navnet", the spelling game in the Gromodex (src/screens/navn.js) */
+.gs-open + .gs-open { left: 150px; } .gs-open.is-second { background: radial-gradient(circle at 50% 34%, #bfeaff, #55bdf5 72%); box-shadow: 0 6px 0 #1f6c9c, 0 12px 20px rgba(0, 0, 0, .4); } .gs-open.is-second .ico { width: 62px; height: 62px; }
+.nv-pic { position: absolute; left: 88px; top: 128px; width: 400px; height: 400px; box-sizing: border-box; border-radius: 50%; padding: 6px; background: radial-gradient(circle at 50% 46%, #fff3c8 0, #f6cf7c 52%, #b9762f 100%); border: 13px solid var(--tier); box-shadow: 0 0 0 6px var(--ink), 0 16px 28px rgba(0, 0, 0, .5); } .nv-pic .pic { width: 100%; height: 100%; }
+/* two pictures on top of each other: the coloured one is cut from the top, the shadow under it is the rest */
+.nv-pic .nv-shade { position: absolute; inset: 6px; width: auto; height: auto; } .nv-pic:not(.is-happy) .nv-wake img { animation: none !important; } .nv-pic .nv-shade img { filter: brightness(0) opacity(.6) !important; animation: none !important; }
+.nv-pic .nv-wake { position: relative; z-index: 1; clip-path: inset(var(--wake, 100%) 0 0 0); transition: clip-path .45s ease-out; } .nv-pic.is-happy .nv-wake { clip-path: none; transition: none; } .nv-pic.is-happy .nv-shade { display: none; }
+.nv-pic.is-happy .pic { animation: nv-hop .38s ease-in-out 4 alternate; } @keyframes nv-hop { to { transform: translateY(-30px); } }
+.nv-hear { position: absolute; left: 400px; top: 420px; width: 116px; height: 116px; border-radius: 50%; background: var(--gold); border: 6px solid var(--ink); color: var(--ink); box-shadow: 0 6px 0 #a8640f; cursor: pointer; z-index: 2; } .nv-hear .ico { width: 62px; height: 62px; } .nv-hear:active { transform: translateY(4px); }
+.nv-sign { position: absolute; left: 540px; top: 218px; width: 690px; height: 190px; box-sizing: border-box; padding: 0 34px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 34px; background: linear-gradient(180deg, #d99a55, #b06f33); border: 7px solid var(--ink); box-shadow: inset 0 5px 0 rgba(255, 235, 190, .5), 0 14px 26px rgba(0, 0, 0, .5); }
+.nv-slot { flex: 0 1 calc(610px / var(--n) - 8px); height: 122px; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: min(84px, calc(560px / var(--n))); color: #2c1a0c; border-radius: 18px; box-sizing: border-box; }
+.nv-slot.is-gap { background: rgba(60, 30, 8, .32); box-shadow: inset 0 5px 8px rgba(40, 18, 2, .45); } .nv-slot.is-next { outline: 6px solid #fff3c8; } .nv-slot.is-in { animation: gs-star .3s var(--spring); }
+.nv-sign.is-done { background: linear-gradient(180deg, #ffe08a, #f5b335); }
+.nv-tray { position: absolute; left: 30px; right: 30px; bottom: 60px; display: flex; justify-content: center; gap: 12px; }
+.nv-tile { width: 92px; height: 108px; padding: 0; border-radius: 20px; border: 5px solid var(--ink); background: linear-gradient(180deg, #fffdf6, #f3e3c2); box-shadow: 0 7px 0 #8d6a3a, 0 12px 14px rgba(0, 0, 0, .4); font-family: var(--display); font-weight: 700; font-size: 66px; line-height: 1; color: #2c1a0c; cursor: pointer; } .nv-tile:active { transform: translateY(5px); }
+.nv-tray.is-many { gap: 8px; } .nv-tray.is-many .nv-tile { width: 88px; } .nv-tile.is-used { visibility: hidden; } .nv-tile.is-no { animation: wobble .4s; } .nv-tile.is-hint { background: linear-gradient(180deg, #ffe9a0, #ffc83d); box-shadow: 0 7px 0 #a8640f, 0 0 26px 8px rgba(255, 220, 110, .85); }
+.screen-navn .gs-stars { top: 28px; bottom: auto; } .screen-navn .gs-stars i, .screen-navn .gs-stars .ico { width: 50px; height: 50px; }
+.still .nv-pic .pic, .still .nv-slot, .still .nv-tile { animation: none !important; }
+
+/* "Kort til lang" (src/screens/maal.js): cards with a length on a sign, then the same animals in true size on a tape */
+.gs-open + .gs-open + .gs-open { left: 274px; }
+.ml-row { position: absolute; left: 20px; right: 20px; top: 190px; display: flex; justify-content: center; gap: 22px; }
+.ml-card { position: relative; width: 290px; height: 420px; padding: 0; background: none; border: 0; cursor: pointer; }
+.ml-card .pic { width: 270px; height: 270px; margin: 0 auto; padding: 5px; box-sizing: border-box; border-radius: 50%; background: radial-gradient(circle at 50% 46%, #fff3c8 0, #f6cf7c 52%, #b9762f 100%); border: 10px solid var(--tier); box-shadow: 0 0 0 5px var(--ink), 0 12px 18px rgba(20, 30, 5, .45); }
+.n5 .ml-row { gap: 10px; } .n5 .ml-card { width: 236px; } .n5 .ml-card .pic { width: 222px; height: 222px; margin-top: 30px; }
+.ml-size { display: inline-block; margin-top: 18px; padding: 6px 20px 9px; border-radius: 20px; background: linear-gradient(180deg, #fffdf6, #f3e3c2); border: 5px solid var(--ink); box-shadow: 0 6px 0 #8d6a3a; font-family: var(--display); font-weight: 700; font-size: 50px; line-height: 1; color: #2c1a0c; white-space: nowrap; }
+.ml-size.is-long { font-size: 34px; padding: 10px 12px 12px; } .n5 .ml-size { font-size: 40px; } .n5 .ml-size.is-long { font-size: 31px; }
+.ml-card.is-no { animation: wobble .4s; } .ml-card.is-hint .pic { box-shadow: 0 0 0 5px var(--ink), 0 0 50px 20px rgba(255, 226, 120, .95); }
+.ml-card.is-set { cursor: default; } .ml-card.is-set .pic { filter: brightness(1.08); } .ml-card.is-set .ml-size { background: linear-gradient(180deg, #ffe9a0, #ffc83d); }
+.ml-no { position: absolute; right: 14px; top: 4px; width: 78px; height: 78px; border-radius: 50%; background: var(--gold); border: 6px solid var(--ink); box-sizing: border-box; font-family: var(--display); font-size: 44px; line-height: 64px; color: var(--ink); animation: gs-star .3s var(--spring); }
+.screen-maal .gs-stars { left: 112px; right: auto; top: 30px; bottom: auto; gap: 4px; padding: 7px 14px; border-radius: 40px; background: rgba(24, 28, 58, .82); } .screen-maal .gs-stars i, .screen-maal .gs-stars .ico { width: 42px; height: 42px; }
+.gs-open.is-third { background: radial-gradient(circle at 50% 34%, #c9f5b0, #7ed058 72%); box-shadow: 0 6px 0 #3f7d25, 0 12px 20px rgba(0, 0, 0, .4); }
+.ml-line { position: absolute; left: 30px; right: 170px; bottom: 150px; display: flex; justify-content: center; align-items: flex-end; gap: 22px; }
+.ml-fig { position: relative; flex: none; padding: 0; background: none; border: 0; cursor: pointer; animation: ml-up .5s var(--spring) backwards; } @keyframes ml-up { from { transform: translateY(60px) scale(.4); opacity: 0; } }
+.ml-fig .pic { pointer-events: none; position: absolute; max-width: none; } .ml-fig { isolation: isolate; } .ml-tape { z-index: -1; } .ml-tape::before { content: ''; position: absolute; left: 4%; right: 4%; top: -18px; height: 14px; border-radius: 50%; background: rgba(30, 45, 10, .28); } .ml-fig.is-hop .pic { animation: nv-hop .26s ease-in-out 4 alternate; }
+.ml-tape { position: absolute; left: 50%; bottom: -34px; height: 24px; transform: translateX(-50%); border-radius: 2px; box-shadow: 0 0 0 3px var(--ink); background: #ffd34d repeat-x left top; background-image: linear-gradient(90deg, #2c1a0c 2px, transparent 2px); }
+.ml-fig .ml-size { position: absolute; left: 50%; bottom: -104px; transform: translateX(-50%); margin: 0; font-size: 34px; padding: 5px 12px 7px; border-width: 4px; } .ml-fig .ml-size.is-long { font-size: 26px; }
+.ml-kid { position: relative; flex: none; } .ml-kid i { position: absolute; inset: 0; background: url(../assets/play/maal-kid.webp) center bottom / contain no-repeat; }
+.ml-kid .ml-size { position: absolute; left: 50%; bottom: -104px; transform: translateX(-50%); margin: 0; padding: 5px 12px 7px; border-width: 4px; font-size: 34px; background: linear-gradient(180deg, #fff3b8, #ffd34d); } .ml-kid .ml-size.is-long { font-size: 26px; }
+.ml-key { position: absolute; left: 34px; top: 118px; display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-radius: 30px; background: rgba(24, 28, 58, .82); color: #fff; font-family: var(--display); font-size: 28px; line-height: 1; } .ml-key i { height: 20px; background: #ffd34d; box-shadow: 0 0 0 3px var(--ink); }
+.ml-head { position: absolute; left: 50%; top: 24px; transform: translateX(-50%); display: flex; align-items: flex-end; gap: 9px; height: 84px; padding: 14px 20px; border-radius: 26px; border: 5px solid var(--ink); background: linear-gradient(180deg, #fffdf6, #f3e3c2); box-shadow: 0 6px 0 #8d6a3a; box-sizing: border-box; cursor: pointer; color: var(--ink); }
+.ml-head i { width: 18px; height: 14px; border-radius: 5px; background: #e59a1c; } .ml-head i + i { height: 24px; } .ml-head i + i + i { height: 35px; } .ml-head i + i + i + i { height: 46px; } .ml-head .ico { width: 44px; height: 44px; margin-left: 12px; } .gs-done .ml-head { display: none; }
+.ml-next { position: absolute; right: 26px; bottom: 60px; width: 116px; height: 116px; border-radius: 50%; background: var(--gold); border: 6px solid var(--ink); box-shadow: 0 6px 0 #a8640f; color: var(--ink); cursor: pointer; z-index: 3; } .ml-next .ico { width: 62px; height: 62px; }
+.gs-done .ml-box { display: none; } .still .ml-card, .still .ml-fig, .still .ml-fig .pic { animation: none !important; }
+
+/* "Hvad mangler?" (src/screens/mangler.js): the friend, its sentence on a big sign with a gap, and the words to choose from */
+.gs-open + .gs-open + .gs-open + .gs-open { left: 398px; }
+.gs-open.is-fourth { background: radial-gradient(circle at 50% 34%, #ecd2ff, #b983f0 72%); box-shadow: 0 6px 0 #6a3aa0, 0 12px 20px rgba(0, 0, 0, .4); }
+.screen-mangler .gs-stars { top: 28px; bottom: auto; } .screen-mangler .gs-stars i, .screen-mangler .gs-stars .ico { width: 50px; height: 50px; }
+.mg-pic { left: 60px; top: 150px; width: 370px; height: 370px; }
+.mg-sign { position: absolute; left: 462px; top: 130px; width: 722px; height: 410px; box-sizing: border-box; padding: 20px 40px; display: flex; align-items: center; border-radius: 38px; background: linear-gradient(180deg, #fffdf6, #f6e6c4); border: 7px solid var(--ink); box-shadow: 0 9px 0 #8d6a3a, 0 18px 26px rgba(0, 0, 0, .45); }
+.mg-sign p { margin: 0; font-family: var(--body, inherit); font-weight: 800; font-size: 56px; line-height: 1.45; color: #2c1a0c; text-align: left; } .mg-sign.is-long p { font-size: 47px; }
+.mg-gap { display: inline-block; height: 1.12em; line-height: 1.12em; vertical-align: -0.2em; border-radius: 14px; background: rgba(120, 80, 30, .2); box-shadow: inset 0 4px 7px rgba(60, 30, 5, .35); text-align: center; font-weight: inherit; }
+.mg-gap.is-in { vertical-align: baseline; background: #ffd34d; box-shadow: none; padding: 0 .22em; animation: gs-star .3s var(--spring); }
+.mg-gap.is-silly { vertical-align: baseline; background: #bfe3ff; box-shadow: none; animation: mg-silly .5s ease-in-out 3; } @keyframes mg-silly { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+.nv-pic.is-odd .pic { animation: mg-odd .3s ease-in-out 4; } @keyframes mg-odd { 25% { transform: translateX(-12px); } 75% { transform: translateX(12px); } }
+.mg-tray.is-wait { display: none; } .mg-gap.is-ask { animation: mg-ask .9s ease-in-out infinite; } @keyframes mg-ask { 50% { background: rgba(255, 200, 60, .75); } }
+.mg-tray { position: absolute; left: 30px; right: 30px; bottom: 70px; display: flex; justify-content: center; gap: 24px; }
+.mg-word { min-width: 190px; height: 112px; padding: 0 30px 6px; border-radius: 28px; border: 6px solid var(--ink); background: linear-gradient(180deg, #ffe9a0, #ffc83d); box-shadow: 0 8px 0 #a8640f, 0 14px 16px rgba(0, 0, 0, .4); font-family: var(--body, inherit); font-weight: 800; font-size: 46px; color: #2c1a0c; cursor: pointer; }
+.mg-word:not(:disabled):active { transform: translateY(4px); } .mg-word.is-no { cursor: default; animation: wobble .4s; opacity: .45; background: #cfc4ae; } .mg-word.is-used { visibility: hidden; }
+.still .mg-word, .still .mg-gap, .still .mg-pic .pic { animation: none !important; }
+
+/* The camp's play place: the small games, one round button each */
+.play-place { position: absolute; left: 330px; top: 190px; width: 620px; z-index: 31; padding: 34px 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 30px; }
+.play-place > span { position: relative; width: 112px; height: 116px; }
+.play-place > span > button { left: 4px; bottom: 6px; }
+.gs-open.is-chest i { width: 84px; height: 74px; background: url(../assets/tree/chest-closed.webp) center / contain no-repeat; }

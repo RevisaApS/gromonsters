@@ -8,7 +8,7 @@ window.G = window.G || {};
 
   var MUSIC_NAMES = ['title', 'camp', 'map', 'battle', 'heart'];
   var SFX_NAMES = ['tap', 'pick', 'unpick', 'right', 'super', 'miss', 'hit', 'shield', 'charge', 'ready', 'special',
-    'wildhit', 'whoosh', 'superhit', 'breatheIn', 'breatheOut', 'catch', 'slip', 'spark', 'aurora', 'grow', 'evolve', 'open', 'locked', 'step', 'win', 'splash', 'snap'];
+    'wildhit', 'whoosh', 'superhit', 'breatheIn', 'breatheOut', 'catch', 'slip', 'spark', 'aurora', 'grow', 'evolve', 'open', 'locked', 'step', 'win', 'splash', 'snap', 'fart'];
 
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
   function clamp01(v) { v = +v; return isFinite(v) ? Math.max(0, Math.min(1, v)) : null; }
@@ -550,6 +550,15 @@ window.G = window.G || {};
       bells(c, w, t + 0.9, [84, 88, 91, 96, 100], 0.06, 0.16, { ratio: 3.5, decay: 0.6 });
       for (var i = 0; i < 6; i++) V.bell(c, w, t + 1.1 + r() * 0.7, 96 + [0, 4, 7, 12][Math.floor(r() * 4)], 0.1, 0.07, { ratio: 3.5, decay: 0.3 });
     },
+    // the smelly one's move (Steve, 2026-12-27: "make it fart, which kids think is funny"): a row of soft pulses that slides down and up
+    fart: function (c, o, w, t, r) {
+      for (var i = 0, at = t; i < 17; i++) {
+        var f = 128 - i * 4 + (i > 11 ? (i - 11) * 13 : 0) + r() * 6;
+        tone(c, o, at, { type: 'sawtooth', f: f, f2: f * 0.8, glide: 0.03, a: 0.004, hold: 0.012, d: 0.02, v: 0.34 - i * 0.008 });
+        at += 0.027 + i * 0.0011;
+      }
+      noiseHit(c, o, t, 'bandpass', 420, 1.2, 0.5, 0.02, 0.1, 260);
+    },
     slip: function (c, o, w, t) {
       tone(c, w, t, { f: 1170, f2: 700, glide: 0.55, a: 0.04, hold: 0.35, d: 0.12, v: 0.13, vib: 6 });
       [79, 76, 74, 72].forEach(function (m, i) { V.pluck(c, o, t + 0.12 + i * 0.15, m, 0.3, 0.42, { bright: 0.4, cut: 3000 }); });
@@ -623,7 +632,7 @@ window.G = window.G || {};
   var TRIM = {
     tap: 3.1, pick: 3, unpick: 5, right: 0.73, super: 0.68, miss: 2.6, hit: 1.9, shield: 0.8, charge: 1.25, ready: 0.75,
     special: 0.42, wildhit: 2.3, whoosh: 1.15, superhit: 0.82, breatheIn: 2.4, breatheOut: 2.2, catch: 0.65, slip: 1.7, spark: 1.8, aurora: 0.72,
-    grow: 0.88, evolve: 0.38, open: 2.3, locked: 1.25, step: 5, win: 0.86, splash: 2, snap: 2.2
+    grow: 0.88, evolve: 0.38, open: 2.3, locked: 1.25, step: 5, win: 0.86, splash: 2, snap: 2.2, fart: 1.6
   };
 
   function playSfx(eng, name, t, r, offline) {
@@ -641,6 +650,7 @@ window.G = window.G || {};
 
   var ctx = null, eng = null, current = null, wanted = null, timer = null, unlocked = false;
   var voiceUntil = 0;   // context time until which a recorded voice clip plays (src/voice.js); music ducks till then
+  var held = false;     // the game stands still (src/clock.js): no tap and no tab switch starts the sound again
   var vol = { music: 0.5, sfx: 0.8 }, volSet = false;
   var musicOn = true;   // the music switch on every screen (G.setMusicOn): off stops the player, the wanted track is remembered
   var lastSfx = {}, activeEnds = [];
@@ -674,12 +684,22 @@ window.G = window.G || {};
     current.scheduleUntil(t + 0.4, t);
   }
 
+  // Made before the first tap (src/ahead.js), one step a call, as each takes a slow processor a while: the context, then
+  // the engine. Nobody hears or sees it before unlock() takes it. True while there is a step left
+  var early = null;
+  function prepare() {
+    if (!AC || ctx) return false;
+    if (!early) { early = { ctx: new AC({ latencyHint: 'interactive' }) }; return true; }
+    if (!early.eng) early.eng = Engine(early.ctx);
+    return false;
+  }
+
   function unlock() {
     if (!AC) return;
     try {
       if (!ctx) {
-        ctx = new AC({ latencyHint: 'interactive' });
-        eng = Engine(ctx);
+        ctx = early ? early.ctx : new AC({ latencyHint: 'interactive' });
+        eng = early && early.eng || Engine(ctx); early = null;
         if (!volSet && G.settings) {
           if (clamp01(G.settings.music) != null) vol.music = clamp01(G.settings.music);
           if (clamp01(G.settings.sfx) != null) vol.sfx = clamp01(G.settings.sfx);
@@ -690,9 +710,10 @@ window.G = window.G || {};
         var b = ctx.createBuffer(1, 1, ctx.sampleRate), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
       }
       unlocked = true;
-      if (!document.hidden && ctx.state !== 'running') ctx.resume().catch(function () {});
+      if (held) ctx.suspend().catch(function () {}); // made by a tap while the game stands still: hold(false) starts it
+      else if (!document.hidden && ctx.state !== 'running') ctx.resume().catch(function () {});
       if (musicOn && wanted !== undefined && wanted !== (current && current.name)) { startMusic(wanted); }
-      startTimer();
+      if (!held) startTimer();
     } catch (e) { ctx = null; eng = null; }
   }
 
@@ -716,13 +737,37 @@ window.G = window.G || {};
   }
 
   function sfx(name) {
-    if (!eng || !SFX.hasOwnProperty(name) || !ctx || ctx.state === 'closed' || document.hidden) return;
+    if (!eng || !SFX.hasOwnProperty(name) || !ctx || ctx.state === 'closed' || document.hidden || held) return;
     var t = ctx.currentTime;
     if (lastSfx[name] && t - lastSfx[name] < 0.035) return;
     activeEnds = activeEnds.filter(function (e) { return e > t; });
     if (activeEnds.length >= 14) return;
     lastSfx[name] = t; activeEnds.push(t + 1.5);
     try { playSfx(eng, name, t + 0.005, srand); } catch (e) { /* ignore */ }
+  }
+
+  // The cry of one GroMonster (src/cries.js), one at a time: a new one waits until the last is over.
+  var crying = null, CRY_GAIN = 0.9;
+  function cryInto(c, e, id, t) {
+    var g = c.createGain(), w = c.createGain(); g.gain.value = SFX_GAIN * CRY_GAIN * G.cries.trim(id); w.gain.value = 0.08;
+    g.connect(e.sfxDry); g.connect(w); w.connect(e.sfxWet);
+    return { g: g, end: G.cries.make(c, g, t, G.cries.spec(id)), off: function () { try { g.disconnect(); w.disconnect(); } catch (x) { /* gone */ } } };
+  }
+  // a spoken line, a pause or a hidden page cuts it short, with a quick fade so it does not click
+  function stopCry() {
+    var c = crying; if (!c) return; crying = null; clearTimeout(c.timer);
+    try { var t = ctx.currentTime; c.g.gain.cancelScheduledValues(t); c.g.gain.setTargetAtTime(0, t, 0.012); } catch (e) { /* gone */ }
+    setTimeout(c.off, 120);
+  }
+  function cry(id) {
+    if (!eng || !G.cries || !ctx || ctx.state !== 'running' || document.hidden || held) return false;
+    var t = ctx.currentTime;
+    if (crying || t < voiceUntil) return false; // never over a spoken line
+    try {
+      var c = cryInto(ctx, eng, id, t + 0.01); 
+      crying = c; c.timer = setTimeout(function () { if (crying === c) crying = null; c.off(); }, (c.end - t + 0.1) * 1000);
+      return true;
+    } catch (e) { return false; }
   }
 
   // A plucked string at a given pitch (the light and deep tones of Natur og teknik): the pitch is the lesson, so it is
@@ -747,8 +792,8 @@ window.G = window.G || {};
 
   document.addEventListener('visibilitychange', function () {
     if (!ctx) return;
-    if (document.hidden) { stopTimer(); ctx.suspend().catch(function () {}); }
-    else if (unlocked) { ctx.resume().catch(function () {}); startTimer(); }
+    if (document.hidden) { stopCry(); stopTimer(); ctx.suspend().catch(function () {}); }
+    else if (unlocked && !held) { ctx.resume().catch(function () {}); startTimer(); }
   });
 
   // Test hook: render a track or a sound offline and hand back the AudioBuffer (dev/av-sound.html).
@@ -761,6 +806,8 @@ window.G = window.G || {};
     e.sfxVol.gain.value = taper(opt.sfx != null ? opt.sfx : 1);
     if (kind === 'music') {
       var p = new Player(e, name, opt.seed || 1); p.start(0.02, 0.01); p.i = opt.startStep || 0; p.scheduleUntil(seconds);
+    } else if (kind === 'cry') {
+      cryInto(oc, e, name, 0.02);
     } else {
       playSfx(e, name, 0.02, mulberry(opt.seed || 3), true);
     }
@@ -769,14 +816,25 @@ window.G = window.G || {};
 
   // For the recorded voice: the shared context (null before the first tap) and how long music should stay ducked.
   function context() { return ctx && ctx.state !== 'closed' ? ctx : null; }
-  function duckUntil(t) { voiceUntil = +t || 0; if (eng && ctx && voiceUntil > ctx.currentTime) eng.duck.gain.setTargetAtTime(0.5, ctx.currentTime, 0.08); }
+  function duckUntil(t) { voiceUntil = +t || 0; if (ctx && voiceUntil > ctx.currentTime) stopCry(); if (eng && ctx && voiceUntil > ctx.currentTime) eng.duck.gain.setTargetAtTime(0.5, ctx.currentTime, 0.08); }
+
+  // stand still and go on: every sound of the game stops where it is and continues from there
+  function hold(on) {
+    held = !!on; if (held) stopCry();
+    if (!ctx || ctx.state === 'closed') return;
+    if (held) ctx.suspend().catch(function () {});
+    else if (unlocked && !document.hidden) { ctx.resume().catch(function () {}); startTimer(); }
+  }
 
   G.audio = {
     unlock: unlock,
+    prepare: prepare,
+    hold: hold,
     context: context,
     duckUntil: duckUntil,
     music: music,
     sfx: sfx,
+    cry: cry,
     pluck: pluck,
     setVolume: setVolume,
     setMusicOn: setMusicOn,

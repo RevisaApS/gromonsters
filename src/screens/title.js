@@ -23,11 +23,11 @@ window.G = window.G || {};
       'install.inside': 'Kom du hertil fra en besked eller en anden app? Så åbn først siden i Chrome.', 'install.chrome': 'Åbn i Chrome',
       'install.b.adding': 'Henter appen', 'install.b.look': 'Se startskærmen', 'install.b.late': 'Ingen app endnu', 'install.full': 'Spil i fuld skærm', 'install.b.ready': 'Appen er klar',
       'install.h.adding': 'Appen er på vej', 'install.h.look': 'Kig på startskærmen', 'install.h.late': 'Vi kan ikke se appen endnu', 'install.h.ready': 'Appen er klar',
-      'install.p.adding': 'Det tager nogle minutter. Du kan spille imens.',
+      'install.p.adding': 'Det tager nogle minutter.',
       'install.p.late': 'Du behøver den ikke. Spil her i fuld skærm.', 'install.stuck': 'Vil du have appen? Genstart tabletten, så kommer den som regel.',
       'install.p.look': 'Er GroMonsters der eller blandt dine apps? Så åbn spillet dér.',
       'install.p.ready': 'Luk browseren, og åbn GroMonsters på startskærmen eller blandt dine apps.',
-      'install.files': 'Billeder og stemmer', 'install.rest': 'Resten hentes, når appen er åben på wifi.', 'install.stay': 'Spil her imens' },
+      'install.files': 'Billeder og stemmer', 'install.all': 'Alt er hentet', 'install.rest': 'Resten hentes, når appen er åben på wifi.' },
     en: { 'install.btn': 'Install as app', 'install.title': 'Get GroMonsters as an app',
       'install.android': 'The tablet does not offer the app right now. You can play in full screen without it.',
       'install.ios': 'Tap the Share button in Safari. Choose "Add to Home Screen".',
@@ -35,11 +35,11 @@ window.G = window.G || {};
       'install.inside': 'Did you come here from a message or another app? Then open the page in Chrome first.', 'install.chrome': 'Open in Chrome',
       'install.b.adding': 'Getting the app', 'install.b.look': 'Home screen', 'install.b.late': 'No app yet', 'install.full': 'Play in full screen', 'install.b.ready': 'App is ready',
       'install.h.adding': 'The app is on its way', 'install.h.look': 'Look at the home screen', 'install.h.late': 'We cannot see the app yet', 'install.h.ready': 'The app is ready',
-      'install.p.adding': 'It takes a few minutes. You can play meanwhile.',
+      'install.p.adding': 'It takes a few minutes.',
       'install.p.late': 'You do not need it. Play here in full screen.', 'install.stuck': 'Want the app? Restart the tablet, then it usually comes.',
       'install.p.look': 'Is GroMonsters there or among your apps? Then open the game there.',
       'install.p.ready': 'Close the browser, and open GroMonsters on the home screen or among your apps.',
-      'install.files': 'Pictures and voices', 'install.rest': 'The rest comes while the app is open on wifi.', 'install.stay': 'Play here meanwhile' }
+      'install.files': 'Pictures and voices', 'install.all': 'All here', 'install.rest': 'The rest comes while the app is open on wifi.' }
   });
   function installSteps(root) {
     var old = root.querySelector('.install-over'); if (old) old.remove();
@@ -61,15 +61,28 @@ window.G = window.G || {};
     keys.appendChild(ok); card.appendChild(keys); over.appendChild(card); root.appendChild(over);
   }
   // after his yes the tablet works in silence: this card says how far it is and what to do next, and follows G.install
+  // While he waits a GroMonster keeps him company (Steve, 2026-12-29: not "play meanwhile", since the app then comes in the
+  // middle of a battle). It hops and cries when touched, and after three touches the next one comes to say hello
+  var PALS = ['mosli', 'kulli', 'crabbi', 'narli'], pal = null;
+  function palGone() { if (pal) { pal.destroy(); pal = null; } }
+  function palCome(host, i) {
+    palGone();
+    var pokes = 0, me = pal = G.Creature.mount(host, PALS[i % PALS.length]);
+    me.on('poke', function () {
+      if (++pokes !== 3) return;
+      setTimeout(function () { if (pal === me && host.isConnected) { palCome(host, i + 1); pal.hop(); } }, 900);
+    });
+  }
   function installCard(root) {
+    palGone();
     var old = root.querySelector('.install-over'); if (old) old.remove();
     var over = G.el('div', 'install-over is-app'), card = G.el('div', 'install-card panel pop-in');
     over.setAttribute('role', 'dialog'); over.setAttribute('aria-modal', 'true');
-    card.innerHTML = '<div class="install-app"><i class="install-ring"></i><img src="assets/ui/icon-192.png" alt=""><span class="install-tick">' + G.icon('check') + '</span></div>' +
+    card.innerHTML = '<div class="install-pal"></div><div class="install-app"><i class="install-ring"></i><img src="assets/ui/icon-192.png" alt=""><span class="install-tick">' + G.icon('check') + '</span></div>' +
       '<div class="install-title h" role="status"></div><div class="install-text"></div><div class="install-more"></div>' +
       '<div class="install-files"><span></span><div class="install-bar"><i></i></div><b class="num"></b></div>';
     var ok = G.el('button', 'btn btn-green install-close'); ok.type = 'button'; ok.dataset.act = 'install-close';
-    G.tap(ok, function () { if (G.install.app() !== 'ready') G.install.full(); over.remove(); });
+    G.tap(ok, function () { var st = G.install.app(); if (st === 'late' || st === 'look') G.install.full(); palGone(); over.remove(); });
     card.appendChild(ok); over.appendChild(card); root.appendChild(over);
     paintInstall(root);
   }
@@ -86,15 +99,37 @@ window.G = window.G || {};
     }
     if (!over || st === 'none') return;
     var o = G.install.offline(), pct = o.total ? Math.floor(100 * o.done / o.total) : 0, q = function (c) { return over.querySelector(c); };
+    if (st !== 'adding') palGone(); else if (!pal) palCome(q('.install-pal'), 0);
+    if (st === 'ready' && over.dataset.app === 'adding') G.sfx('win');
     over.dataset.app = st;
     put(q('.install-title'), G.t('install.h.' + st)); put(q('.install-text'), G.t('install.p.' + st));
     put(q('.install-more'), st === 'late' ? G.t('install.stuck') : st === 'ready' && o.total && o.state !== 'ready' ? G.t('install.rest') : '');
-    q('.install-files').hidden = o.state !== 'working'; // all fetched: a full bar beside "on its way" only confuses
+    q('.install-files').hidden = o.state !== 'working' || st === 'adding'; // all fetched: a full bar beside "on its way" only confuses
     put(q('.install-files span'), G.t('install.files')); put(q('.install-files b'), pct + '%');
     q('.install-bar i').style.transform = 'scaleX(' + pct / 100 + ')';
-    put(q('.install-close'), G.t((st === 'late' || st === 'look') && G.install.canFull() ? 'install.full' : st === 'adding' ? 'install.stay' : 'install.close'));
+    put(q('.install-close'), G.t((st === 'late' || st === 'look') && G.install.canFull() ? 'install.full' : 'install.close'));
+  }
+  // in the app itself the rest of the pictures and voices come while he is here or plays: one small line says how far
+  function paintRest(root) {
+    if (!G.install || !G.install.inApp()) return;
+    var o = G.install.offline(), e = root.querySelector('.install-rest'), on = o.state === 'working' && o.total > 0;
+    if (!on) {
+      if (e && !e.classList.contains('is-done')) {
+        if (o.state !== 'ready') { e.remove(); return; }
+        e.classList.add('is-done'); put(e.querySelector('span'), G.t('install.all')); put(e.querySelector('b'), '');
+        setTimeout(function () { e.remove(); }, 4000);
+      }
+      return;
+    }
+    if (!e) {
+      e = G.el('div', 'install-rest', '<div class="install-bar"><i></i></div><span></span><b class="num"></b>'); root.appendChild(e);
+      put(e.querySelector('span'), G.t('install.files'));
+    }
+    var p = Math.floor(100 * o.done / o.total);
+    put(e.querySelector('b'), p + '%'); e.querySelector('i').style.transform = 'scaleX(' + p / 100 + ')';
   }
   function installButton(root) {
+    paintRest(root);
     if (!G.install || !G.install.offered()) return;
     var b = G.el('button', 'btn btn-green install-btn');
     b.type = 'button'; b.dataset.act = 'install';
@@ -116,9 +151,10 @@ window.G = window.G || {};
   }
 
   function render(root) {
+    palGone();
     if (aur) { aur.destroy(); aur = null; }
     root.innerHTML = '';
-    root.appendChild(G.el('div', 'bg bg-title'));
+    root.appendChild(G.el('div', 'bg bg-title' + (G.cast3d ? ' is-3d' : '')));
     var cv = G.el('canvas', 'title-aurora'); root.appendChild(cv);
     aur = G.aurora(cv, 7);
 
@@ -204,9 +240,9 @@ window.G = window.G || {};
       G.music('title');
       if (render(root)) G.say(G.t('title.who'));
       // the button and the card follow the app and its files; one that the browser's own menu started shows too
-      if (G.install) stopInstall = G.install.onChange(function () { paintInstall(root); });
+      if (G.install) stopInstall = G.install.onChange(function () { paintInstall(root); paintRest(root); });
       setTimeout(G.preload, G.fast ? 0 : 900);
     },
-    exit: function () { if (aur) { aur.destroy(); aur = null; } if (stopInstall) { stopInstall(); stopInstall = null; } }
+    exit: function () { palGone(); if (aur) { aur.destroy(); aur = null; } if (stopInstall) { stopInstall(); stopInstall = null; } }
   };
 })();

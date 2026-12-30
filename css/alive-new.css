@@ -1,0 +1,125 @@
+/* Life on the map and in the camp (?screens=new, src/screens/alive-new.js). Only transform and opacity move. */
+.al { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.al i { position: absolute; display: block; }
+.al-glow { border-radius: 50%; background: radial-gradient(closest-side, rgba(var(--c), .85), rgba(var(--c), .34) 42%, rgba(var(--c), 0)); opacity: .5; animation: al-breathe 3.4s ease-in-out infinite; }
+.al-glow.is-slow { animation-duration: 5.2s; }
+.al-glow.is-fire { animation: al-flicker 2.7s ease-in-out infinite; }
+@keyframes al-breathe { 0%, 100% { opacity: .22; transform: scale(.94); } 50% { opacity: .8; transform: scale(1.08); } }
+@keyframes al-flicker { 0%, 100% { opacity: .42; transform: scale(1); } 22% { opacity: .6; transform: scale(1.05); } 40% { opacity: .46; transform: scale(.98); } 63% { opacity: .68; transform: scale(1.06); } 82% { opacity: .5; transform: scale(1.01); } }
+/* glitter: a few points of light in one sprite */
+.al-glitter {
+  opacity: .5;
+  background:
+    radial-gradient(circle at 12% 30%, #fff 0 3px, rgba(255, 255, 255, .5) 5px, transparent 11px),
+    radial-gradient(circle at 34% 74%, #fff 0 4px, rgba(255, 255, 255, .5) 5px, transparent 11px),
+    radial-gradient(circle at 55% 22%, #fff 0 3px, rgba(255, 255, 255, .5) 5px, transparent 11px),
+    radial-gradient(circle at 76% 58%, #fff 0 4px, rgba(255, 255, 255, .5) 5px, transparent 11px),
+    radial-gradient(circle at 92% 86%, #fff 0 3px, rgba(255, 255, 255, .5) 5px, transparent 11px);
+  animation: al-glitter 3.1s ease-in-out infinite;
+}
+.al-glitter.g1 { animation-delay: -1.5s; }
+.al-glitter.g2 { animation-duration: 3.8s; }
+@keyframes al-glitter { 0%, 100% { opacity: .05; } 50% { opacity: 1; } }
+.al-smoke { border-radius: 50%; background: radial-gradient(closest-side, rgba(88, 72, 78, .62), rgba(88, 72, 78, .28) 60%, transparent); animation: al-smoke 7.8s linear infinite; }
+@keyframes al-smoke { 0% { opacity: 0; transform: translate(-6px, 26px) scale(.4); } 18% { opacity: .85; } 100% { opacity: 0; transform: translate(-96px, -84px) scale(2); } }
+.al-cloud { position: absolute; left: 0; top: 96px; width: 290px; height: 90px; animation: al-cloud 90s linear infinite; }
+.al-cloud .cl {
+  inset: 0;
+  background:
+    radial-gradient(closest-side, rgba(255, 252, 246, .95), rgba(255, 250, 240, 0)) 0 60% / 58% 62% no-repeat,
+    radial-gradient(closest-side, rgba(255, 252, 246, .98), rgba(255, 250, 240, 0)) 46% 10% / 56% 86% no-repeat,
+    radial-gradient(closest-side, rgba(255, 252, 246, .95), rgba(255, 250, 240, 0)) 100% 74% / 56% 58% no-repeat;
+}
+.al-cloud .sh { left: 6%; top: 150px; width: 100%; height: 60px; border-radius: 50%; background: radial-gradient(closest-side, rgba(24, 28, 58, .3), rgba(24, 28, 58, 0)); }
+@keyframes al-cloud { from { transform: translateX(-340px); } to { transform: translateX(1300px); } }
+.al-bird { position: absolute; left: 0; top: 0; width: 52px; height: 22px; animation: al-bird 31s linear infinite; animation-delay: -5s; opacity: 0; }
+.al-bird svg { display: block; width: 52px; height: 22px; animation: al-flap .5s ease-in-out infinite alternate; }
+.al-bird.b1 { animation-delay: -3.6s; margin: 34px 0 0 -20px; scale: .72; }
+@keyframes al-bird { 0% { opacity: 1; transform: translate(-50px, 330px); } 20% { transform: translate(560px, 190px); } 42% { opacity: 1; transform: translate(1310px, 60px); } 43%, 100% { opacity: 0; transform: translate(1310px, 60px); } }
+@keyframes al-flap { from { transform: scaleY(1); } to { transform: scaleY(-.45); } }
+
+
+.al-leaf { top: -30px; width: 20px; height: 13px; border-radius: 90% 6% 90% 6%; background: linear-gradient(120deg, #d98a35, #a8632a); opacity: 0; animation: al-leaf 14s linear infinite; }
+@keyframes al-leaf {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0); } 6% { opacity: .95; }
+  25% { transform: translate(34px, 210px) rotate(110deg); } 50% { transform: translate(-14px, 420px) rotate(190deg); }
+  75% { transform: translate(30px, 620px) rotate(320deg); } 92% { opacity: .95; } 100% { opacity: 0; transform: translate(4px, 800px) rotate(400deg); }
+}
+
+/* ---------- the map: one clear thing for each open place ---------- */
+.al-piece { background-size: 100% 100%; }
+.al-piece.is-sway { transform-origin: 50% 96%; animation: al-sway 3.4s ease-in-out infinite; }
+@keyframes al-sway { 0%, 100% { transform: rotate(-1.7deg) translateX(-2px); } 50% { transform: rotate(1.7deg) translateX(2px); } }
+.al-piece.is-float { animation: al-float 4.2s ease-in-out infinite; }
+@keyframes al-float { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(6px); } }
+/* the wave: the painted foam comes in from the sea, runs up the sand and is drawn back */
+.al-surf { background: url(../assets/bg/screens/alive/foam.webp) 0 0 / 100% 100% no-repeat; opacity: 0; animation: al-surf 5.7s ease-in-out infinite; }
+@keyframes al-surf {
+  0% { opacity: 0; transform: translate(-86px, -42px) scale(.7); } 25% { opacity: .9; }
+  55% { opacity: 1; transform: translate(8px, 5px) scale(1); } 66% { opacity: .9; transform: translate(20px, 11px) scale(1.06); }
+  92%, 100% { opacity: 0; transform: translate(-14px, -6px) scale(1.01); }
+}
+.al-band { background: url(../assets/bg/screens/alive/lava-steps.webp) 0 0 / 1270px 233px no-repeat; opacity: 0; animation: al-band 3s linear infinite; }
+@keyframes al-band { 0%, 62%, 100% { opacity: 0; } 26% { opacity: 1; } }
+.al-beam { transform-origin: 50% 0; transform: rotate(var(--r)); background: url(../assets/bg/screens/alive/beam.webp) 0 0 / 100% 100% no-repeat; animation: al-beam 5.6s ease-in-out infinite; }
+@keyframes al-beam { 0%, 100% { opacity: .2; transform: rotate(calc(var(--r) - 4deg)); } 50% { opacity: .95; transform: rotate(calc(var(--r) + 3deg)); } }
+.al-fall { border-radius: 90% 6% 90% 6%; background: linear-gradient(120deg, #ffd15c, #e08a2c); opacity: 0; animation: al-fall 6.4s linear infinite; }
+.al-fall.f1 { background: linear-gradient(120deg, #c9ee5c, #74b32c); }
+@keyframes al-fall { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 8% { opacity: 1; } 30% { transform: translate(38px, 70px) rotate(130deg); } 55% { transform: translate(-12px, 142px) rotate(220deg); } 80% { opacity: 1; transform: translate(28px, 214px) rotate(350deg); } 94%, 100% { opacity: 0; transform: translate(8px, 256px) rotate(420deg); } }
+.al-lava { border-radius: 50%; background: radial-gradient(closest-side, #fffbd0, #ffd04a 34%, rgba(255, 110, 20, .75) 60%, rgba(255, 80, 0, 0)); opacity: 0; }
+.al-spark { border-radius: 50%; background: radial-gradient(closest-side, #fff6c8, #ffb03c 55%, rgba(255, 110, 20, 0)); opacity: 0; }
+.al-flake { border-radius: 50%; background: radial-gradient(closest-side, #fff 45%, rgba(255, 255, 255, 0)); opacity: 0; animation: al-flake 7s linear infinite; }
+.al-flake.f1 { animation-duration: 8.6s; } .al-flake.f2 { animation-duration: 6s; }
+@keyframes al-flake { 0% { opacity: 0; transform: translate(0, -20px); } 10% { opacity: 1; } 35% { transform: translate(24px, 50px); } 65% { transform: translate(-10px, 122px); } 88% { opacity: 1; } 100% { opacity: 0; transform: translate(16px, 200px); } }
+.al-ring { border-radius: 50%; border: 3px solid rgba(190, 255, 246, .9); opacity: 0; animation: al-ring 4.2s ease-out infinite; }
+@keyframes al-ring { 0% { opacity: 0; transform: scale(.15); } 15% { opacity: .95; } 80%, 100% { opacity: 0; transform: scale(1.25); } }
+.al-star { background: radial-gradient(closest-side, #fff 14%, rgba(255, 255, 255, 0) 40%), linear-gradient(90deg, transparent 8%, #fff 50%, transparent 92%) 50% 50% / 100% 2px no-repeat, linear-gradient(0deg, transparent 8%, #fff 50%, transparent 92%) 50% 50% / 2px 100% no-repeat; opacity: 0; animation: al-star 4.2s ease-in-out infinite; }
+@keyframes al-star { 0%, 60%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 28% { opacity: 1; transform: scale(1.15) rotate(35deg); } }
+
+/* ---------- the camp: three lights, and the ones who live there ---------- */
+/* the northern light, cut to the sky between the trees and in the round window: only its strength moves */
+.al-north { background: url(../assets/bg/screens/alive/evening-lights.webp) 0 0 / 1280px 400px no-repeat; opacity: var(--n, .7); animation: al-north 9s ease-in-out infinite; }
+@keyframes al-north { 0%, 100% { opacity: var(--n, .7); } 50% { opacity: calc(var(--n, .7) * .72); } }
+.al-hour-in { opacity: 0; transition: opacity 4s linear; }
+.al-hour-in.is-in { opacity: 1; }
+.al-lampless, [data-hour="morning"] .is-lamp, [data-hour="day"] .is-night, [data-hour="morning"] .is-night { display: none; }
+[data-hour="day"] .al-mist, [data-hour="evening"] .al-mist { display: none; }
+[data-hour="evening"] .al-glow.is-fire { animation-name: al-flicker-night; }
+@keyframes al-flicker-night { 0%, 100% { opacity: .5; transform: scale(1); } 22% { opacity: .8; transform: scale(1.1); } 40% { opacity: .56; transform: scale(.96); } 63% { opacity: .9; transform: scale(1.12); } 82% { opacity: .62; transform: scale(1.02); } }
+.al-mist { border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 250, 252, .8), rgba(255, 246, 250, .35) 55%, rgba(255, 246, 250, 0)); animation: al-mist 13s ease-in-out infinite; }
+.al-mist.m1 { animation-delay: -6s; }
+@keyframes al-mist { 0%, 100% { opacity: .5; transform: translateX(-50px); } 50% { opacity: .95; transform: translateX(50px); } }
+
+/* In the rooms: walks use translate, turns and coming forward use scale, so the size of a grown one (transform) stays */
+.screens-new .screen-camp .pad-host { --g: 1; translate: var(--al-x, 0) var(--al-y, 0); scale: calc(var(--al-f, 1) * var(--al-s, 1)) var(--al-s, 1); transition: translate var(--al-t, .6s) linear, scale var(--al-ts, 0s) ease-in-out, transform .6s var(--spring); transform-origin: 50% 80%; }
+.screens-new .screen-camp .pad-slot.big .pad-host { --g: 1.08; }
+.screens-new .screen-camp .pad-shadow { translate: var(--al-x, 0) var(--al-y, 0); transition: translate var(--al-t, .6s) linear; }
+.pad-host.al-walk { animation: al-walk .6s infinite; }
+@keyframes al-walk {
+  0%, 50%, 100% { transform: translateY(0) scale(calc(var(--g) * 1.04), calc(var(--g) * .95)); animation-timing-function: cubic-bezier(.2, .7, .5, 1); }
+  25% { transform: translateY(-15px) rotate(-3.5deg) scale(var(--g)); animation-timing-function: cubic-bezier(.5, 0, .8, .4); }
+  75% { transform: translateY(-15px) rotate(3.5deg) scale(var(--g)); animation-timing-function: cubic-bezier(.5, 0, .8, .4); }
+}
+.pad-host.al-stretch { animation: al-stretch 1.5s ease-in-out; }
+@keyframes al-stretch { 0%, 100% { transform: scale(var(--g)); } 28% { transform: scale(calc(var(--g) * 1.09), calc(var(--g) * .87)); } 60% { transform: scale(calc(var(--g) * .93), calc(var(--g) * 1.13)); } 82% { transform: scale(calc(var(--g) * 1.03), calc(var(--g) * .97)); } }
+.pad-host.al-sit { animation: al-sit 3.6s ease-in-out; }
+@keyframes al-sit { 0%, 100% { transform: scale(var(--g)); } 12%, 48%, 84% { transform: scale(calc(var(--g) * 1.07), calc(var(--g) * .84)); } 30%, 66% { transform: scale(calc(var(--g) * 1.05), calc(var(--g) * .87)) rotate(2deg); } 93% { transform: scale(calc(var(--g) * .97), calc(var(--g) * 1.06)); } }
+.pad-host.al-sleep { animation: al-sleep 3.8s ease-in-out infinite; }
+@keyframes al-sleep { 0%, 100% { transform: scale(calc(var(--g) * 1.05), calc(var(--g) * .84)); } 45% { transform: scale(calc(var(--g) * 1.07), calc(var(--g) * .91)); } }
+.pad-host.al-wave-hi { animation: al-wave-hi 1.3s ease-in-out; }
+@keyframes al-wave-hi { 0%, 100% { transform: rotate(0) scale(var(--g)); } 14%, 44%, 74% { transform: translateY(-8px) rotate(-11deg) scale(var(--g)); } 29%, 59%, 88% { transform: translateY(-3px) rotate(9deg) scale(var(--g)); } }
+.al-heart { position: absolute; left: 50%; top: 14%; width: 34px; height: 34px; margin-left: calc(var(--al-x, 0px) - 17px); z-index: 3; pointer-events: none; animation: al-heart 1.6s ease-out both; }
+.al-heart svg { display: block; width: 100%; height: 100%; }
+.al-heart svg path { fill: #ff7eb0; }
+@keyframes al-heart { 0% { opacity: 0; transform: translateY(26px) scale(.3); } 25% { opacity: 1; transform: translateY(0) scale(1.15); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px) scale(.9); } }
+/* the empty room: two fireflies dance round the plus */
+.al-dance { position: absolute; left: 50%; top: 60%; width: 0; height: 0; pointer-events: none; }
+.al-dance i { position: absolute; left: 0; top: 0; width: 0; height: 0; animation: al-spin 5.2s linear infinite; }
+.al-dance .d2 { animation-duration: 7.4s; animation-direction: reverse; }
+.al-dance b { position: absolute; left: 66px; top: -13px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, #fffde0 24%, rgba(255, 232, 110, .8) 40%, rgba(255, 220, 90, 0)); animation: al-bob 1.7s ease-in-out infinite alternate; }
+.al-dance .d2 b { left: 80px; width: 18px; height: 18px; animation-duration: 1.2s; }
+@keyframes al-spin { to { transform: rotate(360deg); } }
+@keyframes al-bob { from { opacity: .45; transform: translateX(-9px) scale(.8); } to { opacity: 1; transform: translateX(16px) scale(1.15); } }
+
+.still .al *, .still .pad-host { animation: none !important; }
+.still .screen-camp .pad-host, .still .screen-camp .pad-shadow { transition: none !important; }

@@ -1,0 +1,51 @@
+/* The chest with three locks (src/screens/chest.js). 1280 x 800. */
+.cs-bg{background-image:url(../assets/bg/arena-cave.webp);filter:brightness(.72) saturate(1.05)}
+.cs-chest{position:absolute;left:92px;top:120px;width:500px;height:430px}
+.cs-chest img{position:absolute;left:0;bottom:0;width:100%;max-height:none;filter:drop-shadow(0 18px 14px rgba(5,3,25,.55))}
+.cs-chest .cs-ajar{opacity:0}
+.cs-n{position:absolute;left:50%;bottom:153px;transform:translateX(-50%);width:200px;text-align:center;font-size:112px;line-height:1;color:#4a2500;text-shadow:0 3px 0 #ffe9a3}
+.is-opening .cs-chest{animation:cs-rattle .12s linear infinite alternate}
+.is-opened .cs-shut,.is-opened .cs-n{opacity:0}
+.is-opened .cs-chest .cs-ajar{opacity:1}
+.cs-prize{opacity:0;z-index:2}
+.cs-chest .cs-prize{left:50%;bottom:210px;width:auto;height:230px;transform:translate(-50%,120px) scale(.2)}
+.cs-chest .cs-prize.is-out{opacity:1;transform:translate(-50%,0) scale(1);transition:transform .7s var(--spring),opacity .2s;filter:drop-shadow(0 0 26px rgba(255,226,130,.95))}
+@keyframes cs-rattle{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
+.cs-locks{position:absolute;left:636px;right:96px;top:128px;display:grid;gap:18px}
+.cs-row{height:124px;display:flex;align-items:center;gap:20px;padding:0 24px;border-radius:var(--r-l);border:4px solid rgba(255,255,255,.14);background:rgba(11,20,48,.72);opacity:.62;transition:opacity .25s,border-color .25s}
+.cs-row.is-now{opacity:1;border-color:var(--gold);box-shadow:0 0 28px rgba(255,211,77,.4)}
+.cs-row.is-open{opacity:1;border-color:var(--good)}
+.cs-lock{flex:0 0 78px}.cs-lock svg{width:78px;height:86px;display:block;overflow:visible}
+.cs-lock rect{fill:#ffd34d;stroke:var(--ink);stroke-width:4}.cs-lock circle{fill:var(--ink)}
+.cs-lock .hole{stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.cs-lock .bow{fill:none;stroke:#c9d4ee;stroke-width:8;stroke-linecap:round;transition:transform .35s var(--spring);transform-box:view-box;transform-origin:45px 32px}
+.cs-row.is-open .bow{transform:translateY(-9px) rotate(24deg)}
+.cs-row.is-open rect{fill:var(--good)}
+.cs-sum{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap}
+.cs-sum b{font-size:58px;line-height:1;color:#fff}.cs-sum i{font:700 44px/1 var(--display);font-style:normal;color:var(--paper-dim)}
+.cs-sum .is-n{color:#8cf5a2}.cs-sum .is-over{color:#ffb08f}
+.cs-sum em{width:64px;height:76px;border-radius:14px;border:4px dashed rgba(255,255,255,.4)}
+.cs-sum.is-tight{gap:9px}.cs-sum.is-tight b{font-size:46px}.cs-sum.is-tight i{font-size:34px}
+.cs-sum.is-tiny{gap:6px}.cs-sum.is-tiny b{font-size:36px}.cs-sum.is-tiny i{font-size:27px}
+.cs-sum.is-five{gap:4px}.cs-sum.is-five b{font-size:30px}.cs-sum.is-five i{font-size:22px}
+.cs-speak{position:absolute;left:26px;top:112px;z-index:3}.is-opened .cs-speak{display:none}
+.cs-row.is-shake{animation:cs-shake .4s}.cs-row.is-again{border-color:#8fdcff;animation:cs-shake .4s}
+@keyframes cs-shake{0%,100%{transform:none}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.cs-tray{position:absolute;left:60px;bottom:36px;display:flex;gap:16px}
+.cs-card{position:relative;width:142px;height:164px;border-radius:24px;border:4px solid var(--ink);background:linear-gradient(180deg,#fff,#eef2ff);box-shadow:0 9px 0 #a9b4d6,0 14px 22px rgba(0,0,0,.4);color:var(--ink);display:grid;place-items:center;transition:transform .18s var(--spring),box-shadow .18s;cursor:pointer}
+.cs-card b{font-size:74px;line-height:1}
+.cs-card.has-dots{grid-template-rows:80px 1fr}.cs-card.has-dots b{font-size:58px;align-self:end}
+.ch-dots{position:relative;width:88px;height:62px}.ch-dots i{position:absolute;width:15px;height:15px;margin:-7px;border-radius:50%;background:#e2664b}
+.cs-card.is-on{transform:translateY(-20px);box-shadow:0 0 0 5px var(--gold),0 14px 0 #c79a26,0 22px 24px rgba(0,0,0,.4)}
+.cs-card.is-hint{animation:cs-hint 1s ease-in-out infinite}
+@keyframes cs-hint{50%{box-shadow:0 0 0 7px #5df2b0,0 9px 0 #a9b4d6,0 0 40px #5df2b0;transform:translateY(-8px)}}
+.cs-pal{position:absolute;right:32px;bottom:26px;width:210px;height:200px;background:none;border:0;padding:0;cursor:pointer}
+.cs-pal .cs-host{position:absolute;inset:0;width:100%;height:100%}
+.cs-q{position:absolute;right:0;top:0;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:40px;background:linear-gradient(180deg,#8fdcff,#45a8f0);border:4px solid var(--ink)}
+.cs-shelf{position:absolute;left:56px;right:270px;bottom:36px;height:164px;display:none;grid-template-columns:repeat(6,1fr);gap:8px;padding:12px;border-radius:var(--r-l);background:rgba(11,20,48,.72);border:4px solid rgba(255,255,255,.14)}
+.cs-thing{background:var(--pic) center/contain no-repeat;filter:brightness(0) opacity(.45)}
+.cs-thing.is-got{filter:none}.cs-thing.is-fresh{animation:cs-in .8s .5s var(--spring) both}
+@keyframes cs-in{from{transform:scale(0)}to{transform:scale(1)}}
+.is-opened .cs-shelf{display:grid}.is-opened .cs-tray,.is-opened .cs-q{display:none}
+html.still .cs-screen *{animation:none!important}
+html.still .cs-card.is-hint{box-shadow:0 0 0 7px #5df2b0,0 9px 0 #a9b4d6}

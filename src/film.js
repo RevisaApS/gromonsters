@@ -1,4 +1,4 @@
-/* Painted film-style arena look, on by default since 2026-12-27; ?look=plain turns it off. Data-driven per region (bay, forest, and future regions as data);
+/* Painted film-style arena look, on by default since 2026-12-27; ?look=plain turns it off. All seven regions are painted; ?look=film keeps the later five (draft: true) on the old arena, to compare. Data-driven per region (bay, forest, and future regions as data);
    the installed game opens without any switch in its address, so the default is what the boys see.
    Returns the same control shape as G.Arena.mount ({ shake, hit, superHit, state, destroy })
    plus setDusk(v) for Unit 2's close-up transition. */
@@ -24,6 +24,11 @@ window.G = window.G || {};
   var LOOK_ON = (function () {
     try {
       return !/[?&]look=plain(?:&|$)/.test(window.location && window.location.search ? window.location.search : '');
+    } catch (e) { return false; }
+  })();
+  var LOOK_DRAFT = (function () {
+    try {
+      return !/[?&]look=film(?:&|$)/.test(window.location && window.location.search ? window.location.search : '');
     } catch (e) { return false; }
   })();
 
@@ -440,11 +445,1016 @@ window.G = window.G || {};
           peak: 0.78
         }
       }
+    },
+
+    volcano: {
+      draft: true,
+      dir: 'assets/bg/film/',
+      day: 'volcano-day.webp',
+      dusk: 'volcano-dusk.webp',
+      fallbackBg: 'assets/bg/arena-volcano.webp',
+      bg: '#4c455e',
+      duskPatch: 'radial-gradient(ellipse 52% 46% at 54% 40%, rgba(30, 12, 34, .20) 0%, rgba(30, 12, 34, .12) 52%, rgba(30, 12, 34, 0) 86%)',
+      promptPatch: 'radial-gradient(ellipse 88% 92% at 50% 50%, rgba(28, 11, 32, .20) 0%, rgba(28, 11, 32, .10) 56%, rgba(28, 11, 32, 0) 94%)',
+      artW: 1280,
+      artH: 853,
+      scale: 1.5,
+      cropTop: 53,
+      // Left rock top: x 60..455, y 445..520; right rock top: x 815..1190, y 465..545; winner flat stone feet y 715.
+      stage: {
+        p: { x: 290, feetY: 486, size: 484 },
+        w: { x: 1005, feetY: 520, size: 480, knockRefX: 1000 },
+        lungePX: 205,
+        lungeWX: -195,
+        superLungeX: 110,
+        feetRatio: 0.826,
+        winX: 640,
+        winFeetY: 715,
+        camOrigin: [320, 380]
+      },
+      attackColors: {
+        leaf: '#f4d83a',
+        leafAlt: '#e0e43e'
+      },
+      waterShadow: {
+        p: [215, 58],
+        w: [-195, 36],
+        superP: [112, 12]
+      },
+      far: { dx: 4.5, dy: 2, dur: 28 },
+      sun: {
+        x: 795, y: 268, r: 270, dur: 10.8, minOp: 0.02, maxOp: 0.21,
+        grad: 'radial-gradient(circle at 50% 50%, rgba(255, 234, 184, .95) 0%, rgba(255, 196, 128, .48) 38%, rgba(242, 150, 96, 0) 72%)',
+        beams: [
+          { ox: -22, oy: -26, w: 164, h: 470, angle: 24, minOp: 0.03, maxOp: 0.12, dur: 12.4, delay: -1.8, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 232, 180, .92) 0%, rgba(255, 196, 134, .48) 44%, rgba(240, 158, 108, 0) 76%)' },
+          { ox: 0, oy: -30, w: 180, h: 520, angle: 6, minOp: 0.04, maxOp: 0.13, dur: 14.8, delay: -5.6, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 232, 180, .92) 0%, rgba(255, 196, 134, .48) 44%, rgba(240, 158, 108, 0) 76%)' },
+          { ox: 18, oy: -22, w: 142, h: 430, angle: -15, minOp: 0.03, maxOp: 0.11, dur: 13.2, delay: -9.1, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 232, 180, .92) 0%, rgba(255, 196, 134, .48) 44%, rgba(240, 158, 108, 0) 76%)' }
+        ]
+      },
+      waves: [
+        {
+          id: 'fall',
+          role: 'super',
+          file: 'volcano-fall.webp',
+          box: { x: 1583, y: 266, w: 242, h: 537 },
+          origin: '48% 88%',
+          crest: true,
+          fromZero: true,
+          dx: 0, dy: 2, dur: 4.5, delay: -1.1,
+          streakColors: ['rgba(255,244,196,0.92)', 'rgba(255,176,78,0.56)', 'rgba(232,96,36,0.16)'],
+          streaks: [
+            { x: 0.58, y0: 0.18, y1: 0.82, dx: -32, w: 14, h: 66, tilt: 8, dur: 2.9, delay: -0.4, peak: 0.30 },
+            { x: 0.67, y0: 0.14, y1: 0.84, dx: -34, w: 18, h: 76, tilt: 8, dur: 2.6, delay: -1.35, peak: 0.34 },
+            { x: 0.74, y0: 0.22, y1: 0.80, dx: -28, w: 13, h: 60, tilt: 7, dur: 3.3, delay: -2.2, peak: 0.28 }
+          ]
+        },
+        {
+          id: 'pool',
+          role: 'hit',
+          file: 'volcano-pool.webp',
+          box: { x: 754, y: 796, w: 467, h: 208 },
+          origin: '50% 85%',
+          dx: 1, dy: 1.5, dur: 5.5, delay: -2.2
+        }
+      ],
+      near: {
+        left: { file: 'volcano-near-left.webp', w: 330, h: 212, x: -6, bottom: -4, swayDeg: 0.75, swayDur: 7.2 },
+        right: { file: 'volcano-near-right.webp', w: 340, h: 132, right: -8, bottom: -6, swayDeg: 0.12, swayDur: 10.4 },
+        top: null
+      },
+      // Warm evening sun at (795, 268), cool slate-violet shade, and soft lava orange bounce from below (<= 0.08).
+      light: {
+        strength: 0.42,
+        rim: 2.35,
+        warm: '#ffd98a',
+        cool: '#3e355e',
+        bounce: 0.08,
+        bounceColor: '#ff7a32',
+        pDir: [0.92, -0.40],
+        wDir: [-0.64, -0.77],
+        mirrorFlip: true,
+        shadow: {
+          p: { left: '-54%', rot: '-7deg' },
+          w: { left: '8%', rot: '7deg' }
+        }
+      },
+      glintColors: ['rgba(255,244,186,0.96)', 'rgba(255,182,76,0.78)', 'rgba(236,104,34,0.22)'],
+      // 14 calm glints strictly on the lava brook (to 720, 405), small fall (605..670, 495..540), and pool (515..805, 535..602)
+      glints: [
+        // Lava brook and small fall
+        { x: 716, y: 412, rx: 11, ry: 1.8, period: 4.6, phase: 0.4, peak: 0.48, drift: 1.2 },
+        { x: 672, y: 432, rx: 12, ry: 2.0, period: 5.2, phase: 1.9, peak: 0.50, drift: 1.4 },
+        { x: 636, y: 454, rx: 13, ry: 2.0, period: 4.3, phase: 3.4, peak: 0.52, drift: 1.4 },
+        { x: 644, y: 478, rx: 14, ry: 2.2, period: 4.9, phase: 4.8, peak: 0.54, drift: 1.6 },
+        { x: 638, y: 514, rx: 14, ry: 2.3, period: 4.0, phase: 1.1, peak: 0.56, drift: 1.5 },
+        // Lava pool
+        { x: 604, y: 546, rx: 16, ry: 2.4, period: 4.8, phase: 2.6, peak: 0.52, drift: 1.8 },
+        { x: 676, y: 548, rx: 18, ry: 2.5, period: 5.4, phase: 0.8, peak: 0.54, drift: 2.0 },
+        { x: 556, y: 558, rx: 15, ry: 2.3, period: 5.6, phase: 4.1, peak: 0.46, drift: 1.6 },
+        { x: 642, y: 560, rx: 22, ry: 2.8, period: 4.2, phase: 1.5, peak: 0.58, drift: 2.2 },
+        { x: 742, y: 558, rx: 17, ry: 2.4, period: 5.1, phase: 3.2, peak: 0.50, drift: 1.8 },
+        { x: 586, y: 574, rx: 19, ry: 2.6, period: 4.7, phase: 5.3, peak: 0.50, drift: 2.0 },
+        { x: 688, y: 576, rx: 21, ry: 2.7, period: 5.5, phase: 2.1, peak: 0.54, drift: 2.2 },
+        { x: 754, y: 572, rx: 15, ry: 2.3, period: 4.5, phase: 0.2, peak: 0.44, drift: 1.6 },
+        { x: 638, y: 588, rx: 20, ry: 2.6, period: 5.8, phase: 3.8, peak: 0.48, drift: 2.0 }
+      ],
+      speckColors: {
+        ember: ['rgba(255,242,188,0.96)', 'rgba(255,112,36,0.58)']
+      },
+      // 8 slow rising embers (pool and foot of lavafall) and 4 golden dust specks near the sun
+      specks: [
+        { x0: 565, y0: 568, r: 2.2, vx: 1.8, vy: -11.5, sway: 11, period: 7.4, phase: 0.4, peak: 0.62, kind: 'ember' },
+        { x0: 618, y0: 556, r: 2.5, vx: -1.6, vy: -13.0, sway: 14, period: 6.8, phase: 2.1, peak: 0.68, kind: 'ember' },
+        { x0: 668, y0: 572, r: 2.1, vx: 2.2, vy: -12.0, sway: 12, period: 7.9, phase: 3.8, peak: 0.64, kind: 'ember' },
+        { x0: 718, y0: 562, r: 2.4, vx: -2.0, vy: -10.8, sway: 13, period: 8.2, phase: 5.2, peak: 0.60, kind: 'ember' },
+        { x0: 762, y0: 554, r: 2.0, vx: -1.4, vy: -11.2, sway: 10, period: 7.1, phase: 1.3, peak: 0.58, kind: 'ember' },
+        { x0: 1104, y0: 448, r: 2.4, vx: -3.2, vy: -13.5, sway: 12, period: 6.6, phase: 0.9, peak: 0.66, kind: 'ember' },
+        { x0: 1138, y0: 436, r: 2.6, vx: -2.6, vy: -14.5, sway: 14, period: 7.2, phase: 2.9, peak: 0.70, kind: 'ember' },
+        { x0: 1168, y0: 422, r: 2.1, vx: -3.8, vy: -12.2, sway: 11, period: 6.4, phase: 4.5, peak: 0.62, kind: 'ember' },
+        { x0: 748, y0: 252, r: 2.1, vx: -1.6, vy: -1.8, sway: 11, period: 9.4, phase: 0.7, peak: 0.44, kind: 'dust' },
+        { x0: 804, y0: 298, r: 2.3, vx: 1.8, vy: -1.4, sway: 13, period: 10.2, phase: 2.4, peak: 0.48, kind: 'dust' },
+        { x0: 848, y0: 244, r: 2.0, vx: -1.4, vy: -1.6, sway: 12, period: 9.8, phase: 4.1, peak: 0.42, kind: 'dust' },
+        { x0: 726, y0: 326, r: 2.2, vx: 1.5, vy: -1.5, sway: 11, period: 10.6, phase: 5.5, peak: 0.44, kind: 'dust' }
+      ],
+      // Rare autumn leaves falling from the left-side tree
+      ambientLeaves: {
+        shape: 'leaf',
+        firstWait: 2.6,
+        minWait: 6.5,
+        maxWait: 11.5,
+        x0: 40,
+        x1: 520,
+        y0: -14,
+        y1: 68,
+        vx0: -14,
+        vx1: 38,
+        vy0: 26,
+        vy1: 40,
+        sway: 30,
+        size0: 11,
+        size1: 16,
+        colors: ['#e06824', '#eba834', '#b82e24']
+      },
+      hit: {
+        lift: { dx: 2, dy: -6, sx: 1.02, sy: 1.07, midDx: 1, midDy: -2, midSx: 1.008, midSy: 1.018, dur: 440 },
+        spray: {
+          count: 6, strongCount: 8,
+          x0: 545, x1: 775, y0: 538, y1: 585,
+          vxIn: 15, vxOut: 150,
+          vy0: -230, vy1: -115,
+          size0: 4.5, size1: 9.5, life0: 0.36, life1: 0.56,
+          g: 460, drag: 1.1, alpha: 0.90,
+          colors: ['rgba(255,244,194,0.96)', 'rgba(255,144,44,0.82)', 'rgba(214,52,32,0.34)']
+        }
+      },
+      super: {
+        swell: {
+          reactPeak: 'translate3d(-5px,-12px,0) scale(1.075,1.10) rotate(-1.1deg)',
+          reactHold: 'translate3d(-3px,-8px,0) scale(1.05,1.065) rotate(-0.7deg)',
+          crestStart: 'translate3d(-1px,-3px,0) scale(1.02,1.025) rotate(-0.4deg)',
+          crestPeak: 'translate3d(-10px,-20px,0) scale(1.14,1.18) rotate(-1.9deg)',
+          crestHold: 'translate3d(-7px,-14px,0) scale(1.10,1.13) rotate(-1.3deg)',
+          crestEnd: 'translate3d(0,3px,0) scale(1,0.99) rotate(0deg)',
+          crestOp: 0.84,
+          crestHoldOp: 0.74
+        },
+        spray: {
+          count: 26,
+          x0: 1060, x1: 1210, y0: 330, y1: 470,
+          vx0: -320, vx1: -55, vy0: -230, vy1: -40,
+          size0: 5, size1: 12, life0: 0.44, life1: 0.80,
+          g: 490, drag: 1.05, stagger: 0.08, alpha: 0.90,
+          colors: ['rgba(255,244,194,0.96)', 'rgba(255,144,44,0.82)', 'rgba(214,52,32,0.34)']
+        },
+        leaves: {
+          mode: 'gust',
+          shape: 'ember',
+          count: 27,
+          edgePad: 30, spanX: 250,
+          y0: 105, y1: 635,
+          speed0: 680, speed1: 1080,
+          vy0: -105, vy1: 55,
+          g: -24, drag: 0.56, sway: 44,
+          size0: 30, size1: 52, life0: 1.15, life1: 1.65,
+          stagger: 0.24, alpha: 0.90,
+          colors: ['#ffa828', '#ff7e20', '#f45d1a'],
+          edge: '#c8321a'
+        },
+        sweepGlow: {
+          grad: 'radial-gradient(ellipse 68% 58% at 54% 48%, rgba(255, 224, 146, .60) 0%, rgba(255, 168, 72, .34) 44%, rgba(232, 102, 42, .10) 70%, rgba(232, 102, 42, 0) 92%)',
+          peak: 0.66
+        }
+      }
+    },
+
+    snow: {
+      draft: true,
+      dir: 'assets/bg/film/',
+      day: 'snow-day.webp',
+      dusk: 'snow-dusk.webp',
+      fallbackBg: 'assets/bg/arena-snow.webp',
+      bg: '#757ea4',
+      duskPatch: 'radial-gradient(ellipse 52% 46% at 54% 40%, rgba(12, 18, 40, .20) 0%, rgba(12, 18, 40, .12) 52%, rgba(12, 18, 40, 0) 86%)',
+      promptPatch: 'radial-gradient(ellipse 88% 92% at 50% 50%, rgba(10, 16, 38, .20) 0%, rgba(10, 16, 38, .10) 56%, rgba(10, 16, 38, 0) 94%)',
+      artW: 1280,
+      artH: 853,
+      scale: 1.5,
+      cropTop: 53,
+      // Left rock top: x 95..465, y 470..535; right rock top: x 830..1185, y 470..540; winner on the ice feet y 715.
+      stage: {
+        p: { x: 285, feetY: 500, size: 484 },
+        w: { x: 1005, feetY: 500, size: 480, knockRefX: 1000 },
+        lungePX: 205,
+        lungeWX: -195,
+        superLungeX: 110,
+        feetRatio: 0.826,
+        winX: 640,
+        winFeetY: 715,
+        camOrigin: [320, 380]
+      },
+      attackColors: {
+        leaf: '#f4d83a',
+        leafAlt: '#e0e43e'
+      },
+      waterShadow: {
+        p: [215, 56],
+        w: [-195, 56],
+        superP: [112, 12]
+      },
+      far: { dx: 4.5, dy: 2, dur: 28 },
+      sun: {
+        x: 815, y: 255, r: 260, dur: 11.2, minOp: 0.02, maxOp: 0.19,
+        grad: 'radial-gradient(circle at 50% 50%, rgba(255, 240, 220, .94) 0%, rgba(255, 214, 186, .46) 38%, rgba(238, 188, 178, 0) 72%)',
+        beams: [
+          { ox: -18, oy: -24, w: 160, h: 470, angle: 22, minOp: 0.02, maxOp: 0.09, dur: 13.2, delay: -2.1, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 238, 216, .90) 0%, rgba(255, 212, 186, .44) 44%, rgba(236, 188, 182, 0) 76%)' },
+          { ox: 8, oy: -28, w: 172, h: 500, angle: 5, minOp: 0.02, maxOp: 0.10, dur: 15.4, delay: -6.8, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 238, 216, .90) 0%, rgba(255, 212, 186, .44) 44%, rgba(236, 188, 182, 0) 76%)' }
+        ]
+      },
+      waves: [
+        {
+          id: 'fall',
+          role: 'super',
+          file: 'snow-fall.webp',
+          box: { x: 1623, y: 505, w: 205, h: 298 },
+          origin: '48% 88%',
+          crest: true,
+          fromZero: true,
+          dx: 0, dy: 2, dur: 3.2, delay: -0.9,
+          streakColors: ['rgba(244,252,255,0.92)', 'rgba(186,230,250,0.56)', 'rgba(144,204,240,0.16)'],
+          streaks: [
+            { x: 0.44, y0: 0.16, y1: 0.80, dx: -10, w: 10, h: 48, tilt: 5, dur: 1.85, delay: -0.35, peak: 0.28 },
+            { x: 0.56, y0: 0.12, y1: 0.78, dx: -9, w: 12, h: 54, tilt: 4, dur: 1.55, delay: -1.05, peak: 0.30 }
+          ]
+        },
+        {
+          id: 'brook',
+          role: 'hit',
+          file: 'snow-brook.webp',
+          box: { x: 877, y: 764, w: 240, h: 127 },
+          origin: '50% 85%',
+          dx: 1, dy: 1.5, dur: 4.6, delay: -1.8
+        }
+      ],
+      near: {
+        left: { file: 'snow-near-left.webp', w: 324, h: 200, x: -6, bottom: -4, swayDeg: 0.12, swayDur: 10.4 },
+        right: { file: 'snow-near-right.webp', w: 340, h: 190, right: -8, bottom: -6, swayDeg: 0.35, swayDur: 8.6 },
+        top: null
+      },
+      // Warm rose-gold sun at (815, 255), cool blue shade, and soft pale ice-blue snow bounce from below (<= 0.08).
+      light: {
+        strength: 0.42,
+        rim: 2.35,
+        warm: '#ffd8b8',
+        cool: '#354d7a',
+        bounce: 0.08,
+        bounceColor: '#b8e4ff',
+        pDir: [0.91, -0.42],
+        wDir: [-0.61, -0.79],
+        mirrorFlip: true,
+        shadow: {
+          p: { left: '-54%', rot: '-7deg' },
+          w: { left: '8%', rot: '7deg' }
+        }
+      },
+      glintColors: ['rgba(255,253,242,0.96)', 'rgba(255,230,168,0.78)', 'rgba(244,198,128,0.22)'],
+      // 16 calm cream-and-gold glints on the stream (585..745, 456..541, clear of boulder) and golden ice (640..790, 505..690)
+      glints: [
+        // Stream rapids and mouth
+        { x: 620, y: 492, rx: 11, ry: 1.8, period: 4.4, phase: 0.4, peak: 0.50, drift: 1.4 },
+        { x: 702, y: 490, rx: 12, ry: 1.8, period: 4.9, phase: 1.9, peak: 0.48, drift: 1.4 },
+        { x: 648, y: 512, rx: 14, ry: 2.0, period: 4.1, phase: 3.3, peak: 0.54, drift: 1.6 },
+        { x: 696, y: 518, rx: 15, ry: 2.1, period: 4.7, phase: 4.8, peak: 0.52, drift: 1.6 },
+        { x: 668, y: 534, rx: 16, ry: 2.2, period: 5.2, phase: 1.1, peak: 0.54, drift: 1.8 },
+        // Sunlit ice sheet
+        { x: 716, y: 550, rx: 16, ry: 2.2, period: 4.6, phase: 2.6, peak: 0.50, drift: 1.6 },
+        { x: 662, y: 564, rx: 17, ry: 2.3, period: 5.4, phase: 0.8, peak: 0.48, drift: 1.8 },
+        { x: 748, y: 568, rx: 18, ry: 2.4, period: 4.3, phase: 4.1, peak: 0.52, drift: 1.8 },
+        { x: 692, y: 584, rx: 20, ry: 2.6, period: 5.1, phase: 1.5, peak: 0.56, drift: 2.0 },
+        { x: 774, y: 590, rx: 16, ry: 2.3, period: 5.6, phase: 3.2, peak: 0.46, drift: 1.6 },
+        { x: 656, y: 604, rx: 18, ry: 2.4, period: 4.8, phase: 5.3, peak: 0.48, drift: 1.8 },
+        { x: 728, y: 614, rx: 22, ry: 2.7, period: 4.5, phase: 2.1, peak: 0.56, drift: 2.0 },
+        { x: 682, y: 634, rx: 20, ry: 2.6, period: 5.3, phase: 0.2, peak: 0.50, drift: 2.0 },
+        { x: 758, y: 644, rx: 19, ry: 2.5, period: 4.9, phase: 3.8, peak: 0.52, drift: 1.8 },
+        { x: 660, y: 664, rx: 18, ry: 2.4, period: 5.7, phase: 1.7, peak: 0.44, drift: 1.8 },
+        { x: 718, y: 678, rx: 21, ry: 2.6, period: 5.0, phase: 4.5, peak: 0.48, drift: 2.0 }
+      ],
+      speckColors: {
+        snow: ['rgba(255,255,255,0.96)', 'rgba(170,218,248,0.58)']
+      },
+      // 13 slow falling snow specks spread across the full width from the top to about y 450
+      specks: [
+        { x0: 88, y0: 36, r: 2.2, vx: 3.2, vy: 16, sway: 14, period: 13.6, phase: 0.3, peak: 0.64, kind: 'snow' },
+        { x0: 196, y0: 210, r: 2.8, vx: -2.4, vy: 21, sway: 16, period: 12.2, phase: 2.0, peak: 0.68, kind: 'snow' },
+        { x0: 294, y0: 84, r: 1.9, vx: 2.0, vy: 15, sway: 12, period: 14.8, phase: 3.8, peak: 0.58, kind: 'snow' },
+        { x0: 392, y0: 340, r: 2.5, vx: -3.0, vy: 19, sway: 15, period: 13.0, phase: 5.1, peak: 0.62, kind: 'snow' },
+        { x0: 495, y0: 142, r: 3.0, vx: 2.6, vy: 24, sway: 18, period: 11.4, phase: 1.1, peak: 0.72, kind: 'snow' },
+        { x0: 590, y0: 425, r: 2.1, vx: -1.8, vy: 15, sway: 13, period: 14.4, phase: 2.8, peak: 0.56, kind: 'snow' },
+        { x0: 685, y0: 24, r: 2.6, vx: 3.5, vy: 20, sway: 17, period: 12.8, phase: 4.4, peak: 0.66, kind: 'snow' },
+        { x0: 780, y0: 278, r: 1.8, vx: -2.2, vy: 14, sway: 12, period: 15.6, phase: 0.7, peak: 0.56, kind: 'snow' },
+        { x0: 874, y0: 108, r: 2.9, vx: 1.8, vy: 23, sway: 16, period: 11.8, phase: 3.2, peak: 0.70, kind: 'snow' },
+        { x0: 968, y0: 386, r: 2.3, vx: -3.4, vy: 18, sway: 14, period: 13.4, phase: 5.6, peak: 0.60, kind: 'snow' },
+        { x0: 1062, y0: 182, r: 2.7, vx: 2.4, vy: 22, sway: 15, period: 12.4, phase: 1.6, peak: 0.66, kind: 'snow' },
+        { x0: 1154, y0: 56, r: 2.0, vx: -2.8, vy: 16, sway: 13, period: 14.2, phase: 4.0, peak: 0.60, kind: 'snow' },
+        { x0: 1212, y0: 444, r: 2.4, vx: -3.2, vy: 17, sway: 14, period: 13.8, phase: 2.4, peak: 0.58, kind: 'snow' }
+      ],
+      // Occasional single falling snowflake drifting across the valley, slightly more often than forest leaves
+      ambientLeaves: {
+        shape: 'flake',
+        firstWait: 1.6,
+        minWait: 4.0,
+        maxWait: 7.5,
+        x0: 160,
+        x1: 1120,
+        y0: -14,
+        y1: 68,
+        vx0: -22,
+        vx1: 28,
+        vy0: 22,
+        vy1: 36,
+        sway: 32,
+        size0: 12,
+        size1: 17,
+        colors: ['#ffffff', '#dcf2ff', '#bfe4fc']
+      },
+      hit: {
+        lift: { dx: 2, dy: -6, sx: 1.02, sy: 1.07, midDx: 1, midDy: -2, midSx: 1.008, midSy: 1.018, dur: 420 },
+        spray: {
+          count: 8, strongCount: 10,
+          x0: 600, x1: 735, y0: 485, y1: 535,
+          vxIn: 15, vxOut: 140,
+          vy0: -175, vy1: -85,
+          size0: 5, size1: 11, life0: 0.45, life1: 0.72,
+          g: 240, drag: 1.35, alpha: 0.90,
+          colors: ['rgba(255,255,255,0.96)', 'rgba(216,242,255,0.82)', 'rgba(156,210,244,0.34)']
+        }
+      },
+      super: {
+        swell: {
+          reactPeak: 'translate3d(-3px,-9px,0) scale(1.05,1.07) rotate(-0.8deg)',
+          reactHold: 'translate3d(-2px,-6px,0) scale(1.03,1.045) rotate(-0.5deg)',
+          crestStart: 'translate3d(-1px,-2px,0) scale(1.015,1.02) rotate(-0.3deg)',
+          crestPeak: 'translate3d(-7px,-15px,0) scale(1.10,1.14) rotate(-1.5deg)',
+          crestHold: 'translate3d(-5px,-11px,0) scale(1.07,1.10) rotate(-1.1deg)',
+          crestEnd: 'translate3d(0,3px,0) scale(1,0.99) rotate(0deg)',
+          crestOp: 0.76,
+          crestHoldOp: 0.66
+        },
+        spray: {
+          count: 24,
+          x0: 1085, x1: 1200, y0: 400, y1: 480,
+          vx0: -280, vx1: -45, vy0: -195, vy1: -40,
+          size0: 5, size1: 13, life0: 0.48, life1: 0.88,
+          g: 260, drag: 1.2, stagger: 0.08, alpha: 0.90,
+          colors: ['rgba(255,255,255,0.96)', 'rgba(216,242,255,0.82)', 'rgba(156,210,244,0.34)']
+        },
+        leaves: {
+          mode: 'gust',
+          shape: 'flake',
+          count: 28,
+          edgePad: 30, spanX: 250,
+          y0: 100, y1: 640,
+          speed0: 660, speed1: 1060,
+          vy0: -95, vy1: 95,
+          g: 55, drag: 0.56, sway: 52,
+          size0: 11, size1: 19, life0: 1.05, life1: 1.65,
+          stagger: 0.24, alpha: 0.96,
+          colors: ['#ffffff', '#dff4ff', '#ffffff', '#b8e4ff', '#d8c8ff'],
+          edge: '#4d7dc4'
+        },
+        sweepGlow: {
+          grad: 'radial-gradient(ellipse 68% 58% at 54% 48%, rgba(226, 246, 255, .58) 0%, rgba(170, 220, 252, .32) 44%, rgba(132, 188, 240, .10) 70%, rgba(132, 188, 240, 0) 92%)',
+          peak: 0.58
+        }
+      }
+    },
+
+    cave: {
+      draft: true,
+      dir: 'assets/bg/film/',
+      day: 'cave-day.webp',
+      dusk: 'cave-dusk.webp',
+      fallbackBg: 'assets/bg/arena-cave.webp',
+      bg: '#625874',
+      duskPatch: 'radial-gradient(ellipse 52% 46% at 54% 40%, rgba(22, 12, 38, .20) 0%, rgba(22, 12, 38, .12) 52%, rgba(22, 12, 38, 0) 86%)',
+      promptPatch: 'radial-gradient(ellipse 88% 92% at 50% 50%, rgba(20, 10, 36, .20) 0%, rgba(20, 10, 36, .10) 56%, rgba(20, 10, 36, 0) 94%)',
+      artW: 1280,
+      artH: 853,
+      scale: 1.5,
+      cropTop: 53,
+      // Left rock top: x 100..435, y 505..570; right rock top: x 840..1190, y 510..580; winner shallow water feet y 715.
+      stage: {
+        p: { x: 290, feetY: 536, size: 484 },
+        w: { x: 1040, feetY: 560, size: 480, knockRefX: 1035 },
+        lungePX: 205,
+        lungeWX: -195,
+        superLungeX: 110,
+        feetRatio: 0.826,
+        winX: 640,
+        winFeetY: 715,
+        camOrigin: [320, 380]
+      },
+      attackColors: {
+        leaf: '#f4d83a',
+        leafAlt: '#e0e43e'
+      },
+      waterShadow: {
+        p: [215, 56],
+        w: [-195, 52],
+        superP: [112, 12]
+      },
+      far: { dx: 4.5, dy: 2, dur: 28 },
+      sun: {
+        x: 900, y: 200, r: 245, dur: 11.4, minOp: 0.02, maxOp: 0.18,
+        grad: 'radial-gradient(circle at 50% 50%, rgba(255, 246, 206, .94) 0%, rgba(255, 226, 158, .46) 38%, rgba(236, 198, 138, 0) 72%)',
+        beams: [
+          { ox: -22, oy: -22, w: 156, h: 510, angle: 34, minOp: 0.02, maxOp: 0.09, dur: 13.4, delay: -2.2, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 244, 204, .90) 0%, rgba(255, 222, 156, .44) 44%, rgba(236, 196, 142, 0) 76%)' },
+          { ox: 10, oy: -26, w: 168, h: 540, angle: 24, minOp: 0.02, maxOp: 0.10, dur: 15.6, delay: -7.1, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 244, 204, .90) 0%, rgba(255, 222, 156, .44) 44%, rgba(236, 196, 142, 0) 76%)' }
+        ]
+      },
+      waves: [
+        {
+          id: 'fall',
+          role: 'super',
+          file: 'cave-fall.webp',
+          box: { x: 1617, y: 439, w: 243, h: 391 },
+          origin: '48% 88%',
+          crest: true,
+          fromZero: true,
+          dx: 0, dy: 2, dur: 3.4, delay: -0.9,
+          streakColors: ['rgba(242,254,255,0.92)', 'rgba(164,234,244,0.54)', 'rgba(128,208,230,0.16)'],
+          streaks: [
+            { x: 0.48, y0: 0.16, y1: 0.80, dx: -12, w: 10, h: 50, tilt: 5, dur: 1.85, delay: -0.35, peak: 0.27 },
+            { x: 0.60, y0: 0.12, y1: 0.78, dx: -11, w: 11, h: 56, tilt: 5, dur: 1.60, delay: -1.05, peak: 0.29 }
+          ]
+        },
+        {
+          id: 'brook',
+          role: 'hit',
+          file: 'cave-brook.webp',
+          box: { x: 1013, y: 838, w: 260, h: 155 },
+          origin: '50% 85%',
+          dx: 1, dy: 1.5, dur: 4.4, delay: -1.8
+        }
+      ],
+      near: {
+        left: { file: 'cave-near-left.webp', w: 260, h: 216, x: -6, bottom: -4, swayDeg: 0.08, swayDur: 11.6 },
+        right: { file: 'cave-near-right.webp', w: 340, h: 118, right: -8, bottom: -6, swayDeg: 0.15, swayDur: 10.2 },
+        top: null
+      },
+      // Warm pale gold daylight from opening at (900, 200), cool violet shade, soft turquoise water bounce (<= 0.08).
+      light: {
+        strength: 0.42,
+        rim: 2.35,
+        warm: '#ffebaa',
+        cool: '#42346c',
+        bounce: 0.08,
+        bounceColor: '#6adfd8',
+        pDir: [0.88, -0.48],
+        wDir: [-0.36, -0.93],
+        mirrorFlip: true,
+        shadow: {
+          p: { left: '-54%', rot: '-7deg' },
+          w: { left: '8%', rot: '7deg' },
+          hover: { coreOp: 0.95, castOp: 0.85, coreScale: 0.9, castScale: 0.88 }
+        }
+      },
+      glintColors: ['rgba(255,253,242,0.96)', 'rgba(176,242,240,0.78)', 'rgba(130,224,230,0.22)'],
+      // 11 calm glints on the cave water (x 440..830, y 580..760) and 5 smaller rounder glints on the large crystals
+      glints: [
+        // Cave pool and gold/lilac reflections
+        { x: 495, y: 602, rx: 14, ry: 2.0, period: 4.6, phase: 0.4, peak: 0.50, drift: 1.4 },
+        { x: 562, y: 614, rx: 17, ry: 2.2, period: 5.1, phase: 1.8, peak: 0.54, drift: 1.6 },
+        { x: 518, y: 636, rx: 18, ry: 2.3, period: 4.3, phase: 3.2, peak: 0.52, drift: 1.8 },
+        { x: 594, y: 650, rx: 20, ry: 2.5, period: 4.9, phase: 4.7, peak: 0.56, drift: 2.0 },
+        { x: 486, y: 668, rx: 16, ry: 2.2, period: 5.4, phase: 1.1, peak: 0.48, drift: 1.6 },
+        { x: 672, y: 594, rx: 15, ry: 2.1, period: 4.5, phase: 2.5, peak: 0.50, drift: 1.6 },
+        { x: 752, y: 604, rx: 16, ry: 2.2, period: 4.8, phase: 0.9, peak: 0.52, drift: 1.8 },
+        { x: 644, y: 628, rx: 19, ry: 2.4, period: 5.3, phase: 3.9, peak: 0.52, drift: 1.8 },
+        { x: 726, y: 652, rx: 21, ry: 2.6, period: 4.7, phase: 2.1, peak: 0.54, drift: 2.0 },
+        { x: 582, y: 696, rx: 20, ry: 2.5, period: 5.6, phase: 5.2, peak: 0.46, drift: 1.8 },
+        { x: 692, y: 718, rx: 18, ry: 2.4, period: 5.2, phase: 1.4, peak: 0.46, drift: 1.8 },
+        // Large crystal highlights at (465, 290), (550, 370), (110, 340)
+        { x: 465, y: 290, rx: 7.5, ry: 6.2, period: 5.8, phase: 0.6, peak: 0.44, drift: 0.4 },
+        { x: 448, y: 322, rx: 6.5, ry: 5.6, period: 6.4, phase: 3.1, peak: 0.38, drift: 0.4 },
+        { x: 550, y: 370, rx: 7.2, ry: 6.0, period: 5.5, phase: 2.0, peak: 0.42, drift: 0.4 },
+        { x: 566, y: 392, rx: 6.5, ry: 5.5, period: 6.8, phase: 4.6, peak: 0.36, drift: 0.4 },
+        { x: 110, y: 340, rx: 7.0, ry: 5.8, period: 6.1, phase: 1.5, peak: 0.40, drift: 0.4 }
+      ],
+      speckColors: {
+        crystal: ['rgba(255,255,255,0.96)', 'rgba(202,164,248,0.58)']
+      },
+      // 8 slow dust specks in the opening's light shaft (620, 120)..(900, 420) and 4 rising crystal specks near the crystals
+      specks: [
+        { x0: 874, y0: 146, r: 2.1, vx: -1.2, vy: 1.0, sway: 10, period: 9.8, phase: 0.4, peak: 0.44, kind: 'dust' },
+        { x0: 826, y0: 188, r: 2.3, vx: -1.0, vy: 1.2, sway: 11, period: 10.6, phase: 1.9, peak: 0.48, kind: 'dust' },
+        { x0: 780, y0: 232, r: 2.0, vx: -1.4, vy: 0.9, sway: 10, period: 9.4, phase: 3.3, peak: 0.42, kind: 'dust' },
+        { x0: 848, y0: 264, r: 2.2, vx: -0.9, vy: 1.1, sway: 12, period: 11.2, phase: 4.8, peak: 0.46, kind: 'dust' },
+        { x0: 724, y0: 286, r: 2.4, vx: -1.1, vy: 1.3, sway: 11, period: 10.2, phase: 1.2, peak: 0.48, kind: 'dust' },
+        { x0: 678, y0: 334, r: 2.0, vx: 0.9, vy: 1.0, sway: 10, period: 9.6, phase: 2.7, peak: 0.42, kind: 'dust' },
+        { x0: 762, y0: 368, r: 2.2, vx: -1.2, vy: 0.8, sway: 12, period: 10.8, phase: 5.3, peak: 0.44, kind: 'dust' },
+        { x0: 636, y0: 396, r: 2.1, vx: 1.0, vy: 1.1, sway: 10, period: 11.4, phase: 3.9, peak: 0.40, kind: 'dust' },
+        { x0: 462, y0: 306, r: 2.2, vx: 1.2, vy: -6.5, sway: 9, period: 8.6, phase: 0.7, peak: 0.56, kind: 'crystal' },
+        { x0: 488, y0: 274, r: 2.0, vx: -1.0, vy: -5.8, sway: 8, period: 9.4, phase: 3.5, peak: 0.52, kind: 'crystal' },
+        { x0: 548, y0: 382, r: 2.3, vx: 1.1, vy: -6.8, sway: 10, period: 8.2, phase: 2.1, peak: 0.58, kind: 'crystal' },
+        { x0: 118, y0: 352, r: 2.1, vx: 1.4, vy: -6.0, sway: 9, period: 9.0, phase: 4.9, peak: 0.54, kind: 'crystal' }
+      ],
+      // Rare soft lilac/pink petal drifting down from the cave opening and roof shaft
+      ambientLeaves: {
+        shape: 'petal',
+        firstWait: 3.2,
+        minWait: 7,
+        maxWait: 12,
+        x0: 480,
+        x1: 960,
+        y0: -14,
+        y1: 68,
+        vx0: -26,
+        vx1: 18,
+        vy0: 22,
+        vy1: 36,
+        sway: 28,
+        size0: 11,
+        size1: 15,
+        colors: ['#e2b8f6', '#f5b8dc', '#d6aef2']
+      },
+      hit: {
+        lift: { dx: 2, dy: -6, sx: 1.02, sy: 1.07, midDx: 1, midDy: -2, midSx: 1.008, midSy: 1.018, dur: 420 },
+        spray: {
+          count: 8, strongCount: 10,
+          x0: 690, x1: 825, y0: 525, y1: 590,
+          vxIn: 15, vxOut: 145,
+          vy0: -210, vy1: -100,
+          size0: 5, size1: 10, life0: 0.36, life1: 0.56,
+          g: 460, drag: 1.15, alpha: 0.90,
+          colors: ['rgba(240,255,254,0.96)', 'rgba(104,230,224,0.84)', 'rgba(48,186,198,0.34)']
+        }
+      },
+      super: {
+        swell: {
+          reactPeak: 'translate3d(-3px,-9px,0) scale(1.05,1.07) rotate(-0.8deg)',
+          reactHold: 'translate3d(-2px,-6px,0) scale(1.03,1.045) rotate(-0.5deg)',
+          crestStart: 'translate3d(-1px,-2px,0) scale(1.015,1.02) rotate(-0.3deg)',
+          crestPeak: 'translate3d(-7px,-15px,0) scale(1.10,1.14) rotate(-1.5deg)',
+          crestHold: 'translate3d(-5px,-11px,0) scale(1.07,1.10) rotate(-1.1deg)',
+          crestEnd: 'translate3d(0,3px,0) scale(1,0.99) rotate(0deg)',
+          crestOp: 0.76,
+          crestHoldOp: 0.66
+        },
+        spray: {
+          count: 24,
+          x0: 1080, x1: 1200, y0: 400, y1: 470,
+          vx0: -290, vx1: -45, vy0: -210, vy1: -40,
+          size0: 5, size1: 12, life0: 0.44, life1: 0.80,
+          g: 480, drag: 1.1, stagger: 0.08, alpha: 0.90,
+          colors: ['rgba(240,255,254,0.96)', 'rgba(104,230,224,0.84)', 'rgba(48,186,198,0.34)']
+        },
+        leaves: {
+          mode: 'gust',
+          shape: 'star',
+          count: 28,
+          edgePad: 30, spanX: 250,
+          y0: 505, y1: 690,
+          speed0: 740, speed1: 1140,
+          vy0: -70, vy1: -10,
+          g: 0, drag: 0.56, sway: 44,
+          size0: 13, size1: 24, life0: 1.05, life1: 1.65,
+          stagger: 0.24, alpha: 0.96,
+          colors: ['#ffffff', '#dcc0ff', '#f7b8e6', '#88eee8'],
+          edge: '#6d48a8'
+        },
+        sweepGlow: {
+          grad: 'radial-gradient(ellipse 68% 58% at 54% 48%, rgba(240, 224, 255, .56) 0%, rgba(206, 174, 248, .30) 44%, rgba(168, 134, 228, .10) 70%, rgba(168, 134, 228, 0) 92%)',
+          peak: 0.56
+        }
+      }
+    },
+
+    sky: {
+      draft: true,
+      dir: 'assets/bg/film/',
+      day: 'sky-day.webp',
+      dusk: 'sky-dusk.webp',
+      fallbackBg: 'assets/bg/arena-sky.webp',
+      bg: '#b89bb0',
+      duskPatch: 'radial-gradient(ellipse 52% 46% at 54% 40%, rgba(32, 12, 36, .20) 0%, rgba(32, 12, 36, .12) 52%, rgba(32, 12, 36, 0) 86%)',
+      promptPatch: 'radial-gradient(ellipse 88% 92% at 50% 50%, rgba(30, 11, 34, .20) 0%, rgba(30, 11, 34, .10) 56%, rgba(30, 11, 34, 0) 94%)',
+      artW: 1280,
+      artH: 853,
+      scale: 1.5,
+      cropTop: 53,
+      // Left rock top: x 170..520, y 495..570; right rock top: x 745..1140, y 510..590; clouds between them (win spot stays on right rock).
+      stage: {
+        p: { x: 330, feetY: 545, size: 484 },
+        w: { x: 955, feetY: 545, size: 480, knockRefX: 950 },
+        lungePX: 205,
+        lungeWX: -195,
+        superLungeX: 110,
+        feetRatio: 0.826,
+        winX: 950,
+        winFeetY: 550,
+        camOrigin: [320, 380]
+      },
+      attackColors: {
+        leaf: '#f4d83a',
+        leafAlt: '#e0e43e'
+      },
+      waterShadow: {
+        p: [0, 0],
+        w: [0, 0],
+        superP: [112, 12]
+      },
+      far: { dx: 4.5, dy: 2, dur: 28 },
+      sun: {
+        x: 800, y: 275, r: 265, dur: 11.4, minOp: 0.02, maxOp: 0.20,
+        grad: 'radial-gradient(circle at 50% 50%, rgba(255, 248, 214, .94) 0%, rgba(255, 224, 166, .46) 38%, rgba(246, 198, 152, 0) 72%)',
+        beams: [
+          { ox: -18, oy: -24, w: 160, h: 480, angle: 22, minOp: 0.02, maxOp: 0.09, dur: 13.6, delay: -2.0, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 246, 210, .90) 0%, rgba(255, 222, 168, .44) 44%, rgba(244, 196, 158, 0) 76%)' },
+          { ox: 12, oy: -26, w: 170, h: 510, angle: -8, minOp: 0.02, maxOp: 0.09, dur: 15.8, delay: -7.2, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 246, 210, .90) 0%, rgba(255, 222, 168, .44) 44%, rgba(244, 196, 158, 0) 76%)' }
+        ]
+      },
+      waves: [
+        {
+          id: 'cloud',
+          role: 'super',
+          file: 'sky-cloud.webp',
+          box: { x: 1427, y: 153, w: 493, h: 552 },
+          origin: '80% 88%',
+          crest: true,
+          fromZero: true,
+          dx: 3, dy: -2, dur: 7, delay: -1.4
+        },
+        {
+          id: 'fall',
+          role: 'hit',
+          file: 'sky-fall.webp',
+          box: { x: 796, y: 480, w: 163, h: 381 },
+          origin: '50% 86%',
+          fromZero: true,
+          dx: 0, dy: 2, dur: 3.2, delay: -0.9,
+          streakColors: ['rgba(255,254,248,0.92)', 'rgba(218,242,255,0.54)', 'rgba(186,220,248,0.16)'],
+          streaks: [
+            { x: 0.44, y0: 0.14, y1: 0.78, dx: -6, w: 8, h: 44, tilt: 3, dur: 1.85, delay: -0.35, peak: 0.26 },
+            { x: 0.56, y0: 0.12, y1: 0.76, dx: -5, w: 9, h: 48, tilt: 3, dur: 1.55, delay: -1.05, peak: 0.28 }
+          ]
+        }
+      ],
+      near: {
+        left: { file: 'sky-near-left.webp', w: 300, h: 202, x: -6, bottom: -4, swayDeg: 0.6, swayDur: 7.4 },
+        right: { file: 'sky-near-right.webp', w: 300, h: 158, right: -8, bottom: -6, swayDeg: 0.10, swayDur: 10.6 },
+        top: null
+      },
+      // Warm gold sun at (800, 275), cool lilac shade, and soft peach cloud bounce from below (<= 0.08).
+      light: {
+        strength: 0.42,
+        rim: 2.35,
+        warm: '#ffe49e',
+        cool: '#5b447c',
+        bounce: 0.08,
+        bounceColor: '#ffc8a8',
+        pDir: [0.87, -0.50],
+        wDir: [-0.50, -0.87],
+        mirrorFlip: true,
+        shadow: {
+          p: { left: '-54%', rot: '-7deg' },
+          w: { left: '8%', rot: '7deg' }
+        }
+      },
+      glintColors: ['rgba(255,253,242,0.96)', 'rgba(255,230,168,0.78)', 'rgba(244,198,128,0.22)'],
+      // 5 small glints on the waterfall lip/stream (x 480..590, y 268..290) and 9 wide, weak glints on sunlit cloud tops (x 560..730, y 560..740)
+      glints: [
+        // Waterfall top edge and stream
+        { x: 492, y: 274, rx: 9, ry: 2.0, period: 4.6, phase: 0.5, peak: 0.42, drift: 1.0 },
+        { x: 518, y: 280, rx: 10, ry: 2.1, period: 5.1, phase: 1.9, peak: 0.44, drift: 1.2 },
+        { x: 544, y: 272, rx: 11, ry: 2.2, period: 4.3, phase: 3.4, peak: 0.48, drift: 1.2 },
+        { x: 566, y: 284, rx: 10, ry: 2.2, period: 4.8, phase: 4.9, peak: 0.46, drift: 1.4 },
+        { x: 584, y: 288, rx: 9, ry: 2.0, period: 5.3, phase: 1.2, peak: 0.42, drift: 1.2 },
+        // Sunlit cloud tops between the floating rocks
+        { x: 582, y: 576, rx: 26, ry: 4.4, period: 6.8, phase: 0.4, peak: 0.24, drift: 2.2 },
+        { x: 648, y: 588, rx: 32, ry: 5.0, period: 7.4, phase: 2.1, peak: 0.28, drift: 2.6 },
+        { x: 712, y: 602, rx: 28, ry: 4.6, period: 6.5, phase: 3.8, peak: 0.25, drift: 2.4 },
+        { x: 606, y: 626, rx: 34, ry: 5.4, period: 8.1, phase: 5.2, peak: 0.27, drift: 2.8 },
+        { x: 682, y: 642, rx: 36, ry: 5.8, period: 7.2, phase: 1.4, peak: 0.29, drift: 3.0 },
+        { x: 574, y: 668, rx: 25, ry: 4.2, period: 7.9, phase: 3.0, peak: 0.22, drift: 2.2 },
+        { x: 646, y: 684, rx: 33, ry: 5.2, period: 6.9, phase: 4.6, peak: 0.26, drift: 2.6 },
+        { x: 716, y: 706, rx: 29, ry: 4.8, period: 8.4, phase: 0.9, peak: 0.24, drift: 2.4 },
+        { x: 618, y: 728, rx: 31, ry: 5.0, period: 7.6, phase: 2.6, peak: 0.23, drift: 2.6 }
+      ],
+      speckColors: {
+        dust: ['rgba(255,250,224,0.96)', 'rgba(255,214,126,0.52)']
+      },
+      // 12 golden dust specks drifting slowly right and up across the sky
+      specks: [
+        { x0: 120, y0: 165, r: 2.1, vx: 2.0, vy: -1.5, sway: 11, period: 10.2, phase: 0.4, peak: 0.44, kind: 'dust' },
+        { x0: 235, y0: 295, r: 2.3, vx: 2.4, vy: -1.8, sway: 12, period: 9.6, phase: 1.9, peak: 0.46, kind: 'dust' },
+        { x0: 340, y0: 120, r: 2.0, vx: 1.8, vy: -1.4, sway: 10, period: 11.0, phase: 3.3, peak: 0.42, kind: 'dust' },
+        { x0: 455, y0: 365, r: 2.4, vx: 2.6, vy: -2.0, sway: 13, period: 9.2, phase: 4.8, peak: 0.48, kind: 'dust' },
+        { x0: 560, y0: 215, r: 2.2, vx: 2.2, vy: -1.6, sway: 12, period: 10.6, phase: 1.1, peak: 0.46, kind: 'dust' },
+        { x0: 665, y0: 145, r: 2.5, vx: 1.9, vy: -1.7, sway: 14, period: 9.8, phase: 2.6, peak: 0.50, kind: 'dust' },
+        { x0: 760, y0: 310, r: 2.3, vx: 2.5, vy: -2.1, sway: 13, period: 10.4, phase: 4.1, peak: 0.48, kind: 'dust' },
+        { x0: 845, y0: 195, r: 2.6, vx: 2.1, vy: -1.5, sway: 12, period: 9.4, phase: 5.5, peak: 0.52, kind: 'dust' },
+        { x0: 940, y0: 390, r: 2.1, vx: 2.8, vy: -2.2, sway: 11, period: 11.2, phase: 0.8, peak: 0.44, kind: 'dust' },
+        { x0: 1035, y0: 255, r: 2.3, vx: 1.7, vy: -1.6, sway: 12, period: 10.0, phase: 2.2, peak: 0.46, kind: 'dust' },
+        { x0: 1125, y0: 135, r: 2.0, vx: 2.2, vy: -1.4, sway: 10, period: 10.8, phase: 3.7, peak: 0.42, kind: 'dust' },
+        { x0: 620, y0: 445, r: 2.2, vx: 2.3, vy: -1.9, sway: 13, period: 11.4, phase: 5.0, peak: 0.44, kind: 'dust' }
+      ],
+      // Occasional single white or pink petal drifting across the sky, as often as forest leaves
+      ambientLeaves: {
+        shape: 'petal',
+        firstWait: 2.4,
+        minWait: 6.5,
+        maxWait: 11.5,
+        x0: 200,
+        x1: 1080,
+        y0: -14,
+        y1: 68,
+        vx0: -16,
+        vx1: 36,
+        vy0: 22,
+        vy1: 36,
+        sway: 30,
+        size0: 11,
+        size1: 15,
+        colors: ['#fffaf6', '#f9c2dc', '#f6a8cc', '#fff0f5']
+      },
+      hit: {
+        lift: { dx: 2, dy: -6, sx: 1.02, sy: 1.07, midDx: 1, midDy: -2, midSx: 1.008, midSy: 1.018, dur: 420 },
+        spray: {
+          count: 8, strongCount: 10,
+          x0: 545, x1: 595, y0: 285, y1: 320,
+          vxIn: 15, vxOut: 125,
+          vy0: -175, vy1: -85,
+          size0: 5, size1: 10, life0: 0.36, life1: 0.56,
+          g: 460, drag: 1.15, alpha: 0.90,
+          colors: ['rgba(255,254,250,0.96)', 'rgba(222,244,255,0.82)', 'rgba(182,216,246,0.32)']
+        }
+      },
+      super: {
+        swell: {
+          reactPeak: 'translate3d(-3px,-9px,0) scale(1.05,1.07) rotate(-0.8deg)',
+          reactHold: 'translate3d(-2px,-6px,0) scale(1.03,1.045) rotate(-0.5deg)',
+          crestStart: 'translate3d(-1px,-2px,0) scale(1.015,1.02) rotate(-0.3deg)',
+          crestPeak: 'translate3d(-6px,-14px,0) scale(1.09,1.12) rotate(-1.3deg)',
+          crestHold: 'translate3d(-4px,-10px,0) scale(1.065,1.09) rotate(-0.9deg)',
+          crestEnd: 'translate3d(0,3px,0) scale(1,0.99) rotate(0deg)',
+          crestOp: 0.76,
+          crestHoldOp: 0.66
+        },
+        spray: {
+          count: 22,
+          x0: 985, x1: 1180, y0: 330, y1: 385,
+          vx0: -260, vx1: -45, vy0: -120, vy1: -20,
+          size0: 10, size1: 22, life0: 0.55, life1: 0.95,
+          g: 60, drag: 1.25, stagger: 0.08, alpha: 0.88,
+          colors: ['rgba(255,254,252,0.94)', 'rgba(255,244,224,0.78)', 'rgba(255,212,188,0.34)']
+        },
+        leaves: {
+          mode: 'gust',
+          shape: 'petal',
+          count: 28,
+          edgePad: 30, spanX: 250,
+          y0: 515, y1: 690,
+          speed0: 740, speed1: 1140,
+          vy0: -70, vy1: -10,
+          g: 15, drag: 0.56, sway: 44,
+          size0: 13, size1: 22, life0: 1.05, life1: 1.65,
+          stagger: 0.24, alpha: 0.96,
+          colors: ['#ffffff', '#f9c2dc', '#f6a8cc', '#ffe9a8'],
+          edge: '#8a5a8c'
+        },
+        sweepGlow: {
+          grad: 'radial-gradient(ellipse 68% 58% at 54% 48%, rgba(255, 246, 214, .56) 0%, rgba(255, 224, 168, .30) 44%, rgba(248, 198, 152, .10) 70%, rgba(248, 198, 152, 0) 92%)',
+          peak: 0.54
+        }
+      }
+    },
+
+    swamp: {
+      draft: true,
+      dir: 'assets/bg/film/',
+      day: 'swamp-day.webp',
+      dusk: 'swamp-dusk.webp',
+      fallbackBg: 'assets/bg/arena-swamp.webp',
+      bg: '#4e6a6c',
+      duskPatch: 'radial-gradient(ellipse 52% 46% at 54% 40%, rgba(10, 32, 34, .20) 0%, rgba(10, 32, 34, .12) 52%, rgba(10, 32, 34, 0) 86%)',
+      promptPatch: 'radial-gradient(ellipse 88% 92% at 50% 50%, rgba(8, 28, 30, .20) 0%, rgba(8, 28, 30, .10) 56%, rgba(8, 28, 30, 0) 94%)',
+      artW: 1280,
+      artH: 853,
+      scale: 1.5,
+      cropTop: 53,
+      // Left rock top: x 160..410, y 525..590; right rock top: x 810..1130, y 525..600; winner still water among lily pads at (640, 715).
+      stage: {
+        p: { x: 250, feetY: 562, size: 470 },
+        w: { x: 1000, feetY: 562, size: 480, knockRefX: 995 },
+        lungePX: 205,
+        lungeWX: -195,
+        superLungeX: 110,
+        feetRatio: 0.826,
+        winX: 640,
+        winFeetY: 715,
+        camOrigin: [320, 380]
+      },
+      attackColors: {
+        leaf: '#f4d83a',
+        leafAlt: '#e0e43e'
+      },
+      waterShadow: {
+        p: [215, 56],
+        w: [-195, 56],
+        superP: [112, 12]
+      },
+      far: { dx: 4.5, dy: 2, dur: 28 },
+      sun: {
+        x: 800, y: 265, r: 260, dur: 11.4, minOp: 0.02, maxOp: 0.19,
+        grad: 'radial-gradient(circle at 50% 50%, rgba(255, 244, 198, .94) 0%, rgba(255, 218, 148, .46) 38%, rgba(244, 188, 126, 0) 72%)',
+        beams: [
+          { ox: -18, oy: -24, w: 158, h: 480, angle: 22, minOp: 0.02, maxOp: 0.09, dur: 13.6, delay: -2.0, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 242, 196, .90) 0%, rgba(255, 216, 150, .44) 44%, rgba(242, 188, 134, 0) 76%)' },
+          { ox: 10, oy: -26, w: 168, h: 510, angle: -6, minOp: 0.02, maxOp: 0.09, dur: 15.8, delay: -7.2, grad: 'radial-gradient(ellipse 50% 50% at 50% 42%, rgba(255, 242, 196, .90) 0%, rgba(255, 216, 150, .44) 44%, rgba(242, 188, 134, 0) 76%)' }
+        ]
+      },
+      waves: [
+        {
+          id: 'cap',
+          role: 'super',
+          file: 'swamp-cap.webp',
+          box: { x: 514, y: 249, w: 453, h: 292 },
+          origin: '50% 86%',
+          crest: true,
+          fromZero: true,
+          dx: 0, dy: -1, dur: 6, delay: -1.2,
+          glow: { min: 0.05, max: 0.22, dur: 6.5 }
+        },
+        {
+          id: 'brook',
+          role: 'hit',
+          file: 'swamp-brook.webp',
+          box: { x: 1551, y: 937, w: 334, h: 262 },
+          origin: '50% 85%',
+          dx: 1, dy: 1.5, dur: 4.2, delay: -1.8,
+          streakColors: ['rgba(242,254,255,0.92)', 'rgba(176,236,238,0.54)', 'rgba(130,210,222,0.16)'],
+          streaks: [
+            { x: 0.34, y0: 0.36, y1: 0.80, dx: -14, w: 7, h: 36, tilt: 14, dur: 1.75, delay: -0.35, peak: 0.26 },
+            { x: 0.48, y0: 0.38, y1: 0.82, dx: -12, w: 8, h: 38, tilt: 12, dur: 1.55, delay: -1.05, peak: 0.28 }
+          ]
+        }
+      ],
+      near: {
+        left: { file: 'swamp-near-left.webp', w: 230, h: 270, x: -6, bottom: -4, swayDeg: 0.5, swayDur: 7.8 },
+        right: { file: 'swamp-near-right.webp', w: 340, h: 198, right: -8, bottom: -6, swayDeg: 0.08, swayDur: 11.6 },
+        top: null
+      },
+      // Warm gold sun at (800, 265), cool blue-green shade, turquoise water bounce (<= 0.08).
+      light: {
+        strength: 0.42,
+        rim: 2.35,
+        warm: '#ffe498',
+        cool: '#264d56',
+        bounce: 0.08,
+        bounceColor: '#66e2d4',
+        pDir: [0.88, -0.48],
+        wDir: [-0.56, -0.83],
+        mirrorFlip: true,
+        shadow: {
+          p: { left: '-54%', rot: '-7deg' },
+          w: { left: '8%', rot: '7deg' }
+        }
+      },
+      glintColors: ['rgba(255,252,226,0.96)', 'rgba(182,240,228,0.76)', 'rgba(124,222,218,0.22)'],
+      // 15 calm glints: 8 on the golden sun path (x 740..850, y 360..520) and 7 in the mushroom reflection & still water (x 430..720, y 520..760), clear of lily pads
+      glints: [
+        // Sun path on the water
+        { x: 794, y: 368, rx: 14, ry: 2.0, period: 4.4, phase: 0.3, peak: 0.56, drift: 1.6 },
+        { x: 768, y: 386, rx: 13, ry: 2.0, period: 5.0, phase: 1.7, peak: 0.52, drift: 1.6 },
+        { x: 818, y: 404, rx: 15, ry: 2.1, period: 4.1, phase: 3.1, peak: 0.54, drift: 1.8 },
+        { x: 786, y: 424, rx: 17, ry: 2.3, period: 4.7, phase: 4.5, peak: 0.58, drift: 1.8 },
+        { x: 834, y: 446, rx: 14, ry: 2.2, period: 5.3, phase: 0.9, peak: 0.50, drift: 1.8 },
+        { x: 762, y: 468, rx: 16, ry: 2.3, period: 4.5, phase: 2.4, peak: 0.52, drift: 2.0 },
+        { x: 806, y: 492, rx: 18, ry: 2.4, period: 5.1, phase: 3.8, peak: 0.54, drift: 2.0 },
+        { x: 778, y: 512, rx: 17, ry: 2.4, period: 4.8, phase: 5.4, peak: 0.50, drift: 2.0 },
+        // Mushroom reflection and still water (clear of lily pads at (690,588), (725,705), (840,738), (400,740), (480,735))
+        { x: 510, y: 538, rx: 17, ry: 2.2, period: 4.8, phase: 0.6, peak: 0.48, drift: 1.4 },
+        { x: 575, y: 556, rx: 19, ry: 2.4, period: 5.4, phase: 2.1, peak: 0.50, drift: 1.6 },
+        { x: 482, y: 584, rx: 18, ry: 2.3, period: 4.6, phase: 3.6, peak: 0.48, drift: 1.6 },
+        { x: 552, y: 618, rx: 20, ry: 2.5, period: 5.2, phase: 5.0, peak: 0.52, drift: 1.8 },
+        { x: 618, y: 654, rx: 18, ry: 2.4, period: 5.6, phase: 1.3, peak: 0.46, drift: 1.6 },
+        { x: 540, y: 678, rx: 21, ry: 2.5, period: 4.9, phase: 2.8, peak: 0.48, drift: 1.8 },
+        { x: 604, y: 726, rx: 19, ry: 2.4, period: 5.8, phase: 4.2, peak: 0.44, drift: 1.6 }
+      ],
+      speckColors: {
+        firefly: ['rgba(255,248,164,0.96)', 'rgba(98,214,126,0.62)']
+      },
+      // 14 slow fireflies spread over the lower two thirds of the swamp
+      specks: [
+        { x0: 120, y0: 360, r: 2.8, vx: 1.8, vy: -1.4, sway: 22, period: 8.6, phase: 0.4, peak: 0.68, kind: 'firefly' },
+        { x0: 215, y0: 660, r: 3.0, vx: -1.4, vy: -1.8, sway: 24, period: 9.8, phase: 1.6, peak: 0.72, kind: 'firefly' },
+        { x0: 340, y0: 330, r: 2.6, vx: 1.6, vy: -1.2, sway: 20, period: 7.8, phase: 2.8, peak: 0.64, kind: 'firefly' },
+        { x0: 425, y0: 470, r: 3.2, vx: -1.8, vy: -1.5, sway: 28, period: 10.6, phase: 4.1, peak: 0.74, kind: 'firefly' },
+        { x0: 490, y0: 615, r: 2.8, vx: 1.5, vy: -1.6, sway: 26, period: 9.2, phase: 5.3, peak: 0.70, kind: 'firefly' },
+        { x0: 575, y0: 350, r: 3.0, vx: -1.5, vy: -1.3, sway: 24, period: 11.4, phase: 0.9, peak: 0.66, kind: 'firefly' },
+        { x0: 640, y0: 520, r: 2.7, vx: 1.9, vy: -1.1, sway: 30, period: 8.4, phase: 2.2, peak: 0.72, kind: 'firefly' },
+        { x0: 695, y0: 685, r: 3.1, vx: -1.6, vy: -1.7, sway: 22, period: 10.2, phase: 3.5, peak: 0.68, kind: 'firefly' },
+        { x0: 760, y0: 395, r: 2.6, vx: 1.4, vy: -1.4, sway: 19, period: 7.4, phase: 4.8, peak: 0.62, kind: 'firefly' },
+        { x0: 845, y0: 555, r: 3.0, vx: -1.9, vy: -1.2, sway: 27, period: 11.8, phase: 1.2, peak: 0.74, kind: 'firefly' },
+        { x0: 910, y0: 320, r: 2.5, vx: 1.5, vy: -1.5, sway: 21, period: 9.0, phase: 2.6, peak: 0.64, kind: 'firefly' },
+        { x0: 985, y0: 660, r: 2.9, vx: -1.3, vy: -1.6, sway: 25, period: 10.8, phase: 3.9, peak: 0.70, kind: 'firefly' },
+        { x0: 1095, y0: 445, r: 2.7, vx: -1.7, vy: -1.2, sway: 23, period: 8.8, phase: 5.1, peak: 0.66, kind: 'firefly' },
+        { x0: 1170, y0: 610, r: 2.8, vx: -1.5, vy: -1.4, sway: 18, period: 11.2, phase: 0.2, peak: 0.68, kind: 'firefly' }
+      ],
+      // Rare white or pale pink petal drifting across the swamp
+      ambientLeaves: {
+        shape: 'petal',
+        firstWait: 3.0,
+        minWait: 6,
+        maxWait: 11,
+        x0: 220,
+        x1: 1060,
+        y0: -14,
+        y1: 68,
+        vx0: -20,
+        vx1: 28,
+        vy0: 22,
+        vy1: 36,
+        sway: 30,
+        size0: 11,
+        size1: 15,
+        colors: ['#fffdf8', '#f8d0de', '#f4bfd2', '#fff4f8']
+      },
+      hit: {
+        lift: { dx: 2, dy: -6, sx: 1.02, sy: 1.07, midDx: 1, midDy: -2, midSx: 1.008, midSy: 1.018, dur: 420 },
+        spray: {
+          count: 8, strongCount: 10,
+          x0: 1080, x1: 1190, y0: 640, y1: 710,
+          vxIn: 15, vxOut: 145,
+          vy0: -200, vy1: -95,
+          size0: 5, size1: 10, life0: 0.36, life1: 0.56,
+          g: 460, drag: 1.15, alpha: 0.90,
+          colors: ['rgba(240,255,252,0.96)', 'rgba(98,228,218,0.84)', 'rgba(42,180,184,0.34)']
+        }
+      },
+      super: {
+        swell: {
+          reactPeak: 'translate3d(0,-9px,0) scale(1.055,1.075) rotate(0deg)',
+          reactHold: 'translate3d(0,-6px,0) scale(1.035,1.05) rotate(0deg)',
+          crestStart: 'translate3d(0,-2px,0) scale(1.015,1.02) rotate(0deg)',
+          crestPeak: 'translate3d(0,-14px,0) scale(1.10,1.13) rotate(0deg)',
+          crestHold: 'translate3d(0,-10px,0) scale(1.07,1.095) rotate(0deg)',
+          crestEnd: 'translate3d(0,2px,0) scale(1,0.99) rotate(0deg)',
+          crestOp: 0.78,
+          crestHoldOp: 0.68
+        },
+        spray: {
+          count: 24,
+          x0: 400, x1: 600, y0: 225, y1: 300,
+          vx0: -75, vx1: 75, vy0: -115, vy1: -45,
+          size0: 6, size1: 14, life0: 0.75, life1: 1.25,
+          g: 40, drag: 1.2, stagger: 0.14, alpha: 0.90,
+          colors: ['rgba(236,255,252,0.96)', 'rgba(94,234,218,0.82)', 'rgba(72,202,138,0.34)']
+        },
+        leaves: {
+          mode: 'gust',
+          shape: 'star',
+          count: 28,
+          edgePad: 30, spanX: 250,
+          y0: 515, y1: 690,
+          speed0: 740, speed1: 1140,
+          vy0: -70, vy1: -10,
+          g: 22, drag: 0.56, sway: 44,
+          size0: 12, size1: 22, life0: 1.05, life1: 1.65,
+          stagger: 0.24, alpha: 0.96,
+          colors: ['#fff29a', '#b6f068', '#68ece0', '#ffffff'],
+          edge: '#1f6a58'
+        },
+        sweepGlow: {
+          grad: 'radial-gradient(ellipse 68% 58% at 54% 48%, rgba(214, 255, 248, .54) 0%, rgba(120, 234, 224, .28) 44%, rgba(74, 198, 194, .10) 70%, rgba(74, 198, 194, 0) 92%)',
+          peak: 0.54
+        }
+      }
     }
   };
 
   function on(regionId) {
-    return LOOK_ON && !!(regionId && REGIONS[regionId]);
+    var cfg = regionId && REGIONS[regionId];
+    if (!LOOK_ON || !cfg) return false;
+    return cfg.draft ? LOOK_DRAFT : true;
   }
 
   function lightFor(regionId, side, flip) {
@@ -652,7 +1662,7 @@ window.G = window.G || {};
       restTop = (geo.feetY + 8) - H * effScale;
     }
     var stretchPad = (H * 0.055 + 6) * effScale;
-    var maxHopPx = Math.max(0, (restTop - 104) - lift - stretchPad);
+    var maxHopPx = Math.max(0, (restTop - geo.hopTop) - lift - stretchPad);
     if (isClose) maxHopPx = Math.min(maxHopPx, 12);
     var fullHopPx = fullHopBase * effScale;
     var hopScale = fullHopPx > 1 ? clamp(maxHopPx / fullHopPx, 0, 1) : 1;
@@ -683,12 +1693,32 @@ window.G = window.G || {};
     var c = G.creatures && G.creatures[id];
     var isStarter = !!(c && c.starter);
     var isGrown = !!(c && c.baseOf);
-    var targetH = isStarter ? 272 : isGrown ? 334 : 290;
-    var maxScale = isGrown ? 1.12 : 1.20;
-    var s = clamp(targetH / visH, 0.72, maxScale);
+    // a wild one is as tall as its tier: a common one looks up to his own, a legendary one uses all the room there is
+    // (looked at all 90 in battle, 2026-12-28: a T-rex was smaller than a hippo)
+    var tier = !isStarter && !isGrown && c && G.tierOf ? G.tierOf(id) : 0;
+    var targetH = isStarter ? 272 : isGrown ? 334 : ({ 1: 228, 2: 256, 3: 284, 4: 330 })[tier] || 290;
+    if (tier && side === 'p') targetH = Math.max(290, targetH); // a friend of his own never shrinks
+    var minScale = tier === 1 && side === 'w' ? 0.58 : 0.72;
+    var maxScale = isGrown ? 1.12 : tier === 4 ? 1.34 : 1.20;
+    var s = clamp(targetH / visH, minScale, maxScale);
     var topCap = (feetY - 138) / aboveFeet;
+    var hopAbove = aboveFeet, hopTop = 104;
+    if (cfg && cfg.headTop > 0) { // a long horn: fit by the head, which stays under the name plate, and let the horn reach higher
+      var aboveHead = Math.max(0.22, g[1] - cfg.headTop) * size * boxSize;
+      maxScale = Math.max(maxScale, 1.30);
+      s = clamp(targetH / aboveHead, minScale, maxScale);
+      topCap = Math.min((feetY - 118) / aboveHead, (feetY - 84) / aboveFeet);
+      hopAbove = aboveHead; // hops are limited by the head too, and may dip a little behind the plate's lower edge
+      hopTop = 84;
+    }
+    if (side === 'w' && G.guardian && G.guardian.fighting) { // the guardian of a region (src/guardian.js): above the top of the scale, as far as there is room
+      var drop = feetY < 480 ? 34 : 8, wide = Math.max(0.24, bounds.right - bounds.left) * size * boxSize;
+      maxScale = 1.6; topCap = (feetY + drop - 118) / aboveFeet;
+      s = Math.min(362 / visH, 450 / wide);
+      wrap.style.setProperty('--gd-drop', drop + 'px');
+    }
     if (s > topCap) s = topCap;
-    s = clamp(s, 0.68, maxScale);
+    s = clamp(s, Math.min(0.68, minScale), maxScale);
     wrap.style.setProperty('--cr-fit-scale', s.toFixed(3));
 
     wrap._flHopGeo = {
@@ -697,7 +1727,8 @@ window.G = window.G || {};
       winFeetY: (st && st.winFeetY) || 715,
       boxSize: boxSize,
       size: size,
-      aboveFeet: aboveFeet,
+      aboveFeet: hopAbove,
+      hopTop: hopTop,
       s: s,
       jump: (cfg && cfg.jump) || 1
     };
@@ -803,7 +1834,7 @@ window.G = window.G || {};
     var known = staticRigFor(id);
     var c = G.creatures && G.creatures[id];
     var prefix = basePath || '';
-    var imgUrl = prefix + ((c && c.img) || ('assets/creatures/' + id + '.webp'));
+    var imgUrl = prefix + ((c && c.img) || G.creatureImg(id));
     var fbUrl = c && c.fallbackImg ? prefix + c.fallbackImg : null;
     if (wrap) {
       wrap._flRegion = regionId;
@@ -849,7 +1880,19 @@ window.G = window.G || {};
   }
 
   /* ---------- Pre-rendered small canvas sprite stamps ---------- */
-  function makeGlintSprite() {
+  function zeroAlpha(col) {
+    if (typeof col !== 'string') return 'rgba(0,0,0,0)';
+    var m = col.match(/rgba?\s*\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)/i);
+    if (m) return 'rgba(' + m[1] + ',' + m[2] + ',' + m[3] + ',0)';
+    return 'rgba(0,0,0,0)';
+  }
+
+  function makeGlintSprite(colors) {
+    var has = Array.isArray(colors) && colors.length >= 3;
+    var c0 = has ? colors[0] : 'rgba(255,253,242,1)';
+    var c1 = has ? colors[1] : 'rgba(255,226,162,0.82)';
+    var c2 = has ? colors[2] : 'rgba(255,196,128,0.22)';
+    var c3 = has ? zeroAlpha(c2) : 'rgba(255,196,128,0)';
     var cv = document.createElement('canvas');
     cv.width = 64; cv.height = 16;
     var cx = cv.getContext('2d');
@@ -857,10 +1900,10 @@ window.G = window.G || {};
     cx.translate(32, 8);
     cx.scale(1, 0.25);
     var gr = cx.createRadialGradient(0, 0, 0, 0, 0, 30);
-    gr.addColorStop(0, 'rgba(255,253,242,1)');
-    gr.addColorStop(0.35, 'rgba(255,226,162,0.82)');
-    gr.addColorStop(0.75, 'rgba(255,196,128,0.22)');
-    gr.addColorStop(1, 'rgba(255,196,128,0)');
+    gr.addColorStop(0, c0);
+    gr.addColorStop(0.35, c1);
+    gr.addColorStop(0.75, c2);
+    gr.addColorStop(1, c3);
     cx.fillStyle = gr;
     cx.beginPath();
     cx.arc(0, 0, 30, 0, TAU);
@@ -884,7 +1927,12 @@ window.G = window.G || {};
     return cv;
   }
 
-  function makeStreakCanvas() {
+  function makeStreakCanvas(colors) {
+    var has = Array.isArray(colors) && colors.length >= 3;
+    var c0 = has ? colors[0] : 'rgba(248,255,254,0.95)';
+    var c1 = has ? colors[1] : 'rgba(222,248,244,0.58)';
+    var c2 = has ? colors[2] : 'rgba(200,238,236,0.16)';
+    var c3 = has ? zeroAlpha(c2) : 'rgba(200,238,236,0)';
     var cv = document.createElement('canvas');
     cv.width = 24; cv.height = 80;
     var cx = cv.getContext('2d');
@@ -892,10 +1940,10 @@ window.G = window.G || {};
     cx.translate(12, 40);
     cx.scale(0.30, 1);
     var gr = cx.createRadialGradient(0, 0, 0, 0, 0, 38);
-    gr.addColorStop(0, 'rgba(248,255,254,0.95)');
-    gr.addColorStop(0.42, 'rgba(222,248,244,0.58)');
-    gr.addColorStop(0.78, 'rgba(200,238,236,0.16)');
-    gr.addColorStop(1, 'rgba(200,238,236,0)');
+    gr.addColorStop(0, c0);
+    gr.addColorStop(0.42, c1);
+    gr.addColorStop(0.78, c2);
+    gr.addColorStop(1, c3);
     cx.fillStyle = gr;
     cx.beginPath();
     cx.arc(0, 0, 38, 0, TAU);
@@ -925,6 +1973,74 @@ window.G = window.G || {};
     cx.stroke();
     cx.restore();
     return cv;
+  }
+
+  function makeFlakeSprite(col) {
+    var cv = document.createElement('canvas');
+    cv.width = 28; cv.height = 28;
+    var cx = cv.getContext('2d');
+    var stroke = col || '#ffffff';
+    cx.save();
+    cx.translate(14, 14);
+    cx.lineCap = 'round';
+    function drawArms(lw, alpha) {
+      cx.globalAlpha = alpha;
+      cx.strokeStyle = stroke;
+      cx.lineWidth = lw;
+      cx.beginPath();
+      for (var i = 0; i < 6; i++) {
+        var a = i * Math.PI / 3;
+        var ca = Math.cos(a), sa = Math.sin(a);
+        cx.moveTo(0, 0);
+        cx.lineTo(ca * 10, sa * 10);
+        var bx = ca * 5.8, by = sa * 5.8;
+        cx.moveTo(bx, by);
+        cx.lineTo(bx + Math.cos(a + 0.72) * 3.2, by + Math.sin(a + 0.72) * 3.2);
+        cx.moveTo(bx, by);
+        cx.lineTo(bx + Math.cos(a - 0.72) * 3.2, by + Math.sin(a - 0.72) * 3.2);
+      }
+      cx.stroke();
+    }
+    drawArms(3.4, 0.28);
+    drawArms(1.7, 0.96);
+    cx.globalAlpha = 0.85;
+    cx.fillStyle = stroke;
+    cx.beginPath();
+    cx.arc(0, 0, 1.8, 0, TAU);
+    cx.fill();
+    cx.restore();
+    return cv;
+  }
+
+  function makePetalSprite(col) {
+    var cv = document.createElement('canvas');
+    cv.width = 28; cv.height = 22;
+    var cx = cv.getContext('2d');
+    cx.save();
+    cx.translate(14, 11);
+    cx.beginPath();
+    cx.moveTo(-9, 0);
+    cx.bezierCurveTo(-5, -8.5, 5, -9.5, 10, -2.5);
+    cx.quadraticCurveTo(12, 0, 10, 2.5);
+    cx.bezierCurveTo(5, 9.5, -5, 8.5, -9, 0);
+    cx.closePath();
+    cx.fillStyle = col || '#f6b8d0';
+    cx.fill();
+    cx.strokeStyle = 'rgba(40, 20, 40, 0.16)';
+    cx.lineWidth = 1;
+    cx.stroke();
+    cx.fillStyle = 'rgba(255, 255, 255, 0.30)';
+    cx.beginPath();
+    cx.ellipse(1.5, -1.5, 4.5, 2.2, -0.15, 0, TAU);
+    cx.fill();
+    cx.restore();
+    return cv;
+  }
+
+  function makeAmbientSprite(shape, col) {
+    if (shape === 'flake') return makeFlakeSprite(col);
+    if (shape === 'petal') return makePetalSprite(col);
+    return makeLeafSprite(col);
   }
 
   /* ---------- Mount the painted film look ---------- */
@@ -1054,6 +2170,12 @@ window.G = window.G || {};
         if (ls.w.left != null) setRootVar('--film-sh-w-left', ls.w.left);
         if (ls.w.rot != null) setRootVar('--film-sh-w-rot', ls.w.rot);
       }
+      if (ls.hover) {
+        if (ls.hover.coreOp != null) setRootVar('--film-sh-hover-core-op', ls.hover.coreOp);
+        if (ls.hover.castOp != null) setRootVar('--film-sh-hover-cast-op', ls.hover.castOp);
+        if (ls.hover.coreScale != null) setRootVar('--film-sh-hover-core-scale', ls.hover.coreScale);
+        if (ls.hover.castScale != null) setRootVar('--film-sh-hover-cast-scale', ls.hover.castScale);
+      }
     }
 
     /* ---- Layer 1: Far camera + slowly drifting painting & sun breath (depth: least) ---- */
@@ -1166,14 +2288,27 @@ window.G = window.G || {};
           inner.style.setProperty('--wv-y1', (wv.dy || 0) + 'px');
         }
         inner.style.setProperty('--wv-dur', (wv.dur || 6) + 's');
-        inner.style.animationDelay = (wv.delay || 0) + 's';
+        if (wv.glow && typeof wv.glow === 'object') {
+          var gMin = clamp(wv.glow.min != null ? +wv.glow.min : 0.72, 0, 1);
+          var gMax = clamp(wv.glow.max != null ? +wv.glow.max : 1, 0, 1);
+          var gDur = wv.glow.dur > 0 ? +wv.glow.dur : 4.5;
+          var gDelay = wv.glow.delay != null ? +wv.glow.delay : (wv.delay || 0);
+          inner.style.setProperty('--sun-op-min', String(gMin));
+          inner.style.setProperty('--sun-op-max', String(gMax));
+          inner.style.opacity = ((gMin + gMax) * 0.5).toFixed(3);
+          inner.style.animation =
+            'fl-wave ' + (wv.dur || 6) + 's ease-in-out ' + (wv.delay || 0) + 's infinite alternate, ' +
+            'fl-sun-breathe ' + gDur + 's ease-in-out ' + gDelay + 's infinite alternate';
+        } else {
+          inner.style.animationDelay = (wv.delay || 0) + 's';
+        }
         inner.appendChild(im);
         react.appendChild(inner);
 
         // Optional soft pale streak sprites running down a waterfall layer (transform & opacity only)
         if (Array.isArray(wv.streaks) && wv.streaks.length) {
           wv.streaks.forEach(function (stSpec) {
-            var spCv = makeStreakCanvas();
+            var spCv = makeStreakCanvas(wv.streakColors);
             spCv.className = 'fl-fall-streak';
             var stW = stSpec.w || 18;
             var stH = stSpec.h || 64;
@@ -1249,9 +2384,20 @@ window.G = window.G || {};
     midCam.appendChild(detailCv);
     arena.appendChild(midCam);
 
-    var glintImg = makeGlintSprite();
+    var glintImg = makeGlintSprite(cfg.glintColors);
     var dustImg = makeSpeckSprite('rgba(255,248,224,0.95)', 'rgba(255,222,158,0.42)');
     var mistImg = makeSpeckSprite('rgba(255,255,255,0.92)', 'rgba(202,240,255,0.40)');
+    var speckImgs = { dust: dustImg, mist: mistImg };
+    if (cfg.speckColors) {
+      var skKeys = Object.keys(cfg.speckColors);
+      for (var sk = 0; sk < skKeys.length; sk++) {
+        var skName = skKeys[sk];
+        var skPair = cfg.speckColors[skName];
+        if (Array.isArray(skPair) && skPair.length >= 2) {
+          speckImgs[skName] = makeSpeckSprite(skPair[0], skPair[1]);
+        }
+      }
+    }
     var glints = cfg.glints || [];
     var specks = (cfg.specks || []).slice(0, 14).map(function (sp) {
       return {
@@ -1260,9 +2406,12 @@ window.G = window.G || {};
       };
     });
 
-    // Optional occasional single falling leaf on the detail canvas (used by forest)
+    // Optional occasional single falling ambient piece on the detail canvas (used by forest, etc.)
     var leafCfg = cfg.ambientLeaves || null;
-    var leafImgs = leafCfg ? (leafCfg.colors || ['#6ac442']).map(makeLeafSprite) : null;
+    var leafShape = (leafCfg && leafCfg.shape) || 'leaf';
+    var leafImgs = leafCfg ? (leafCfg.colors || ['#6ac442']).map(function (c) {
+      return makeAmbientSprite(leafShape, c);
+    }) : null;
     var ambientLeaf = leafCfg ? { active: false, wait: leafCfg.firstWait != null ? leafCfg.firstWait : 3.0 } : null;
 
     function spawnAmbientLeaf() {
@@ -1305,7 +2454,7 @@ window.G = window.G || {};
         cx.drawImage(glintImg, x - rw, y - rh, rw * 2, rh * 2);
       }
 
-      // Up to 14 slow tiny specks (warm dust / pollen / sea mist)
+      // Up to 14 slow tiny specks (warm dust / pollen / sea mist / region-defined kinds)
       for (i = 0; i < specks.length; i++) {
         sp = specks[i];
         var cyc = ((t / sp.period) + sp.phase / TAU) % 1;
@@ -1316,10 +2465,11 @@ window.G = window.G || {};
         y = (sp.y0 + sp.vy * sp.period * cyc) * 0.5;
         rw = sp.r * 1.4;
         cx.globalAlpha = a * (1 - duskVal * 0.6);
-        cx.drawImage(sp.kind === 'mist' ? mistImg : dustImg, x - rw, y - rw, rw * 2, rw * 2);
+        var spImg = (sp.kind && Object.prototype.hasOwnProperty.call(speckImgs, sp.kind)) ? speckImgs[sp.kind] : speckImgs.dust;
+        cx.drawImage(spImg, x - rw, y - rw, rw * 2, rw * 2);
       }
 
-      // Occasional single falling leaf drifting across the glade
+      // Occasional single falling ambient piece drifting across the scene
       if (ambientLeaf && !frozen) {
         if (!ambientLeaf.active) {
           ambientLeaf.wait -= dt;
@@ -1339,7 +2489,9 @@ window.G = window.G || {};
             var la = 0.86 * fadeIn * fadeOut * (1 - duskVal * 0.75);
             if (la > 0.02) {
               var lw = ambientLeaf.size * 0.9;
-              var lh = ambientLeaf.size * 0.64 * Math.max(0.28, Math.abs(Math.cos(ambientLeaf.flip)));
+              var lh = leafShape === 'flake'
+                ? lw
+                : ambientLeaf.size * (leafShape === 'petal' ? 0.72 : 0.64) * Math.max(0.28, Math.abs(Math.cos(ambientLeaf.flip)));
               cx.save();
               cx.globalAlpha = la;
               cx.translate(ambientLeaf.x * 0.5, ambientLeaf.y * 0.5);
@@ -1868,7 +3020,8 @@ window.G = window.G || {};
         size0: spec.size0, size1: spec.size1,
         life0: spec.life0, life1: spec.life1,
         g: spec.g, drag: spec.drag, stagger: spec.stagger || 0,
-        alpha: spec.alpha
+        alpha: spec.alpha,
+        colors: spec.colors || null
       });
     }
 
@@ -1893,7 +3046,8 @@ window.G = window.G || {};
           g: spec.g, drag: spec.drag, sway: spec.sway,
           stagger: spec.stagger || 0, alpha: spec.alpha,
           colors: spec.colors,
-          edge: spec.edge || null
+          edge: spec.edge || null,
+          shape: spec.shape || null
         });
       } else {
         G.fx.leaves({
@@ -1905,7 +3059,8 @@ window.G = window.G || {};
           g: spec.g, drag: spec.drag, sway: spec.sway,
           stagger: spec.stagger || 0, alpha: spec.alpha,
           colors: spec.colors,
-          edge: spec.edge || null
+          edge: spec.edge || null,
+          shape: spec.shape || null
         });
       }
     }
@@ -2098,7 +3253,7 @@ window.G = window.G || {};
       if (dead) return;
       var nv = clamp(+v || 0, 0, 1);
       if (nv !== duskVal && !fast()) {
-        var now = Date.now();
+        var now = G.nowMs();
         duskFlips = duskFlips.filter(function (t) { return now - t < DUSK_WINDOW_MS; });
         duskFlips.push(now);
       }
@@ -2120,7 +3275,7 @@ window.G = window.G || {};
         applyDuskNow(nv);
         return;
       }
-      var now = Date.now();
+      var now = G.nowMs();
       duskFlips = duskFlips.filter(function (t) { return now - t < DUSK_WINDOW_MS; });
       if (duskFlips.length < DUSK_MAX_FLIPS - 1) {
         applyDuskNow(nv);

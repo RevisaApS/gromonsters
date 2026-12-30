@@ -389,6 +389,8 @@ html.still .bt-xp{animation:bt-xpstill 1.4s linear both}
 .bt-xpico svg{width:100%;height:100%}
 .bt-xptext{font-size:28px;line-height:1.1;color:#dfffe8;white-space:nowrap}
 .bt-done{min-width:360px}
+.bt-card.is-comeback{box-shadow:0 0 0 6px #ffc93c,0 0 60px rgba(255,201,60,.55)}
+.bt-card.is-comeback .bt-card-title{color:#ffc93c}
 .bt-quit .bt-card-title{font-size:44px}
 .bt-quit-keep{font-size:24px;color:var(--paper-dim);margin-bottom:14px}
 .bt-quit-row{display:flex;gap:20px}
@@ -462,6 +464,7 @@ html.still .bt-xp{animation:bt-xpstill 1.4s linear both}
 .vsc-t{font-size:clamp(28px,min(11cqh,7cqw),34px);line-height:1.22;font-weight:800;text-align:center;color:#fff;text-wrap:balance}
 .vis-scene.is-long .vsc-e{font-size:min(22cqh,22cqw)}
 .vis-scene.is-long .vsc-t{font-size:clamp(24px,min(10cqh,6cqw),30px)}
+.vis-scene.is-read .vsc-t{font-size:clamp(36px,9cqw,48px);line-height:1.25}
 .vis-sm.vis-scene .vsc-t{font-size:min(10cqh,7cqw)}
 
 /* build */
@@ -642,7 +645,7 @@ img.vsc-e{height:min(36cqh,36cqw);width:auto}
 @keyframes bt-fuse{0%{scale:1}60%{scale:1.18}100%{scale:1.08}}
 .bt-comet.is-fly{opacity:.9}
 .bt-comet .bt-fused{width:118px;height:118px}
-.bt-comet .bt-fused .orb-v{font-size:46px}
+.bt-comet .bt-fused .orb-v{font-size:46px;white-space:nowrap}
 .bt-comet .ch-card,.bt-comet .sp-slots,.bt-comet .fl-cells{pointer-events:none}
 
 /* the power strike: the panel drops, the camera pushes in on the starter */
@@ -898,6 +901,10 @@ html.still .bt-dmg,html.still .bt-dmg.is-super{animation:bt-dmg-still .85s linea
 .bb-drum img.bb-drum-img{width:84%;height:84%;object-fit:contain}
 .bb-drum span.bb-drum-img{font-size:130px;line-height:1}
 .bb-drum.is-hit{animation:bb-hit .22s ease-out}
+.bb-drum.is-call,.pk-ok.is-call{outline:7px solid #5df2b0;outline-offset:3px;animation:bb-call 1.1s ease-in-out infinite}
+.bb-drum.is-call.is-hit{animation:bb-hit .22s ease-out}
+@keyframes bb-call{50%{scale:1.05}}
+.still .bb-drum.is-call,.still .pk-ok.is-call{animation:none}
 @keyframes bb-hit{40%{transform:scale(.9)}100%{transform:scale(1)}}
 .bb-side{display:flex;flex-direction:column;align-items:center;gap:16px}
 .bb-dots{display:grid;grid-template-columns:repeat(3,44px);gap:12px}
@@ -1016,6 +1023,9 @@ html.still .bt-dmg,html.still .bt-dmg.is-super{animation:bt-dmg-still .85s linea
 .sg-row+.sg-row .sg-ear{animation-delay:.8s}
 .sg-str.is-heard .sg-ear{animation:none;opacity:.55}
 .is-theirs .sg-ear{animation:none}
+/* the wild one's turn: the answers are not his to tap, and look it. What it looks at now, and its answer, stay clear */
+.bt:not(.is-finish) .tk.is-theirs .tk-ans{pointer-events:none}
+.bt:not(.is-finish) .tk.is-theirs:not(.is-right) .tk-ans :is(button,.rp-piece:not(.is-docked)):not(.is-think,.is-picked,.is-on,.is-sol,.in-pot,.rp-target,.sp-slot){opacity:.42}
 @keyframes sg-ear{0%,60%,100%{transform:rotate(0) scale(1)}10%{transform:rotate(-14deg) scale(1.12)}20%{transform:rotate(12deg) scale(1.12)}30%{transform:rotate(-8deg) scale(1.06)}40%{transform:rotate(0) scale(1)}}
 .sg-pick{width:104px;height:104px;flex:0 0 104px}
 .sg-pick svg{width:58px;height:58px}
@@ -1093,13 +1103,24 @@ html.still .bt-dmg,html.still .bt-dmg.is-super{animation:bt-dmg-still .85s linea
 
 /* today's friend on the card after a win (play notes 4): the mark in the card's top corner */
 .bt-card{position:relative}
-.bt-today.tm{position:absolute;right:34px;top:30px;--tm:108px}
 .bt-card-pic{position:relative}
-.bt-card-pic.is-bye img{opacity:.7;filter:saturate(.5) brightness(.85)}
 .bt-bye{position:absolute;right:-6px;top:14px;width:64px;height:64px;animation:bt-wave 1.2s ease-in-out infinite;transform-origin:70% 90%}
 .bt-bye svg{width:100%;height:100%}
+.bt-byeday{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:pop-in .5s 3.3s both}
+.bt-byeday i{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:#1b2550;border:4px solid var(--ink)}
+.bt-byeday i+i{width:80px;height:80px;margin:44px 0 0 -16px;background:#2b3a78}
+.bt-byeday svg{width:82%;height:82%}
+.bt-card-pic.is-bye>img{animation:bt-walkoff 1.3s 2.1s ease-in forwards}
+.bt-card-pic.is-bye>.bt-bye{animation:bt-wave 1.2s ease-in-out 2,bt-byeend .4s 2.1s both}
+/* it faces the way it walks (the 3D ones look right, the old drawings left) and never turns through a thin line */
+.bt.cast-3d .bt-card-pic{--off:none}
+@keyframes bt-walkoff{0%{transform:var(--off,scaleX(-1));translate:0 0;rotate:0deg;opacity:1}25%{translate:40px -9px;rotate:3deg}50%{translate:86px 0;rotate:-3deg;opacity:1}75%{translate:136px -9px;rotate:3deg}100%{transform:var(--off,scaleX(-1));translate:190px 0;rotate:0deg;opacity:0}}
+@keyframes bt-byeend{to{opacity:0}}
+.still .bt-byeday{animation:none;inset:auto auto 0 -40px}
+.still .bt-byeday i{width:60px;height:60px}.still .bt-byeday i+i{width:46px;height:46px;margin:26px 0 0 -9px}
+.still .bt-card-pic.is-bye>img{animation:none}
 @keyframes bt-wave{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
-.still .bt-bye{animation:none}
+.still .bt-card-pic.is-bye>.bt-bye{animation:none}
 .bt-again.bt-done{font-size:44px}
 
 /* slice 11: the ten bar (TaskUI tens). Ten ones in a frame move into one bar; the tens digit lights as it forms. */
@@ -1117,3 +1138,35 @@ html.still .bt-dmg,html.still .bt-dmg.is-super{animation:bt-dmg-still .85s linea
 .vt-svg.is-fast .vt-ten{transition:fill .25s .45s}
 .vt-svg.is-fast .vt-frame{transition:opacity .2s}
 .vt-svg.is-fast .vt-newbar{transition:opacity .25s .45s}
+/* after a loss: try again is the big one, the camp the small one */
+.bt-again.btn-big:not(.bt-done){min-width:360px;justify-content:center;font-size:40px}
+.bt-later{min-width:240px;font-size:26px}
+/* finish it: his turn to answer on the wild one's turn, so the cards call */
+.bt.is-finish .bt-p .bt-host{filter:none}
+.bt.is-finish .is-theirs .ch-card{box-shadow:0 0 0 5px var(--gold);animation:bt-call 1.2s ease-in-out infinite}
+@keyframes bt-call{50%{scale:1.04}}
+html.still .bt.is-finish .is-theirs .ch-card{animation:none}
+/* your turn to ask: he makes its sum from two number cards */
+.ak{position:absolute;inset:0;display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:center}
+.ak-sum{display:flex;align-items:center;justify-content:center;gap:12px;height:100%;border-radius:var(--r-m);background:rgba(120,140,220,.14)}
+.ak-op,.ak-q{font:700 56px/1 var(--display);font-style:normal;color:#fff}.ak-q{color:var(--gold)}
+.ak-slot{width:112px;height:126px;padding:0;border:5px dashed rgba(255,255,255,.45);border-radius:18px;background:none;cursor:pointer}
+.ak-slot.is-full,.ak-card{border:var(--outline);background:linear-gradient(180deg,#fff,#dfe6ff);color:var(--ink);box-shadow:0 6px 0 #101a40}
+.ak-tray{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:12px;height:100%}
+.ak-card{min-width:72px;min-height:72px;padding:0;border-radius:18px;cursor:pointer}
+.ak-card:active{transform:translateY(4px);box-shadow:0 2px 0 #101a40}
+.ak-card.is-used{opacity:.25;box-shadow:none}
+.ak-card,.ak-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.ak-card b,.ak-slot b{font:700 54px/1 var(--display)}
+.ak-card span,.ak-slot span{display:flex;gap:4px}.ak-card span i,.ak-slot span i{width:13px;height:13px;border-radius:50%;background:#e08a00}
+.ak-tray.is-four{grid-template-columns:repeat(2,1fr)}
+.ak-card span.is-count,.ak-slot span.is-count{flex-wrap:wrap;justify-content:center;gap:7px;width:158px}.ak-card span.is-count i{width:26px;height:26px}
+.ak-slot span.is-count{width:96px;gap:4px}.ak-slot span.is-count i{width:15px;height:15px}
+.ak-card span.is-things{gap:4px;width:min(100%,290px)}.ak-card span.is-things i,.ak-slot span.is-things i{width:auto;height:auto;background:none;border-radius:0;font-style:normal}.ak-card span.is-things i{font-size:42px;line-height:1.1}
+.ak-slot span.is-things{gap:1px;width:100px}.ak-slot span.is-things i{font-size:28px;line-height:1.1}
+.ak-send{display:none;width:112px;height:112px;color:#fff;background:linear-gradient(180deg,#8cf5a2,#3ccf68);opacity:.3;pointer-events:none}
+.ak-send svg{width:62px;height:62px}
+.ak-send.is-ready{opacity:1;pointer-events:auto;animation:bt-call 1.2s ease-in-out infinite}
+html.still .ak-send.is-ready{animation:none}
+.bt.is-asking .bt-p .bt-host{filter:none}
+.bt-panel.is-ask .bt-idk{display:none}.bt-panel.is-ask .ak-send{display:flex;align-items:center;justify-content:center}

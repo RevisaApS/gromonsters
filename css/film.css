@@ -373,16 +373,16 @@ html.fx-lite .bt.look-film .fl-cv {
 
 /* Hovering/flying creatures float above the stone with a softer, smaller shadow on the rock */
 .bt.look-film .bt-mon.is-hover .bt-shadow::after {
-  transform: scale(0.72, 0.72);
-  opacity: 0.44;
+  transform: scale(var(--film-sh-hover-core-scale, 0.72), var(--film-sh-hover-core-scale, 0.72));
+  opacity: var(--film-sh-hover-core-op, 0.44);
 }
 .bt.look-film .bt-p.is-hover .bt-shadow::before {
-  transform: scale(0.76, 0.76) rotate(var(--film-sh-p-rot, -7deg));
-  opacity: 0.56;
+  transform: scale(var(--film-sh-hover-cast-scale, 0.76), var(--film-sh-hover-cast-scale, 0.76)) rotate(var(--film-sh-p-rot, -7deg));
+  opacity: var(--film-sh-hover-cast-op, 0.56);
 }
 .bt.look-film .bt-w.is-hover .bt-shadow::before {
-  transform: scale(0.76, 0.76) rotate(var(--film-sh-w-rot, 7deg));
-  opacity: 0.56;
+  transform: scale(var(--film-sh-hover-cast-scale, 0.76), var(--film-sh-hover-cast-scale, 0.76)) rotate(var(--film-sh-w-rot, 7deg));
+  opacity: var(--film-sh-hover-cast-op, 0.56);
 }
 .bt.look-film .bt-mon.is-hover .cr-fb {
   margin-top: -20px;
@@ -792,6 +792,15 @@ html.still .bt.look-film.is-striking .bt-mon {
   border-left: 0;
   padding-left: 0;
 }
+/* catch the mistake: the tick above the cross, inside the screen and beside every layout of the cards */
+.bt.look-film.is-fit .bt-panel.is-judge .bt-side {
+  right: -16px;   /* stage x 1150..1256 */
+  top: -40px;     /* stage y 196..424 */
+  width: 106px;
+  height: 228px;
+}
+.bt.look-film.is-fit .bt-panel.is-judge .bt-judge { grid-template-columns: 106px; }
+.bt.look-film.is-fit .bt-panel.is-judge .bt-judge button { width: 106px; height: 106px; min-width: 0; }
 .bt.look-film.is-fit .bt-idk,
 .bt.look-film.is-fit .bt-watch-next {
   width: 88px;
@@ -1217,6 +1226,10 @@ html.still .bt.look-film.is-striking .bt-mon {
 .bt.look-film.is-fit:not(.fl-stack) .ch-lbl.l2 {
   font-size: clamp(52px, min(64cqh, 58cqw), 132px);
 }
+.bt.look-film.is-fit .ch-lbl.l2.is-w,
+.bt.look-film.is-fit:not(.fl-stack) .ch-lbl.l2.is-w {
+  font-size: clamp(42px, min(56cqh, 37cqw), 100px);
+}
 .bt.look-film.is-fit:not(.fl-stack) .ch-lbl.l3 {
   font-size: clamp(34px, min(46cqh, 26cqw), 74px);
 }
@@ -1326,7 +1339,6 @@ html.still .bt.look-film.is-striking .bt-mon {
 .bt.look-film.is-fit .tk.is-theirs .ch-card,
 .bt.look-film.is-fit .tk.is-theirs .orb {
   cursor: default;
-  opacity: .88;
 }
 .bt.look-film.is-fit .tk.is-theirs .ch-card.is-think,
 .bt.look-film.is-fit .tk.is-theirs .orb.is-think,
@@ -1504,6 +1516,13 @@ html.still .bt.look-film.is-striking .bt-mon {
 .bt.look-film.is-fit:not(.fl-stack) .tk-fill .tk-ans {
   gap: 18px;
 }
+/* Things to count are big enough to point at (night 2026-12-28: they were 40 to 50 px, the stars beside them 128) */
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill:has(> .tk-vis > .vis-dots) .tk-vis { flex-basis: 42%; }
+.bt.look-film.is-fit:not(.fl-stack) .tk-fill:has(> .tk-vis > .vis-dots) .fl-dots {
+  grid-template-columns: repeat(var(--cols), minmax(0, 88px));
+  column-gap: 10px;
+}
+.bt.look-film.is-fit:not(.fl-stack) .tk-choice:has(> .tk-vis > .vis-dots) .tk-vis { flex-basis: 47%; }
 .bt.look-film.is-fit:not(.fl-stack) .tk-fill .fl-bar {
   height: 196px;
   max-width: 660px;
@@ -1874,6 +1893,20 @@ html.still .bt.look-film.is-striking .bt-mon {
 .bt.look-film.is-fit:not(.fl-stack) .tk-build .bd-pot .orb.in-pot.coin .orb-v {
   font-size: 38px;
 }
+/* six or more in the pot: they share its width, so every one is seen whole (17 is a ten and seven ones) */
+.bt.look-film.is-fit .tk-build .bd-pot .bd-row:has(.orb:nth-child(6)) .orb.in-pot.in-pot.in-pot.in-pot {
+  flex: 0 1 98px;
+  width: auto;
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+}
+.bt.look-film.is-fit .tk-build .bd-pot .bd-row:has(.orb:nth-child(6)) { gap: 5px; padding: 4px 0 14px; margin-bottom: -10px; }
+.bt.look-film.is-fit .tk-build .bd-pot .bd-row:has(.orb:nth-child(6)) .orb.in-pot.in-pot.in-pot.in-pot .orb-v { font-size: 34px; }
+.bt.look-film.is-fit .tk-build .bd-pot .bd-row:has(.orb:nth-child(8)) .orb.in-pot.in-pot.in-pot.in-pot .orb-v { font-size: 27px; }
+/* with the "Færdig" button in the pot there is less room, and the numbers have three digits */
+.bt.look-film.is-fit .is-confirm .bd-pot .bd-row:has(.orb:nth-child(6)) .orb.in-pot.in-pot.in-pot.in-pot.in-pot .orb-v { font-size: 20px; letter-spacing: -.02em; }
+.bt.look-film.is-fit .tk-build .bd-pot .bd-row:has(.orb:nth-child(6)) .orb.in-pot.in-pot.in-pot.in-pot .orb-u { display: none; } /* too small to read there; the sum beside it says "kr" */
 
 /* ---------- Help (.bt-how): centred & larger; wide pictures on top across full width, square side-by-side; no boxes ---------- */
 .bt.look-film.is-fit .bt-how {
@@ -3310,3 +3343,15 @@ html.still .bt.look-film.fl-fast * {
   transition-duration: 0s !important;
   animation-duration: 0s !important;
 }
+
+/* ---------- Your turn to ask (battle.js askSum): the sum in the upper band, the number cards between the two ---------- */
+.bt.look-film.is-fit .ak { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 14px; }
+.bt.look-film.is-fit .ak-sum { flex: 1 1 auto; height: auto; gap: 18px; background: none; }
+.bt.look-film.is-fit .ak-slot { width: 128px; height: 144px; border: 4px dashed rgba(255, 246, 220, .6); }
+.bt.look-film.is-fit .ak-tray { flex: 0 0 264px; width: var(--film-task-safe-w); height: 264px; gap: 14px; padding-bottom: 8px; }
+.bt.look-film.is-fit .ak-slot.is-full,
+.bt.look-film.is-fit .ak-card { border: 3px solid var(--film-cream-rim); background: linear-gradient(180deg, var(--film-cream-top), var(--film-cream-bot)); color: var(--film-cream-ink); box-shadow: 0 7px 0 var(--film-cream-edge); }
+.bt.look-film.is-fit .ak-card.is-used { box-shadow: none; }
+.bt.look-film.is-fit.is-close .bt-panel.is-ask .ak button { pointer-events: auto; }
+.bt.look-film.is-fit .bt-panel.is-ask .bt-side { width: 112px; height: 112px; }
+.bt.look-film.is-fit .ak-send { flex: 0 0 112px; }

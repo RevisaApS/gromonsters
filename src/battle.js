@@ -8,22 +8,25 @@ window.G = window.G || {};
 (function () {
   'use strict';
   var G = window.G;
+  if (!G.nowMs) G.nowMs = Date.now; // src/clock.js: the time a child took, without the time the game stood still
   var BASE = (function () { var s = document.currentScript && document.currentScript.src; return s ? s.replace(/src\/battle\.js.*$/, '') : ''; })();
+  function creatureImg(id) { return G.creatureImg ? G.creatureImg(id) : 'assets/creatures/' + id + '.webp'; }
 
   var STR = {
     da: {
       'b.appears': 'En vild {name} dukker op!', 'b.breakShield': 'Knus skjoldet med dine kræfter!', 'b.super': 'Super!', 'b.idk': 'Ved ikke',
       'b.strike': 'Kraftslag', 'b.strikeReady': 'Dit kraftslag er klar! Tryk på det når du vil.', 'b.shows': '{name} viser dig hvordan', 'b.follow': 'Følg lyset',
       'b.thatsIt': 'Flot!', 'b.wildTurn': '{name} angriber!', 'b.calm': '{name} er faldet til ro. Vis den at du er en ven.',
-      'b.heartIntro': 'Skjoldet er væk! Nu skal den lære at stole på dig.', 'b.kinder': 'Prøv det mest venlige svar.', 'b.friend': '{name} er blevet din ven!',
-      'b.trained': 'Flot træning!', 'b.bye': 'Vi ses!', 'b.slip': '{name} smutter væk. Den kommer igen i morgen.',
-      'b.slipTrain': '{name} trænger til en pause. I kan træne igen senere.', 'b.newFriend': 'Ny ven!', 'b.nextTime': 'Det lykkes næste gang!',
+      'b.heartIntro': 'Skjoldet er væk! Nu skal den lære at stole på dig.', 'b.kinder': 'Prøv det venligste svar.', 'b.friend': '{name} er blevet din ven!',
+      'b.trained': 'Godt trænet!', 'b.bye': 'Vi ses!', 'b.slip': '{name} smutter væk. Den kommer igen i morgen.',
+      'b.slipTrain': '{name} trænger til en pause. I kan træne igen senere.', 'b.newFriend': 'Ny ven!', 'b.nextTime': 'Det lykkes næste gang!', 'b.comeback': 'Comeback!',
       'b.keep': 'Du beholder alt det du har fået.', 'b.sparks': 'Gnister', 'b.shield': 'Skjold', 'b.stars': 'Rigtigt i første forsøg', 'b.toCamp': 'Til lejren',
       'b.quitAsk': 'Vil du stoppe kampen?', 'b.quitYes': 'Ja, stop', 'b.quitNo': 'Spil videre', 'b.again': 'Hør igen', 'b.next': 'Videre',
       'b.energy': 'Energi', 'b.charge': 'Kraft', 'b.home': 'Hjem', 'b.holdOn': '{name} klarer den!', 'b.heal': 'Du huskede det! +1 energi', 'b.feelToo': 'Sådan kan man også have det.', 'b.addedDex': 'Nu er den i din Gromodex',
       'b.plusXp': '+1 styrke', 'b.xpTeam': '+{n} styrke til holdet', 'b.level': 'Level {n}', 'b.team': 'Dit hold',
-      'b.judge': 'Er det rigtigt?', 'b.superAsk': 'Superslag?', 'b.goodEye': 'Godt set!', 'b.yes': 'Rigtigt', 'b.no': 'Forkert', 'b.showMe': 'Vis mig',
-      'b.tryAgain': 'Prøv igen', 'b.life': 'Liv', 'b.kraft': 'Power', 'b.superYes': 'Superslag', 'b.superNo': 'Nej tak', 'b.xpGain': '+{n} power', 'b.turnOf': '{name}s tur', 'b.thinks': '{name} tænker', 'b.marks': '{a} af {b} rigtige selv'
+      'b.judge': 'Er det rigtigt?', 'b.ask': 'Lav en opgave!', 'b.send': 'Spørg', 'b.superAsk': 'Superslag?', 'b.goodEye': 'Godt set!', 'b.wasRight': 'Det var rigtigt.', 'b.finish': 'Hvad er svaret?', 'b.wasWrong': 'Hov, det var forkert.', 'b.yes': 'Rigtigt', 'b.no': 'Forkert', 'b.showMe': 'Vis mig',
+      'b.tryAgain': 'Prøv igen', 'b.life': 'Liv', 'b.kraft': 'Power', 'b.superYes': 'Superslag', 'b.superNo': 'Nej tak', 'b.xpGain': '+{n} power', 'b.turnOf': '{name}s tur', 'b.thinks': '{name} tænker', 'b.marks': '{a} af {b} rigtige selv',
+      'guardian.enter': 'Her kommer vogteren!', 'guardian.won': 'Vejen er åben!'
     },
     en: {
       'b.appears': 'A wild {name} appears!', 'b.breakShield': 'Break its shield with your powers!', 'b.super': 'Super!', 'b.idk': "I don't know",
@@ -31,13 +34,14 @@ window.G = window.G || {};
       'b.thatsIt': "That's it!", 'b.wildTurn': '{name} attacks!', 'b.calm': '{name} is calm now. Show it you are a friend.',
       'b.heartIntro': 'The shield is gone! Now win its trust.', 'b.kinder': 'Try the kindest choice.', 'b.friend': '{name} is your friend now!',
       'b.trained': 'Well trained!', 'b.bye': 'See you!', 'b.slip': '{name} slips away. It will come back tomorrow.',
-      'b.slipTrain': '{name} wants to rest now. You can train again later.', 'b.newFriend': 'New friend!', 'b.nextTime': 'Next time!',
+      'b.slipTrain': '{name} wants to rest now. You can train again later.', 'b.newFriend': 'New friend!', 'b.nextTime': 'Next time!', 'b.comeback': 'Comeback!',
       'b.keep': 'You keep everything you earned.', 'b.sparks': 'Sparks', 'b.shield': 'Shield', 'b.stars': 'Right first time', 'b.toCamp': 'To camp',
       'b.quitAsk': 'Do you want to stop the battle?', 'b.quitYes': 'Yes, stop', 'b.quitNo': 'Keep playing', 'b.again': 'Hear again', 'b.next': 'Next',
       'b.energy': 'Energy', 'b.charge': 'Charge', 'b.home': 'Home', 'b.holdOn': '{name} holds on!', 'b.heal': 'You remembered! +1 energy', 'b.feelToo': 'It can feel that way too.', 'b.addedDex': 'Added to your Gromodex',
       'b.plusXp': '+1 strength', 'b.xpTeam': '+{n} strength for the team', 'b.level': 'Level {n}', 'b.team': 'Your team',
-      'b.judge': 'Is it right?', 'b.superAsk': 'Super hit?', 'b.goodEye': 'Good eye!', 'b.yes': 'Right', 'b.no': 'Wrong', 'b.showMe': 'Show me',
-      'b.tryAgain': 'Try again', 'b.life': 'Life', 'b.kraft': 'Power', 'b.superYes': 'Super hit', 'b.superNo': 'No thanks', 'b.xpGain': '+{n} power', 'b.turnOf': "{name}'s turn", 'b.thinks': '{name} is thinking', 'b.marks': '{a} of {b} right by himself'
+      'b.judge': 'Is it right?', 'b.ask': 'Make a sum!', 'b.send': 'Ask', 'b.superAsk': 'Super hit?', 'b.goodEye': 'Good eye!', 'b.wasRight': 'It was right.', 'b.finish': 'What is the answer?', 'b.wasWrong': 'Oh, it was wrong.', 'b.yes': 'Right', 'b.no': 'Wrong', 'b.showMe': 'Show me',
+      'b.tryAgain': 'Try again', 'b.life': 'Life', 'b.kraft': 'Power', 'b.superYes': 'Super hit', 'b.superNo': 'No thanks', 'b.xpGain': '+{n} power', 'b.turnOf': "{name}'s turn", 'b.thinks': '{name} is thinking', 'b.marks': '{a} of {b} right by himself',
+      'guardian.enter': 'Here comes the guardian!', 'guardian.won': 'The way is open!'
     }
   };
   if (G.i18n && G.i18n.add) G.i18n.add(STR);
@@ -142,14 +146,16 @@ window.G = window.G || {};
       if (extra.hurtFlash) opts.hurtFlash = extra.hurtFlash;
       if (extra.onRig) opts.onRig = extra.onRig;
     }
+    var poses = G.creaturePoses ? G.creaturePoses(id) : null;
+    if (poses) opts.poses = poses;
     try { if (G.Creature && G.Creature.mount) m = G.Creature.mount(host, id, opts); } catch (e) { console.error('Creature.mount', id, e); }
     if (m) return m;
     // last resort: a plain picture, so a battle never stops for want of a creature host
-    host.innerHTML = '<img class="bt-fallback" alt="" src="' + BASE + 'assets/creatures/' + id + '.webp">';
+    host.innerHTML = '<img class="bt-fallback" alt="" src="' + BASE + creatureImg(id) + '">';
     if (flip) host.style.transform = 'scaleX(-1)';
     var img = host.firstChild; img.onerror = function () { img.remove(); host.classList.add('bt-blob'); };
     var nop = function () {};
-    return { attack: nop, hit: nop, hop: nop, happy: nop, grow: nop, sleep: nop, wake: nop, on: nop, destroy: function () { host.innerHTML = ''; }, el: host };
+    return { attack: nop, hit: nop, hop: nop, happy: nop, grow: nop, sleep: nop, wake: nop, pose: nop, on: nop, destroy: function () { host.innerHTML = ''; }, el: host };
   }
   function callM(m, name) { try { if (m && typeof m[name] === 'function') m[name](); } catch (e) { console.error('creature.' + name, e); } }
 
@@ -279,6 +285,15 @@ window.G = window.G || {};
   /* ---------------- the rules: every number comes from the two power numbers ----------------
      Power is small: 1 for a new Gromonster, one more for every battle it wins. Life is worked out from power
      (lifeOf), and every hit is a share of the hitter's full life, so the same rules hold at power 1 and at power 60. */
+  // The help after a miss, in one step where one step says it (night 2026-12-28: two steps and two taps took 9 to 15 s,
+  // and the second mostly said the answer, which then glows). The number is the step that is shown: 0 the first, 1 the
+  // second. A kind that is not here, a kind he misses again in the same battle, and spelling: every step, as before. test/help-one.mjs holds the table to what the steps say.
+  var HELP_ONE = {
+    'tal.t01': 0, 'tal.t02': 0, 'tal.t03': 0, 'tal.t04': 0, 'tal.t05': 0, 'tal.t06': 0, 'tal.t07': 0, 'tal.t36': 0, 'tal.t37': 0, 'tal.t38': 1,
+    'tal.t39': 0, 'tal.t40': 0, 'tal.t41': 0, 'tal.t42': 0, 'tal.t44': 0, 'tal.t45': 0, 'tal.t47': 0, 'tal.t51': 0,
+    'ord.o01': 1, 'ord.o06': 1, 'ord.o14': 0, 'ord.o15': 1, 'logik.l01': 0, 'logik.l02': 0, 'logik.l03': 0, 'logik.l04': 0
+  };
+  var AS_BEFORE = /[?&]explain=every(?:&|$)/.test((window.location && window.location.search) || '');
   var RULES = {
     life0: 18,        // life at full = life0 + lifeStep for each point of power
     lifeStep: 2,
@@ -296,14 +311,51 @@ window.G = window.G || {};
   // what is left after a hit: a hit always takes off what it shows, in every battle, the first one too (Steve's play
   // notes 4: the first battle can be lost)
   function lifeAfter(life, hit) { return Math.max(0, (+life || 0) - Math.max(0, +hit || 0)); }
+  // How hard a battle will be, from the rules above: what the whole team can take off the wild one before it is out of
+  // life, when he is right first time in 85 of 100, as a share of the wild one's bar. 'ok': he most likely wins, 'hard':
+  // he may lose, 'red': far too strong. The map and the wild one's life box show it as a colour (Steve, 2026-12-27).
+  function outlook(team, wildKraft) { var s = chance(team, wildKraft); return s >= 1 ? 'ok' : s >= 0.6 ? 'hard' : 'red'; }
+  // the lowest power at which the team has no more than this share: 1 is an even battle
+  function powerFor(team, share) { var k = 1; while (k < 999 && chance(team, k) >= share) k++; return k > 1 && chance(team, k) < 0.6 ? k - 1 : k; } // never straight from even to far too strong
+  function chance(team, wildKraft) {
+    var bar = wildLifeOf(wildKraft, 'catch'), blow = wildDamage(wildKraft), dealt = 0;
+    (team || []).forEach(function (f) {
+      var life = lifeOf(f.kraft);
+      dealt += Math.ceil(life / blow) * (0.85 * part(life, RULES.hit) + 0.15 * part(life, RULES.helpHit));
+    });
+    return dealt / bar;
+  }
   function lifeOf(kraft) { return RULES.life0 + RULES.lifeStep * Math.max(1, Math.round(+kraft) || 1); }
   // what the wild one's hit costs: a share of lifeOf, never of the longer bar a catch battle gives it
-  function wildDamage(wildKraft) { return part(lifeOf(wildKraft), RULES.wildHit); }
+  // nerve: how much harder it hits after battles he won in a row (src/nerve.js); 1 when not given
+  function wildDamage(wildKraft, nerve) { return part(lifeOf(wildKraft), RULES.wildHit * Math.max(1, +nerve || 1)); }
   // the wild one's full life bar in each kind of battle
   function wildLifeOf(wildKraft, mode) {
     if (mode === 'intro') return part(lifeOf(wildKraft), RULES.introLife);
     if (mode === 'train') return lifeOf(wildKraft);
     return Math.round(lifeOf(wildKraft) * RULES.wildLife);
+  }
+  // slice 16: two of three of his own tasks come from Tal when Tal is on; one named number here so it is easy to tune
+  var MATHS_SHARE = 2 / 3;
+  // draw one topic for his own turn: Tal gets MATHS_SHARE when on with others, the rest goes to the wild one's topic
+  // (when on and not Tal) or evenly across the other topics that are on; with Tal off, today's rule holds
+  function pickTopic(o) {
+    o = o || {};
+    var on = Array.isArray(o.on) ? o.on : [], wild = o.wild;
+    if (!on.length) return null;
+    var r = typeof o.random === 'function' ? o.random : Math.random;
+    function one(a) { return a.length === 1 ? a[0] : a[Math.min(a.length - 1, Math.floor(r() * a.length))]; }
+    if (on.indexOf('tal') >= 0) {
+      var rest = on.filter(function (p) { return p !== 'tal'; });
+      if (!rest.length) return 'tal';
+      if (r() < MATHS_SHARE) return 'tal';
+      if (wild !== 'tal' && on.indexOf(wild) >= 0) return wild;
+      return one(rest);
+    }
+    if (on.indexOf(wild) < 0) return one(on);
+    var others = on.filter(function (p) { return p !== wild; });
+    if (!others.length || o.first || r() < 0.6) return wild;
+    return one(others);
   }
 
   /* ---------------- the battle ---------------- */
@@ -323,21 +375,28 @@ window.G = window.G || {};
       .filter(function (f) { return f && f.id; }).slice(0, 3)
       .map(function (f) { var k = Math.max(1, Math.round(+f.kraft) || 1); return { id: f.id, baseId: f.baseId || f.id, kraft: k, lifeMax: lifeOf(k), life: lifeOf(k), out: false }; });
     var wildKraft = Math.max(1, Math.round(+o.wildKraft) || 1);
+    var nerve = mode === 'catch' ? Math.max(1, +o.nerve || 1) : 1;   // the first battle and training are as they were
     var wildC = creature(o.wildId), partC = creature(fighters[0].id);
     var region = (G.regions || {})[o.regionId || wildC.region] || {};
     var pE = ELEM[partC.element] || ELEM.plain, wE = ELEM[wildC.element] || ELEM.plain;
     var S = {
       phase: 'enter', busy: true, fi: 0, streak: o.streak | 0, xpBy: {}, xp: 0, sparks: 0, records: [], used: {},
       firstTry: 0, tasks: 0, broken: 0, heart: false, done: false, dead: false, result: null, task: null, solution: null, ui: null,
-      waiter: null, nextWaiter: null, strikeTold: false, quitOpen: false, lastHit: null
+      waiter: null, nextWaiter: null, strikeTold: false, quitOpen: false, lastHit: null,
+      missed: false, explained: false, mustShow: false, quiet: 0, // explainsNow
+      shownHow: {} // the kinds he has been helped with in this battle (HELP_ONE)
     };
+    var keeper = o.guardian || null;   // the big battle at the end of a region (src/guardian.js): { life }
     S.wLifeMax = S.wLife = wildLifeOf(wildKraft, mode);
+    if (keeper) S.wLifeMax = S.wLife = keeper.life;
     function me() { return fighters[S.fi]; }
     // play data (slice 6, src/playlog.js): one id ties this battle's rows together. The log never stops the battle.
-    var LOG = { battle: Math.random().toString(36).slice(2, 10), t0: Date.now() };
+    var LOG = { battle: Math.random().toString(36).slice(2, 10), t0: G.nowMs() };
     function plog(kind, d) { try { if (G.playlog && G.playlog.on) G.playlog.log(kind, Object.assign({ battle: LOG.battle }, d)); } catch (e) { /* ignore */ } }
     function plogTask(kind, task, d) { try { if (G.playlog && G.playlog.on) G.playlog[kind](task, Object.assign({ battle: LOG.battle }, d)); } catch (e) { /* ignore */ } }
-    function secsSince(t) { return Math.round((Date.now() - t) / 100) / 10; }
+    // what he answered and what was right, for a note with a thumb down (src/feedback.js keeps the last few, in memory only)
+    function noteAnswer(task, inp, res) { try { if (G.feedback && G.feedback.answered) G.feedback.answered(task, inp.kind === 'answer' ? inp.value : null, res && res.solution != null ? res.solution : S.solution, !!(res && res.ok)); } catch (e) { /* never stops the battle */ } }
+    function secsSince(t) { return Math.round((G.nowMs() - t) / 100) / 10; }
     // where he stands in a topic now (the step id), to log a step up or down
     function stepNow(power) { try { var sm = brain && brain.summary ? brain.summary() : null; return sm && sm[power] ? sm[power].stepId : null; } catch (e) { return null; } }
     function brainRecord(task, res) {
@@ -347,7 +406,24 @@ window.G = window.G || {};
       return r;
     }
     var DEAD = { dead: true };
-    function w(ms) { return rawWait(ms).then(function () { if (S.dead) throw DEAD; }); }
+    function w(ms) { return (pass ? Promise.race([rawWait(ms), pass.tap]) : rawWait(ms)).then(function () { if (S.dead) throw DEAD; }); }
+    /* The pause after a hit has landed carries nothing to learn, so a tap anywhere ends it: what is left of it goes by at
+       once and the next thing comes. One tap ends one pause: every strike's owner closes it (endPass) when its pause is over, so
+       no later wait is ever cut. It is never an answer, and it does nothing while a question is
+       open, while a line of help or an explanation is said, or before the hit has landed. canPass(true) opens such a pause,
+       canPass(false) drops it. tappedOn: he tapped the pause that has just ended, so the next thing need not wait for his
+       praise to end. guard: that tap, or the second half of a double tap, never lands on what has just come. */
+    var pass = null, passedAt = -1e9, tappedOn = false;
+    function endPass() { tappedOn = !!(pass && pass.tapped); pass = null; }
+    function takeTap() { var x = tappedOn; tappedOn = false; return x; }
+    function guard(on) { if (on) passedAt = nowMs(); }
+    function canPass(on) { pass = null; tappedOn = false; if (on) { var go, p = { tapped: false }; p.tap = new Promise(function (res) { go = res; }); p.go = function () { p.tapped = true; go(); }; pass = p; } }
+    function onPassTap(ev) {
+      if (nowMs() - passedAt < 400 && ev.target.closest && ev.target.closest('.tk-ans,[data-act]:not([data-act=home]):not([data-act=music]):not([data-act=speak])')) { ev.stopPropagation(); ev.preventDefault(); return; }
+      if (ev.type === 'click') return;
+      if (!pass || pass.tapped || !S.busy || S.dead || S.quitOpen || (ev.target.closest && ev.target.closest('[data-act=home],[data-act=music],[data-act=speak],.fbk-root'))) return;
+      pass.go();
+    }
     function race(p, ms) { return Promise.race([Promise.resolve(p).catch(function () {}), rawWait(ms)]).then(function () { if (S.dead) throw DEAD; }); }
 
     // The voice always finishes its line. Before the battle itself brings a new spoken line (a task, a turn, a cheer),
@@ -365,7 +441,9 @@ window.G = window.G || {};
     root.innerHTML = '';
     var regId = region.id || o.regionId || wildC.region || 'forest';
     var filmOn = !!(G.Film && G.Film.on && G.Film.on(regId));
-    var R = el('div', 'bt bt-' + mode + ' bt-reg-' + regId + (filmOn ? ' look-film' : '') + ' is-enter', null, root);
+    // new screens: the painting he may meet his new friend in is ready before the battle ends (here, or at camp)
+    if (G.screensNew && G.friendScene && mode !== 'train') G.friendScene.prepare(wildC.id, regId);
+    var R = el('div', 'bt bt-' + mode + ' bt-reg-' + regId + (filmOn ? ' look-film' : '') + (G.cast3d ? ' cast-3d' : '') + ' is-enter', null, root);
     R.addEventListener('contextmenu', function (e) { e.preventDefault(); }); // a held finger must never open a menu
     var arena = el('div', 'bt-arena', null, R);
     if (!filmOn) arena.style.backgroundImage = 'url("' + BASE + 'assets/bg/' + (region.bg || 'arena-forest') + '.webp")';
@@ -373,6 +451,84 @@ window.G = window.G || {};
     el('div', 'bt-dim', null, R);
     var beam = el('div', 'bt-beam', '<i></i><i></i><i></i>', R);
 
+    // Held pictures (3D cast). A class can hold dizzy; a hit holds hurt or dizzy itself (holdAfterHit), so calm motion gets it too.
+    var HURT_MS = 480, SUPER_DIZZY_MS = 1450, HOLD_MAX_MS = 15000;
+    function poseClassOn(wrap) {
+      return wrap.classList.contains('is-hurt-super') || wrap.classList.contains('is-dizzy') || wrap.classList.contains('is-faint');
+    }
+    function hasPoseHold(rec) { return poseClassOn(rec.wrap) || !!(rec.hurtTimer || rec.hitTimer); }
+    function showPose(rec, name) { if (rec.m && typeof rec.m.pose === 'function') rec.m.pose(name); }
+    function clearPoseTimers(rec) {
+      if (!rec) return;
+      clearTimeout(rec.poseTimer); clearTimeout(rec.hurtTimer); clearTimeout(rec.hitTimer);
+      rec.poseTimer = rec.hurtTimer = rec.hitTimer = 0;
+    }
+    function dropPoseHold(rec) {
+      if (!rec) return;
+      clearPoseTimers(rec);
+      if (rec.poseHeld) { rec.poseHeld = false; showPose(rec, null); }
+    }
+    function syncPose(rec) {
+      if (S.dead) return;
+      var happy = rec.wrap.classList.contains('is-air-happy');
+      var name = rec.hurtTimer ? 'hurt' : poseClassOn(rec.wrap) || (rec.hitTimer && !happy) ? 'dizzy' : null;
+      if (name) {
+        clearTimeout(rec.poseTimer); rec.poseTimer = 0;
+        rec.poseHeld = true;
+        showPose(rec, name);
+        return;
+      }
+      if (!rec.poseHeld) return;
+      if (happy) { dropPoseHold(rec); return; }
+      if (rec.poseTimer) return;
+      rec.poseTimer = setTimeout(function () { // a short bridge between two classes
+        rec.poseTimer = 0;
+        if (!S.dead && !hasPoseHold(rec)) dropPoseHold(rec);
+      }, G.fast ? 16 : 100);
+    }
+    // Called when an unblocked hit lands, after the life is taken. Only pictures change here, nothing moves.
+    function holdAfterHit(rec, isSuper) {
+      if (S.dead || !rec.poseObs) return; // no watcher: the cast is off
+      var calm = isCalmMotion();
+      clearPoseTimers(rec);
+      function ends(key, ms) {
+        rec[key] = setTimeout(function () {
+          rec[key] = 0;
+          if (S.dead) return;
+          if (hasPoseHold(rec)) syncPose(rec); else dropPoseHold(rec);
+        }, ms);
+      }
+      // the painted look plays no hit action with calm motion, so its hurt picture is shown from here
+      if (filmOn && calm) ends('hurtTimer', G.fast ? HURT_MS / 10 : HURT_MS);
+      // the last hit: dizzy until heartMoment takes over (or a happy jump), however long that takes; the limit is only a safety
+      if (rec === W && S.wLife <= 0) ends('hitTimer', HOLD_MAX_MS);
+      else if (rec === W && isSuper && calm) ends('hitTimer', G.fast ? SUPER_DIZZY_MS / 10 : SUPER_DIZZY_MS);
+      syncPose(rec);
+    }
+    function watchPose(rec) {
+      if (!rec) return;
+      clearPoseTimers(rec);
+      rec.poseHeld = false;
+      if (rec.poseObs) { try { rec.poseObs.disconnect(); } catch (e) { /* already stopped */ } rec.poseObs = null; }
+      if (!window.MutationObserver || !(G.creaturePoses && G.creaturePoses(rec.c.id))) return;
+      syncPose(rec);
+      rec.poseObs = new MutationObserver(function () { syncPose(rec); });
+      rec.poseObs.observe(rec.wrap, { attributes: true, attributeFilter: ['class'] });
+    }
+    function fighterOpts(side, wrap, shadow, flip, id) {
+      var extra = filmOn && G.Film.creatureOpts ? G.Film.creatureOpts(regId, side, wrap, flip, id, BASE) : null;
+      if (!G.cast3d || !G.CastLook) return extra;
+      var out = {};
+      if (extra) Object.keys(extra).forEach(function (k) { out[k] = extra[k]; });
+      if (G.CastLook.light) out.light = G.CastLook.light(out.light || null, regId, id, side, flip, filmOn);
+      var prevOnRig = out.onRig;
+      if (G.CastLook.feet) G.CastLook.feet(shadow, id, null, flip);
+      out.onRig = function (cfg) {
+        if (prevOnRig) prevOnRig(cfg);
+        if (G.CastLook && G.CastLook.feet) G.CastLook.feet(shadow, id, cfg, flip);
+      };
+      return out;
+    }
     function monster(side, c, flip) {
       var wrap = el('div', 'bt-mon bt-' + side, null, R);
       var back = filmOn ? null : el('div', 'bt-back', null, wrap);
@@ -381,13 +537,15 @@ window.G = window.G || {};
       if (filmOn) back = el('div', 'bt-back', null, move);
       var state = el('div', 'bt-state', null, move);
       var host = el('div', 'bt-host', null, state);
-      var extra = filmOn && G.Film.creatureOpts ? G.Film.creatureOpts(regId, side, wrap, flip, c.id, BASE) : null;
+      var extra = fighterOpts(side, wrap, shadow, flip, c.id);
       var m = mount(host, c.id, flip, extra);
       if (filmOn) {
         wrap._flHandle = m;
         if (wrap._flHopScale != null && m && m.setHopScale) m.setHopScale(wrap._flHopScale);
       }
-      return { wrap: wrap, back: back, shadow: shadow, move: move, state: state, host: host, c: c, m: m, landTimer: 0, airTimer: 0, joyTimer: 0 };
+      var rec = { wrap: wrap, back: back, shadow: shadow, move: move, state: state, host: host, c: c, m: m, landTimer: 0, airTimer: 0, joyTimer: 0, poseObs: null, poseTimer: 0, hurtTimer: 0, hitTimer: 0, poseHeld: false };
+      watchPose(rec);
+      return rec;
     }
     var P = monster('p', partC, false), W = monster('w', wildC, true);
     P.e = pE; W.e = wE;
@@ -405,7 +563,7 @@ window.G = window.G || {};
     var IDLE_MOVES = ['is-idle-hop', 'is-idle-shake', 'is-idle-lean'];
     function fxLite() { return document.documentElement.classList.contains('fx-lite') || !!(G.fx && G.fx.level <= 1); }
     function onStageTap() { lastTapAt = nowMs(); }
-    R.addEventListener('pointerdown', onStageTap, true);
+    R.addEventListener('pointerdown', onStageTap, true); R.addEventListener('pointerdown', onPassTap, true); R.addEventListener('click', onPassTap, true);
 
     function clearIdleMove() {
       clearTimeout(idleEndTimer); idleEndTimer = 0;
@@ -414,6 +572,7 @@ window.G = window.G || {};
     }
     function stopIdleTimer() { clearTimeout(idleTimer); idleTimer = 0; clearIdleMove(); }
     function sideFreeForIdle(s) {
+      if (keeper && s === W) return false;   // the guardian only breathes, slowly
       var cl = s.wrap.classList;
       return !(cl.contains('is-dizzy') || cl.contains('is-faint') || cl.contains('is-out') || cl.contains('is-low') ||
         cl.contains('is-land') || cl.contains('is-joy') || cl.contains('is-air') || cl.contains('is-air-happy') ||
@@ -483,6 +642,7 @@ window.G = window.G || {};
     }
     function call(m, name) {
       var side = (name === 'hop' || name === 'happy') ? (m === P.m ? P : m === W.m ? W : null) : null;
+      if (side && !hasPoseHold(side)) dropPoseHold(side);
       if (filmOn && side && G.Film && G.Film.syncHopScale) G.Film.syncHopScale(side.wrap, R);
       callM(m, name);
       if (side) {
@@ -507,6 +667,13 @@ window.G = window.G || {};
     }
     var hudL = lifeHud('l'), hudR = lifeHud('r');
     hudR.name.textContent = wildC.name; hudR.kraft.textContent = wildKraft;
+    if (mode === 'catch') {
+      var odds = outlook(fighters, wildKraft), okr = hudR.kraft.parentNode;
+      okr.classList.add('odds-' + odds);
+      var bolt = okr.querySelector('svg');
+      if (odds === 'red' && G.icon && bolt) bolt.outerHTML = G.icon('warn');
+    }
+    if (G.tierMark) hudR.name.insertAdjacentHTML('afterend', G.tierMark(wildC.id, 'bt-hud-tier'));
     // the rest of the team: small still faces under the fighter's life bar
     var mates = el('div', 'bt-team', null, hudL.box);
     mates.setAttribute('aria-label', t('b.team'));
@@ -516,7 +683,7 @@ window.G = window.G || {};
       fighters.forEach(function (f, i) {
         if (i === S.fi) return;
         var m = el('span', 'bt-mate' + (f.out ? ' is-out' : ''), null, mates), im = el('img', null, null, m);
-        im.alt = ''; im.draggable = false; im.src = BASE + 'assets/creatures/' + f.id + '.webp';
+        im.alt = ''; im.draggable = false; im.src = BASE + creatureImg(f.id);
         im.onerror = function () { m.remove(); };
       });
       hudL.box.classList.toggle('has-team', fighters.length > 1);
@@ -542,6 +709,13 @@ window.G = window.G || {};
     var watchNext = el('button', 'btn btn-round bt-watch-next', ICON.next, side);
     watchNext.type = 'button'; watchNext.dataset.act = 'watch-next'; watchNext.setAttribute('aria-label', t('b.next'));
     watchNext.addEventListener('click', function () { if (S.phase === 'watch') next(); });
+    // catch the mistake: is its answer right? A tick and a cross where the "?" sits
+    var judge = el('div', 'bt-judge', null, side);
+    ['yes', 'no'].forEach(function (k) {
+      var jb = el('button', 'btn btn-round bt-jb is-' + k, k === 'yes' ? ICON.check : ICON.cross, judge);
+      jb.type = 'button'; jb.dataset.act = 'judge-' + k; jb.setAttribute('aria-label', t('b.' + k));
+      jb.addEventListener('click', function () { if (S.phase === 'judge') { sfx('tap'); input({ kind: 'judge', value: k === 'yes' }); } });
+    });
     // the super hit offer: two big buttons in place of a task
     var offer = el('div', 'bt-offer', null, panel);
     var offerYes = el('button', 'btn btn-gold bt-offer-yes', ICON.star + ICON.bolt, offer);
@@ -559,9 +733,10 @@ window.G = window.G || {};
       id = id || partC.id;
       face.innerHTML = '';
       var img = el('img', null, null, face), c = (G.creatures || {})[id] || {}, rig = window.STARTER_RIGS && c.rig ? STARTER_RIGS[c.rig] : null;
-      var e = rig && rig.eyes && rig.eyes.length ? rig.eyes : [{ c: [0.58, 0.4] }], fx0 = 0, fy0 = 0;
+      var e3 = G.cast3d && window.EYES_3D && EYES_3D[id] && EYES_3D[id].eyes && EYES_3D[id].eyes.length ? EYES_3D[id].eyes : null;
+      var e = e3 || (rig && rig.eyes && rig.eyes.length ? rig.eyes : [{ c: [0.58, 0.4] }]), fx0 = 0, fy0 = 0;
       e.forEach(function (q) { fx0 += q.c[0]; fy0 += q.c[1]; }); fx0 /= e.length; fy0 /= e.length;
-      img.alt = ''; img.draggable = false; img.src = BASE + 'assets/creatures/' + id + '.webp';
+      img.alt = ''; img.draggable = false; img.src = BASE + creatureImg(id);
       img.style.transformOrigin = (fx0 * 100).toFixed(0) + '% ' + ((fy0 + 0.04) * 100).toFixed(0) + '%';
       face.classList.toggle('is-flip', !!flip);
       img.onerror = function () { img.remove(); };
@@ -680,6 +855,8 @@ window.G = window.G || {};
       S.busy = p === 'busy' || p === 'enter' || p === 'catch' || p === 'slip';
       panel.classList.toggle('is-busy', S.busy);
       panel.classList.toggle('is-watch', p === 'watch');
+      panel.classList.toggle('is-judge', p === 'judge');
+      panel.classList.toggle('is-ask', p === 'ask');
       panel.classList.toggle('is-offer', p === 'offer');
       hud();
     }
@@ -873,6 +1050,8 @@ window.G = window.G || {};
             fx('impactGlow', b.x, b.y, { color: col, inMs: 360, holdMs: 40, outMs: 500, alpha: 0.40, radius: 320 });
           }
           if (opt.damage != null) takeLife(to, opt.damage, opt.blocked, true, false);
+          canPass(!opt.noPass);
+          if (!opt.blocked) holdAfterHit(to, true);
           if (!filmCalm) call(from.m, 'happy');
           // Living's happy action lasts 1.7 s; CSS fallback lasts 1.3 s. Wait for it to finish before the calm beat.
           var happyMs = from.m && from.m.living && from.m.living() ? 1720 : 1320;
@@ -952,6 +1131,8 @@ window.G = window.G || {};
           }
         }
         if (opt.damage != null) takeLife(to, opt.damage, opt.blocked, false, isSmart);
+        canPass(!opt.noPass);
+        if (!opt.blocked) holdAfterHit(to, false);
         await w(160);
 
         // Step 3: Settle — attacker eases home, small joy hop for player, target springs back, particles fade out
@@ -974,7 +1155,7 @@ window.G = window.G || {};
       if (blocked || n <= 0) { popNumber(to, ICON.guard, 'is-block'); return; }
       if (to === W) S.wLife = lifeAfter(S.wLife, n);
       else me().life = lifeAfter(me().life, n);
-      popNumber(to, '<span class="num">−' + n + '</span>', (to === W ? 'is-wild' : 'is-mine') + (isSuper ? ' is-super' : isSmart ? ' is-smart' : ''));
+      if (!S.noPop) popNumber(to, '<span class="num">−' + n + '</span>', (to === W ? 'is-wild' : 'is-mine') + (isSuper ? ' is-super' : isSmart ? ' is-smart' : ''));
       hud({ side: to, superDrain: !!isSuper });
     }
     function sparksFly(n) {
@@ -1012,6 +1193,9 @@ window.G = window.G || {};
       // his own "hear it again": the one tap that may stop the voice and start the line over
       if (S.phase === 'how' && S.howSay) say(S.howSay, { cut: true });
       else if (S.phase === 'watch' && S.watchSay) say(S.watchSay, { cut: true });
+      else if (S.phase === 'finish') say(sentence(S.watchSay) + ' ' + t('b.finish'), { cut: true });
+      else if (S.phase === 'ask') say(t('b.ask'), { cut: true });
+      else if (S.phase === 'judge') say(sentence(S.watchSay) + ' ' + t('b.judge'), { cut: true });
       else if (S.task) say(S.task.say || S.task.prompt, { cut: true });
     });
     howNext.addEventListener('click', next);
@@ -1073,6 +1257,7 @@ window.G = window.G || {};
     function record(task, ok, helped, ms) {
       // a question he has had in this battle already (brain.fill, repeat) is never a first try
       var rec = { power: task.power, step: task.step, ok: !!ok, firstTry: !!ok && !task.again, helped: !!helped };
+      if (task.passed) rec.passed = true;   // the robots read it
       S.records.push(rec);
       brainRecord(task, { ok: rec.ok, firstTry: rec.firstTry, helped: rec.helped, today: today, ms: ms });
     }
@@ -1082,9 +1267,9 @@ window.G = window.G || {};
     function answerClock(task) {
       var text = sayOf(task, 'task'), on = false, end = null, timer = null;
       try { on = !!(G.voice && G.voice.on && G.voice.on() && G.voice.saying); } catch (e) { on = false; }
-      if (!on || !saying(text)) end = Date.now();
-      else timer = setInterval(function () { if (!saying(text)) { end = Date.now(); clearInterval(timer); timer = null; } }, 100);
-      return function () { if (timer) { clearInterval(timer); timer = null; } return end == null ? 0 : Math.max(0, Date.now() - end); };
+      if (!on || !saying(text)) end = G.nowMs();
+      else timer = setInterval(function () { if (!saying(text)) { end = G.nowMs(); clearInterval(timer); timer = null; } }, 100);
+      return function () { if (timer) { clearInterval(timer); timer = null; } return end == null ? 0 : Math.max(0, G.nowMs() - end); };
     }
     // the topics this battle may use: those that are on for this player (the parent page), from the brain
     function topics() {
@@ -1093,27 +1278,40 @@ window.G = window.G || {};
       return all;
     }
     function nextTask() {
-      // a wild one that leans to a topic that is off simply draws from the others
-      var hard = topics(), own = wildC.power, others = hard.filter(function (p) { return p !== own; });
-      if (!others.length) others = hard;
-      for (var tries = 0; tries < 10; tries++) {
-        var p = hard.indexOf(own) < 0 ? pick(hard) : (S.tasks === 0 || Math.random() < 0.6) ? own : pick(others);
-        if (tries > 5) p = pick(hard);
-        var task = null;
-        try { task = brain && brain.next ? brain.next({ power: p, today: today, battle: LOG.battle }) : null; } catch (e) { console.error('brain.next', e); }
-        if (task && task.ui && !seen(task)) return task;
-      }
-      // every question of his steps has been asked in this battle (a step with few puzzles): the step
-      // above in one of his topics, rather than a hit without a question
-      var order = [own].concat(others).filter(function (p) { return hard.indexOf(p) >= 0; });
-      for (var k = 0; k < order.length; k++) { var up = stretchTask(order[k]); if (up) return up; }
-      // the class cap holds him at the top of his class (the step above is his own, asked already): a step he knows at
-      // or below his own, never a hit without a question; when every one of those has been asked too, one again
+      // slice 16: draw the topic once per turn and stay with it so retries never bend the share
+      var hard = topics(), own = wildC.power;
+      var chosen = pickTopic({ on: hard, wild: own, first: S.tasks === 0 });
+      if (!chosen) return null;
+      var order = [chosen];
+      if (own !== chosen && hard.indexOf(own) >= 0) order.push(own);
+      hard.forEach(function (p) { if (order.indexOf(p) < 0) order.push(p); });
       var skip = function (t) { return !t.ui || t.ui === 'breathe' || seen(t); };
-      for (var again = 0; again < 2; again++) for (k = 0; k < order.length; k++) {
-        task = null;
-        try { task = brain && brain.fill ? brain.fill({ power: order[k], today: today, skip: skip, repeat: again === 1 }) : null; } catch (e) { console.error('brain.fill', e); }
-        if (task && task.ui && task.ui !== 'breathe' && (again || !seen(task))) return task;
+      function fillTask(p, repeat) {
+        var task = null;
+        try { task = brain && brain.fill ? brain.fill({ power: p, today: today, skip: skip, repeat: !!repeat }) : null; } catch (e) { console.error('brain.fill', e); }
+        return task && task.ui && task.ui !== 'breathe' && (repeat || !seen(task)) ? task : null;
+      }
+      function freshTopic(p) {
+        for (var tries = 0; tries < 10; tries++) {
+          var task = null;
+          try { task = brain && brain.next ? brain.next({ power: p, today: today, battle: LOG.battle, skip: skip }) : null; } catch (e) { console.error('brain.next', e); }
+          if (task && task.ui && !seen(task)) return task;
+        }
+        // in Tal never fall back to the step above on an ordinary turn: fill from known rungs at or below his own
+        if (p !== 'tal') {
+          var up = stretchTask(p);
+          if (up) return up;
+        }
+        return fillTask(p, false);
+      }
+      for (var k = 0; k < order.length; k++) {
+        var task = freshTopic(order[k]);
+        if (task) return task;
+      }
+      // every question of every topic has been asked in this battle: one again, drawn topic first
+      for (k = 0; k < order.length; k++) {
+        var again = fillTask(order[k], true);
+        if (again) return again;
       }
       return null;
     }
@@ -1146,31 +1344,111 @@ window.G = window.G || {};
     }
 
     /* ---- the flow ---- */
+    var levelFrom = G.Levels ? G.Levels.now() : null;   // where he stood before this battle, for the result card
     async function run() {
       plog('battle_start', { wild: wildC.id, mode: mode, wild_power: wildKraft, region: o.regionId || wildC.region || null,
         fighter: fighters[0].baseId, power: fighters[0].kraft, team: fighters.map(function (f) { return f.baseId; }),
         team_power: fighters.reduce(function (a, f) { return a + f.kraft; }, 0) });
       await entrance();
+      if (o.friendFirst && G.trying) { S.wLife = 0; hud(); } // a try link (src/try.js)
+      if (o.line && !o.lineTurns && G.NumLine) await lineFight(); // the number line fight, a prototype behind its own switch (src/numline.js)
       while (!S.dead) {
-        if (S.wLife <= 0) { await heartMoment(); S.result = mode === 'intro' ? 'caught' : 'won'; S.xp = 1; S.xpBy[me().baseId] = 1; await catchMoment(); break; }
+        if (S.wLife <= 0 || me().life <= 0) canPass(false);
+        if (S.wLife <= 0) { if (mode === 'intro' && G.screensNew && G.friendScene) G.friendScene.prepare(wildC.id, regId); await heartMoment(); S.result = mode === 'intro' ? 'caught' : 'won'; S.xp = 1; S.xpBy[me().baseId] = 1; await catchMoment(); break; }
         if (me().life <= 0 && !(await stepIn())) { S.result = 'slipped'; await faint(); await slipAway(); break; }
-        await turn();
-        if (!S.dead && S.wLife > 0 && me().life > 0) await wildTurn();
+        var skips = false;
+        // the number line as every other turn, when maths is on; a super hit he has earned goes first
+        if (o.line && o.lineTurns && G.NumLine && !S.lineRests && S.streak < RULES.streak && topics().indexOf('tal') >= 0) { skips = await lineTurn(); S.lineRests = true; }
+        else { await turn(); S.lineRests = false; }
+        if (S.dead || S.wLife <= 0 || me().life <= 0) continue;
+        if (skips) { await w(500); W.wrap.classList.remove('is-dizzy'); } // it landed on the star: dizzy, and its turn is gone
+        else await wildTurn();
       }
       await resultCard();
+    }
+
+    // The number line fight (src/numline.js) plays every turn itself. A win leaves the wild one at 0 life and a loss
+    // leaves no fighter standing, so what comes after (the friendship moment, the cards) is the same as in any battle.
+    async function lineFight() {
+      S.line = G.NumLine.make(lineKit());
+      var won = await S.line.play();
+      if (won) S.wLife = 0;
+      else fighters.forEach(function (f) { f.life = 0; f.out = true; });
+    }
+    // One turn on the line in an ordinary battle: the hits are the ordinary ones. True when the wild one skips its turn.
+    async function lineTurn() {
+      canPass(false);
+      await spoken();
+      filmOpen();
+      setPhase('busy');
+      if (S.ui) { S.ui.destroy(); S.ui = null; }
+      taskHost.innerHTML = ''; S.task = null;
+      clearTimeout(lineTimer); lineEl.classList.remove('is-on');
+      if (!S.line) S.line = G.NumLine.make(Object.assign(lineKit(), {
+        turns: true,
+        stands: function () { return S.wLife > 0; },
+        strike: async function (home, helped) {
+          var n = part(me().lifeMax, helped ? RULES.helpHit : RULES.hit) * (home && !helped ? RULES.superHit : 1);
+          // the sum is the only number on the stage: the life bar shows the hit
+          S.noPop = true;
+          try { await strikeAnim(P, W, { quick: true, noPass: true, isSuper: home && !helped, hitKind: home && !helped ? 'super' : 'normal', damage: n }); }
+          finally { S.noPop = false; }
+        },
+        record: function (ok, helped) {
+          S.tasks++;
+          if (ok && !helped) { S.streak++; S.firstTry++; } else S.streak = 0;
+          S.missed = !ok || helped;
+          S.records.push({ power: 'tal', step: 'line', ok: ok, firstTry: ok && !helped, helped: helped || !ok, kind: 'line' });
+        }
+      }));
+      return S.line.playTurn();
+    }
+    // what the stage lends the number line
+    function lineKit() {
+      return {
+        length: o.line, R: R, base: BASE, wildId: wildC.id, fighters: fighters, heartsIn: hudL.box, icon: ICON,
+        w: w, sfx: sfx, fx: fx, calm: isCalmMotion, setPhase: setPhase,
+        standing: function () { return fighters.map(function (f, i) { return i; }).filter(function (i) { return !fighters[i].out && fighters[i].life > 0; }); }, waitInput: waitInput, input: input,
+        check: function () { if (S.dead) throw DEAD; },
+        pluck: function (m) { try { if (G.audio && G.audio.pluck) G.audio.pluck(m); } catch (e) { /* sound is optional */ } },
+        // a sentence with no recording of its own is left out (soft) and never read by the device voice in passing
+        say: function (s, soft) { if (!soft || (G.voice && G.voice.has && G.voice.has(s))) say(s); },
+        banner: function (s) { showBanner(s, 'is-gold'); },
+        dizzy: function (on) { W.wrap.classList.toggle('is-dizzy', on); },
+        swapTo: async function (i) { if (i !== S.fi) await swapFighter(i, 260); },
+        strike: function (big) { return strikeAnim(P, W, { quick: true, noPass: true, isSuper: big }); },
+        // no miss in this battle: his last heart holds, as in every battle (src/nerve.js)
+        holds: function () { return !!G.Nerve && !G.Nerve.hit(1, 1, true, S.records); },
+        wildStrike: async function (hurt) {
+          await Promise.all([strikeAnim(W, P, { hitSfx: 'wildhit', noPass: true, hitKind: 'wild' }), w(430).then(hurt)]);
+        },
+        record: function (ok, helped) {
+          S.tasks++;
+          S.records.push({ power: 'tal', step: 'line', ok: ok, firstTry: ok && !helped, helped: helped || !ok, kind: 'line' });
+        }
+      };
     }
 
     async function entrance() {
       setPhase('enter');
       music('battle');
       sfx('open');
-      await w(450);
+      // its own cry first, then the line with its name, so neither hides the other (src/cries.js)
+      if (G.cry) G.cry(wildC.id);
+      await w(G.cries && wildC.id ? Math.max(450, G.cries.length(wildC.id) * 1000 + 60) : 450);
       R.classList.remove('is-enter');
       triggerLand(P); triggerLand(W);
       call(W.m, 'hop');
-      var hello = t('b.appears', { name: wildC.name });
-      line(hello, 2600, 'is-big');
+      var hello = keeper ? t('guardian.enter') : t('b.appears', { name: wildC.name });
+      if (!keeper) line(hello, 2600, 'is-big');
       say(hello);
+      // an epic or legendary one steps in with its light behind it, and its tier next to the line (tiers.md)
+      if (G.tierRays && G.tierOf(wildC.id) >= 3) {
+        lineEl.insertAdjacentHTML('beforeend', G.tierMark(wildC.id, '', true));
+        var rays = G.tierRays('bt-tier-rays ' + G.tierClass(wildC.id));
+        W.wrap.insertBefore(rays, W.wrap.firstChild);
+        addTempTimer(function () { rays.remove(); }, 3200);
+      }
       await w(400);
       sfx('shield');
       await w(mode === 'intro' ? 1900 : 1100);
@@ -1184,25 +1462,28 @@ window.G = window.G || {};
       // its turn first and shows him one, so his first task is never one he has not seen
       var needs = false;
       try { needs = !!(brain && brain.needsShow && brain.needsShow()); } catch (e) { console.error('brain.needsShow', e); }
-      if (o.wildFirst && !S.tasks) needs = true; // a try link (src/try.js)
-      if (needs) { await wildTurn(); if (S.dead || S.wLife <= 0 || me().life <= 0) return; }
+      if (needs) S.mustShow = true;
+      if (needs || (o.wildFirst && !S.tasks)) { await wildTurn();   // wildFirst: a try link (src/try.js), with nothing it must show
+        if (S.dead || S.wLife <= 0 || me().life <= 0) return; }
       // three right in a row: the wild one is dizzy and he may try a super hit on a harder task
       var superTry = false;
       // (slice 8: not offered while the step above is one the wild one has not shown him yet)
-      if (S.streak >= RULES.streak) { S.streak = 0; if (canSuper()) superTry = await superOffer(); }
+      if (S.streak >= RULES.streak) { S.streak = 0; if (canSuper()) { superTry = await superOffer(takeTap()); } }
       var task = superTry ? stretchTask(S.lastPower || wildC.power) : null;
       if (superTry && !task) superTry = false;
       if (!task) task = nextTask();
       if (!task) { filmOpen(); takeLife(W, part(me().lifeMax, RULES.hit)); return; } // never stuck without a task
       S.task = task; use(task); S.tasks++; S.lastPower = task.power;
       S.solution = solutionFor(task);
-      await spoken();
+      var tapped = takeTap();
+      if (!tapped) await spoken();   // he tapped on: the task comes while his praise ends, and its question waits its turn
       setPhase('task');
       openTask(task, null, 'task');
+      guard(tapped);   // his tap, or one more, is never an answer
       panel.classList.toggle('is-super', superTry);
       var hinted = mode === 'intro' && S.tasks === 1;
       if (hinted) rawWait(700).then(function () { if (S.ui && S.phase === 'task' && S.task === task) S.ui.hint(S.solution); });
-      var asked = Date.now(), clock = answerClock(task);
+      var asked = G.nowMs(), clock = answerClock(task);
       var inp = await waitInput();
       if (S.dead) throw DEAD;
       clearPointer();
@@ -1210,9 +1491,11 @@ window.G = window.G || {};
       // he answered before the voice got to the question: it is no longer read out
       unsay(task.say || task.prompt);
       var res = inp.kind === 'answer' ? check(task, inp.value) : null;
+      noteAnswer(task, inp, res);
       // one row per task he answers: right on the first try, or shown how (a miss or "?")
       // a question he has had in this battle already (brain.fill, repeat) is marked again and is never a first try
       plogTask('answer', task, { first_try: !!(res && res.ok) && !task.again, shown: !(res && res.ok), idk: inp.kind !== 'answer', secs: secs, answer_ms: answerMs, by_heart: task.bhCheck ? true : undefined, super: superTry, hinted: hinted || undefined, again: task.again ? true : undefined });
+      S.missed = false;
       if (res && res.ok) {
         if (superTry) {
           S.records.push({ power: task.power, step: task.step, ok: true, firstTry: false, helped: false, stretch: true, kind: 'super' });
@@ -1226,12 +1509,15 @@ window.G = window.G || {};
       // a miss or "?": soft, no blame, then the how. A missed super hit costs only the chance. A question again
       // (brain.fill, repeat) leaves the streak as it was, right or missed
       if (!task.again) S.streak = 0;
+      S.missed = true;
       setPhase('busy');
       if (S.ui) { S.ui.lock(); S.ui.el.classList.add('is-soft'); }
       sfx('miss');
       if (res && res.solution != null) S.solution = res.solution;
       await w(450);
-      await showHow(task);
+      var kindId = task.power + '.' + task.step, one = !AS_BEFORE && !S.shownHow[kindId] ? HELP_ONE[kindId] : null;
+      S.shownHow[kindId] = 1;
+      await showHow(task, one == null || howSteps(task).length !== 2 ? null : { from: one, to: one + 1 });
       await helped(task, S.solution);
       if (superTry) {
         S.records.push({ power: task.power, step: task.step, ok: false, firstTry: false, helped: true, stretch: true, kind: 'super' });
@@ -1245,11 +1531,12 @@ window.G = window.G || {};
       await strikeAnim(P, W, { damage: part(me().lifeMax, RULES.helpHit), quick: true, hitKind: 'normal' });
       hud();
       await w(120);
+      endPass();
     }
 
-    async function superOffer() {
-      await spoken();
-      setPhase('offer');
+    async function superOffer(tapped) {
+      if (!tapped) await spoken();
+      setPhase('offer'); guard(tapped);
       filmClose('p', true);
       if (filmOn && arenaCtl && arenaCtl.preloadSuper) arenaCtl.preloadSuper(partC.element || 'plain');
       if (S.ui) { S.ui.destroy(); S.ui = null; }
@@ -1278,7 +1565,7 @@ window.G = window.G || {};
       var praise = res.praise || task.praise;
       // praise is shown; it is spoken only when the voice is free (he may have answered while the task was still being read)
       if (praise && !superTry) { line(praise, 2600, 'is-praise'); say(praise, { skip: true }); }
-      if (big) showBanner(t('b.super'), 'is-gold');
+      if (superTry || (smart && !praise)) showBanner(t('b.super'), 'is-gold');   // the praise line stands in the same place: one of them, never both
       var hadComet = await comet(task, value, !!(superTry || filmOn));
       if (superTry && !hadComet) await w(180);
       await strikeAnim(P, W, {
@@ -1292,9 +1579,10 @@ window.G = window.G || {};
       sparksFly(3 + (smart ? 2 : 0));
       hud();
       if (!superTry) {
-        var calmPad = filmOn ? Math.max(380, Math.round(1760 - (nowMs() - t0))) : 380;
+        var calmPad = filmOn ? Math.max(150, Math.round(1300 - (nowMs() - t0))) : 380;
         await w(calmPad);
       }
+      endPass();
     }
 
     // finger to shield in one motion: what he built fuses, flies up to the starter as a comet, and the starter fires
@@ -1349,7 +1637,7 @@ window.G = window.G || {};
       filmClose(wild ? 'w' : 'p', task);
       how.classList.toggle('is-wild', wild);
       drawFace(wild ? wildC.id : partC.id, wild);
-      if (wild) powChip.innerHTML = '<img class="bt-wface" alt="" src="' + BASE + 'assets/creatures/' + wildC.id + '.webp">';
+      if (wild) powChip.innerHTML = '<img class="bt-wface" alt="" src="' + BASE + creatureImg(wildC.id) + '">';
       else powChip.innerHTML = ICON.heart.replace('currentColor', pE.color);
       promptEl.textContent = wild ? t('b.thinks', { name: wildC.name }) : t('b.shows', { name: partC.name });
       promptEl.className = 'bt-prompt h';
@@ -1362,7 +1650,7 @@ window.G = window.G || {};
       var dots = steps.map(function () { return el('span', 'bt-dot', null, howDots); });
       for (var i = 0; i < steps.length; i++) {
         var st = steps[i];
-        if (task.ui === 'spell' && from + i === all.length - 1 && task.spell && task.spell.word) {
+        if (task.ui === 'spell' && !(task.key && task.key.type === 'order') && from + i === all.length - 1 && task.spell && task.spell.word) {
           dots.forEach(function (d, k) { d.classList.toggle('is-on', k <= i); });
           await spellHow(task, wild);
           continue;
@@ -1379,18 +1667,18 @@ window.G = window.G || {};
         if (sv) G.TaskUI.visual(howVis, sv, { fighter: wild ? wildC.id : me().id });
         filmHowVis(sv);
         howVis.classList.remove('is-anim'); void howVis.offsetWidth; howVis.classList.add('is-anim');
-        var visAt = Date.now();
+        var visAt = G.nowMs();
         howText.textContent = st.text || '';
         how.classList.remove('is-step'); void how.offsetWidth; how.classList.add('is-step');
         S.howSay = st.say || st.text;
         say(S.howSay);
         if (i) call(who.m, 'hop');
-        if (wild) await nextOrSpoken(1200, sayMs(S.howSay)); else await waitNext(1800);
+        if (wild || (all.length > steps.length && !G.fast)) await nextOrSpoken(1200, sayMs(S.howSay)); else await waitNext(1800);
         // slice 14 (t49): a tap before the deal is done finishes the deal first, so both plates are seen full, then on
         var deal = howVis.querySelector('.vd-deal');
         if (deal) {
           var per = parseFloat(deal.style.getPropertyValue('--dl')) || 150, total = Math.max(0, howVis.querySelectorAll('.vd-on').length - 1) * per + 320;   // the last berry's pop-in ends
-          if (Date.now() - visAt < total) { howVis.classList.add('is-dealt'); await w(700); }
+          if (G.nowMs() - visAt < total) { howVis.classList.add('is-dealt'); await w(700); }
         }
       }
       S.howSay = null;
@@ -1451,12 +1739,14 @@ window.G = window.G || {};
       if (right.length) S.ui.keep(right);
     }
     async function helped(task, sol) {
-      // the help's tag is said with the instruction, as one line (so a busy voice never drops one of them): a child who
-      // cannot read hears what the glow is for (Steve 2026-12-03, slice 14 play review: "Følg lyset" was never spoken;
-      // Codex review of c6eb99a2: two lines queued at once could lose the first)
+      // the help's tag is said: a child who cannot read hears what the glow is for (Steve 2026-12-03, slice 14 play
+      // review: "Følg lyset" was never spoken), with the instruction when that is one sentence ("Find tallet 14."). A
+      // longer one is not read out again: he has just heard it, the answer glows, and the speaker still reads it
+      // (night 2026-12-28: "Mus. Hvilken brik rimer? Hus. Paraply. Kanin." took seven seconds the second time)
       // A retry says the instruction alone, and not while it is being said in any form (the speaker reads the task's own
       // line; Codex review of 3a51ff64)
-      var follow = t('b.follow') + '.', tries = 0, again = false, instr = sayOf(task, 'help'), said = follow + ' ' + instr;
+      var follow = t('b.follow') + '.', tries = 0, again = false, instr = sayOf(task, 'help'), long = /[.!?]\s+\S/.test(String(instr || '')),
+        said = long && !AS_BEFORE ? follow : follow + ' ' + instr;
       var heard = function () { return saying(said) || saying(instr) || saying(task.say || task.prompt); };
       await spoken();
       setPhase('help');
@@ -1517,33 +1807,233 @@ window.G = window.G || {};
     }
     function howSteps(task) { return (task.how || []).filter(function (s) { return s && (s.text || s.visual); }).slice(0, 3); }
     function mark(side, ok) { popNumber(side, ok ? ICON.check : ICON.cross, 'is-mark ' + (ok ? 'is-yes' : 'is-no')); }
-    async function wildTurn() {
+    // Does the wild one explain a task this turn, or only strike? (night 2026-12-28: a new child in class 1 spent 29% of his
+    // first fifteen minutes watching it think.) Every other turn, and not right after he missed: then he has just had
+    // his own help. On the other turns it answers a task in silence before it strikes (quickSolve). Never more than two turns in a row without: new steps open when it shows them (brain.shown), also for
+    // a child who misses a lot. A step he must be shown before he can play (turn()) is always shown. It strikes every
+    // turn, as hard as before. ?explain=every: it explains every turn, as it did until then.
+    function explainsNow() {
+      var yes = S.mustShow || AS_BEFORE || G.explainEvery || S.quiet >= 2 || !(S.missed || S.explained);
+      S.mustShow = false; S.explained = yes; S.quiet = yes ? 0 : S.quiet + 1;
+      return yes;
+    }
+    /* Catch the mistake (2026-12-28), off until a grown-up turns it on (settings.slips, or ?try=mistake). On every third of its
+       turns the wild one answers a task he has proved he can do, and he says if it is right. It is wrong a little more
+       than half the time. When he judges right its hit is half; when he does not, it works the task out step by step.
+       The right answer is always the last thing on screen. His level never moves by it. */
+    function slipNow() {
+      S.turnsW = (S.turnsW | 0) + 1;
+      if (!o.slips || mode === 'intro' || !(brain && brain.known)) return null;
+      if (o.slips !== 'always' && S.turnsW % 3 !== 2) return null;
+      for (var i = 0; i < 12; i++) {
+        var task = null;
+        try { task = brain.known({ ui: 'choice' }); } catch (e) { console.error('brain.known', e); }
+        if (task && !seen(task) && wrongAnswer(task) !== undefined) return task;
+      }
+      return null;
+    }
+    function sentence(s) { s = String(s || ''); return /[.!?]$/.test(s) ? s : s + '.'; }
+    /* Din tur til at spørge (2026-12-28), on from the start, after his first two wins (G.isOn and G.askReady in core.js; ?try=ask shows it at once),
+       and only with a kind of sum he knows: shown and got right himself, or easier than what he can (G.Ask.known). Once in a battle, on its first turn or its fourth or seventh, he makes its sum from two number cards (src/ask.js). It answers, and he says if it is right. Caught in a
+       mistake its hit is stopped; a right answer he calls right makes it half. A poor call: the steps, and the plain hit.
+       His level never moves by it: he chose the sum himself. */
+    function askNow() {
+      if (S.asked && o.ask !== 'always') return false;   // once in a battle: it is a treat, and it takes its time
+      if (!o.ask || !G.Ask || mode === 'intro' || topics().indexOf('tal') < 0 || !(o.ask === 'always' || S.turnsW % 3 === 1)) return false;
+      try {
+        if (brain && brain.needsShow && brain.needsShow()) return false;   // its first turn may have a step to show him first
+        if (o.ask === 'always') S.askKind = o.askKind >= G.Ask.EARLY && G.Ask.KINDS[o.askKind] ? o.askKind : G.Ask.kindOf(o.askKind);
+        else {
+          // the steps under his starting step, for a child who started in class 1 or later
+          var st = brain.toJSON(), from = st.pg && st.pg.tal != null ? st.pg.tal : st.grade, ids = G.Content.tal.steps.map(function (s) { return s.id; });
+          var below = from > 0 ? ids.slice(0, ids.indexOf(G.Brain.create(null, { grade: from, lang: 'da' }).summary().tal.stepId)) : null, young = from <= 1 && (o.askKind | 0) <= 1;
+          S.askKind = G.Ask.turn(G.Ask.known(st, below, young), st, below, young, Math.random());
+        }
+        return S.askKind >= 0;
+      } catch (e) { console.error('askNow', e); return false; }
+    }
+    async function askSum() {
+      var A = G.Ask, kind = S.askKind, k = A.KINDS[kind], asked = S.asked = S.asked || [], got = [];
+      var list = A.cards(kind, Math.random, asked), box = el('div', 'ak', null, taskHost), sum = el('div', 'ak-sum', null, box), tray = el('div', 'ak-tray' + (list.length === 4 ? ' is-four' : ''), null, box);
+      // more or fewer: the things themselves, no numeral and no sign, only a question mark between the two
+      function face(n) { if (k.more) return '<span class="is-count is-things">' + new Array(n + 1).join('<i>' + A.THINGS[n - 1] + '</i>') + '</span>'; return (k.one ? '' : '<b class="num">' + n + '</b>') + (k.dots ? '<span' + (k.one ? ' class="is-count"' : '') + '>' + new Array(n + 1).join('<i></i>') + '</span>' : ''); }
+      var need = k.one ? 1 : 2, full = function () { return got[0] != null && (need < 2 || got[1] != null); };   // counting: one card, else a sum of two
+      var slots = (k.one ? [0] : [0, 1]).map(function (i) {
+        if (i) txt('i', k.more ? 'ak-q' : 'ak-op', k.op, sum);
+        var s = el('button', 'ak-slot', null, sum); s.type = 'button'; s.dataset.act = 'ask-slot-' + i; s.setAttribute('aria-label', String(i + 1));
+        s.addEventListener('click', function () { if (S.phase === 'ask' && got[i] != null) { sfx('tap'); got[i] = null; draw(); } });
+        return s;
+      });
+      if (!k.more) { txt('i', 'ak-op', '=', sum); txt('b', 'ak-q', '?', sum); }
+      var cards = list.map(function (n, i) {
+        var c = el('button', 'ak-card', face(n), tray); c.type = 'button'; c.dataset.act = 'ask-card-' + i; c.setAttribute('aria-label', String(n));
+        c.addEventListener('click', function () {
+          if (S.phase !== 'ask' || got.indexOf(i) >= 0) return;
+          var at = got[0] == null || need < 2 ? 0 : 1; got[at] = i; sfx('pick'); draw();   // both full: a new card takes the second place
+        });
+        return c;
+      });
+      var send = el('button', 'btn btn-round ak-send', ICON.next, side); send.type = 'button'; send.dataset.act = 'ask-send'; send.setAttribute('aria-label', t('b.send'));
+      send.addEventListener('click', function () { if (S.phase !== 'ask' || !full()) return;
+        var sent = { kind: 'ask', a: list[got[0]], b: need < 2 ? 0 : list[got[1]] };   // the sum as it was sent: a second finger changes nothing after it
+        sfx('tap'); setPhase('busy'); input(sent); });
+      function draw() {
+        slots.forEach(function (s, i) { s.innerHTML = got[i] == null ? '' : face(list[got[i]]); s.classList.toggle('is-full', got[i] != null); });
+        cards.forEach(function (c, i) { c.classList.toggle('is-used', got.indexOf(i) >= 0); });
+        send.classList.toggle('is-ready', full());
+      }
+      promptEl.textContent = t('b.ask'); draw();
+      filmClose('w', true);   // the film look shows the panel only in its close-up
+      setPhase('ask'); say(t('b.ask'));
+      var sent = await waitInput();
+      send.remove();
+      if (S.dead) throw DEAD;
+      var a = sent.a, b = sent.b;
+      unsay(t('b.ask'));
+      asked.push(A.pair(a, b));
+      taskHost.innerHTML = '';
+      var made = A.task(kind, a, b, Math.random, G.lang === 'da');
+      // he made it and sees it: a sum with no recording of its own is not read out by the device's voice
+      if (G.lang === 'da' && G.voice && G.voice.has && !G.voice.has(made.say)) made.say = made.prompt;
+      return made;
+    }
+    async function slipTurn(task, sol) {
+      var opts = task.choice.options.map(function (x, i) { return i; }).filter(function (i) { return i !== sol; });
+      // never three of a kind in a row, so neither button is the safe one
+      var own = task.step === 'ask', last = S.slips || [], off = own ? G.Ask.off(task.hard, last, Math.random()) : last.length > 1 && last[0] === last[1] ? !last[0] : Math.random() < 0.55;
+      S.slips = [off].concat(last).slice(0, 2);
+      var said = off ? pick(opts) : sol;
+      setPhase('busy');   // the arrow has nothing to skip here
+      await w(500);
+      W.wrap.classList.remove('is-thinking');
+      S.ui.show(said); call(W.m, 'hop'); sfx('pick');
+      await spoken(); await w(350);
+      S.slip = { said: said, wrong: off };
+      setPhase('judge'); line(t('b.judge'), 60000); say(t('b.judge'));   // its question stays in the panel: he needs it to judge
+      var got = await waitInput();
+      if (S.dead) throw DEAD;
       setPhase('busy');
-      await spoken();
-      var task = teachTask();
+      unsay(t('b.judge')); unsay(sentence(S.watchSay) + ' ' + t('b.judge'));
+      var good = got.value === !off;
+      if (off) S.ui.el.classList.add('is-caught');
+      mark(P, good); sfx(good ? 'right' : 'miss');
+      var word = good ? t('b.goodEye') : t(off ? 'b.wasWrong' : 'b.wasRight');
+      line(word, 1500, good ? 'is-praise' : ''); say(word);
+      if (good) call(P.m, 'happy');
+      await w(1100); await spoken();
+      S.ui.el.classList.remove('is-caught');
+      if (!good) {
+        // the steps, with no answer lit until they reach the right one
+        S.ui.el.querySelectorAll('.is-picked').forEach(function (c) { c.classList.remove('is-picked'); });
+        setPhase('watch'); S.thinkSkip = false; W.wrap.classList.add('is-thinking');
+        if (!(await thinkTurn(task, sol))) await showHow(task, { wild: true });
+        W.wrap.classList.remove('is-thinking'); setPhase('busy');
+        promptEl.textContent = task.prompt || ''; promptEl.className = 'bt-prompt h' + ((task.prompt || '').length > 34 ? ' is-long' : '');
+      }
+      S.ui.show(sol); S.ui.el.classList.add('is-right');
+      await w(900);
+      await wildStrike(good, own && off && good);   // he fooled it with his own sum: the shield stops its hit
+      S.records.push({ power: task.power, step: task.step, ok: good, firstTry: false, helped: false, stretch: true, kind: own ? 'ask' : 'slip', wrong: off, needs: own ? G.Ask.NEEDS[S.askKind] : undefined });
+      S.slip = null; S.lastThink = null;
+      R.classList.remove('is-wildturn');
+      S.watch = null; S.watchSay = null;
+    }
+    /* Finish it (2026-12-28), off until a grown-up turns it on (settings.finish, or ?try=finish). On every third of its turns
+       the wild one explains, stops before the last step, and he finds the answer. Listening pays: a right answer halves its
+       hit. A miss costs nothing more: the last step is said and the right answer lights. Only a step he has watched before. */
+    function finishNow(task) {
+      if (!o.finish || mode === 'intro' || !task || task.ui !== 'choice') return false;
+      if (o.finish !== 'always' && (S.turnsW % 3 || !(watched[task.step || task.id] | 0))) return false;
+      try { return G.Think.plan(task, solutionFor(task)).beats.length > 1; } catch (e) { return false; }
+    }
+    async function finishTurn(task, sol) {
+      var end = G.Think.plan(task, sol).beats.slice(-1)[0];
+      await thinkTurn(task, sol, true);
+      W.wrap.classList.remove('is-thinking');
+      setPhase('busy'); await spoken();
+      R.classList.add('is-finish');
+      S.ui.unlock(); setPhase('finish'); line(t('b.finish'), 60000); say(t('b.finish'));
+      var got = await waitInput();
+      if (S.dead) throw DEAD;
+      setPhase('busy'); S.ui.lock(); unsay(t('b.finish')); unsay(sentence(S.watchSay) + ' ' + t('b.finish')); R.classList.remove('is-finish');
+      var good = !!check(task, got.value).ok;
+      mark(P, good); sfx(good ? 'right' : 'miss');
+      if (good) { line(t('b.thatsIt'), 1500, 'is-praise'); say(t('b.thatsIt')); call(P.m, 'happy'); S.ui.el.classList.add('is-right'); }
+      else { clearTimeout(lineTimer); lineEl.classList.remove('is-on'); S.ui.el.querySelectorAll('.is-picked').forEach(function (c) { c.classList.remove('is-picked'); }); }   // the wrong pick does not stay lit
+      await w(good ? 900 : 600); await spoken();
+      S.ui.show(sol); S.ui.el.classList.add('is-right');
+      if (end.say && hasClip(end.say)) say(end.say);
+      try { if (brain && brain.shown) brain.shown(task); } catch (e) { console.error('brain.shown', e); }
+      await w(900); await spoken();
+      await wildStrike(good);
+      S.records.push({ power: task.power, step: task.step, ok: good, firstTry: false, helped: false, stretch: true, kind: 'finish' });
+      S.lastThink = null;
+      R.classList.remove('is-wildturn');
+      S.watch = null; S.watchSay = null;
+    }
+    /* Every hit is earned by a task (Steve, 2026-12-29: "Crabbi just hit me without solving a task itself"). On a turn where it
+       explains nothing (explainsNow), or has explained before, it still answers one, quick and without a word: he sees the task, then the right answer
+       lights, then it strikes. About two seconds, one he can play himself, and nothing is counted. */
+    function easyTask() {
+      var skip = function (t) { return t.ui === 'breathe' || seen(t); }, p = S.lastPower || wildC.power;
+      // answer cards read fastest; a new child may know only steps with another screen, and that is better than a hit with no task
+      try { return brain && brain.easy ? brain.easy({ power: p, ui: 'choice', skip: skip }) || brain.easy({ power: p, skip: skip }) : null; } catch (e) { console.error('brain.easy', e); return null; }
+    }
+    async function quickSolve(task) {
+      if (!task) return;
+      clearTimeout(lineTimer); lineEl.classList.remove('is-on');   // his praise ends where its task begins
+      var sol = solutionFor(task);
+      S.task = task; S.solution = sol;
+      panel.className = 'bt-panel panel is-busy pow-' + (task.power || 'tal');
+      promptEl.textContent = task.prompt || ''; promptEl.className = 'bt-prompt h' + ((task.prompt || '').length > 34 ? ' is-long' : '');
+      filmSetFit(task);
+      S.ui = G.TaskUI.render(taskHost, task, { onAnswer: function () {}, solution: null, fighter: wildC.id });
+      S.ui.lock(); S.ui.el.classList.add('is-theirs');
+      filmClose('w', task);   // the film look shows a task only in the close-up; the strike opens the view again
+      W.wrap.classList.add('is-thinking');
+      await w(1200);
+      W.wrap.classList.remove('is-thinking');
+      S.ui.show(sol); S.ui.el.classList.add('is-right');
+      sfx('pick'); mark(W, true); call(W.m, 'hop');
+      await w(700);
+    }
+    async function wildTurn() {
+      var tapped = takeTap();
+      setPhase('busy');
+      // a step he must be shown first goes before everything; the turn it takes is not counted, so his turn as judge comes next
+      var must = S.mustShow, slip = must ? null : slipNow(), asks = !must && !slip && askNow();
+      if (!must && !slip && !asks && o.finish && (o.finish === 'always' || !(S.turnsW % 3))) S.mustShow = true;   // 'Finish it' needs its explanation
+      var task = slip || (!asks && explainsNow() ? teachTask() : null);
+      if (slip || asks) { S.explained = true; S.quiet++; }   // his turn as judge, or to ask, takes the place of one: the next turn is only a strike. It teaches no new step, so it counts as a turn without (explainsNow: never more than two)
+      if ((task || asks) && !tapped) await spoken();   // a turn that is only a strike needs no quiet: his praise may finish over it
       if (S.ui) { S.ui.destroy(); S.ui = null; }
       taskHost.innerHTML = '';
-      clearTimeout(lineTimer); lineEl.classList.remove('is-on'); // his praise ends where its turn begins
+      if (task || asks) { clearTimeout(lineTimer); lineEl.classList.remove('is-on'); } // his praise ends where its turn begins
       R.classList.add('is-wildturn');
       panel.className = 'bt-panel panel is-busy pow-' + ((task && task.power) || 'tal');
-      powChip.innerHTML = '<img class="bt-wface" alt="" src="' + BASE + 'assets/creatures/' + wildC.id + '.webp">';
+      powChip.innerHTML = '<img class="bt-wface" alt="" src="' + BASE + creatureImg(wildC.id) + '">';
       promptEl.textContent = ''; promptEl.className = 'bt-prompt h';
       tagEl.classList.remove('is-on');
-      showBanner(t('b.turnOf', { name: wildC.name }), 'is-turn');
+      if (asks) { guard(tapped); R.classList.add('is-asking'); slip = task = await askSum(); R.classList.remove('is-asking'); }   // his turn to ask first, then its turn
+      showBanner(t('b.turnOf', { name: wildC.name }).replace(/([sxz])s tur$/i, '$1\u2019 tur'), 'is-turn'); // Danish: Kornix’ tur, not Kornixs tur
       sfx('open');
       call(W.m, 'hop');
       await w(250); // the banner stays up while its task appears and is read out: no waiting for it
-      if (!task) { await w(500); await wildStrike(); R.classList.remove('is-wildturn'); return; }
+      if (!task) { await quickSolve(easyTask()); await wildStrike(); R.classList.remove('is-wildturn'); return; }
       use(task);
+      // new to him, missed lately or hard for him: explained step by step. One it has explained before is only answered (Steve, 2026-12-29)
+      if (!must && !slip && !asks && !o.finish && !AS_BEFORE && !G.explainEvery && task.teach !== 'missed' && task.know !== 'new' && task.know !== 'hard' && (watched[task.step || task.id] | 0) > 0) {
+        S.explained = false;   // nothing was explained: the next turn may be
+        await quickSolve(task); await wildStrike(); R.classList.remove('is-wildturn'); return; }
       var sol = solutionFor(task);
       S.task = task; S.solution = sol; S.watch = { teach: task.teach || null };
       // its task, in the same picture he knows, locked: nothing here is his to tap but the arrow
       promptEl.textContent = task.prompt || ''; promptEl.className = 'bt-prompt h' + ((task.prompt || '').length > 34 ? ' is-long' : '');
       filmSetFit(task);
-      S.ui = G.TaskUI.render(taskHost, task, { onAnswer: function () {}, solution: null, fighter: wildC.id });
+      S.ui = G.TaskUI.render(taskHost, task, { onAnswer: function (v) { if (S.phase === 'finish') input({ kind: 'finish', value: v }); }, solution: null, fighter: wildC.id });
       S.ui.lock(); S.ui.el.classList.add('is-theirs');
       S.robotSent = false;
-      setPhase('watch');
+      setPhase('watch'); guard(tapped);
       filmClose('w', task);
       W.wrap.classList.add('is-thinking');
       // its question is read out once, then a short pause, so he knows what it is solving before it thinks
@@ -1553,6 +2043,8 @@ window.G = window.G || {};
       S.thinkSkip = false;
       say(S.watchSay);
       await beatWait(S.watchSay, G.fast ? { min: 125, pause: 75 } : { min: 1500, pause: 900 });   // G.fast: the robot players
+      if (slip) { await slipTurn(task, sol); return; }
+      if (finishNow(task)) { await finishTurn(task, sol); return; }
       // how it thinks, one small step at a time, on the task itself; the old how is the fallback
       if (!(await thinkTurn(task, sol))) await showHow(task, { wild: true });
       setPhase('busy');
@@ -1564,7 +2056,7 @@ window.G = window.G || {};
       try { if (brain && brain.shown) brain.shown(task); } catch (e) { console.error('brain.shown', e); }
       sfx('right'); mark(W, true);
       call(W.m, 'hop');
-      await w(750);
+      await w(500);
       await wildStrike();
       S.records.push({ power: task.power, step: task.step, ok: true, firstTry: false, helped: false, stretch: true, kind: 'watch', teach: task.teach || null,
         firstWatch: S.lastThink ? S.lastThink.first : null, thinkMs: S.lastThink ? S.lastThink.ms : null, beats: S.lastThink ? S.lastThink.beats : null, skipped: S.lastThink ? S.lastThink.skipped : null });
@@ -1606,15 +2098,23 @@ window.G = window.G || {};
       });
       return out;
     }
-    async function thinkTurn(task, sol) {
+    // open: it stops before its last step, the one that gives the answer, and leaves its picture up (finishTurn)
+    async function thinkTurn(task, sol, open) {
       var plan = G.Think && G.Think.plan ? G.Think.plan(task, sol) : null, beats = plan ? plan.beats : [];
+      if (open) beats = beats.slice(0, -1);
       if (!beats.length || !S.ui || !S.ui.el) return false;
-      var stepId = task.step || task.id, first = !(watched[stepId] > 0), pace = G.Think.PACE[first ? 'first' : 'later'];
+      var stepId = task.step || task.id, seenN = watched[stepId] | 0,
+        // the full explanation for what he finds hard, every time, and the first two times he watches what he has not proved; what he
+        // can already do is shown short (Steve, 2026-12-27). A task with no record (an older brain): full the first time.
+        first = task.know === 'hard' || (task.know && task.know !== 'proved' ? seenN < 2 : !task.know && !seenN), pace = G.Think.PACE[first ? 'first' : 'later'];
       var root = S.ui.el, vbox = root.querySelector('.tk-vis'), kept = null, lit = [], spokenN = 0;
       var prevSaid = S.watchSay || null, prevCount = false;   // its question was the last line said (wildTurn)
       // S.thinkSkip is cleared before its question is read (wildTurn), so a tap during the question skips here too
       R.classList.add('is-thinkturn');
       root.classList.add('is-thinking');
+      // he answers himself (open): the picture the last beat stands on is drawn even when he skips there
+      var base = -1, end = beats[beats.length - 1];
+      if (open && end && end.hold && !end.vis) beats.forEach(function (b, k) { if (b.vis) base = k; else if (!b.hold && b !== end) base = -1; });
       var t0 = nowMs();
       function restoreVis() {
         if (!vbox || !kept) return;
@@ -1622,9 +2122,9 @@ window.G = window.G || {};
         vbox.classList.remove('is-thinkvis', 'is-wide');
       }
       try {
-        for (var i = 0; i < beats.length; i++) {
+        for (var i = 0, quiet = 0; i < beats.length; i++) {
           var b = beats[i];
-          if (S.thinkSkip && i < beats.length - 1) continue;   // the arrow: straight to its answer
+          if (S.thinkSkip && i < beats.length - 1 && i !== base) continue;   // the arrow: straight to its answer
           lit.forEach(function (e) { e.classList.remove('is-think'); });
           // a picture of its how, drawn where the question's picture is (the question's own comes back after)
           if (b.vis && vbox) {
@@ -1638,6 +2138,7 @@ window.G = window.G || {};
             if (sv) G.TaskUI.visual(vbox, sv, { fighter: wildC.id, fast: !first });   // a repeat watch: the fast swap
             if (b.text) txt('div', 'tk-thinktext', b.text, vbox);
           } else if (!b.hold) restoreVis();   // a count keeps the picture it counts on (slice 12)
+          if (S.thinkSkip && i === base) continue;   // skipped: only its picture, no words and no wait
           // the part of the answer first (a berry on the plate, a letter in its box), then what it looks at lights up
           if (b.show !== undefined) { try { S.ui.show(b.show); } catch (e) { console.error('think show', e); } }
           // the secret word's chest opens on its last step (the whole word), not with the last letter
@@ -1658,25 +2159,33 @@ window.G = window.G || {};
           var pc = b.wait && tk(b.wait) < tk(hp) ? b.wait : hp;
           // a step that must be seen in full (a ten-frame swapping into a bar) waits that long, shorter on a repeat watch,
           // and not at all with still motion, where the bar is there at once (src/think.js)
+          // the end of a long silent row runs by (src/think.js)
+          if (!speak && b.pace === 'count' && i < beats.length - 1) { pc = G.Think.runPace(pc, quiet); quiet++; } else quiet = 0;
           var need = document.documentElement.classList.contains('still') ? 0 : first ? b.min : b.minLater;
           if (need > pc.min) pc = { pause: pc.pause, min: need };
           await beatWait(speak, pc);
         }
       } finally {
         lit.forEach(function (e) { e.classList.remove('is-think'); });
-        restoreVis();
+        if (!open) restoreVis();
         root.classList.remove('is-thinking');
         R.classList.remove('is-thinkturn');
       }
       var ms = Math.round(nowMs() - t0);
       S.lastThink = { first: first, ms: ms, beats: beats.length, spoken: spokenN, skipped: !!S.thinkSkip, step: stepId };
+      if (stepId === 'ask') return true;   // his own sum is no step of the ladder: nothing to remember, and its help is never hurried
       watched[stepId] = (watched[stepId] | 0) + 1;
       try { if (o.onWatched) o.onWatched(stepId); } catch (e) { console.error('onWatched', e); }
       return true;
     }
-    async function wildStrike() {
-      await strikeAnim(W, P, { hitSfx: 'wildhit', damage: wildDamage(wildKraft), hitKind: 'wild' });
+    async function wildStrike(half, stopped) {
+      var n = half ? Math.max(1, Math.round(wildDamage(wildKraft, nerve) / 2)) : wildDamage(wildKraft, nerve);
+      if (stopped) n = 0;
+      var last = !fighters.some(function (f, i) { return i !== S.fi && !f.out && f.life > 0; });
+      if (G.Nerve) n = G.Nerve.hit(n, me().life, last, S.records);   // no miss in this battle: the last one holds on
+      await strikeAnim(W, P, { hitSfx: 'wildhit', damage: n, blocked: n <= 0, hitKind: 'wild' });   // at 1 life the shield takes it
       await w(150);
+      endPass();
     }
     // his last Gromonster is out of life: it faints where it stands (no one is left to step in)
     async function faint() {
@@ -1696,15 +2205,23 @@ window.G = window.G || {};
       for (var i = 0; i < fighters.length; i++) if (!fighters[i].out && fighters[i].life > 0) { nx = i; break; }
       if (nx < 0) return false;
       setPhase('busy');
+      await swapFighter(nx, 600);
+      await w(700);
+      return true;
+    }
+    // the fighter on the stage leaves and fighter nx of the team takes its place
+    async function swapFighter(nx, outMs) {
       P.wrap.classList.add('is-out');
-      sfx('slip');
-      await w(600);
+      sfx(outMs < 600 ? 'whoosh' : 'slip');
+      await w(outMs);
+      clearPoseTimers(P);
       try { if (P.m && P.m.destroy) P.m.destroy(); } catch (e) { /* already gone */ }
       S.fi = nx;
       partC = creature(me().id); pE = ELEM[partC.element] || ELEM.plain;
       P.c = partC; P.e = pE; P.host.innerHTML = '';
       syncColors();
-      P.m = mount(P.host, partC.id, false, filmOn && G.Film.creatureOpts ? G.Film.creatureOpts(regId, 'p', P.wrap, false, partC.id, BASE) : null);
+      P.m = mount(P.host, partC.id, false, fighterOpts('p', P.wrap, P.shadow, false, partC.id));
+      watchPose(P);
       if (filmOn) {
         P.wrap._flHandle = P.m;
         if (P.wrap._flHopScale != null && P.m && P.m.setHopScale) P.m.setHopScale(P.wrap._flHopScale);
@@ -1715,8 +2232,6 @@ window.G = window.G || {};
       sfx('open');
       await w(300);
       call(P.m, 'hop');
-      await w(700);
-      return true;
     }
 
     function onBreath(done, total) {
@@ -1736,7 +2251,7 @@ window.G = window.G || {};
       if (!G.voice || !opts.length) return function () {};
       var lines = [sayOf(task)].concat(opts.map(function (o) { return o.say || o.label; })), lit = null, turnN = 0;
       function norm(s) { return String(s || '').toLocaleLowerCase().replace(/[.!?…]+$/, '').replace(/^(eller|or)\s+/, '').trim(); }
-      // a choice of two sentences ("Den her var til øvelse. Den næste bliver bedre.") is lit by either of them
+      // a choice of two sentences ("Den her var bare øvelse. Den næste bliver bedre.") is lit by either of them
       function parts(t) { return (G.voice.split ? G.voice.split(t) : [String(t || '')]).map(norm).filter(Boolean); } // as the voice splits
       function isOpt(o, s) { var n = norm(s); return parts(o.label).indexOf(n) >= 0 || (!!o.say && parts(o.say).indexOf(n) >= 0); }
       function off() { if (lit) lit.classList.remove('is-think'); lit = null; }
@@ -1759,10 +2274,12 @@ window.G = window.G || {};
       return function () { turnN++; off(); if (G.voice && G.voice.onSentence === onSentence) G.voice.onSentence = null; };
     }
     async function heartMoment() {
+      if (keeper) return;   // not for the guardian of a region
       setPhase('busy');
       clearPointer();
       if (S.ui) { S.ui.destroy(); S.ui = null; }
       W.wrap.classList.add('is-dizzy');
+      clearTimeout(W.hitTimer); W.hitTimer = 0; // the class holds the picture from here
       music('heart');
       await w(700);
       await spoken();
@@ -1779,7 +2296,7 @@ window.G = window.G || {};
       S.task = task; S.solution = solutionFor(task); S.heartWhy = null;
       showStory(task);
       clearTimeout(lineTimer); lineEl.classList.remove('is-on');
-      var first = true, firstOk = false, asked = Date.now(), endRead = readAlong(task);
+      var first = true, firstOk = false, asked = G.nowMs(), endRead = readAlong(task);
       try {
         for (;;) {
           setPhase('heart');
@@ -1789,6 +2306,7 @@ window.G = window.G || {};
           var inp = await waitInput();
           if (S.dead) throw DEAD;
           var res = inp.kind === 'answer' ? check(task, inp.value) : null;
+          noteAnswer(task, inp, res);
           if (task.ui === 'breathe' || (res && res.ok)) { firstOk = first; break; }
           first = false;
           if (res && res.solution != null) S.solution = res.solution;
@@ -1824,17 +2342,25 @@ window.G = window.G || {};
     }
     // the heart moment's picture, big on the stage between the two
     function showStory(task) {
-      var v = task.visual || {}, id = String(task.id || '').replace(/^hjerte\./, ''), u = null, cls = 'is-scene';
+      var v = task.visual || {}, id = String(task.id || '').replace(/^hjerte\./, ''), u = null, fallback = null, cls = 'is-scene';
       var moodKey = v.mood ? 'mood:' + wildC.id + ':' + v.mood : null;
-      if (moodKey && G.PICS && G.PICS[moodKey]) u = BASE + G.PICS[moodKey];
+      var mood3dKey = v.mood ? 'mood3d:' + wildC.id + ':' + v.mood : null;
+      if (G.cast3d && mood3dKey && G.PICS && G.PICS[mood3dKey]) {
+        u = BASE + G.PICS[mood3dKey];
+        if (moodKey && G.PICS[moodKey]) fallback = BASE + G.PICS[moodKey];
+      } else if (moodKey && G.PICS && G.PICS[moodKey]) u = BASE + G.PICS[moodKey];
       else if (G.PICS && G.PICS['scene:' + id]) u = BASE + G.PICS['scene:' + id];
-      else if (v.text && wildC.name && String(v.text).indexOf(wildC.name) >= 0) { u = BASE + 'assets/creatures/' + wildC.id + '.webp'; cls = 'is-wild'; }
+      else if (v.text && wildC.name && String(v.text).indexOf(wildC.name) >= 0) { u = BASE + creatureImg(wildC.id); cls = 'is-wild'; }
       else if (v.emoji && G.TaskUI.pic) { u = G.TaskUI.pic(v.emoji); cls = 'is-thing'; }
       story.innerHTML = '';
       story.className = 'bt-story ' + cls;
       if (u) {
         var img = el('img', null, null, story); img.alt = ''; img.draggable = false;
-        img.onerror = function () { img.remove(); if (v.emoji) txt('div', 'bt-story-e', v.emoji, story); };
+        img.onerror = function () {
+          if (fallback) { var f = fallback; fallback = null; img.src = f; return; }
+          img.remove();
+          if (v.emoji) txt('div', 'bt-story-e', v.emoji, story);
+        };
         img.src = u;
       } else if (v.emoji) txt('div', 'bt-story-e', v.emoji, story);
       else return;
@@ -1856,10 +2382,18 @@ window.G = window.G || {};
         sfx('win');
         call(W.m, 'happy'); call(P.m, 'happy');
         fx('confetti', 1800);
-        var cheer = mode === 'train' ? t('b.trained') : t('b.super');
+        var cheer = mode === 'train' ? t('b.trained') : o.comeback ? t('b.comeback') : t('b.super');   // he lost to this one last time
         showCatchName(cheer, '');
         say(cheer);
         await w(2600);
+        await spoken();
+        return;
+      }
+      if (G.screensNew && G.friendScene) {
+        sfx('catch');
+        say(t('b.friend', { name: wildC.name }));
+        await G.friendScene(R, { own: me().id, friend: wildC.id, region: regId, tier: true, confetti: true }, function () { return !S.dead; });
+        if (S.dead) throw DEAD;
         await spoken();
         return;
       }
@@ -1879,6 +2413,7 @@ window.G = window.G || {};
       fx('burst', q.x, q.y - 60, { kind: 'heart', count: 20, color: '#ff6b9d' });
       var friend = t('b.friend', { name: wildC.name });
       showCatchName(wildC.name, friend.replace(wildC.name, '').trim());
+      if (G.tierMark) { catchName.insertAdjacentHTML('beforeend', G.tierMark(wildC.id, '', true)); if (G.tierBurst) G.tierBurst(wildC.id, q.x, q.y - 60); }
       say(friend);
       await w(2900);
       await spoken();
@@ -1891,6 +2426,7 @@ window.G = window.G || {};
     }
 
     async function slipAway() {
+      if (keeper) return;   // not for the guardian of a region
       filmOpen();
       setPhase('slip');
       closeQuit();
@@ -1915,14 +2451,17 @@ window.G = window.G || {};
     async function collectCard() {
       // the new friend as a card that flips in, then tucks itself into the Gromodex
       var reg = (G.regions || {})[o.regionId || wildC.region] || {}, pw = (G.powers || {})[wildC.power] || {};
-      var cc = el('div', 'bt-collect pow-' + wildC.power, null, R);
+      var cc = el('div', 'bt-collect pow-' + wildC.power + (G.tierClass ? ' ' + G.tierClass(wildC.id) : ''), null, R);
       var face = el('div', 'bt-collect-pic', null, cc), img = el('img', null, null, face);
       img.alt = ''; img.draggable = false; img.onerror = function () { img.remove(); face.classList.add('bt-blob'); };
-      img.src = BASE + 'assets/creatures/' + wildC.id + '.webp';
+      img.src = BASE + creatureImg(wildC.id);
       txt('div', 'bt-collect-name title', wildC.name, cc);
+      if (G.tierMark) cc.insertAdjacentHTML('beforeend', G.tierMark(wildC.id, '', true));
       var meta = el('div', 'bt-collect-meta', null, cc);
-      el('span', 'bt-powi', powIcon(wildC.power), meta);
-      txt('span', null, loc(pw.name) + (loc(reg.name) ? ' · ' + loc(reg.name) : ''), meta);
+      // with one subject chosen its own subject says nothing, so only its place is shown
+      var sub = !G.showsPower || G.showsPower(wildC.id);
+      if (sub) el('span', 'bt-powi', powIcon(wildC.power), meta);
+      txt('span', null, [sub ? loc(pw.name) : '', loc(reg.name)].filter(Boolean).join(' · '), meta);
       var book = el('div', 'bt-book', ICON.book, R);
       void cc.offsetWidth; cc.classList.add('is-in');
       sfx('open');
@@ -1947,28 +2486,20 @@ window.G = window.G || {};
       var res = S.result;
       if (res === 'caught') { S.phase = 'collect'; await collectCard(); S.phase = 'result'; clearTimeout(lineTimer); lineEl.classList.remove('is-on'); }
       var card = el('div', 'bt-card panel pop-in', null, over);
-      txt('div', 'bt-card-title title', res === 'caught' ? t('b.newFriend') : res === 'won' ? (mode === 'train' ? t('b.trained') : t('b.super')) : t('b.nextTime'), card);
+      txt('div', 'bt-card-title title', res === 'caught' ? t('b.newFriend') : res === 'won' ? (mode === 'train' ? t('b.trained') : o.comeback ? t('b.comeback') : t('b.super')) : t('b.nextTime'), card);
+      if (res === 'won' && o.comeback) card.classList.add('is-comeback');
       var pic = el('div', 'bt-card-pic' + (res === 'slipped' ? ' is-away' : ''), null, card);
       var img = el('img', null, null, pic); img.alt = '';
       img.onerror = function () { img.remove(); pic.classList.add('bt-blob'); };
-      img.src = BASE + 'assets/creatures/' + wildC.id + '.webp';
+      img.src = BASE + creatureImg(wildC.id);
       txt('div', 'bt-card-name h', wildC.name, card);
-      // Today's friend (Steve's play notes 4): one new friend a day. After a win in the wild, the same mark as on the map
-      // and at camp sits in the card's corner. Today's friend still open: the ring glows gold with this one's face in it
-      // (it can be picked at camp). Already chosen: today's friend's face and a moon (a new one tomorrow), and this one
-      // waves goodbye, faded, so nothing on the card looks like a catch. The first battle's Crabbi is today's friend.
-      var todayMark = null;
-      if (G.todayMark && ((res === 'won' && mode === 'catch') || res === 'caught')) {
-        var taken = res === 'caught' ? wildC.id : o.friendToday || null;
-        // a visitor (G.visitorOf, 2026-12-04) can not be picked yet: the ring stays empty. Nothing else can be picked on a
-        // visitor's day (none is out by the pace), so empty is what camp shows too
-        var visitor = !taken && res === 'won' && o.canBeFriend === false;
-        todayMark = G.todayMark(el('div', 'bt-today'), taken ? { state: 'filled', id: taken } :
-          visitor ? { state: 'open', id: null } : { state: 'ready', id: wildC.id });
-        card.appendChild(todayMark);
-        if (res === 'won' && taken) {
-          pic.classList.add('is-away', 'is-bye');
-          el('span', 'bt-bye', ICON.wave, pic);
+      // One new friend a day: when today's friend is already chosen, this one waves in its own colours and walks off, and the
+      // moon and the sun stay in its place: it comes again tomorrow (night 2026-12-28: a grey one felt like a loss).
+      if (res === 'won' && mode === 'catch') {
+        var taken = o.friendToday || null;
+        if (taken) {
+          pic.classList.add('is-bye');
+          el('span', 'bt-bye', ICON.wave, pic); el('span', 'bt-byeday', '<i>' + G.ZZ_MOON + '</i><i>' + G.ZZ_SUN + '</i>', pic);
           // slice 9: said every time it waves goodbye, so he hears why (the line and its clip are camp.js's fr.oneADay)
           say(t('fr.oneADay'));
         }
@@ -1976,7 +2507,7 @@ window.G = window.G || {};
       // his own tasks in the order he met them: a green tick for one he got right by himself, a soft question mark for
       // one where his Gromonster showed him how. No words and no score to work out (Steve, 2026-11-15: the stars and
       // "Rigtigt i første forsøg" made no sense).
-      var mine = S.records.filter(function (r) { return r.kind !== 'watch' && r.power !== 'hjerte'; }).slice(-12);
+      var mine = S.records.filter(function (r) { return r.kind !== 'watch' && r.kind !== 'slip' && r.kind !== 'finish' && r.kind !== 'ask' && r.power !== 'hjerte'; }).slice(-12);
       if (mine.length) {
         var marks = el('div', 'bt-marks', null, card), rights = mine.filter(function (r) { return r.ok && !r.helped; }).length;
         marks.setAttribute('aria-label', t('b.marks', { a: rights, b: mine.length }));
@@ -1990,24 +2521,28 @@ window.G = window.G || {};
         var xr = el('div', 'bt-xprow', null, card), faces = el('div', 'bt-xpfaces', null, xr);
         fighters.filter(function (f) { return S.xpBy[f.baseId]; }).map(function (f) { return f.id; }).forEach(function (id) {
           var f = el('span', 'bt-mate', null, faces), im = el('img', null, null, f);
-          im.alt = ''; im.draggable = false; im.src = BASE + 'assets/creatures/' + id + '.webp';
+          im.alt = ''; im.draggable = false; im.src = BASE + creatureImg(id);
           im.onerror = function () { f.remove(); };
         });
         el('span', 'bt-xpico', ICON.up, xr);
         txt('span', 'bt-xptext h', t('b.xpGain', { n: S.xp }), xr);
       }
+      // the battle proved a step: his level star with the new number, and a medal for a class passed (src/screens/levels.js)
+      try { var up = G.Levels && G.Levels.gained(levelFrom, G.Levels.now()); if (up) { card.appendChild(G.Levels.gainRow(up)); card.classList.add('has-gain'); } } catch (e) { console.error(e); }
       // a lost battle has a clear way to try again. The first battle has no camp yet: trying again is the only way on.
       var lost = res === 'slipped', again = false, row = el('div', 'bt-card-btns', null, card);
       if (!lost || mode !== 'intro') {
-        var go = el('button', 'btn btn-gold btn-big bt-done', null, row);
+        var go = el('button', lost ? 'btn bt-done bt-later' : 'btn btn-gold btn-big bt-done', null, row);   // after a loss the big button is the try again
         go.type = 'button'; go.dataset.act = 'battle-done';
-        txt('span', null, t('b.toCamp'), go);
+        if (keeper && !lost) { go.innerHTML = ICON.next; go.setAttribute('aria-label', t('b.next')); }   // on to the map, where the way opens
+        else txt('span', null, t('b.toCamp'), go);
         go.addEventListener('click', next);
       }
       if (lost) {
-        var re = el('button', 'btn ' + (mode === 'intro' ? 'btn-gold btn-big bt-done' : 'btn-green') + ' bt-again', ICON.again, row);
+        var re = el('button', 'btn btn-gold btn-big bt-again' + (mode === 'intro' ? ' bt-done' : ''), ICON.again, row);
         re.type = 'button'; re.dataset.act = mode === 'intro' ? 'battle-done' : 'battle-again';
         txt('span', null, t('b.tryAgain'), re);
+        row.insertBefore(re, row.firstChild);
         re.addEventListener('click', function () { if (!S.nextWaiter) return; again = true; next(); });
       }
       over.classList.add('is-on');
@@ -2065,13 +2600,15 @@ window.G = window.G || {};
       clearTimeout(hudL.ghostTimer); hudL.ghostTimer = 0;
       clearTimeout(hudR.ghostTimer); hudR.ghostTimer = 0;
       stopIdleTimer();
-      R.removeEventListener('pointerdown', onStageTap, true);
+      R.removeEventListener('pointerdown', onStageTap, true); R.removeEventListener('pointerdown', onPassTap, true); R.removeEventListener('click', onPassTap, true);
       clearHitClasses();
       R.querySelectorAll('.bt-dmg,.bt-fly,.bt-comet').forEach(function (n) { n.remove(); });
       [P, W].forEach(function (s) {
         clearTimeout(s.landTimer); s.landTimer = 0;
         clearTimeout(s.airTimer); s.airTimer = 0;
         clearTimeout(s.joyTimer); s.joyTimer = 0;
+        clearPoseTimers(s);
+        if (s.poseObs) { try { s.poseObs.disconnect(); } catch (e) { /* already stopped */ } s.poseObs = null; }
         s.wrap.classList.remove('is-land', 'is-air', 'is-air-happy', 'is-joy', 'is-dizzy', 'is-low', 'is-idle-hop', 'is-idle-shake', 'is-idle-lean');
         s.wrap._flHandle = null;
       });
@@ -2082,6 +2619,7 @@ window.G = window.G || {};
       weather = null;
       [P, W].forEach(function (s) { try { if (s.m && s.m.destroy) s.m.destroy(); } catch (e) { /* CORE may have destroyed it already */ } s.m = null; });
       if (S.ui) { try { S.ui.destroy(); } catch (e) { /* gone */ } S.ui = null; }
+      if (S.line) S.line.destroy();
       S.waiter = null; S.nextWaiter = null;
       // a battle left mid-line (quit, or the read-along of a friendship task) leaves no sentence hook behind
       if (G.voice) G.voice.onSentence = null;
@@ -2091,10 +2629,10 @@ window.G = window.G || {};
       S.done = true; S.dead = true; S.phase = 'done'; S.result = result;
       try {
         // the same count as the marks on the result card: a tick for one he got right by himself, a question mark for one he was shown
-        var mine = S.records.filter(function (r) { return r.kind !== 'watch' && r.power !== 'hjerte'; });
+        var mine = S.records.filter(function (r) { return r.kind !== 'watch' && r.kind !== 'slip' && r.kind !== 'finish' && r.kind !== 'ask' && r.power !== 'hjerte'; });
         var right = mine.filter(function (r) { return r.ok && !r.helped; }).length;
         plog('battle_end', { result: result, won: result === 'won' || result === 'caught', wild: wildC.id, mode: mode,
-          mins: Math.round((Date.now() - LOG.t0) / 6000) / 10, tasks: mine.length, right: right, shown: mine.length - right,
+          mins: Math.round((G.nowMs() - LOG.t0) / 6000) / 10, tasks: mine.length, right: right, shown: mine.length - right,
           super_right: mine.filter(function (r) { return r.kind === 'super' && r.ok; }).length,
           watched: S.records.filter(function (r) { return r.kind === 'watch'; }).length, heart: !!S.heart,
           power_gained: S.xp | 0, fighter: me().baseId, again: !!again });
@@ -2113,11 +2651,14 @@ window.G = window.G || {};
     var robot = {
       state: function () {
         return {
-          phase: S.phase, busy: S.busy, life: me().life, lifeMax: me().lifeMax, wildLife: S.wLife, wildLifeMax: S.wLifeMax, kraft: me().kraft, wildKraft: wildKraft,
-          fighter: me().id, fighterIndex: S.fi, streak: S.streak, watch: S.watch ? { teach: S.watch.teach, say: S.watchSay, step: S.task && S.task.step } : null,
+          phase: S.phase, busy: S.busy, life: me().life, lifeMax: me().lifeMax, wildLife: S.wLife, wildLifeMax: S.wLifeMax, kraft: me().kraft, wildKraft: wildKraft, nerve: nerve,
+          fighter: me().id, fighterIndex: S.fi, fallen: fighters.filter(function (f) { return f.life <= 0; }).length, streak: S.streak, watch: S.watch ? { teach: S.watch.teach, say: S.watchSay, step: S.task && S.task.step } : null,
           // kept for older robots: shield and energy now mean the two life bars
           shield: S.wLife, shieldMax: S.wLifeMax, energy: me().life, energyMax: me().lifeMax, charge: S.streak,
-          taskUi: S.phase === 'watch' ? 'watch' : S.phase === 'offer' ? 'offer' : S.task && S.ui && (S.phase === 'task' || S.phase === 'help' || S.phase === 'heart' || S.phase === 'fix') ? S.task.ui : null,
+          line: S.line ? S.line.state() : null, // the number line fight (src/numline.js)
+          slip: S.phase === 'judge' ? S.slip : null,
+          canPass: !!(pass && !pass.tapped),
+          taskUi: S.phase === 'line' ? 'line' : S.phase === 'watch' ? 'watch' : S.phase === 'judge' ? 'judge' : S.phase === 'finish' ? 'finish' : S.phase === 'ask' ? 'ask' : S.phase === 'offer' ? 'offer' : S.task && S.ui && (S.phase === 'task' || S.phase === 'help' || S.phase === 'heart' || S.phase === 'fix') ? S.task.ui : null,
           taskId: S.task ? S.task.id : null, power: S.task ? S.task.power : null, mode: mode,
           sparks: S.sparks, firstTry: S.firstTry, xp: S.xp, xpBy: Object.assign({}, S.xpBy), tasks: S.tasks, heart: S.heart, result: S.result, done: S.done,
           canStrike: false, waitingNext: !!S.nextWaiter, quitOpen: S.quitOpen,
@@ -2126,6 +2667,7 @@ window.G = window.G || {};
           lastHit: S.lastHit ? { kind: S.lastHit.kind, t0: S.lastHit.t0, build: S.lastHit.build, impact: S.lastHit.impact, settle: S.lastHit.settle, end: S.lastHit.end } : null,
           // a guess-then-test or an arrow walk is playing (Natur og teknik): his answer is in, it is handed in after
           testing: !!(S.ui && S.ui.el && S.ui.el.classList.contains('is-testing')),
+          solution: S.task && S.solution != null ? JSON.parse(JSON.stringify(S.solution)) : null,
           task: S.task ? JSON.parse(JSON.stringify(S.task)) : null // read-only copy, so a test can work out where a finger should go
         };
       },
@@ -2134,6 +2676,10 @@ window.G = window.G || {};
         // 'ask' taps the question mark wherever one is on screen
         if (S.phase === 'offer') { (kind === 'right' ? offerYes : offerNo).click(); return true; }
         if (S.phase === 'watch') return next();
+        if (S.phase === 'ask') { ['ask-card-0', 'ask-card-1', 'ask-send'].forEach(function (a) { var x = panel.querySelector('[data-act="' + a + '"]'); if (x) x.click(); }); return true; }
+        if (S.phase === 'line') return S.line.answer(kind);
+        if (S.phase === 'finish') { if (S.robotSent) return false; S.robotSent = true; S.ui.answer(kind === 'right' ? S.solution : wrongAnswer(S.task)); return true; }
+        if (S.phase === 'judge') { if (S.robotSent) return false; S.robotSent = true; judge.querySelector((kind === 'right') === S.slip.wrong ? '.is-no' : '.is-yes').click(); return true; }
         if (!S.ui || !S.task) return false;
         if (!(S.phase === 'task' || S.phase === 'help' || S.phase === 'heart' || S.phase === 'fix')) return false;
         if (S.robotSent) return false; // one answer per open task, like one finger
@@ -2160,7 +2706,7 @@ window.G = window.G || {};
   var idleRobot = { phase: 'none', done: true };
   G.Battle = {
     start: start,
-    RULES: RULES, wildDamage: wildDamage, lifeOf: lifeOf, wildLifeOf: wildLifeOf, lifeAfter: lifeAfter,
+    outlook: outlook, powerFor: powerFor, RULES: RULES, MATHS_SHARE: MATHS_SHARE, pickTopic: pickTopic, wildDamage: wildDamage, lifeOf: lifeOf, wildLifeOf: wildLifeOf, lifeAfter: lifeAfter,
     stop: function () { if (cur) cur.destroy(); },
     robot: {
       state: function () { return cur ? cur.robot.state() : idleRobot; },

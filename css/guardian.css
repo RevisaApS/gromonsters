@@ -1,0 +1,41 @@
+/* The guardian of each region (src/guardian.js), loaded only while its switch is on. Only transform and opacity move. */
+/* on the map: the same round frame as the wild ones, and a small shield */
+.gd{position:absolute;width:104px;height:104px;margin:-52px 0 0 -52px;padding:0;border:0;background:none;cursor:pointer;z-index:6;-webkit-tap-highlight-color:transparent}
+.gd .gd-body{position:absolute;inset:0;border-radius:50%;border:4px solid var(--ink);background:radial-gradient(circle at 50% 35%,#fff,rgba(var(--gd),.55) 78%),#fff;box-shadow:0 0 0 4px #fff,0 6px 12px rgba(11,20,48,.35)}
+.gd .pic{position:absolute;inset:4px;width:auto;height:auto;transform-origin:50% 80%;animation:map-look 5.2s ease-in-out infinite}
+.gd-badge{position:absolute;right:-12px;top:-10px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#3c5bd0;border:3px solid var(--ink)}
+.gd-badge svg{width:24px;height:24px}
+.gd.is-new{animation:gd-come .6s ease-out}
+@keyframes gd-come{0%{opacity:0}100%{opacity:1}}
+.gd:active .gd-body{transform:scale(.95)}
+.gd.is-nudged .gd-badge{animation:gd-nudge .6s ease-out}
+@keyframes gd-nudge{0%,100%{transform:scale(1)}35%{transform:scale(1.35)}70%{transform:scale(.95)}}
+/* its mark of rank in the battle: a ring of its region's light on the ground */
+.gd-ring{position:absolute;left:-14%;right:-14%;bottom:-10%;height:44%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(var(--gd),.42) 0%,rgba(var(--gd),.3) 56%,rgba(var(--gd),.95) 70%,rgba(255,255,255,.95) 75%,rgba(var(--gd),.85) 80%,rgba(var(--gd),.22) 90%,rgba(var(--gd),0) 100%);animation:gd-glow 4.8s ease-in-out infinite}
+@keyframes gd-glow{0%,100%{opacity:.72}50%{opacity:1}}
+/* the way opens */
+.gd.is-won{pointer-events:none}
+.gd-wave{position:absolute;inset:-6px;border-radius:50%;opacity:0;pointer-events:none;border:6px solid rgba(255,246,200,.95);animation:gd-wave 1.3s ease-out both}
+@keyframes gd-wave{0%{opacity:0;transform:scale(.8)}18%{opacity:.85}100%{opacity:0;transform:scale(2.2)}}
+.gd.is-aside{opacity:0;transition:opacity 1s ease-in .4s}
+.gd-light{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;opacity:0;z-index:5;pointer-events:none;
+  background:radial-gradient(circle,#fffdf0 0%,#ffe98a 38%,rgba(255,214,90,.45) 62%,rgba(255,214,90,0) 100%)}
+.screens-new .screen-map.gd-opening .mist-cloud.is-opening{transition-delay:.9s}
+
+/* in the battle: larger, on its ring; the life bar has no power number */
+.bt.is-guardian .bt-hud-r .bt-kraft{display:none}
+.bt.is-guardian .bt-w{--gd-s:1.12;scale:var(--gd-s);translate:0 26px;transform-origin:50% 82%}
+.bt.is-guardian.look-film .bt-w{--gd-s:1;translate:0 var(--gd-drop,20px);transform-origin:calc(var(--cr-gx,.5)*100%) calc(var(--cr-gy,var(--film-feet-ratio))*100%)}
+.bt.is-guardian.look-film.is-close .bt-w{translate:0 0}
+/* calm: it only breathes, slowly (no small hops, battle.js); any move of its own goes before this */
+:where(.bt.is-guardian) .bt-w{animation:gd-bt 4.8s ease-in-out infinite}
+@keyframes gd-bt{0%,100%{scale:var(--gd-s,1)}50%{scale:calc(var(--gd-s,1)*1.01) calc(var(--gd-s,1)*1.028)}}
+.bt.is-guardian .bt-w>.gd-ring{left:calc(var(--cr-gx,.5)*100% - 53%);right:auto;width:106%;height:31%;top:calc(var(--cr-gy,var(--film-feet-ratio,.82))*100% - 15.5%);bottom:auto}
+.bt.is-guardian .bt-done:not(.bt-later) svg{width:56px;height:56px}
+.bt.is-guardian .bt-w.is-leave>.gd-ring,.bt.is-guardian.is-close .bt-w>.gd-ring{opacity:.55}
+
+html.still .gd,html.still .gd .pic,html.still .gd-badge,html.still .gd-wave,html.still .bt.is-guardian .bt-w{animation:none!important;transition:none!important}
+html.still .gd.is-aside{transition:none}
+html.still.screens-new .screen-map.gd-opening .mist-cloud.is-opening{transition-delay:0s}
+@media (prefers-reduced-motion:reduce){.gd,.gd .pic,.gd-badge,.gd-wave,.bt.is-guardian .bt-w{animation:none!important}}

@@ -223,32 +223,47 @@ window.G = window.G || {};
     G.say(G.t('setup.level'));
   }
 
+  // New screens: three stones in one picture, each in the land its GroMonster comes from. x: the middle of the stone.
+  var STONES = { mosli: 220, narli: 638, kulli: 1062 };
+  function starterLand(root, body) {
+    var me = G.screens.setup;
+    if (me.aur) { me.aur.destroy(); me.aur = null; }
+    ['.bg-camp', '.bg-camp-new', '.bg-camp-fire', '.setup-shade', '.setup-aurora'].forEach(function (q) { var el = root.querySelector(q); if (el) el.remove(); });
+    root.insertBefore(G.el('div', 'bg bg-starter-new'), body);
+  }
+
   function stepStarter(root, body) {
-    clear(); body.innerHTML = ''; body.className = 'setup-body step-starter'; picked = null;
+    var stones = !!(G.screensNew && G.friendScene);
+    clear(); body.innerHTML = ''; body.className = 'setup-body step-starter' + (stones ? ' has-stones' : ''); picked = null;
+    if (stones) { starterLand(root, body); body.appendChild(G.el('div', 'starter-dusk')); }
     body.appendChild(G.el('div', 'setup-q h rise-in', G.t('setup.pick')));
     var choose = G.el('button', 'btn btn-gold btn-big choose-btn is-hidden');
     choose.dataset.act = 'choose-starter';
     var cards = [], my = G.screenId;
+    // from left to right on the screen, so they also say hello in that order
+    var order = stones ? STARTERS.slice().sort(function (a, b) { return STONES[a] - STONES[b]; }) : STARTERS;
     // one clear choice of three: equal cards side by side, each a single big tap area
-    STARTERS.forEach(function (id, i) {
+    order.forEach(function (id, i) {
       var c = G.creatures[id];
       var card = G.el('button', 'starter-card el-' + c.element + ' rise-in');
-      card.style.left = (60 + i * 400) + 'px'; card.style.animationDelay = (0.08 * i) + 's';
+      card.style.left = (stones ? STONES[id] - 195 : 60 + i * 400) + 'px'; card.style.animationDelay = (0.08 * i) + 's';
       card.dataset.act = 'starter-' + id; card.setAttribute('aria-label', c.name);
       card.appendChild(G.el('span', 'starter-pad'));
       var host = G.el('span', 'starter-host'); card.appendChild(host);
       card.appendChild(G.el('span', 'starter-tag', '<span class="st-name">' + c.name + '</span><span class="chip el-chip">' + '<span class="el-ico-wrap">' + kindIcon(c.element) + '</span><span class="el-word">' + G.t('el.' + c.element) + '</span>' + '</span>'));
       body.appendChild(card);
-      var h = G.Creature.mount(host, id, { interactive: false });
+      if (stones) card.insertBefore(G.el('span', 'starter-shadow'), host);
+      var h = stones ? G.friendScene.helpers.mountCreature(host, id, c.region, 'p', false).h : G.Creature.mount(host, id, { interactive: false });
       hosts.push(h); cards.push(card);
       // each says hello in turn when the screen opens
       setTimeout(function () { if (my === G.screenId && !picked) (i === 1 ? h.happy : h.hop)(); }, (G.fast ? 0 : 700) + i * 750);
       G.tap(card, function () {
         picked = id;
         cards.forEach(function (k) { k.classList.toggle('on', k === card); k.classList.toggle('dim', k !== card); });
+        if (stones) body.classList.add('is-picked');
         h.happy(); G.sfx('pick'); G.say(c.name);
         choose.innerHTML = G.icon('check') + '<span>' + G.t('setup.choose', { name: c.name }) + '</span>';
-        choose.style.left = (60 + i * 400 + 180) + 'px';
+        choose.style.left = (stones ? Math.max(260, Math.min(1020, STONES[id])) : 60 + i * 400 + 180) + 'px';
         choose.classList.remove('is-hidden');
       }, 'none');
     });
@@ -270,11 +285,11 @@ window.G = window.G || {};
   }
 
   G.screens.setup = {
-    enter: function (root) {
+    enter: function (root, params) {
       sid = G.screenId;
       if (G.profile) G.closeProfile();
       G.music('title');
-      root.appendChild(G.el('div', 'bg bg-camp'));
+      root.appendChild(G.el('div', 'bg ' + (G.fireCamp() ? 'bg-camp-fire' : G.screensNew ? 'bg-camp-new' : 'bg-camp')));   // the camp he is about to move into: an empty seat by the fire
       root.appendChild(G.el('div', 'setup-shade'));
       var cv = G.el('canvas', 'setup-aurora'); root.appendChild(cv);
       this.aur = G.aurora(cv, 3);
@@ -283,6 +298,8 @@ window.G = window.G || {};
       // the robot players run with ?fast=1: they start at the class step, as before (and with &levels=1 they also get
       // step 3, so a robot can turn topics on there, slice 8)
       ons = null;
+      if (G.screensNew) G.loadImg('assets/bg/screens/starter.webp').catch(function () { /* its colour shows instead */ });
+      if (G.trying && params && params.step === 'starter') { name = ''; grade = 1; classDefaults(); stepStarter(root, body); return; }
       if (G.fast) { name = ''; stepGrade(root, body); }
       else stepName(root, body);
     },

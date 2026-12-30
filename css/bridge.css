@@ -1,0 +1,25 @@
+/* Build the bridge, a test (src/screens/bridge.js). Only transform and opacity move; no filter, no blur, no moving shadow. */
+.screen-bridge { touch-action: none; }
+.br-bg { background: url(../assets/bridge/bg.webp) center / cover no-repeat; }
+.br-box { position: absolute; inset: 0; overflow: hidden; }
+.br-cliff { position: absolute; left: 0; top: 0; width: 560px; height: 501px; background: url(../assets/bridge/cliff.webp) 0 0 / 100% 100% no-repeat; transform-origin: 0 0; z-index: 1; pointer-events: none; }
+.br-stump { position: absolute; top: 676px; width: 260px; height: 159px; background: url(../assets/bridge/stump.webp) 0 0 / 100% 100% no-repeat; z-index: 5; pointer-events: none; } .br-stump.is-l { left: 176px; } .br-stump.is-r { left: 846px; }
+.br-log { position: absolute; left: 0; top: 0; width: 792px; height: 62px; transform-origin: 0 0; z-index: 7; pointer-events: none; will-change: transform; } .br-log canvas { position: absolute; left: 0; top: 0; } .br-log .br-rule { top: 40px; transition: opacity .25s; } .br-log.is-off { opacity: 0; }
+.br-kerf { position: absolute; left: -3px; top: 0; width: 6px; height: 64px; background: #34190a; border-radius: 0 0 3px 3px; transform-origin: 3px 0; opacity: 0; z-index: 8; pointer-events: none; }
+/* from the blade down to its mark on the log's own tape. The blade goes behind the log, so the number is never covered */
+.br-mark { position: absolute; left: -2px; top: 2px; width: 4px; height: 52px; background: repeating-linear-gradient(#fffbe2 0 7px, rgba(61, 36, 6, .8) 7px 10px); opacity: 0; z-index: 8; pointer-events: none; } .br-mark.is-in { opacity: 1; }
+.br-saw { position: absolute; left: -41px; top: -214px; width: 62px; height: 218px; background: url(../assets/bridge/saw.webp) 0 0 / 100% 100% no-repeat; opacity: 0; z-index: 6; pointer-events: none; will-change: transform; } .br-saw.is-in { opacity: 1; }
+.br-mate { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; } .br-in { position: absolute; transform-origin: 50% 88%; } .br-in img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .br-in img.on { opacity: 1; } .br-mate.is-r img { transform: scaleX(-1); }
+.br-shade { position: absolute; top: -13px; height: 24px; background: radial-gradient(50% 50% at 50% 50%, rgba(26, 40, 8, .42), transparent); }
+.br-clip { position: absolute; left: 0; top: 0; width: 792px; height: 38px; overflow: hidden; z-index: 4; pointer-events: none; transition: opacity .2s; } .br-tape { position: absolute; left: 0; top: 0; }
+.br-case { position: absolute; left: 0; top: 0; z-index: 4; pointer-events: none; transition: opacity .2s; } .br-case div { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; border-radius: 50%; box-sizing: border-box; background: #16264d; border: 6px solid var(--gold); display: flex; align-items: center; justify-content: center; color: #fff; font-family: var(--display); font-weight: 700; font-size: 44px; line-height: 1; } .br-case.is-read div { background: var(--gold); border-color: #16264d; color: var(--ink); }
+.br-case.is-blank div { background: radial-gradient(circle, var(--gold) 0 9px, #16264d 10px 17px, #2c4180 18px 25px, #16264d 26px); } .br-case.is-blank.is-read div { background: radial-gradient(circle, #16264d 0 9px, var(--gold) 10px 17px, #ffe58a 18px 25px, var(--gold) 26px); }
+.br-ring { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; opacity: 0; } .br-ring.is-in { opacity: 1; } .br-ring div { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; border: 4px solid #fff; outline: 4px solid #ff8a1f; }
+.br-bit { position: absolute; left: -10px; top: -10px; width: 21px; height: 21px; opacity: 0; z-index: 9; pointer-events: none; } .br-bit.is-dust { background: #e8c07a; border-radius: 50%; width: 10px; height: 10px; } .br-bit.is-drop { background: #bfeaff; border: 2px solid #5fb8e6; box-sizing: border-box; border-radius: 50% 50% 50% 0; } .br-bit.is-leaf { background: #ffd34d; border-radius: 0 70% 0 70%; }
+.br-head { position: absolute; left: 54.5%; top: 28px; transform: translateX(-50%); white-space: nowrap; padding: 11px 30px 13px; border-radius: 40px; background: rgba(22, 38, 77, .86); color: #fff; font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.1; z-index: 10; pointer-events: none; }
+.br-hand { position: absolute; left: -45px; top: -8px; width: 105px; height: 142px; opacity: 0; z-index: 11; pointer-events: none; } .br-hand.is-in { opacity: 1; }
+.screen-bridge .gs-stars { left: 112px; right: auto; top: 30px; bottom: auto; gap: 4px; padding: 7px 14px; border-radius: 40px; background: rgba(24, 28, 58, .82); } .screen-bridge .gs-stars i, .screen-bridge .gs-stars .ico { width: 36px; height: 36px; filter: none; }
+
+/* its round button in the play place: the saw */
+.gs-open.is-bridge{background:radial-gradient(circle at 50% 34%,#d8ecf2,#86bccb 72%);box-shadow:0 6px 0 #37707f,0 12px 20px rgba(0,0,0,.4)}
+.gs-open.is-bridge i{width:78px;height:62px;background:url(../assets/bridge/saw.webp) center/contain no-repeat;transform:rotate(-14deg)}

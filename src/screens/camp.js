@@ -12,14 +12,14 @@ window.G = window.G || {};
       'camp.limit': 'Nu er det tid til en pause. Vi ses i morgen!', 'camp.band': 'Et nyt lys er tændt på himlen!', 'camp.unlocked': '{place} er åbnet på kortet!',
       'camp.evolved': '{a} blev til {b}!', 'camp.friend': '{name} bor i lejren nu!', 'camp.joined': '{name} er med på dit hold nu!',
       'camp.go': 'Tryk på kortet og find et GroMonster.', 'camp.newPlace': 'Nyt sted', 'camp.hold': 'Hold knappen inde',
-      'camp.level': 'Nordlys {n} af 7', 'camp.sparksOf': '{a} af {b} gnister', 'camp.opens': 'Åbner {place}', 'camp.adults': 'Voksne', 'camp.player': 'Skift spiller',
+      'camp.level': 'Nordlys {n} af 7', 'camp.sparksOf': '{a} af {b} gnister', 'camp.opens': 'Åbner {place}', 'camp.adults': 'Voksne', 'camp.player': 'Skift spiller', 'camp.play': 'Små spil',
       'au.head': 'Nordlyset', 'au.l1': 'Rigtige svar giver gnister.', 'au.l2': 'Gnister tænder nordlyset.', 'au.l3': 'Hvert nyt lys åbner et nyt sted på øen.',
       'au.need': 'Du mangler {n} gnister', 'au.sparks': '{n} gnister',
-      'team.head': 'Dit hold', 'team.fighter': 'Kæmper', 'level': 'Level {n}', 'team.catch': 'Fang en ven på kortet.', 'team.ready': 'Klar til kamp!', 'team.add': 'Tom plads',
+      'team.head': 'Dit hold', 'team.fighter': 'Kæmper', 'level': 'Level {n}', 'team.catch': 'Find en ven på kortet.', 'team.ready': 'Klar til kamp!', 'team.add': 'Tom plads',
       'card.bar': '{a} af {b} styrke til Level {n}', 'card.rule': 'Bliver stærkere, hver gang du svarer rigtigt i første forsøg.',
       'card.n.energy': 'Level {n}: mere energi i kamp', 'card.n.more': 'Level {n}: endnu mere energi', 'card.n.evolve': 'Level {n}: bliver til {name}',
       'card.n.top': 'Level {n}: fuld styrke', 'card.max': 'Fuld styrke!', 'card.fight': 'Lad {name} kæmpe', 'card.swap': 'Skift ud',
-      'pick.head': 'Vælg et GroMonster', 'pick.on': 'På holdet', 'pick.keep': 'Kæmperen skal blive på holdet.',
+      'pick.head': 'Vælg et GroMonster', 'pick.on': 'På holdet', 'pick.keep': 'Den, der kæmper, skal blive på holdet.',
       'cel.strength': '+{n} styrke', 'cel.stronger': 'Dit hold er blevet stærkere!', 'cel.level': 'Level {n}!'
     },
     en: {
@@ -28,7 +28,7 @@ window.G = window.G || {};
       'camp.limit': 'Time for a break. See you tomorrow!', 'camp.band': 'A new light is shining in the sky!', 'camp.unlocked': '{place} is open on the map!',
       'camp.evolved': '{a} became {b}!', 'camp.friend': '{name} lives at camp now!', 'camp.joined': '{name} is on your team now!',
       'camp.go': 'Tap the map to find a GroMonster.', 'camp.newPlace': 'New place', 'camp.hold': 'Keep holding the button',
-      'camp.level': 'Aurora {n} of 7', 'camp.sparksOf': '{a} of {b} sparks', 'camp.opens': 'Opens {place}', 'camp.adults': 'Grown-ups', 'camp.player': 'Switch player',
+      'camp.level': 'Aurora {n} of 7', 'camp.sparksOf': '{a} of {b} sparks', 'camp.opens': 'Opens {place}', 'camp.adults': 'Grown-ups', 'camp.player': 'Switch player', 'camp.play': 'Small games',
       'au.head': 'The aurora', 'au.l1': 'Right answers give sparks.', 'au.l2': 'Sparks light up the aurora.', 'au.l3': 'Each new light opens a new place on the island.',
       'au.need': '{n} sparks to go', 'au.sparks': '{n} sparks',
       'team.head': 'Your team', 'team.fighter': 'Fighter', 'level': 'Level {n}', 'team.catch': 'Catch a friend on the map.', 'team.ready': 'Ready to fight!', 'team.add': 'Empty place',
@@ -48,13 +48,47 @@ window.G = window.G || {};
   });
 
   // leaf pads in stage pixels, measured on camp.webp: x = centre, feet = where the feet stand, size = host square
-  var PADS = [
+  var PADS_OLD = [
     { x: 646, feet: 646, size: 430 },   // middle: the fighter (team[0])
     { x: 244, feet: 468, size: 320 },   // left (team[1])
     { x: 1046, feet: 490, size: 320 }   // right (team[2])
   ];
+  // tree house rooms (?screens=new, assets/bg/screens/camp.webp)
+  var PADS_NEW = [
+    { x: 640, feet: 676, size: 400 },   // bottom room, green moss bed: fighter (team[0])
+    { x: 408, feet: 372, size: 270 },   // left room, moss stone (team[1])
+    { x: 886, feet: 408, size: 280 }    // right room, round rug (team[2])
+  ];
+  var PADS = G.screensNew ? PADS_NEW : PADS_OLD;
   G.CAMP_PADS = PADS;
   var FEET = 0.8; // share of the host where the feet stand
+
+  // gentle upper-left warm lantern light for the 3D cast in the tree house
+  var CAMP_LIGHT = {
+    strength: 0.24,
+    rim: 1.45,
+    warm: '#ffdfa0',
+    cool: '#3c3152',
+    dir: [-0.66, -0.75],
+    bounce: 0.04,
+    bounceColor: '#e8a050',
+    keepGlow: 0.01
+  };
+  function campLight(id) {
+    if (!G.cast3d) return null;
+    if (G.CastLook && G.CastLook.light) {
+      var l = G.CastLook.light(CAMP_LIGHT, null, id, 'w', false, true);
+      if (l) {
+        var baseStr = (G.CastLook.config && G.CastLook.config.painted && G.CastLook.config.painted.strength) || 0.54;
+        l.strength = Math.round(l.strength * (CAMP_LIGHT.strength / baseStr) * 1000) / 1000;
+        return l;
+      }
+    }
+    return {
+      strength: CAMP_LIGHT.strength, rim: CAMP_LIGHT.rim, warm: CAMP_LIGHT.warm, cool: CAMP_LIGHT.cool,
+      dir: CAMP_LIGHT.dir.slice(), bounce: CAMP_LIGHT.bounce, bounceColor: CAMP_LIGHT.bounceColor, keepGlow: CAMP_LIGHT.keepGlow
+    };
+  }
 
   var S = null; // this visit's state
   function alive(root) { return !!S && S.root === root; }
@@ -64,20 +98,22 @@ window.G = window.G || {};
   function skyLevel(opened) { return Math.max(0, Math.min(7, (opened | 0) - 1)); }
 
   // ---------- the team's power: what opens the next region ----------
+  // One small pill: the bolt and "4 / 10". When power is won the number counts up.
   function drawTeam(k) {
-    var nr = G.nextRegion(), need = nr ? G.regions[nr].need : 0;
-    S.tkNum.textContent = nr ? k + ' / ' + need : String(k);
-    S.tkFill.style.width = (nr ? Math.min(100, k / need * 100) : 100).toFixed(1) + '%';
+    var nr = G.nextRegion(), end = nr ? ' / ' + G.regions[nr].need : '', from = S.tk, num = S.tkNum, n = 0;
+    S.tk = k; clearInterval(S.tkTimer);
+    S.teamBox.setAttribute('aria-label', G.t('map.team') + ' ' + k + end);
+    if (from == null || k <= from || document.documentElement.classList.contains('still')) { num.textContent = k + end; return; }
+    S.tkTimer = setInterval(function () {
+      n++; num.textContent = Math.round(from + (k - from) * n / 10) + end;
+      if (n >= 10 && S) clearInterval(S.tkTimer);
+    }, 50);
   }
   function teamPanel(root, k) {
-    var b = G.el('button', 'team-bar camp-team panel');
+    var b = G.el('button', 'team-bar team-num camp-team panel');
     b.dataset.act = 'team-power';
     b.appendChild(G.el('span', 'tb-ico', G.icon('bolt')));
-    var mid = G.el('div', 'tb-mid');
-    var top = G.el('div', 'tb-top', '<span class="tb-label">' + G.t('map.team') + '</span>');
-    S.tkNum = G.el('b', 'num'); top.appendChild(S.tkNum); mid.appendChild(top);
-    var tr = G.el('div', 'tb-track'); S.tkFill = G.el('i'); tr.appendChild(S.tkFill); mid.appendChild(tr);
-    b.appendChild(mid);
+    S.tkNum = G.el('b', 'num'); b.appendChild(S.tkNum);
     // one tap shows where the next region is
     G.tap(b, function () { if (!S.root.classList.contains('celebrating') && !S.overlay) G.go('map', { highlight: G.nextRegion() || undefined }); }, 'open');
     root.appendChild(b);
@@ -127,7 +163,7 @@ window.G = window.G || {};
     var pad = PADS[i], old = S.pads[i];
     if (old) { if (old.h) old.h.destroy(); old.slot.remove(); }
     S.pads[i] = null;
-    var slot = G.el('div', 'pad-slot' + (i === 0 ? ' main' : ''));
+    var slot = G.el('div', 'pad-slot' + (i === 0 ? ' main' : '') + (G.screensNew ? ' pad-' + i : ''));
     slot.style.cssText = 'left:' + (pad.x - pad.size / 2) + 'px;top:' + (pad.feet - pad.size * FEET) + 'px;width:' + pad.size + 'px;height:' + pad.size + 'px';
     if (!id) {
       slot.classList.add('empty');
@@ -138,6 +174,9 @@ window.G = window.G || {};
       S.padLayer.appendChild(slot);
       S.pads[i] = { id: null, slot: slot, add: add };
       return null;
+    }
+    if (G.screensNew) {
+      var sh = G.el('div', 'pad-shadow'); sh.setAttribute('aria-hidden', 'true'); slot.appendChild(sh);
     }
     var host = G.el('div', 'pad-host'); slot.appendChild(host);
     var c = G.creatures[o.pic || G.formId(G.profile, id)] || G.creatures[id];
@@ -150,19 +189,59 @@ window.G = window.G || {};
     slot.appendChild(plate);
     slot.dataset.act = 'team-' + i; slot.setAttribute('role', 'button');
     S.padLayer.appendChild(slot);
-    var h = G.Creature.mount(host, c.id, { interactive: false });
-    S.pads[i] = { h: h, slot: slot, id: id, plate: plate, lvl: lvl };
+    var mountOpts = { interactive: false };
+    if (G.screensNew) {
+      mountOpts.noShadow = true;
+      mountOpts.noHappySpin = true;   // a flat picture turned on its axis is a thin line half the way
+      var lt = campLight(c.id);
+      if (lt) mountOpts.light = lt;
+    }
+    var h = G.Creature.mount(host, c.id, mountOpts);
+    S.pads[i] = { h: h, slot: slot, id: id, plate: plate, lvl: lvl, pic: o.pic };
     setPlate(i, o.xp != null ? o.xp : G.xpOf(id));
     G.tap(slot, function () {
       if (S.root.classList.contains('celebrating') || S.overlay) return;
       endTip();
-      h.hop(); G.sfx('pick');
+      if (S.life) h.happy(); else h.hop();
+      G.sfx('pick');
       var my = S.root;
-      G.wait(420).then(function () { if (alive(my) && !S.overlay) openTeamCard(i); });
+      G.wait(S.life ? 620 : 420).then(function () { if (alive(my) && !S.overlay) openTeamCard(i); });
     }, 'none');
     return h;
   }
-  function mountTeam() { G.profile.team.forEach(function (id, i) { mountPad(i, id); }); refreshChip(); }
+  // New screens: while a full scene covers the camp, the GroMonsters in the rooms are not live (a tablet can not draw
+  // six). wakePads mounts them again: with the new friend in its room (joined, id), and the one that just grew
+  // (grown) in its new form. A second call does nothing.
+  function restPads() {
+    S.resting = true;
+    S.pads.forEach(function (pd) { if (pd && pd.h) { pd.h.destroy(); pd.h = null; } });
+  }
+  function wakePads(joined, id, grown) {
+    if (!S || !S.resting) return;
+    S.resting = false;
+    for (var i = 0; i < 3; i++) {
+      var pd = S.pads[i];
+      if (i === joined) mountPad(i, id);
+      else if (pd && pd.id) mountPad(i, pd.id, { pic: pd.id === grown ? null : pd.pic });
+    }
+    if (G.limitReached() && S.pads[0] && S.pads[0].h) S.pads[0].h.sleep();
+    drawNest();
+  }
+  // New screens: with the three rooms full, the newest friend that is not on the team sits in the nest of leaves at the
+  // top of the tree, so a friend that "bor i lejren nu" can be seen there. A still picture; a tap makes it hop.
+  function drawNest() {
+    if (!G.screensNew || !S) return;
+    if (S.nest) { S.nest.remove(); S.nest = null; }
+    var dex = G.profile.dex, id = G.profile.team.indexOf(null) >= 0 ? null : candidates().reduce(function (a, b) {
+      return a && ((dex[a] || {}).caughtDay || 0) > ((dex[b] || {}).caughtDay || 0) ? a : b; }, null);
+    if (!id) return;
+    var n = S.nest = G.el('div', 'camp-nest'), pic = G.picture(G.formId(G.profile, id));
+    n.dataset.act = 'nest'; n.dataset.id = id; n.setAttribute('role', 'button'); n.setAttribute('aria-label', G.creatures[id].name);
+    n.appendChild(G.el('i')); n.appendChild(pic);
+    G.tap(n, function () { if (S.root.classList.contains('celebrating') || S.overlay) return; endTip(); pic.classList.remove('is-hop'); void pic.offsetWidth; pic.classList.add('is-hop'); }, 'pick');
+    S.padLayer.insertBefore(n, S.padLayer.firstChild);
+  }
+  function mountTeam() { G.profile.team.forEach(function (id, i) { mountPad(i, id); }); refreshChip(); drawNest(); }
   function candidates() { return G.friendIds().filter(function (id) { return !G.onTeam(id); }); }
   function emptyTap(i, el) {
     if (S.root.classList.contains('celebrating') || S.overlay) return;
@@ -195,6 +274,7 @@ window.G = window.G || {};
       var info = G.el('div', 'gc-info');
       info.appendChild(G.el('div', 'gc-name title', c.name));
       var chips = G.el('div', 'gc-chips');
+      chips.insertAdjacentHTML('beforeend', G.tierMark(c.id, '', true));
       if (opts.top) chips.insertAdjacentHTML('beforeend', opts.top);
       chips.appendChild(G.el('span', 'chip gc-kind el-' + c.element, G.elIcon(c.element) + G.t('el.' + c.element)));
       if (!met) chips.insertAdjacentHTML('beforeend', G.kraftPill(kr, 'gc-lvl'));
@@ -209,6 +289,12 @@ window.G = window.G || {};
         info.appendChild(G.el('div', 'gc-line next', G.icon('star') + '<span>' + mark.text + '</span>'));
       }
       (opts.lines || []).forEach(function (l) { info.appendChild(G.el('div', 'gc-line', l)); });
+      if (opts.fact) {
+        // what the friend can tell about the real animal behind it (data/facts.js): read aloud, and again on a tap
+        var fb = G.el('button', 'gc-fact', G.icon('speaker') + '<span>' + opts.fact + '</span>'); fb.type = 'button'; fb.dataset.act = 'card-fact';
+        G.tap(fb, function () { G.say(opts.fact, { cut: true }); if (h) h.happy(); }, 'none');
+        info.appendChild(fb); spoken.push(opts.fact);
+      }
       if (opts.buttons && opts.buttons.length) {
         var bt = G.el('div', 'gc-btns');
         opts.buttons.forEach(function (b) {
@@ -282,6 +368,7 @@ window.G = window.G || {};
       cell.dataset.act = 'pick-' + id;
       cell.appendChild(G.picture(c.id));
       cell.appendChild(G.el('span', 'pk-name', c.name));
+      cell.insertAdjacentHTML('beforeend', G.tierMark(c.id, 'pk-tier'));
       cell.appendChild(G.el('span', 'pk-lvl num', G.elIcon(c.element) + G.kraftPill(G.kraftOf(id))));
       if (on >= 0) cell.appendChild(G.el('span', 'pk-on', (on === 0 ? G.icon('star') : G.icon('check')) + G.t('pick.on')));
       G.tap(cell, function () {
@@ -303,21 +390,32 @@ window.G = window.G || {};
     G.say(G.t('pick.head') + '.');
   }
 
-  // ---------- today's friend ----------
-  // one round slot, today's friend mark (G.todayMark, the same on the map and the battle's card): empty, glowing gold when
-  // he has beaten someone he can pick, or today's friend with a moon (a new one tomorrow)
-  function todaySlot() {
-    var box = S.sight;
-    box.className = 'today-slot';
-    G.todayMark(box, G.todayState());
+  // ---------- the play place: the small games he can play now, one round button each, no words ----------
+  var PLAY = ['vippe', 'maal', 'guess', 'navn', 'mangler', 'chest'];
+  function playGames() { return PLAY.map(function (g) { return G.smallButton && G.smallButton(g, 'camp'); }).filter(Boolean); }
+  function openPlay() {
+    closeOverlay();
+    var veil = G.el('div', 'ov-veil'), box = G.el('div', 'play-place panel pop-in');
+    playGames().forEach(function (b) { var s = G.el('span'); s.appendChild(b); box.appendChild(s); });
+    var x = G.el('button', 'btn btn-round ov-close', G.icon('close')); x.dataset.act = 'play-close'; box.appendChild(x);
+    S.root.appendChild(veil); S.root.appendChild(box);
+    S.overlay = { close: function () { veil.remove(); box.remove(); } };
+    G.tap(x, closeOverlay); G.tap(veil, closeOverlay, 'none');
   }
-  function todayTap() {
-    if (S.root.classList.contains('celebrating') || S.overlay) return;
-    var f = G.friendToday();
-    if (f) { G.say(G.creatures[G.formId(G.profile, f)].name + '.'); return; }
-    if (G.friendChoices().length) { openFriendPick(); return; }
-    S.sight.classList.remove('wobble'); void S.sight.offsetWidth; S.sight.classList.add('wobble');
-    G.say(G.t('team.catch'));
+
+  // ---------- today's friend ----------
+  // Only while there is someone to pick: a small beating heart beside the plus of the first empty room, or at the
+  // fighter's side when no room is empty. It opens the pick again after "not now". Nothing at any other time.
+  function friendHeart() {
+    if (S.heart) { S.heart.remove(); S.heart = null; }
+    if (!G.friendChoices().length) return;
+    var team = G.profile.team, i = [0, 1, 2].filter(function (k) { return !team[k]; })[0], free = i != null, pad = PADS[free ? i : 0];
+    var b = G.el('button', 'fr-heart', G.HEART);
+    b.dataset.act = 'today-friend'; b.setAttribute('aria-label', G.t('fr.head'));
+    b.style.left = (pad.x + (free ? 104 : pad.size * 0.46)) + 'px';
+    b.style.top = (pad.feet - (free ? pad.size * (G.screensNew ? 0.2 : 0.16) + 40 : pad.size * 0.32)) + 'px';
+    G.tap(b, function () { if (!S.root.classList.contains('celebrating') && !S.overlay) openFriendPick(); }, 'open');
+    S.root.appendChild(b); S.heart = b;
   }
   // the pick: those he beat today, side by side; closing it means "not now"
   function openFriendPick() {
@@ -328,11 +426,12 @@ window.G = window.G || {};
     box.appendChild(G.el('div', 'fr-head title', G.t('fr.head')));
     var row = G.el('div', 'fr-row');
     ids.forEach(function (id) {
-      var c = G.creatures[id], card = G.el('div', 'fr-card' + (c.power ? ' pow-' + c.power : ''));
+      var c = G.creatures[id], card = G.el('div', 'fr-card' + (c.power ? ' pow-' + c.power : '') + ' ' + G.tierClass(id));
       card.dataset.id = id;
       var host = G.el('div', 'fr-host'); card.appendChild(host);
       card.appendChild(G.el('div', 'fr-name h', c.name));
-      if (c.power) card.appendChild(G.el('span', 'fr-pow', G.powers[c.power].icon));
+      card.insertAdjacentHTML('beforeend', G.tierMark(id, '', true));
+      if (G.showsPower(id)) card.appendChild(G.el('span', 'fr-pow', G.powers[c.power].icon));
       var b = G.el('button', 'btn btn-gold fr-btn', G.icon('paw') + '<span>' + G.t('fr.pick') + '</span>');
       b.dataset.act = 'befriend-' + id;
       G.tap(b, function () { chooseFriend(id, row); }, 'pick');
@@ -377,18 +476,35 @@ window.G = window.G || {};
     befriend(id, r);
   }
   async function befriend(id, picked) {
+    var ownBefore = (S && S.pads[0] && S.pads[0].id && S.pads[0].id !== id) ? G.formId(G.profile, S.pads[0].id) : G.partnerId();
     var r = picked || G.pickFriend(id); if (!r || !S) return;
+    var own = (ownBefore && ownBefore !== id) ? ownBefore : G.formId(G.profile, G.profile && G.profile.starter);
+    if (!own || own === id) own = 'mosli';
     var my = G.screenId;
     function on() { return my === G.screenId && !!S; }
     S.root.classList.add('celebrating');
-    if (r.joined >= 0) mountPad(r.joined, id);
-    todaySlot();
+    var reg = G.creatures[id] && G.creatures[id].region;
+    if (G.screensNew && G.friendScene) {
+      if (G.friendScene.prepare) G.friendScene.prepare(id, reg);
+      var reveal = G.tierReveal(S.root, id, on);
+      // the reveal covers the camp after its 300 ms fade: from there on the rooms are out of sight and rest
+      await G.wait(340); if (!on()) return;
+      restPads();
+      await G.friendScene(S.root, { own: own, friend: id, region: reg, afterReveal: true, under: reveal, onOut: function () { wakePads(r.joined, id); } }, on);
+      await reveal;
+      if (!on()) return;
+      wakePads(r.joined, id);   // a scene that was stopped early never came to its fade
+    } else {
+      await G.tierReveal(S.root, id, on); if (!on()) return;
+    }
+    if (r.joined >= 0 && !(G.screensNew && G.friendScene)) mountPad(r.joined, id);
+    friendHeart();
     var fi = padOf(id), fname = G.creatures[id].name;
     if (fi >= 0 && S.pads[fi].h) { S.pads[fi].h.happy(); S.pads[fi].slot.classList.add('joined'); }
     G.sfx('win'); G.fxCall('confetti', 1800);
     drawTeam(r.teamTo); bump(S.teamBox);
     var msg = fi >= 0 ? G.t('camp.joined', { name: fname }) : G.t('camp.friend', { name: fname });
-    var fl = showLine('<span class="cel-big">' + msg + '</span>');
+    var fl = showLine('<span class="cel-big">' + msg + '</span>', G.tierClass(id));
     G.say(msg);
     await G.wait(2200); fl.remove(); if (!on()) return;
     await openedRegions(r.opened, on); if (!on()) return;
@@ -402,7 +518,7 @@ window.G = window.G || {};
     var limit = G.limitReached(), can = G.friendChoices().length > 0;
     S.mapBtn.classList.toggle('pulse', !limit && !can);
     S.mapBtn.classList.toggle('is-off', limit);
-    todaySlot();
+    friendHeart();
     S.banner.innerHTML = '';
     S.banner.className = 'camp-banner';
     if (limit) {
@@ -491,8 +607,18 @@ window.G = window.G || {};
     for (var v = 0; v < evo.length; v++) {
       var base = G.creatures[evo[v]], next = G.creatures[base.evolvesTo];
       if (!next) continue;
+      if (G.screensNew && G.growScene) {
+        G.music(null);
+        await G.growScene(S.root, { from: base.id, to: next.id, line: G.t('camp.evolved', { a: base.name, b: next.name }),
+          onCover: restPads, onOut: wakePads.bind(null, -1, null, base.id) }, on);
+        if (!on()) return;
+        wakePads(-1, null, base.id);
+        refreshChip();
+        G.music('camp');
+        continue;
+      }
       var ev = G.el('div', 'evolve');
-      var stagePic = G.el('div', 'evo-pic'); stagePic.appendChild(G.picture(base.id, 'evo-img'));
+      var stagePic = G.el('div', 'evo-pic'); stagePic.appendChild(G.picture(base.id, 'evo-img', true));
       ev.appendChild(stagePic);
       S.root.appendChild(ev);
       var at = padOf(base.id);
@@ -507,6 +633,7 @@ window.G = window.G || {};
       var eh = G.Creature.mount(evoHost, next.id, { interactive: false });
       G.sfx('evolve'); G.fxCall('flash', '#ffffff', 450); G.fxCall('confetti', 2500);
       ev.appendChild(G.el('div', 'evo-name pop-in', G.t('camp.evolved', { a: base.name, b: next.name })));
+      ev.appendChild(G.el('div', 'evo-tier', G.tierMark(next.id, '', true)));
       G.say(G.t('camp.evolved', { a: base.name, b: next.name }));
       await G.wait(900); if (!on()) return;
       eh.happy();
@@ -525,7 +652,7 @@ window.G = window.G || {};
       var msg = fi >= 0 ? G.t('camp.joined', { name: fname }) : G.t('camp.friend', { name: fname });
       var fl = showLine('<span class="cel-big">' + msg + '</span>');
       G.say(msg);
-      todaySlot();
+      friendHeart();
       await G.wait(2200); fl.remove(); if (!on()) return;
     }
 
@@ -602,25 +729,46 @@ window.G = window.G || {};
       G.ensureDaily();
       G.music('camp');
       var p = G.profile;
-      root.appendChild(G.el('div', 'bg bg-camp'));
-      root.appendChild(G.el('div', 'camp-night'));
-      var cv = G.el('canvas', 'camp-aurora'); root.appendChild(cv);
+      G.preloadCast(p);
+      PADS = G.screensNew ? PADS_NEW : PADS_OLD;
+      G.CAMP_PADS = PADS;
       var skyNow = skyLevel(p.opened.length - (cel && cel.opened ? cel.opened.length : 0));
-      S.cv = cv; tone(skyNow);
-      S.skyFlash = G.el('div', 'camp-sky-flash'); root.appendChild(S.skyFlash);
-      S.aur = G.aurora(cv, skyNow);
-      // the campfire: living flames over the painted fire (G.fx.Campfire, src/fx.js)
-      var fc = G.el('canvas', 'camp-fire'); fc.width = 240; fc.height = 260; root.appendChild(fc);
-      try { if (G.fx && G.fx.Campfire) S.fire = G.fx.Campfire(fc, {}) || null; } catch (e) { console.error(e); }
-      var wc = G.el('canvas', 'weather'); root.appendChild(wc);
-      S.weather = G.weather(wc, 'fireflies');
-      S.padLayer = G.el('div', 'pad-layer'); root.appendChild(S.padLayer);
-      root.appendChild(G.el('div', 'team-head', G.icon('paw') + G.t('team.head')));
+      if (G.screensNew) {
+        root.appendChild(G.el('div', 'bg bg-camp-new'));
+        G.loadImg('assets/bg/screens/dex.webp').catch(function () { /* the wood's colour shows instead */ });
+        S.sky = skyNow;   // the northern light: a still picture in the evening sky, stronger for each open region (alive-new.js)
+        S.skyFlash = G.el('div', 'camp-sky-flash'); root.appendChild(S.skyFlash);
+        // stove fire: low, calm flames standing inside the stove opening (x 740..797, y 303..343)
+        var fcNew = G.el('canvas', 'camp-fire'); fcNew.width = 120; fcNew.height = 130; root.appendChild(fcNew);
+        try { if (G.fx && G.fx.Campfire) S.fire = G.fx.Campfire(fcNew, { size: 0.7 }) || null; } catch (e) { console.error(e); }
+        var wcNew = G.el('canvas', 'weather'); root.appendChild(wcNew);
+        S.weather = G.weather(wcNew, 'fireflies');
+        S.padLayer = G.el('div', 'pad-layer'); root.appendChild(S.padLayer);
+      } else {
+        root.appendChild(G.el('div', 'bg bg-camp'));
+        root.appendChild(G.el('div', 'camp-night'));
+        var cv = G.el('canvas', 'camp-aurora'); root.appendChild(cv);
+        S.cv = cv; tone(skyNow);
+        S.skyFlash = G.el('div', 'camp-sky-flash'); root.appendChild(S.skyFlash);
+        S.aur = G.aurora(cv, skyNow);
+        // the campfire: living flames over the painted fire (G.fx.Campfire, src/fx.js)
+        var fc = G.el('canvas', 'camp-fire'); fc.width = 240; fc.height = 260; root.appendChild(fc);
+        try { if (G.fx && G.fx.Campfire) S.fire = G.fx.Campfire(fc, {}) || null; } catch (e) { console.error(e); }
+        var wc = G.el('canvas', 'weather'); root.appendChild(wc);
+        S.weather = G.weather(wc, 'fireflies');
+        S.padLayer = G.el('div', 'pad-layer'); root.appendChild(S.padLayer);
+        root.appendChild(G.el('div', 'team-head', G.icon('paw') + G.t('team.head')));
+      }
 
-      // top bar: the team's power, today's friend, the player, the grown-ups
+      // top bar: the team's power, the player, the grown-ups
       teamPanel(root, cel ? cel.teamFrom : G.teamKraft());
-      S.sight = G.el('button', 'today-slot'); S.sight.dataset.act = 'today-friend'; root.appendChild(S.sight);
-      G.tap(S.sight, todayTap, 'none');
+      // his level (src/screens/levels.js): a star with the number, one tap to his stars
+      var lvNow = G.Levels && G.Levels.now();
+      if (lvNow) {
+        var lb = G.el('button', 'level-btn', G.Levels.star(lvNow.level)); lb.dataset.act = 'my-level'; lb.setAttribute('aria-label', G.t('lv.mine', { n: lvNow.level }));
+        G.tap(lb, function () { if (!S.root.classList.contains('celebrating') && !S.overlay) G.go('levels'); }, 'open');
+        var top = G.el('div', 'camp-top'); root.appendChild(top); top.appendChild(S.teamBox); top.appendChild(lb);   // the star stands right beside the power pill, however wide its number is
+      }
       playerChip(root, cel && (cel.evolvedIds || []).indexOf(p.team[0]) >= 0 ? p.team[0] : null);
       S.cancelLock = adultsButton(root);
 
@@ -630,6 +778,12 @@ window.G = window.G || {};
       dex.dataset.act = 'go-dex'; dex.setAttribute('aria-label', 'Gromodex');
       G.tap(dex, function () { G.go('dex'); });
       root.appendChild(dex);
+
+      // the small games share one place: a button with toys on it, then the choice
+      if (G.screensNew && playGames().length) {
+        var vb = G.el('button', 'vp-open', '<i></i>'); vb.type = 'button'; vb.dataset.act = 'play-place'; vb.setAttribute('aria-label', G.t('camp.play'));
+        G.tap(vb, function () { if (!S.root.classList.contains('celebrating') && !S.overlay) openPlay(); }, 'open'); root.appendChild(vb);
+      }
 
       S.mapBtn = G.el('button', 'btn btn-gold btn-big map-btn', G.icon('map') + '<span>' + G.t('camp.map') + '</span>');
       S.mapBtn.dataset.act = 'go-map';
@@ -646,8 +800,14 @@ window.G = window.G || {};
         var evolving = (cel.evolvedIds || []).indexOf(id) >= 0;
         mountPad(i, id, { xp: g ? g.from : G.xpOf(id), pic: evolving ? id : null });
       });
+      drawNest();
+      if (G.screensNew && G.alive) S.life = G.alive.camp(root, S);
+      if (G.Tree) S.tree = G.Tree.hang(root, S);   // null with the switch off
       var st = refreshState();
-      if (cel) celebrate(cel).then(function (told) {
+      var meet = G.trying && params && params.meet;
+      if (G.screensNew && cel && G.growScene) (cel.evolvedIds || []).forEach(G.growScene.prepare);
+      if (meet) befriend(meet);
+      else if (cel) celebrate(cel).then(function (told) {
         if (!alive(root)) return;
         // a quiet visit after a battle (nothing was announced): a tip, if one is due
         if (!refreshState().limit && !told && !S.overlay) giveTip();
@@ -657,7 +817,13 @@ window.G = window.G || {};
       else if (!giveTip()) G.say(G.t('camp.go'));   // a tip takes the place of the usual line: one line a visit
     },
     exit: function () {
+      G.tierRevealStop();
+      if (G.friendScene && G.friendScene.stop) G.friendScene.stop();
+      if (G.growScene) G.growScene.stop();
       if (!S) return;
+      clearInterval(S.tkTimer);
+      if (S.life) S.life.stop();
+      if (S.tree) S.tree.stop();
       endTip();
       closeOverlay();
       if (S.cancelLock) S.cancelLock();

@@ -3,8 +3,9 @@ window.G = window.G || {};
 (function () {
   'use strict';
   var G = window.G;
+  function creatureImg(id) { return G.creatureImg ? G.creatureImg(id) : 'assets/creatures/' + id + '.webp'; }
   function C(id, name, region, element, power, extra) {
-    var c = { id: id, name: name, region: region, element: element, power: power || null, rig: null, img: 'assets/creatures/' + id + '.webp', starter: false, evolvesTo: null, baseOf: null };
+    var c = { id: id, name: name, region: region, element: element, power: power || null, rig: null, img: creatureImg(id), starter: false, evolvesTo: null, baseOf: null };
     if (extra) Object.keys(extra).forEach(function (k) { c[k] = extra[k]; });
     return c;
   }
@@ -15,7 +16,7 @@ window.G = window.G || {};
     C('narli', 'Narli', 'bay', 'water', null, { rig: 'narwhal', starter: true, evolvesTo: 'narli2', color: '#1cb8e0', color2: '#eba21c' }),
     C('mosli2', 'Mosgar', 'forest', 'leaf', null, { rig: 'wolf', baseOf: 'mosli', color: '#44c42e', color2: '#e69422' }),
     C('kulli2', 'Ramolt', 'volcano', 'fire', null, { rig: 'ram', baseOf: 'kulli', color: '#f05618', color2: '#5a5ee6' }),
-    C('narli2', 'Narval', 'bay', 'water', null, { baseOf: 'narli', fallbackImg: 'assets/creatures/narli.webp', fallbackRig: 'narwhal', color: '#1e82eb', color2: '#e89c20' }),
+    C('narli2', 'Narval', 'bay', 'water', null, { baseOf: 'narli', fallbackImg: creatureImg('narli'), fallbackRig: 'narwhal', color: '#1e82eb', color2: '#e89c20' }),
     // the 16 wild ones
     C('crabbi', 'Crabbi', 'bay', 'water', 'tal', { kraft: 1, color: '#e6482e', color2: '#1ab4e0' }),
     C('boblo', 'Boblo', 'bay', 'water', 'ord', { kraft: 2, color: '#984ee8', color2: '#18b4e6' }),
@@ -36,8 +37,22 @@ window.G = window.G || {};
   ];
   G.creatures = {};
   list.forEach(function (c) { G.creatures[c.id] = c; });
-  // the 19 lines of the Gromodex, in book order
-  G.DEX_ORDER = ['mosli', 'kulli', 'narli', 'crabbi', 'boblo', 'ondi', 'lovi', 'elko', 'kvisti', 'glodi', 'gnisti', 'rimo', 'kobbi', 'lunni', 'tordi', 'glimra', 'krysto', 'paddo', 'lygti'];
+  // the wild ones that only have 3D pictures (data/creatures-wild.js calls this); without the 3D look they stay out of the book
+  G.addWild = function (rows) {
+    rows.forEach(function (r) {
+      var c = C(r[0], r[1], r[2], r[3], r[4], r[5]); c.only3d = true; G.creatures[c.id] = c; c.img = creatureImg(c.id); // the picture's folder needs only3d
+    });
+    if (G.cast3d === false) return;
+    // the book goes tier by tier: each new one after the last one of its tier (the starters stay first)
+    var tier = function (id) { return G.creatures[id].kraft >= 49 ? 4 : G.creatures[id].kraft >= 32 ? 3 : G.creatures[id].kraft >= 14 ? 2 : 1; };
+    var wild = G.DEX_ORDER.filter(function (id) { return !G.creatures[id].starter; }).concat(rows.map(function (r) { return r[0]; }));
+    var at = {}; wild.forEach(function (id, i) { at[id] = i; });
+    wild.sort(function (a, b) { return tier(a) - tier(b) || G.creatures[a].kraft - G.creatures[b].kraft || at[a] - at[b]; });
+    G.DEX_ORDER = G.DEX_ORDER.filter(function (id) { return G.creatures[id].starter; }).concat(wild);
+  };
+  // the 19 lines of the Gromodex, in book order: the starters, then the wild ones as he meets them, so the tiers
+  // (src/tiers.js) follow each other and the legendary ones close the book
+  G.DEX_ORDER = ['mosli', 'kulli', 'narli', 'crabbi', 'boblo', 'ondi', 'lovi', 'elko', 'kvisti', 'glodi', 'gnisti', 'rimo', 'kobbi', 'paddo', 'lygti', 'glimra', 'krysto', 'lunni', 'tordi'];
 
   // need: the team power that opens the region (the team's power added up). Opened regions stay open.
   // Power is 1 for a new friend and one more per battle won, and team power grows about 4 a day at four battles a day.

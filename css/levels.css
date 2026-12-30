@@ -1,0 +1,91 @@
+/* The child's level: the star, its page (src/screens/levels.js) and the grown-ups' goals (src/screens/parent.js) */
+.lv-star{position:relative;display:inline-grid;place-items:center;width:84px;height:80px;flex:none}
+.lv-star svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 0 rgba(6,11,31,.55))}
+.lv-star path{fill:var(--gold);stroke:var(--ink);stroke-width:5;stroke-linejoin:round;paint-order:stroke}
+.lv-star b{position:relative;margin-top:6px;font-size:30px;color:#3a2300;line-height:1}
+.lv-star b.is-3{font-size:24px}
+.lv-star.is-big{width:150px;height:144px}
+.lv-star.is-big b{font-size:58px;margin-top:10px}
+.lv-star.is-big b.is-3{font-size:46px}
+.camp-top{position:absolute;left:20px;top:13px;display:flex;align-items:center;gap:14px;z-index:6}
+.camp-top .team-bar.camp-team{position:relative;left:auto;top:auto}
+.level-btn{position:relative;padding:0;border:0;background:none;cursor:pointer;z-index:6;transition:transform .14s var(--spring)}
+.level-btn:active{transform:scale(.94)}
+.level-btn .lv-star{width:98px;height:94px}
+.celebrating .level-btn{pointer-events:none}
+
+.lv-head{position:absolute;left:0;right:0;top:12px;display:flex;justify-content:center;pointer-events:none}
+.lv-page{position:absolute;left:28px;right:28px;top:166px;bottom:26px;display:flex;flex-direction:column;gap:16px}
+.lv-row{flex:1;min-height:0;display:flex;align-items:stretch;gap:9px;padding:12px;border-left:10px solid var(--pow)}
+.lv-topic{align-self:center;flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--pow);color:var(--ink);border:3px solid var(--ink)}
+.lv-topic svg{width:44px;height:44px}
+.lv-class{position:relative;flex:1 0 0;min-width:0;display:flex;align-items:center;gap:7px;padding:8px 9px;border-radius:var(--r-m);background:rgba(0,0,0,.26);border:3px solid transparent}
+.lv-class.is-mine{border-color:var(--pow);background:rgba(255,255,255,.08)}
+.lv-class.is-passed{background:rgba(255,211,77,.16)}
+.lv-knum{flex:none;width:30px;font-size:30px;color:#fff}
+.lv-dots{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-content:center;gap:5px}
+.lv-dot{position:relative;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.2)}
+.lv-dot .ico{width:27px;height:27px;color:rgba(255,255,255,.22)}
+.lv-dot.is-half{background:rgba(255,211,77,.16);border-color:rgba(255,211,77,.55)}
+/* half a gold star: on his way */
+.lv-dot.is-half .ico{color:var(--gold);clip-path:inset(0 50% 0 0)}
+.lv-dot.is-gold{background:none;border-color:transparent}
+.lv-dot.is-gold .ico{width:36px;height:36px;margin:-3px;color:var(--gold);filter:drop-shadow(0 2px 0 rgba(6,11,31,.6))}
+.lv-dot.is-again .ico{opacity:.6}
+.lv-dot.is-here{box-shadow:0 0 0 4px #fff,0 0 16px var(--pow);animation:lv-here 1.6s ease-in-out infinite}
+@keyframes lv-here{50%{transform:scale(1.12)}}
+.lv-row.is-many{gap:6px;padding:10px}.lv-row.is-many .lv-class{padding:6px;gap:4px}.lv-row.is-many .lv-knum{width:22px;font-size:24px}
+.lv-row.is-many .lv-dots{gap:4px}.lv-row.is-many .lv-dot{width:24px;height:24px}.lv-row.is-many .lv-dot .ico{width:20px;height:20px}
+.lv-row.is-many .lv-dot.is-gold .ico{width:28px;height:28px;margin:-3px}.lv-row.is-many .lv-medal{width:26px;height:29px}
+.lv-medal{flex:none;position:relative;width:40px;height:44px;opacity:.28}
+.lv-medal svg{width:100%;height:100%}
+.lv-medal circle{fill:#8fa0cf;stroke:var(--ink);stroke-width:2.5}
+.lv-medal .rib{fill:#6f80b5}
+.lv-medal .tick{fill:none;stroke:none;stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+.lv-medal.is-won{opacity:1}
+.lv-medal.is-won circle{fill:var(--gold)}
+.lv-medal.is-won .rib{fill:var(--pow,var(--aur-3))}
+.lv-medal.is-won .tick{stroke:#3a2300}
+
+/* the battle's card, when he went up: a smaller picture makes room for the star */
+.bt-card.has-gain{padding:16px 34px 28px;gap:6px}
+.bt-card.has-gain .bt-card-title{font-size:50px}
+.bt-card.has-gain .bt-card-pic{width:140px;height:140px}
+.bt-card.has-gain .bt-marks{margin:4px 0 8px}
+.lv-gain{display:flex;align-items:center;justify-content:center;gap:18px}
+.lv-star.is-up{width:112px;height:108px;animation:lv-up .9s .5s var(--spring) both}
+.lv-star.is-up b{font-size:42px;margin-top:8px}
+.lv-gain .lv-medal{width:auto;height:84px;display:flex;align-items:center;gap:6px;animation:lv-up .9s .9s var(--spring) both}
+.lv-gain .lv-medal svg{width:76px;height:84px}
+.lv-gain .lv-medal b{font-size:40px;color:#fff}
+@keyframes lv-up{0%{transform:scale(0) rotate(-40deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+
+/* the grown-ups' goals */
+.pa-goals{display:flex;flex-direction:column;gap:12px;height:100%}
+.go-top{display:flex;align-items:center;gap:16px}
+.go-top .lv-star{width:76px;height:72px}
+.go-top .lv-star b{font-size:28px}
+.go-top .seg-btn{min-height:56px}
+.go-sum{padding:10px 18px;border-radius:var(--r-m);background:rgba(11,20,48,.86);border:2px solid var(--line);font-size:18px;color:var(--paper-dim);line-height:1.35}
+.go-sum b{color:#fff;font-size:21px}
+.go-sum.is-passed{border-color:var(--gold)}
+.go-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-radius:var(--r-m);background:rgba(11,20,48,.86);border:2px solid var(--line)}
+.go-row{display:grid;grid-template-columns:390px 1fr 210px;gap:18px;align-items:center;padding:10px 18px;border-bottom:1px solid var(--line);min-height:58px}
+.go-row:last-child{border-bottom:0}
+.go-text{font-size:19px;color:#fff;line-height:1.25}
+.go-must{color:var(--gold);font-size:15px;white-space:nowrap}
+.go-must .ico{width:15px;height:15px;vertical-align:-2px}
+.go-src{font-size:15px;color:var(--paper-dim);text-align:right}
+.go-skills{display:flex;flex-wrap:wrap;gap:6px}
+.go-skill,.go-key i{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-style:normal;font-size:16px;color:#dfe7ff;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.14)}
+.go-skill .ico,.go-key .ico{width:15px;height:15px}
+.is-st-proved{background:rgba(88,224,122,.2)!important;border-color:var(--good)!important;color:#fff!important}
+.is-st-close{border-color:var(--aur-3)!important;color:#fff!important}
+.is-st-hard{background:rgba(255,181,97,.18)!important;border-color:var(--soft)!important;color:#fff!important}
+.go-skill.is-here{box-shadow:0 0 0 2px #fff}
+.go-foot{display:flex;align-items:center;justify-content:space-between;gap:20px;font-size:15px;color:var(--paper-dim);line-height:1.3}
+.go-key{display:flex;gap:6px;flex:none}
+.go-key i{font-size:14px;padding:2px 10px}
+/* his page stands on the tree house, dimmed by the plain shade: no blur on the tablet */
+.screens-new .screen-levels .bg{filter:none;transform:none}
+.screens-new .screen-levels .dex-shade{background:rgba(6,11,31,.62)}

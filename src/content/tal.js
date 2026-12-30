@@ -233,8 +233,10 @@
   step({
     id: 't06', grade: 1, name: { da: 'Plus til 10', sv: 'Plus till 10', no: 'Pluss til 10', en: 'Adding within 10' },
     pick: function (U, L, E) {
-      if (E) { var e = U.int(2, 7); return { a: e, b: U.int(1, Math.min(3, 10 - e)) }; }
-      var a = U.int(1, 8); return { a: a, b: U.int(1, 10 - a) };
+      if (E) { var e = U.int(2, 7), f; do { f = U.int(1, Math.min(3, 10 - e)); } while (f === e); return { a: e, b: f }; }
+      var a = U.int(1, 8), b;
+      do { b = U.int(1, 10 - a); } while (b === a);
+      return { a: a, b: b };   // two alike has no biggest number to start from (the line judge); the doubles are t42
     },
     key: function (p) { return p.a + '+' + p.b; },
     make: function (p, L, U) {
@@ -260,7 +262,7 @@
         Wl(H(U, L, st + ' ' + back, { type: 'line', min: 0, max: 10, at: p.a, hop: { from: p.a, by: -p.b } }, st + ' ' + back),
           tx(WILD.back, L, p), { count: range(p.a - 1, d) }),
         Wl(H(U, L, p.a + ' ' + MINUS + ' ' + p.b + ' = ' + d, big(p.a + ' ' + MINUS + ' ' + p.b + ' = ' + d), is(L, d)), fact(U, L, p.a + ' − ' + p.b + ' = ' + d))
-      ], tx({ da: 'Ja! Du gik tilbage på tallinjen.', sv: 'Rätt! Du gick bakåt på tallinjen.', no: 'Riktig! Du gikk tilbake på tallinjen.', en: 'Right! You counted back on the number line.' }, L));
+      ], tx({ da: 'Ja!', sv: 'Rätt!', no: 'Riktig!', en: 'Right!' }, L));
     }
   });
 
@@ -290,7 +292,7 @@
         build: { target: 10, op: 'sum', tiles: tiles(U.shuffle(p.v)), order: 'tray' },
         how: [
           // on its turn no "4 + 3 + 2 + 1": it takes the orbs as they lie, so that sum would not be what it does (Codex review)
-          Wl(H(U, L, tx({ da: 'Læg én kugle i ad gangen. Se, hvad det giver.', sv: 'Lägg i en kula i taget. Se vad det blir.', no: 'Legg i én kule om gangen. Se hva det blir.', en: 'Add one orb at a time. See what it makes.' }, L), big(p.parts.join(' + '))), tx(WILD.one, L), { vis: null }),
+          Wl(H(U, L, tx({ da: 'Én kugle ad gangen.', sv: 'Lägg i en kula i taget. Se vad det blir.', no: 'Legg i én kule om gangen. Se hva det blir.', en: 'Add one orb at a time. See what it makes.' }, L), big(p.parts.join(' + '))), tx(WILD.one, L), { vis: null }),
           Wl(H(U, L, run.join(', '), big(sum), sumsSaid + ' ' + tx({ da: 'Til sidst har du 10.', sv: 'Till sist har du 10.', no: 'Til slutt har du 10.', en: 'In the end you have 10.' }, L)), tx(WILD.ten, L))
         ],
         praise: tx({ da: 'Ja! Det passer præcis.', sv: 'Rätt! Det blev exakt.', no: 'Riktig! Det ble akkurat.', en: 'Right! That is exactly it.' }, L),
@@ -346,7 +348,7 @@
     make: function (p, L, U) {
       var d = p.a - p.b, u = p.a - 10, rest = p.b - u, q = p.a + ' ' + MINUS + ' ' + p.b + ' = ▢', v = { a: p.a, u: u, rest: rest, d: d };
       var first = tx({ da: 'Gå først {u} ned til 10.', sv: 'Gå först {u} steg ner till 10.', no: 'Gå først {u} ned til 10.', en: 'First go {u} down to 10.' }, L, v);
-      var then = tx({ da: 'Gå så {rest} mere ned.', sv: 'Gå sedan {rest} steg till.', no: 'Gå så {rest} til ned.', en: 'Then go {rest} more down.' }, L, v);
+      var then = tx({ da: 'Gå så {rest} længere ned.', sv: 'Gå sedan {rest} steg till.', no: 'Gå så {rest} til ned.', en: 'Then go {rest} more down.' }, L, v);
       return eqChoice(U, L, q, d, [d + 1, d - 1, d + 2], [
         Wl(H(U, L, first.replace(/\.$/, ': ') + p.a + ' − ' + u + ' = 10.', { type: 'line', min: 0, max: 20, at: p.a, hop: { from: p.a, by: -u } }, first),
           tx(WILD.down, L, v), { text: p.a + ' − ' + u + ' = 10' }),
@@ -1013,7 +1015,7 @@
           H(U, L, tx({ da: 'Læg enerne sammen: {ao} + {b} = {so}.', sv: 'Lägg ihop entalen: {ao} + {b} = {so}.', no: 'Legg sammen enerne: {ao} + {b} = {so}.', en: 'Add the ones: {ao} + {b} = {so}.' }, L, v), big(ao + ' + ' + p.b + ' = ' + v.so),
             tx({ da: 'Læg enerne sammen.', sv: 'Lägg ihop entalen.', no: 'Legg sammen enerne.', en: 'Add the ones.' }, L)),
           H(U, L, tx({ da: 'Tierne er de samme: {s}.', sv: 'Tiotalen är desamma: {s}.', no: 'Tierne er de samme: {s}.', en: 'The tens stay the same: {s}.' }, L, v), big(q.replace('▢', s)),
-            tx({ da: 'Tierne er de samme.', sv: 'Tiotalen är desamma.', no: 'Tierne er de samme.', en: 'The tens stay the same.' }, L))
+            tx({ da: 'Tierne ændrer sig ikke.', sv: 'Tiotalen är desamma.', no: 'Tierne er de samme.', en: 'The tens stay the same.' }, L))
         ], tx({ da: 'Ja! Enere plus enere.', sv: 'Rätt! Ental med ental.', no: 'Riktig! Enere med enere.', en: 'Right! Ones with ones.' }, L), say);
       }
       return eqChoice(U, L, q, s, [p.a + p.b / 10, s + 10, s - 1, s + 1], [
@@ -1023,7 +1025,7 @@
           ? H(U, L, tx({ da: 'Der er ingen enere: {s}.', sv: 'Det finns inga ental: {s}.', no: 'Det er ingen enere: {s}.', en: 'There are no ones: {s}.' }, L, v), big(q.replace('▢', s)),
             tx({ da: 'Der er ingen enere.', sv: 'Det finns inga ental.', no: 'Det er ingen enere.', en: 'There are no ones.' }, L))
           : H(U, L, tx({ da: 'Enerne er de samme: {s}.', sv: 'Entalen är desamma: {s}.', no: 'Enerne er de samme: {s}.', en: 'The ones stay the same: {s}.' }, L, v), big(q.replace('▢', s)),
-            tx({ da: 'Enerne er de samme.', sv: 'Entalen är desamma.', no: 'Enerne er de samme.', en: 'The ones stay the same.' }, L))
+            tx({ da: 'Enerne ændrer sig ikke.', sv: 'Entalen är desamma.', no: 'Enerne er de samme.', en: 'The ones stay the same.' }, L))
       ], tx({ da: 'Ja! Tiere plus tiere.', sv: 'Rätt! Tiotal med tiotal.', no: 'Riktig! Tiere med tiere.', en: 'Right! Tens with tens.' }, L), say);
     }
   });
@@ -1082,7 +1084,7 @@
       return {
         ui: 'build',
         prompt: tx({ da: 'Hvilke to tal giver {T}, når du ganger?', sv: 'Välj två tal som gånger varandra blir {T}', no: 'Velg to tall som ganget blir {T}', en: 'Pick two numbers that multiply to {T}' }, L, v),
-        say: tx({ da: 'Find to tal, der giver tallet, når du ganger dem.', sv: 'Välj två tal som blir talet när du tar dem gånger varandra.', no: 'Velg to tall som blir tallet når du ganger dem.', en: 'Pick two numbers that make the number when you multiply them.' }, L),
+        say: tx({ da: 'Find to kugler, der giver tallet, når du ganger dem.', sv: 'Välj två tal som blir talet när du tar dem gånger varandra.', no: 'Velg to tall som blir tallet når du ganger dem.', en: 'Pick two numbers that make the number when you multiply them.' }, L),
         visual: big(T),
         build: { target: T, op: 'product', tiles: tiles(U.shuffle(p.v)) },
         how: [
@@ -1115,9 +1117,9 @@
         choice: U.numChoice(ans, [last + 1, ans + p.k, ans + 1, ans - 1], L, 3),
         how: [
           H(U, L, tx({ da: 'Tallet bliver {k} større hver gang.', sv: 'Det blir {k} mer varje gång.', no: 'Det blir {k} mer hver gang.', en: 'It goes up by {k} each time.' }, L, v), { type: 'seq', items: items },
-            tx({ da: 'Se, hvor meget tallet bliver større hver gang.', sv: 'Se hur mycket talet växer varje gång.', no: 'Se hvor mye tallet vokser hver gang.', en: 'See how much the number grows each time.' }, L)),
+            tx({ da: 'Hvor stort er hoppet?', sv: 'Se hur mycket talet växer varje gång.', no: 'Se hvor mye tallet vokser hver gang.', en: 'See how much the number grows each time.' }, L)),
           H(U, L, last + ' + ' + p.k + ' = ' + ans, big(last + ' + ' + p.k + ' = ' + ans),
-            tx({ da: 'Læg det samme til én gang til.', sv: 'Lägg till lika mycket en gång till.', no: 'Legg til like mye én gang til.', en: 'Add the same once more.' }, L))
+            tx({ da: 'Læg det samme til igen.', sv: 'Lägg till lika mycket en gång till.', no: 'Legg til like mye én gang til.', en: 'Add the same once more.' }, L))
         ],
         praise: tx({ da: 'Ja! Samme spring hver gang.', sv: 'Rätt! Samma hopp varje gång.', no: 'Riktig! Samme hopp hver gang.', en: 'Right! The same jump each time.' }, L),
         key: { type: 'seqnum' }
@@ -1142,8 +1144,8 @@
         H(U, L, tx({ da: 'Den store viser peger på 12. Så er klokken hel.', sv: 'Den långa visaren pekar på 12. Då är det hel timme.', no: 'Den lange viseren peker på 12. Da er det hel time.', en: "The long hand points to 12. That means o'clock." }, L), { type: 'clock', h: p.h, m: p.m }),
         H(U, L, tx({ da: 'Den lille viser peger på {h}. Klokken er {lbl}.', sv: 'Den korta visaren pekar på {h}. Klockan är {lbl}.', no: 'Den korte viseren peker på {h}. Klokka er {lbl}.', en: 'The short hand points to {h}. It is {lbl}.' }, L, v), big(lbl), tx(SMALL, L) + ' ' + said)
       ] : [
-        H(U, L, tx({ da: 'Den store viser peger på 6. Det er en halv time.', sv: 'Den långa visaren pekar på 6. Det är 30 minuter över.', no: 'Den lange viseren peker på 6. Det er 30 minutter over.', en: 'The long hand points to 6. That is 30 minutes past.' }, L, v), { type: 'clock', h: p.h, m: p.m },
-          tx({ da: 'Den store viser peger på 6. Det er en halv time.', sv: 'Den långa visaren pekar på 6. Det är en halvtimme.', no: 'Den lange viseren peker på 6. Det er en halvtime.', en: 'The long hand points to 6. That is half an hour.' }, L)),
+        H(U, L, tx({ da: 'Den store viser peger på 6. Så er klokken halv.', sv: 'Den långa visaren pekar på 6. Det är 30 minuter över.', no: 'Den lange viseren peker på 6. Det er 30 minutter over.', en: 'The long hand points to 6. That is 30 minutes past.' }, L, v), { type: 'clock', h: p.h, m: p.m },
+          tx({ da: 'Den store viser peger på 6. Så er klokken halv.', sv: 'Den långa visaren pekar på 6. Det är en halvtimme.', no: 'Den lange viseren peker på 6. Det er en halvtime.', en: 'The long hand points to 6. That is half an hour.' }, L)),
         // slice 13: the voice says where the small hand is, so "halv 10" and the 9:30 on screen belong together
         H(U, L, tx({ da: 'Den lille viser står mellem {h} og {h1}. Klokken er {lbl}.', sv: 'Den korta visaren är mellan {h} och {h1}. Klockan är {lbl}.', no: 'Den korte viseren er mellom {h} og {h1}. Klokka er {lbl}.', en: 'The short hand is between {h} and {h1}. It is {lbl}.' }, L, v), big(lbl),
           tx({ da: 'Den lille viser står mellem {h} og {h1}.', en: 'The short hand is between {h} and {h1}.' }, L, v) + ' ' + said)
@@ -1170,10 +1172,10 @@
       var said = p.m === 15 ? tx({ da: 'Klokken er kvart over {h}.', sv: 'Klockan är kvart över {h}.', no: 'Klokka er kvart over {h}.', en: 'It is quarter past {h}.' }, L, v)
         : tx({ da: 'Klokken er kvart i {h1}.', sv: 'Klockan är kvart i {h1}.', no: 'Klokka er kvart på {h1}.', en: 'It is quarter to {h1}.' }, L, v);
       var how = p.m === 15 ? [
-        H(U, L, tx({ da: 'Den store viser peger på 3. Det er et kvarter over.', sv: 'Den långa visaren pekar på 3. Det är en kvart över.', no: 'Den lange viseren peker på 3. Det er et kvarter over.', en: 'The long hand points to 3. That is a quarter past.' }, L), { type: 'clock', h: p.h, m: p.m }),
+        H(U, L, tx({ da: 'Den store viser peger på 3. Så er klokken kvart over.', sv: 'Den långa visaren pekar på 3. Det är en kvart över.', no: 'Den lange viseren peker på 3. Det er et kvarter over.', en: 'The long hand points to 3. That is a quarter past.' }, L), { type: 'clock', h: p.h, m: p.m }),
         H(U, L, tx({ da: 'Den lille viser er lige efter {h}. Klokken er {lbl}.', sv: 'Den korta visaren är strax efter {h}. Klockan är {lbl}.', no: 'Den korte viseren er rett etter {h}. Klokka er {lbl}.', en: 'The short hand is just past {h}. It is {lbl}.' }, L, v), big(lbl), tx(SMALL, L) + ' ' + said)
       ] : [
-        H(U, L, tx({ da: 'Den store viser peger på 9. Det er et kvarter i.', sv: 'Den långa visaren pekar på 9. Det är en kvart i.', no: 'Den lange viseren peker på 9. Det er et kvarter på.', en: 'The long hand points to 9. That is a quarter to.' }, L), { type: 'clock', h: p.h, m: p.m }),
+        H(U, L, tx({ da: 'Den store viser peger på 9. Så er klokken kvart i.', sv: 'Den långa visaren pekar på 9. Det är en kvart i.', no: 'Den lange viseren peker på 9. Det er et kvarter på.', en: 'The long hand points to 9. That is a quarter to.' }, L), { type: 'clock', h: p.h, m: p.m }),
         H(U, L, tx({ da: 'Den lille viser er lige før {h1}. Klokken er {lbl}.', sv: 'Den korta visaren är strax före {h1}. Klockan är {lbl}.', no: 'Den korte viseren er rett før {h1}. Klokka er {lbl}.', en: 'The short hand is just before {h1}. It is {lbl}.' }, L, v), big(lbl), tx(SMALL, L) + ' ' + said)
       ];
       return {
@@ -1220,7 +1222,7 @@
         how: [
           Wl(H(U, L, tx({ da: 'Start med den største mønt, der passer.', sv: 'Börja med det största myntet som passar.', no: 'Start med den største mynten som passer.', en: 'Start with the biggest coin that fits.' }, L), big(plan[0] + KR(L))), tx(WILD.coin, L)),
           Wl(H(U, L, tx({ da: 'Tag så de næste: {plan} = {A} kr.', sv: 'Sedan nästa: {plan} = {A} kr.', no: 'Så de neste: {plan} = {A} kr.', en: 'Then the next ones: {plan} = {A} kr.' }, L, v), big(plan.join(' + ')),
-            tx({ da: 'Tag så de næste mønter, til det passer.', sv: 'Ta sedan nästa mynt tills det stämmer.', no: 'Ta så de neste myntene til det stemmer.', en: 'Then take the next coins until it fits.' }, L)), tx(WILD.fits, L, v))
+            tx({ da: 'Tag så flere mønter, til det passer.', sv: 'Ta sedan nästa mynt tills det stämmer.', no: 'Ta så de neste myntene til det stemmer.', en: 'Then take the next coins until it fits.' }, L)), tx(WILD.fits, L, v))
         ],
         praise: tx({ da: 'Ja! Det passer præcis.', sv: 'Rätt! Det blev exakt.', no: 'Riktig! Det ble akkurat.', en: 'Right! That is exactly it.' }, L),
         smartPraise: tx({ da: 'Flot! Du brugte så få mønter som muligt.', sv: 'Super! Du använde färst mynt.', no: 'Super! Du brukte færrest mynter.', en: 'Super! You used the fewest coins.' }, L),
@@ -1256,7 +1258,7 @@
         how: [
           H(U, L, tx({ da: 'Start med den største mønt, der passer.', sv: 'Börja med det största myntet som passar.', no: 'Start med den største mynten som passer.', en: 'Start with the biggest coin that fits.' }, L), big(plan[0] + KR(L))),
           H(U, L, tx({ da: 'Tag så de næste: {plan} = {A} kr.', sv: 'Sedan nästa: {plan} = {A} kr.', no: 'Så de neste: {plan} = {A} kr.', en: 'Then the next ones: {plan} = {A} kr.' }, L, v), big(plan.join(' + ')),
-            tx({ da: 'Tag så de næste mønter, til det passer.', sv: 'Ta sedan nästa mynt tills det stämmer.', no: 'Ta så de neste myntene til det stemmer.', en: 'Then take the next coins until it fits.' }, L))
+            tx({ da: 'Tag så flere mønter, til det passer.', sv: 'Ta sedan nästa mynt tills det stämmer.', no: 'Ta så de neste myntene til det stemmer.', en: 'Then take the next coins until it fits.' }, L))
         ],
         praise: tx({ da: 'Ja! Det passer præcis.', sv: 'Rätt! Det blev exakt.', no: 'Riktig! Det ble akkurat.', en: 'Right! That is exactly it.' }, L),
         smartPraise: tx({ da: 'Flot! Du brugte så få mønter som muligt.', sv: 'Super! Du använde färst mynt.', no: 'Super! Du brukte færrest mynter.', en: 'Super! You used the fewest coins.' }, L),
@@ -1276,7 +1278,7 @@
       for (var i = 0; i < fct; i++) parts.push(k);
       return [
         H(U, L, tx({ da: '{f} × {k} er {f} grupper med {k} i hver.', sv: '{f} × {k} är {f} grupper med {k}.', no: '{f} × {k} er {f} grupper med {k}.', en: '{f} × {k} is {f} groups of {k}.' }, L, v), groups(p, k),
-          tx({ da: 'Det er grupper, der er lige store.', sv: 'Det är grupper som är lika stora.', no: 'Det er grupper som er like store.', en: 'These are groups of the same size.' }, L)),
+          tx({ da: 'Alle grupperne er lige store.', sv: 'Det är grupper som är lika stora.', no: 'Det er grupper som er like store.', en: 'These are groups of the same size.' }, L)),
         H(U, L, parts.join(' + ') + ' = ' + p, groups(p, k),
           tx({ da: 'Læg grupperne sammen.', sv: 'Lägg ihop grupperna.', no: 'Legg sammen gruppene.', en: 'Add the groups together.' }, L))
       ];
@@ -1404,7 +1406,7 @@
         ];
       }
       return eqChoice(U, L, q, res, [res + 100, res - 100, res + 10, res - 10], how,
-        tx({ da: 'Ja! Hundreder for sig og tiere for sig.', sv: 'Rätt! Hundratal och tiotal var för sig.', no: 'Riktig! Hundrere og tiere hver for seg.', en: 'Right! Hundreds and tens separately.' }, L),
+        tx(p.op !== '+' ? { da: 'Ja!', sv: 'Rätt!', no: 'Riktig!', en: 'Right!' } : { da: 'Ja! Hundreder for sig og tiere for sig.', sv: 'Rätt! Hundratal och tiotal var för sig.', no: 'Riktig! Hundrere og tiere hver for seg.', en: 'Right! Hundreds and tens separately.' }, L),
         { step: 10, say: tx(p.op === '+' ? COMMON.add : COMMON.sub, L) });
     }
   });
@@ -1442,21 +1444,21 @@
     key: function (p) { return p.n + '/' + p.d + 'x' + p.mult + p.sh; },
     make: function (p, L, U) {
       var total = p.d * p.mult, need = p.n * p.mult, fr = p.n + '/' + p.d, v = { n: p.n, d: p.d, f: fr, total: total, need: need, mult: p.mult };
-      var over = tx({ da: 'Farv så mange, som tallet over brøkstregen siger.', sv: 'Färglägg så många som talet ovanför bråkstrecket säger.', no: 'Fargelegg så mange som tallet over brøkstreken sier.', en: 'Shade as many as the top number says.' }, L);
+      var over = tx({ da: 'Farv så mange dele, som tallet over brøkstregen viser.', sv: 'Färglägg så många som talet ovanför bråkstrecket säger.', no: 'Fargelegg så mange som tallet over brøkstreken sier.', en: 'Shade as many as the top number says.' }, L);
       var how = p.mult === 1 ? [
         H(U, L, tx({ da: 'Figuren har {d} lige store dele.', sv: 'Figuren har {d} lika stora delar.', no: 'Figuren har {d} like store deler.', en: 'The shape has {d} equal parts.' }, L, v), { type: 'frac', n: 0, d: p.d, shape: p.sh },
           tx({ da: 'Tæl de lige store dele.', sv: 'Räkna de lika stora delarna.', no: 'Tell de like store delene.', en: 'Count the equal parts.' }, L)),
         H(U, L, tx({ da: 'Farv {n} af dem.', sv: 'Färglägg {n} av dem.', no: 'Fargelegg {n} av dem.', en: 'Shade {n} of them.' }, L, v), { type: 'frac', n: p.n, d: p.d, shape: p.sh }, over)
       ] : [
         H(U, L, tx({ da: 'Der er {total} dele: {d} grupper med {mult} i hver.', sv: 'Det är {total} delar: {d} grupper med {mult} i varje.', no: 'Det er {total} deler: {d} grupper med {mult} i hver.', en: 'There are {total} parts: {d} groups of {mult}.' }, L, v), { type: 'frac', n: 0, d: total, shape: p.sh },
-          tx({ da: 'Tæl delene i grupper med 2.', sv: 'Räkna delarna i grupper om 2.', no: 'Tell delene i grupper på 2.', en: 'Count the parts in groups of 2.' }, L)),
+          tx({ da: 'Tæl delene i grupper på 2.', sv: 'Räkna delarna i grupper om 2.', no: 'Tell delene i grupper på 2.', en: 'Count the parts in groups of 2.' }, L)),
         H(U, L, tx({ da: '{f} er {n} grupper: {n} × {mult} = {need} dele.', sv: '{f} är {n} grupper: {n} × {mult} = {need} delar.', no: '{f} er {n} grupper: {n} × {mult} = {need} deler.', en: '{f} is {n} groups: {n} × {mult} = {need} parts.' }, L, v), { type: 'frac', n: need, d: total, shape: p.sh },
-          tx({ da: 'Farv så mange grupper, som tallet over brøkstregen siger.', sv: 'Färglägg så många grupper som talet ovanför bråkstrecket säger.', no: 'Fargelegg så mange grupper som tallet over brøkstreken sier.', en: 'Shade as many groups as the top number says.' }, L))
+          tx({ da: 'Farv så mange grupper, som tallet over brøkstregen viser.', sv: 'Färglägg så många grupper som talet ovanför bråkstrecket säger.', no: 'Fargelegg så mange grupper som tallet over brøkstreken sier.', en: 'Shade as many groups as the top number says.' }, L))
       ];
       return {
         ui: 'fill',
         prompt: tx({ da: 'Farv {f}', sv: 'Färglägg {f}', no: 'Fargelegg {f}', en: 'Shade {f}' }, L, v),
-        say: tx({ da: 'Farv lige så meget af figuren, som brøken siger.', sv: 'Färglägg så mycket av figuren som bråket säger.', no: 'Fargelegg så mye av figuren som brøken sier.', en: 'Shade as much of the shape as the fraction says.' }, L),
+        say: tx({ da: 'Farv den del af figuren, brøken viser.', sv: 'Färglägg så mycket av figuren som bråket säger.', no: 'Fargelegg så mye av figuren som brøken sier.', en: 'Shade as much of the shape as the fraction says.' }, L),
         visual: big(fr),
         fill: { total: total, need: need, shape: p.sh },
         how: how,
@@ -1484,7 +1486,7 @@
           : H(U, L, tx({ da: '{n} dele: {n} × {u} = {ans}.', sv: '{n} delar: {n} × {u} = {ans}.', no: '{n} deler: {n} × {u} = {ans}.', en: '{n} parts: {n} × {u} = {ans}.' }, L, v), big(q.replace('▢', ans)),
             tx({ da: 'Gang så med tallet over brøkstregen.', sv: 'Ta sedan gånger talet ovanför bråkstrecket.', no: 'Gang så med tallet over brøkstreken.', en: 'Then multiply by the top number.' }, L))
       ], p.n === 1 ? tx({ da: 'Ja! Du delte i lige store dele.', sv: 'Rätt! Du delade i lika stora delar.', no: 'Riktig! Du delte i like store deler.', en: 'Right! You split it into equal parts.' }, L)
-        : tx({ da: 'Ja! Først delt, så ganget.', sv: 'Rätt! Först delat, sedan gånger.', no: 'Riktig! Først delt, så ganget.', en: 'Right! Divide first, then multiply.' }, L),
+        : tx({ da: 'Ja! Først dele, så gange.', sv: 'Rätt! Först delat, sedan gånger.', no: 'Riktig! Først delt, så ganget.', en: 'Right! Divide first, then multiply.' }, L),
       { min: 1, say: tx({ da: 'Find brøkdelen af tallet.', sv: 'Hitta bråkdelen av talet.', no: 'Finn brøkdelen av tallet.', en: 'Find the fraction of the number.' }, L) });
     }
   });
@@ -1544,7 +1546,7 @@
         H(U, L, tx({ da: 'Regn i tiendedele: {A} {s} {B} = {R} tiendedele.', sv: 'Räkna i tiondelar: {A} {s} {B} = {R} tiondelar.', no: 'Regn i tideler: {A} {s} {B} = {R} tideler.', en: 'Count in tenths: {A} {s} {B} = {R} tenths.' }, L, v), big(p.A + ' ' + sym + ' ' + p.B + ' = ' + R),
           tx({ da: 'Regn i tiendedele.', sv: 'Räkna i tiondelar.', no: 'Regn i tideler.', en: 'Work in tenths.' }, L)),
         H(U, L, tx({ da: '{R} tiendedele er {r}.', sv: '{R} tiondelar är {r}.', no: '{R} tideler er {r}.', en: '{R} tenths is {r}.' }, L, v), big(q.replace('▢', r)),
-          tx({ da: 'Sæt så kommaet.', sv: 'Sätt sedan ut kommat.', no: 'Sett så kommaet.', en: 'Then put the decimal point back.' }, L))
+          tx({ da: 'Sæt så kommaet på plads.', sv: 'Sätt sedan ut kommat.', no: 'Sett så kommaet.', en: 'Then put the decimal point back.' }, L))
       ], tx({ da: 'Ja! Du regnede i tiendedele.', sv: 'Rätt! Du räknade i tiondelar.', no: 'Riktig! Du regnet i tideler.', en: 'Right! You worked in tenths.' }, L),
       { min: 0.1, step: 0.1, say: tx(p.op === '+' ? { da: 'Læg de to decimaltal sammen.', sv: 'Lägg ihop de två decimaltalen.', no: 'Legg sammen de to desimaltallene.', en: 'Add the two decimals.' }
         : { da: 'Træk det andet decimaltal fra det første.', sv: 'Ta bort det andra decimaltalet från det första.', no: 'Trekk det andre desimaltallet fra det første.', en: 'Take the second decimal away from the first.' }, L) });
@@ -1562,7 +1564,7 @@
       var ans = p.top ? nk : dk;
       var look = p.top ? tx({ da: 'Se, hvad tallet under brøkstregen er ganget med.', sv: 'Se vad talet under bråkstrecket är gånger.', no: 'Se hva tallet under brøkstreken er ganget med.', en: 'See what the bottom number was multiplied by.' }, L)
         : tx({ da: 'Se, hvad tallet over brøkstregen er ganget med.', sv: 'Se vad talet ovanför bråkstrecket är gånger.', no: 'Se hva tallet over brøkstreken er ganget med.', en: 'See what the top number was multiplied by.' }, L);
-      var same = tx({ da: 'Gang det andet tal med det samme.', sv: 'Ta det andra talet gånger samma tal.', no: 'Gang det andre tallet med det samme.', en: 'Multiply the other number by the same.' }, L);
+      var same = tx({ da: 'Gang det andet med det samme tal.', sv: 'Ta det andra talet gånger samma tal.', no: 'Gang det andre tallet med det samme.', en: 'Multiply the other number by the same.' }, L);
       var how = p.top ? [
         H(U, L, tx({ da: '{d} bliver til {dk}, når du ganger med {k}.', sv: '{d} blir {dk} när du multiplicerar med {k}.', no: '{d} blir {dk} når du ganger med {k}.', en: '{d} becomes {dk} when you multiply by {k}.' }, L, v), big(p.d + ' ' + TIMES + ' ' + p.k + ' = ' + dk), look),
         H(U, L, tx({ da: 'Gang også {n} med {k}: {n} × {k} = {nk}.', sv: 'Multiplicera också {n} med {k}: {n} × {k} = {nk}.', no: 'Gang også {n} med {k}: {n} × {k} = {nk}.', en: 'Multiply {n} by {k} too: {n} × {k} = {nk}.' }, L, v), big(p.n + '/' + p.d + ' = ' + nk + '/' + dk), same)
@@ -1571,9 +1573,9 @@
         H(U, L, tx({ da: 'Gang også {d} med {k}: {d} × {k} = {dk}.', sv: 'Multiplicera också {d} med {k}: {d} × {k} = {dk}.', no: 'Gang også {d} med {k}: {d} × {k} = {dk}.', en: 'Multiply {d} by {k} too: {d} × {k} = {dk}.' }, L, v), big(p.n + '/' + p.d + ' = ' + nk + '/' + dk), same)
       ];
       var cands = p.top ? [p.n + dk - p.d, nk + 1, nk - 1, dk - p.d] : [p.d + nk - p.n, dk + 1, dk - 1, dk + p.k];
-      var say = p.top ? tx({ da: 'Brøkerne er lige store. Hvad skal stå over brøkstregen?', sv: 'Bråken är lika stora. Vad ska stå ovanför bråkstrecket?', no: 'Brøkene er like store. Hva skal stå over brøkstreken?', en: 'The fractions are equal. What goes on top?' }, L)
-        : tx({ da: 'Brøkerne er lige store. Hvad skal stå under brøkstregen?', sv: 'Bråken är lika stora. Vad ska stå under bråkstrecket?', no: 'Brøkene er like store. Hva skal stå under brøkstreken?', en: 'The fractions are equal. What goes on the bottom?' }, L);
-      return eqChoice(U, L, q, ans, cands, how, tx({ da: 'Ja! Samme tal over og under brøkstregen.', sv: 'Rätt! Samma tal över och under bråkstrecket.', no: 'Riktig! Samme tall over og under brøkstreken.', en: 'Right! The same number on top and bottom.' }, L), { min: 1, say: say, prompt: COMMON.missing });
+      var say = p.top ? tx({ da: 'Brøkerne er lige store. Hvad skal der stå over brøkstregen?', sv: 'Bråken är lika stora. Vad ska stå ovanför bråkstrecket?', no: 'Brøkene er like store. Hva skal stå over brøkstreken?', en: 'The fractions are equal. What goes on top?' }, L)
+        : tx({ da: 'Brøkerne er lige store. Hvad skal der stå under brøkstregen?', sv: 'Bråken är lika stora. Vad ska stå under bråkstrecket?', no: 'Brøkene er like store. Hva skal stå under brøkstreken?', en: 'The fractions are equal. What goes on the bottom?' }, L);
+      return eqChoice(U, L, q, ans, cands, how, tx({ da: 'Ja!', sv: 'Rätt!', no: 'Riktig!', en: 'Right!' }, L), { min: 1, say: say, prompt: COMMON.missing });
     }
   });
 
@@ -1597,7 +1599,7 @@
         H(U, L, tx(first, L), big(p.pc + PCT[L] + ' = 1/' + dv)),
         H(U, L, tx({ da: '{N} {div} {dv} = {ans}.', sv: '{N} {div} {dv} = {ans}.', no: '{N} {div} {dv} = {ans}.', en: '{N} {div} {dv} = {ans}.' }, L, v), big(q.replace('▢', ans)),
           tx({ da: 'Del tallet med {dv}.', sv: 'Dela talet med {dv}.', no: 'Del tallet på {dv}.', en: 'Divide the number by {dv}.' }, L, v))
-      ], tx({ da: 'Ja! Du regnede procent som en brøk.', sv: 'Rätt! Du räknade procent som ett bråk.', no: 'Riktig! Du regnet prosent som en brøk.', en: 'Right! You worked out percent as a fraction.' }, L),
+      ], tx({ da: 'Ja! Du lavede procent om til en brøk.', sv: 'Rätt! Du räknade procent som ett bråk.', no: 'Riktig! Du regnet prosent som en brøk.', en: 'Right! You worked out percent as a fraction.' }, L),
       { min: 1, say: U.sp(tx({ da: 'Hvad er {pc} % af tallet?', sv: 'Vad är {pc} % av talet?', no: 'Hva er {pc} % av tallet?', en: 'What is {pc}% of the number?' }, L, v), L) });
     }
   });
@@ -1657,8 +1659,8 @@
     key: function (p) { return p.f + ':' + p.a + ',' + p.b + ',' + p.c; },
     make: function (p, L, U) {
       var a = p.a, b = p.b, c = p.c, D = DIV[L], q, ans, err, how;
-      var gen1 = tx({ da: 'Gange og division regner du før plus og minus.', sv: 'Gånger och delat kommer före plus och minus.', no: 'Ganging og deling kommer før pluss og minus.', en: 'Multiply and divide before you add and subtract.' }, L);
-      var rest = tx({ da: 'Regn så resten.', sv: 'Räkna sedan resten.', no: 'Regn så resten.', en: 'Then work out the rest.' }, L);
+      var gen1 = tx({ da: 'Gange og division kommer før plus og minus.', sv: 'Gånger och delat kommer före plus och minus.', no: 'Ganging og deling kommer før pluss og minus.', en: 'Multiply and divide before you add and subtract.' }, L);
+      var rest = tx({ da: 'Regn så resten ud.', sv: 'Räkna sedan resten.', no: 'Regn så resten.', en: 'Then work out the rest.' }, L);
       if (p.f === 'a+bc') { q = a + ' + ' + b + ' × ' + c; ans = a + b * c; err = (a + b) * c;
         how = [H(U, L, gen1, big(q), gen1), H(U, L, b + ' × ' + c + ' = ' + b * c + '. ' + a + ' + ' + b * c + ' = ' + ans + '.', big(q + ' = ' + ans), rest)]; }
       else if (p.f === 'ab+c') { q = a + ' × ' + b + ' + ' + c; ans = a * b + c; err = a * (b + c);
@@ -1667,14 +1669,14 @@
         how = [H(U, L, gen1, big(q), gen1), H(U, L, b + ' × ' + c + ' = ' + b * c + '. ' + a + ' ' + MINUS + ' ' + b * c + ' = ' + ans + '.', big(q + ' = ' + ans), rest)]; }
       else if (p.f === '(a+b)c') { q = '(' + a + ' + ' + b + ') × ' + c; ans = (a + b) * c; err = a + b * c;
         how = [H(U, L, tx({ da: 'Regn parentesen først: {a} + {b} = {s}.', sv: 'Parentesen räknas först: {a} + {b} = {s}.', no: 'Parentesen regnes først: {a} + {b} = {s}.', en: 'Work out the brackets first: {a} + {b} = {s}.' }, L, { a: a, b: b, s: a + b }), big(q),
-          tx({ da: 'Regn parentesen først.', sv: 'Räkna parentesen först.', no: 'Regn parentesen først.', en: 'Work out the brackets first.' }, L)),
+          tx({ da: 'Regn parentesen ud først.', sv: 'Räkna parentesen först.', no: 'Regn parentesen først.', en: 'Work out the brackets first.' }, L)),
           H(U, L, (a + b) + ' × ' + c + ' = ' + ans + '.', big(q + ' = ' + ans), rest)]; }
       else { q = a + ' + ' + b + ' ' + D + ' ' + c; ans = a + b / c; err = (a + b) % c === 0 ? (a + b) / c : a + b;
         how = [H(U, L, gen1, big(q), gen1), H(U, L, b + ' ' + D + ' ' + c + ' = ' + b / c + '. ' + a + ' + ' + b / c + ' = ' + ans + '.', big(q + ' = ' + ans), rest)]; }
       var praise = p.f === '(a+b)c'
         ? tx({ da: 'Ja! Parentesen først.', sv: 'Rätt! Parentesen först.', no: 'Riktig! Parentesen først.', en: 'Right! Brackets first.' }, L)
         : tx({ da: 'Ja! Gange og division først.', sv: 'Rätt! Gånger och delat först.', no: 'Riktig! Ganging og deling først.', en: 'Right! Multiply and divide first.' }, L);
-      var say = p.f === '(a+b)c' ? tx({ da: 'Regn stykket ud. Husk at regne parentesen først.', sv: 'Räkna ut talet. Kom ihåg att räkna parentesen först.', no: 'Regn ut stykket. Husk å regne parentesen først.', en: 'Work it out. Remember to do the brackets first.' }, L)
+      var say = p.f === '(a+b)c' ? tx({ da: 'Regn stykket ud. Husk at regne parentesen ud først.', sv: 'Räkna ut talet. Kom ihåg att räkna parentesen först.', no: 'Regn ut stykket. Husk å regne parentesen først.', en: 'Work it out. Remember to do the brackets first.' }, L)
         : tx({ da: 'Regn stykket ud. Husk regnearternes rækkefølge.', sv: 'Räkna ut talet. Kom ihåg räknesättens ordning.', no: 'Regn ut stykket. Husk regnerekkefølgen.', en: 'Work it out. Remember the order of operations.' }, L);
       return eqChoice(U, L, q + ' = ▢', ans, [err, ans + 1, ans - 1, ans + 2], how, praise, { min: 0, say: say });
     }
@@ -1776,19 +1778,205 @@
     }
   });
 
+  /* ---------------- six steps for the gaps school-levels.md names (2026-12-27) ---------------- */
+  // t52, class 0: which number is biggest or smallest, shown on the number line when he needs help
+  step({
+    id: 't52', grade: 0, name: { da: 'Størst og mindst', en: 'Biggest and smallest' },
+    pick: function (U, L, E) {
+      var ns = U.sample([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 3), s = sortN(ns);
+      if (E && (s[1] - s[0] < 2 || s[2] - s[1] < 2)) return null;
+      return { n: ns, ask: E ? 'max' : U.pick(['max', 'min']) };
+    },
+    key: function (p) { return p.ask + ':' + p.n.join(','); },
+    same: function (p) { return 'size:' + p.ask + sortN(p.n).join(','); },
+    make: function (p, L, U) {
+      var s = sortN(p.n), ans = p.ask === 'max' ? s[2] : s[0];
+      var q = p.ask === 'max' ? tx({ da: 'Hvilket tal er størst?', en: 'Which number is biggest?' }, L) : tx({ da: 'Hvilket tal er mindst?', en: 'Which number is smallest?' }, L);
+      return {
+        ui: 'choice', prompt: q, say: q, visual: null,
+        choice: U.choice({ label: String(ans) }, p.n.filter(function (x) { return x !== ans; }).map(function (x) { return { label: String(x) }; }), 3),
+        how: [
+          Wl(H(U, L, tx({ da: 'Find tallene på tallinjen.', en: 'Find the numbers on the number line.' }, L), { type: 'line', min: 0, max: 10, marks: s }), tx({ da: 'Jeg finder tallene på tallinjen.', en: 'I find the numbers on the line.' }, L)),
+          H(U, L, is(L, ans), { type: 'line', min: 0, max: 10, marks: s, at: ans })
+        ],
+        praise: praise1(U, L), key: { type: 'size', ask: p.ask }
+      };
+    }
+  });
+
+  // t58, class 0: puts the numbers 1 to 9 in order, the smallest first (three, then four of them), one tile at a time
+  step({
+    id: 't58', grade: 0, name: { da: 'Tal i rækkefølge', en: 'Numbers in order' },
+    pick: function (U, L, E) {
+      var n = E ? 3 : 4, ns = U.sample([1, 2, 3, 4, 5, 6, 7, 8, 9], n), s = sortN(ns);
+      if (String(ns) === String(s)) return null;   // never laid out right from the start
+      return { n: ns };
+    },
+    key: function (p) { return p.n.join(','); },
+    same: function (p) { return 'order:' + sortN(p.n).join(','); },
+    make: function (p, L, U) {
+      var s = sortN(p.n), q = tx({ da: 'Sæt tallene i rækkefølge', en: 'Put the numbers in order' }, L);
+      return {
+        ui: 'spell', prompt: q, say: q + '. ' + tx({ da: 'Start med det mindste.', en: 'Start with the smallest.' }, L), visual: null,
+        spell: { word: s.join(''), tiles: p.n.map(String) },
+        how: [
+          Wl(H(U, L, tx({ da: 'Find tallene på tallinjen.', en: 'Find the numbers on the number line.' }, L), { type: 'line', min: 0, max: 10, marks: s }), tx({ da: 'Jeg finder tallene på tallinjen.', en: 'I find the numbers on the line.' }, L)),
+          H(U, L, tx({ da: 'Tag dem fra venstre mod højre.', en: 'Take them from left to right.' }, L), { type: 'line', min: 0, max: 10, marks: s })
+        ],
+        praise: praise1(U, L), key: { type: 'order' }
+      };
+    }
+  });
+
+  // t53, class 2: half of a number and twice a number, tens first and then ones
+  step({
+    id: 't53', grade: 2, name: { da: 'Halvt og dobbelt', en: 'Halves and doubles' },
+    pick: function (U, L, E) {
+      var half = U.chance(0.5);
+      if (half) return { f: 'half', n: E ? 2 * U.int(2, 10) : U.chance(0.2) ? 20 * U.int(1, 5) : 20 * U.int(1, 4) + 2 * U.int(1, 4) };
+      return { f: 'twice', n: E ? U.int(3, 10) : U.int(11, 45) };
+    },
+    key: function (p) { return p.f + p.n; },
+    make: function (p, L, U) {
+      var n = p.n, half = p.f === 'half', ans = half ? n / 2 : n * 2, t = Math.floor(n / 10) * 10, o = n % 10;
+      if (half && n > 100) return null;
+      var q = half ? n + ' ' + DIV[L] + ' 2 = ▢' : n + ' + ' + n + ' = ▢';
+      var say = half ? tx({ da: 'Hvad er halvdelen?', en: 'What is half of it?' }, L) : tx({ da: 'Hvad er det dobbelte?', en: 'What is double?' }, L);
+      var how;
+      if (n <= 20 || !o) {
+        var one = half ? tx({ da: 'Del tallet i to lige store dele.', en: 'Split the number into two equal parts.' }, L) : tx({ da: 'Læg tallet sammen med sig selv.', en: 'Add the number to itself.' }, L);
+        how = [H(U, L, one, big(q), one), H(U, L, q.replace('▢', ans), ans <= 20 && n <= 20 ? { type: 'dots', n: half ? n : ans, rows: half ? [ans, ans] : [n, n] } : big(q.replace('▢', ans)), tx({ da: 'Her er svaret.', en: 'Here is the answer.' }, L))];
+      } else {
+        var op = half ? function (x) { return x + ' ' + DIV[L] + ' 2 = ' + x / 2; } : function (x) { return x + ' + ' + x + ' = ' + 2 * x; };
+        var tf = tx({ da: 'Tag tierne først.', en: 'Take the tens first.' }, L), of = tx({ da: 'Tag så enerne.', en: 'Then take the ones.' }, L);
+        how = [H(U, L, tf, big(op(t)), tf), H(U, L, of, big(op(o)), of),
+          H(U, L, (half ? t / 2 + ' + ' + o / 2 : 2 * t + ' + ' + 2 * o) + ' = ' + ans, big(q.replace('▢', ans)), tx(COMMON.both, L))];
+      }
+      return {
+        ui: 'choice', prompt: say, say: say, visual: big(n),
+        choice: U.numChoice(ans, half ? [ans + (n >= 20 ? 10 : 1), ans - 1, ans + 2, n - 2] : [ans - (n >= 10 ? 10 : 2), ans + 2, ans + 10, n + 2], L, 3, { min: 1, not: [n] }),
+        how: how, praise: praise1(U, L), key: { type: 'eq', q: q }
+      };
+    }
+  });
+
+  // t54, class 2: read a small bar chart: how many, most, fewest, how many more
+  var BAR_THINGS = ['🍎', '🍌', '🍓', '🐟', '🐸', '🐝', '🎈', '⭐', '🍄', '🐞'];
+  step({
+    id: 't54', grade: 2, name: { da: 'Læs et søjlediagram', en: 'Read a bar chart' },
+    pick: function (U, L, E) {
+      var f = U.pick(E ? ['many', 'most', 'least'] : ['many', 'most', 'least', 'more', 'more']), k = E ? 3 : 4, e = U.sample(BAR_THINGS, k), n = U.sample([1, 2, 3, 4, 5, 6, 7, 8], k), a = U.int(0, k - 1), b = (a + U.int(1, k - 1)) % k;
+      if (n[a] < n[b]) { var t = a; a = b; b = t; }
+      return { f: f, e: e, n: n, a: a, b: b };
+    },
+    key: function (p) { return p.f + ':' + p.e.map(function (x, i) { return x + p.n[i]; }).join('') + ':' + p.a + p.b; },
+    make: function (p, L, U) {
+      var bars = function (mark) { var v = { type: 'bars', items: p.e.map(function (x, i) { return { e: x, n: p.n[i] }; }) }; if (mark) v.mark = mark; return v; };
+      var Q = {
+        many: { da: 'Hvor mange er der af {e}?', en: 'How many {e} are there?' }, most: { da: 'Hvad er der flest af?', en: 'What is there most of?' },
+        least: { da: 'Hvad er der færrest af?', en: 'What is there fewest of?' }, more: { da: 'Hvor mange flere {e} end {g}?', en: 'How many more {e} than {g}?' }
+      };
+      var S = { many: { da: 'Hvor mange er der?', en: 'How many are there?' }, more: { da: 'Hvor mange flere er der?', en: 'How many more are there?' } };
+      var top = p.n.indexOf(Math.max.apply(null, p.n)), low = p.n.indexOf(Math.min.apply(null, p.n)), first, end, ch, mark = null;
+      if (p.f === 'most' || p.f === 'least') {
+        var r = p.f === 'most' ? top : low;
+        ch = U.choice({ emoji: p.e[r] }, U.sample(p.e.filter(function (x, i) { return i !== r; }), 2).map(function (x) { return { emoji: x }; }), 3);
+        first = p.f === 'most' ? tx({ da: 'Find den højeste søjle.', en: 'Find the tallest bar.' }, L) : tx({ da: 'Find den laveste søjle.', en: 'Find the shortest bar.' }, L);
+        end = H(U, L, tx({ da: 'Den her.', en: 'This one.' }, L), bars([r]));
+      } else {
+        mark = p.f === 'many' ? [p.a] : [p.a, p.b];
+        var ans = p.f === 'many' ? p.n[p.a] : p.n[p.a] - p.n[p.b];
+        ch = U.numChoice(ans, p.f === 'many' ? [ans + 1, ans - 1, p.n[p.b]] : [p.n[p.a], ans + 1, ans - 1, p.n[p.b]], L, 3, { min: 1 });
+        first = p.f === 'many' ? tx({ da: 'Se, hvor højt søjlen når op.', en: 'See how high the bar goes.' }, L) : tx({ da: 'Træk den lave søjle fra den høje.', en: 'Take the short bar away from the tall one.' }, L);
+        end = H(U, L, p.f === 'many' ? String(ans) : p.n[p.a] + ' ' + MINUS + ' ' + p.n[p.b] + ' = ' + ans, bars(mark), tx({ da: 'Her er svaret.', en: 'Here is the answer.' }, L));
+      }
+      return {
+        ui: 'choice', prompt: tx(Q[p.f], L, { e: p.e[p.a], g: p.e[p.b] }), say: tx(S[p.f] || Q[p.f], L), visual: bars(mark), choice: ch,
+        how: [H(U, L, first, bars(mark || [p.f === 'most' ? top : low]), first), end],
+        praise: praise1(U, L), key: { type: 'bars', f: p.f, a: p.a, b: p.b }
+      };
+    }
+  });
+
+  // t55, class 2: how long is it, on a ruler; later on it does not start at 0
+  step({
+    id: 't55', grade: 2, name: { da: 'Mål i centimeter', en: 'Measure in centimetres' },
+    pick: function (U, L, E) { var a = E ? 0 : U.int(1, 5), n = U.int(3, E ? 12 : 12 - a); return { a: a, n: n }; },
+    key: function (p) { return p.a + '-' + (p.a + p.n); },
+    make: function (p, L, U) {
+      var a = p.a, b = p.a + p.n, cm = function (x) { return { label: x + ' cm' }; }, c = U.numChoice(p.n, a ? [b, p.n + 1, p.n - 1] : [p.n + 1, p.n - 1, p.n + 2], L, 3, { min: 1 });
+      c.options = c.options.map(function (o) { return cm(o.label); });
+      var rule = function (steps) { var v = { type: 'ruler', from: a, to: b, max: 12 }; if (steps) v.steps = true; return v; };
+      var q = tx({ da: 'Hvor lang er blyanten?', en: 'How long is the pencil?' }, L), h = tx({ da: 'Tæl centimeterne fra den ene ende til den anden.', en: 'Count the centimetres from one end to the other.' }, L);
+      return {
+        ui: 'choice', prompt: q, say: q, visual: rule(), choice: c,
+        how: [H(U, L, h, rule(true), h), H(U, L, a ? b + ' ' + MINUS + ' ' + a + ' = ' + p.n + ' cm' : p.n + ' cm', rule(true), tx({ da: 'Så lang er blyanten.', en: 'That is how long the pencil is.' }, L))],
+        praise: praise1(U, L), key: { type: 'ruler' }
+      };
+    }
+  });
+
+  // t56, class 3: chance: a bag of balls, and which colour is most likely, least likely or not possible
+  step({
+    id: 't56', grade: 3, name: { da: 'Hvad er mest sandsynligt?', en: 'What is most likely?' },
+    pick: function (U, L, E) {
+      var f = U.pick(E ? ['most', 'most', 'none'] : ['most', 'least', 'none']), c = U.sample([0, 1, 2, 3], 4), n = E ? [U.int(5, 6), U.int(1, 2), 3] : U.sample([1, 2, 3, 4, 5], 3);
+      var balls = []; n.forEach(function (k, i) { for (var j = 0; j < k; j++) balls.push(c[i]); });
+      return { f: f, b: U.shuffle(balls), z: c[3] };
+    },
+    key: function (p) { return p.f + ':' + p.b.join('') + ':' + p.z; },
+    same: function (p) { return 'bag:' + p.f + p.b.slice().sort().join('') + p.z; },
+    make: function (p, L, U) {
+      var cnt = [0, 0, 0, 0]; p.b.forEach(function (c) { cnt[c]++; });
+      var inBag = [0, 1, 2, 3].filter(function (c) { return cnt[c]; }).sort(function (x, y) { return cnt[y] - cnt[x]; }), r = p.f === 'most' ? inBag[0] : p.f === 'least' ? inBag[2] : p.z;
+      var wr = p.f === 'none' ? U.sample(inBag, 2) : inBag.filter(function (c) { return c !== r; }), ball = function (c) { return { visual: { type: 'bag', balls: [c], one: true } }; };
+      var Q = { most: { da: 'Du tager én uden at kigge. Hvad er mest sandsynligt?', en: 'You take one without looking. What is most likely?' },
+        least: { da: 'Du tager én uden at kigge. Hvad er mindst sandsynligt?', en: 'You take one without looking. What is least likely?' },
+        none: { da: 'Hvilken farve kan du ikke få?', en: 'Which colour is not possible?' } };
+      var E2 = { most: { da: 'Den farve er der flest af.', en: 'There are most of that colour.' }, least: { da: 'Den farve er der færrest af.', en: 'There are fewest of that colour.' }, none: { da: 'Den farve er der ingen af.', en: 'That colour is not there at all.' } };
+      var h = tx({ da: 'Tæl kuglerne i hver farve.', en: 'Count the balls of each colour.' }, L), q = tx(Q[p.f], L);
+      return {
+        ui: 'choice', prompt: q, say: q, visual: { type: 'bag', balls: p.b }, choice: U.choice(ball(r), wr.map(ball), 3),
+        how: [H(U, L, h, { type: 'bag', balls: p.b, sort: true }, h), H(U, L, tx(E2[p.f], L), { type: 'bag', balls: [r], one: true })],
+        praise: praise1(U, L), key: { type: 'bag', f: p.f }
+      };
+    }
+  });
+
+  // t57, class 3: round to the nearest ten, later to the nearest hundred; a number in the middle is never asked
+  step({
+    id: 't57', grade: 3, name: { da: 'Afrund tal', en: 'Round numbers' },
+    pick: function (U, L, E) {
+      var by = E ? 10 : U.pick([10, 100]), n = by === 100 ? U.int(110, 890) : U.int(11, E ? 98 : 989);
+      return n % by === 0 || n % by === by / 2 || (by === 100 && Math.abs(n % 100 - 50) < 5) ? null : { n: n, by: by };
+    },
+    key: function (p) { return p.n + '~' + p.by; },
+    make: function (p, L, U) {
+      var lo = Math.floor(p.n / p.by) * p.by, hi = lo + p.by, ans = p.n - lo < hi - p.n ? lo : hi, ten = p.by === 10;
+      var q = ten ? tx({ da: 'Hvilken tier er tættest på?', en: 'Which ten is closest?' }, L) : tx({ da: 'Hvilket hundredetal er tættest på?', en: 'Which hundred is closest?' }, L);
+      return {
+        ui: 'choice', prompt: q, say: q, visual: big(p.n),
+        choice: U.numChoice(ans, [ans === lo ? hi : lo, ans === lo ? lo - p.by : hi + p.by], L, 3, { step: p.by, min: 0 }),
+        how: [H(U, L, lo + ' … ' + p.n + ' … ' + hi, { type: 'line', min: lo, max: hi, marks: [lo, hi], at: p.n }, tx({ da: 'Find tallet på tallinjen.', en: 'Find the number on the number line.' }, L)),
+          H(U, L, tx({ da: '{n} er tættest på {a}.', en: '{n} is closest to {a}.' }, L, { n: p.n, a: ans }), { type: 'line', min: lo, max: hi, marks: [lo, hi], at: p.n }, tx({ da: 'Vælg den ende, der er tættest på.', en: 'Choose the end that is closest.' }, L))],
+        praise: praise1(U, L), key: { type: 'round', by: p.by }
+      };
+    }
+  });
+
   /* ---------------- ladder order: easiest first inside each class ---------------- */
   // Slice 4 put the class 0 pack in among the class 0 steps; a save finds its step by id, so nobody moves.
   // Slice 11 put six class 1 steps (t39 to t44) in after t05; the old class 1 steps keep their order after them.
   // Slice 14 put five number-sense steps (t45 to t49) in after t07, before the two by-heart steps (Steve 2026-12-03: at
   // 70% right a child needed about 900 answers to reach them after t44, about 230 after t07; slice-14.md question 1).
   // Slice 15 put t51 (corners and edges) after t49 and t50 (use what you know) right after t11 (slice-15.md point 3).
-  var ORDER = ['t01', 't36', 't37', 't38', 't02', 't03', 't04', 't05',
+  var ORDER = ['t01', 't36', 't37', 't38', 't02', 't03', 't52', 't58', 't04', 't05',
     't39', 't40', 't06', 't07',
     't45', 't46', 't47', 't48', 't49', 't51',
     't41', 't42', 't43', 't44',
     't18', 't08', 't11', 't50', 't34', 't09', 't10',
-    't12', 't17', 't13', 't35', 't16', 't19', 't14', 't15',
-    't20', 't22', 't25', 't23', 't24',
+    't12', 't17', 't54', 't13', 't35', 't53', 't16', 't55', 't19', 't14', 't15',
+    't20', 't57', 't22', 't56', 't25', 't23', 't24',
     't26', 't21', 't27', 't28', 't29',
     't30', 't31', 't32', 't33'];
   var byId = {};

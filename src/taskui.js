@@ -99,6 +99,8 @@ window.G = window.G || {};
       var n = Math.max(0, v.n | 0), em = v.emoji, cell = 100, s = '', W, H, cnt = 0;
       // tight: the pictures fill more of each place (a growing pattern's groups and its answer cards, 2026-11-29)
       var esz = v.tight || (o && o.tight) ? 80 : 66;
+      // loose things to count, ten at the most: they nearly fill their places, so a finger can point at each
+      if (em && n <= 10 && !v.frame && !v.groups && !v.deal && !v.pairs && !v.rows && !v.cols && !(o && o.small)) esz = Math.max(esz, 90);
       // add: the last `add` of the n are the ones put to it, drawn in a second colour ("6 + 4 = 10": six gold, four
       // teal; slice 13, a help step's picture)
       var add = Math.max(0, Math.min(n, v.add | 0));
@@ -419,9 +421,67 @@ window.G = window.G || {};
       });
       box.innerHTML = svg(items.length * cell, cell, s, 'vfg-svg');
     },
+    // a small bar chart (t54): one bar of blocks for each picture, the numbers at the side; mark: the bars asked about
+    bars: function (box, v) {
+      var its = v.items || [], C = 150, U1 = 34, X0 = 60, H0 = 8 * U1 + 14, W = X0 + its.length * C + 10, s = '';
+      for (var g = 0; g <= 8; g++) {
+        var gy = H0 - g * U1;
+        s += '<line x1="' + X0 + '" y1="' + gy + '" x2="' + W + '" y2="' + gy + '" stroke="#f4f8ff" stroke-opacity="' + (g ? .22 : 1) + '" stroke-width="' + (g ? 2 : 5) + '"/>' +
+          '<text x="' + (X0 - 14) + '" y="' + gy + '" font-family="Fredoka,sans-serif" font-weight="700" font-size="26" fill="#f4f8ff" text-anchor="end" dominant-baseline="central">' + g + '</text>';
+      }
+      its.forEach(function (it, i) {
+        var x = X0 + i * C + 25, on = !v.mark || v.mark.indexOf(i) >= 0;
+        s += '<g class="vbr-b"' + (on ? '' : ' opacity=".35"') + '>';
+        for (var k = 0; k < it.n; k++) s += '<rect x="' + x + '" y="' + (H0 - (k + 1) * U1 + 1) + '" width="' + (C - 50) + '" height="' + (U1 - 2) + '" rx="6" fill="' + (v.mark && on ? '#ffc93c' : '#45c8ff') + '" stroke="#0b1430" stroke-width="3"/>';
+        s += '</g>' + emoSvg(it.e, X0 + i * C + C / 2, H0 + 46, 76);
+      });
+      box.innerHTML = svg(W, H0 + 92, s, 'vbr-svg');
+    },
+    // names in a row, the most first, each a step lower than the one before (l17); mark: the one asked for
+    rank: function (box, v) {
+      var C = 230, H = 300, ns = v.names || [], s = '';
+      ns.forEach(function (n, i) {
+        var h = H - 40 - i * 85, on = v.mark == null || v.mark === i;
+        s += '<g class="vbr-b"' + (on ? '' : ' opacity=".4"') + '><rect x="' + (i * C + 22) + '" y="' + (H - h) + '" width="' + (C - 44) + '" height="' + h + '" rx="14" fill="' + (v.mark === i ? '#ffc93c' : '#45c8ff') + '" stroke="#0b1430" stroke-width="5"/>' +
+          '<text x="' + (i * C + C / 2) + '" y="' + (H + 38) + '" font-family="Fredoka,sans-serif" font-weight="700" font-size="46" fill="#f4f8ff" text-anchor="middle" dominant-baseline="central">' + n + '</text></g>';
+      });
+      box.innerHTML = svg(ns.length * C, H + 84, s, 'vbr-svg');
+    },
+    // a pencil above a ruler (t55); steps: every centimetre it covers has its own arc
+    ruler: function (box, v) {
+      var CM = 44, X0 = 26, W = X0 * 2 + v.max * CM, a = X0 + v.from * CM, b = X0 + v.to * CM, s = '';
+      s += '<line x1="' + a + '" y1="60" x2="' + a + '" y2="126" stroke="#5df2b0" stroke-width="3" stroke-dasharray="6 6"/><line x1="' + b + '" y1="60" x2="' + b + '" y2="126" stroke="#5df2b0" stroke-width="3" stroke-dasharray="6 6"/>';
+      s += '<rect x="' + a + '" y="66" width="16" height="36" rx="5" fill="#ff8fa3" stroke="#0b1430" stroke-width="4"/><rect x="' + (a + 14) + '" y="66" width="' + (b - a - 48) + '" height="36" fill="#ffc93c" stroke="#0b1430" stroke-width="4"/>' +
+        '<path d="M' + (b - 34) + ' 66L' + b + ' 84L' + (b - 34) + ' 102Z" fill="#ffe3b8" stroke="#0b1430" stroke-width="4" stroke-linejoin="round"/><path d="M' + (b - 12) + ' 77.600L' + b + ' 84L' + (b - 12) + ' 90.400Z" fill="#0b1430"/>';
+      s += '<rect x="4" y="126" width="' + (W - 8) + '" height="86" rx="12" fill="#fdf7e8" stroke="#0b1430" stroke-width="5"/>';
+      for (var i = 0; i <= v.max; i++) {
+        var x = X0 + i * CM;
+        s += '<line x1="' + x + '" y1="129" x2="' + x + '" y2="158" stroke="#0b1430" stroke-width="4"/>' + (i < v.max ? '<line x1="' + (x + CM / 2) + '" y1="129" x2="' + (x + CM / 2) + '" y2="145" stroke="#0b1430" stroke-width="2"/>' : '') +
+          '<text x="' + x + '" y="184" font-family="Fredoka,sans-serif" font-weight="700" font-size="26" fill="#0b1430" text-anchor="middle" dominant-baseline="central">' + i + '</text>';
+        if (v.steps && i >= v.from && i < v.to) s += '<path d="M' + (x + 3) + ' 56Q' + (x + CM / 2) + ' 14 ' + (x + CM - 3) + ' 56" fill="none" stroke="#5df2b0" stroke-width="5" stroke-linecap="round"/><text x="' + (x + CM / 2) + '" y="18" font-family="Fredoka,sans-serif" font-weight="700" font-size="20" fill="#5df2b0" text-anchor="middle">' + (i - v.from + 1) + '</text>';
+      }
+      box.innerHTML = svg(W, 218, s, 'vru-svg');
+    },
+    // a see-through bag of coloured balls (t56); one: a single ball, an answer card; sort: a row for each colour
+    bag: function (box, v) {
+      var COL = ['#ff5a5a', '#45a8ff', '#ffd23c', '#4fd67a'], bs = v.balls || [], s = '';
+      function ball(x, y, c, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + COL[c] + '" stroke="#0b1430" stroke-width="4"/><circle cx="' + (x - r * .3) + '" cy="' + (y - r * .35) + '" r="' + r * .24 + '" fill="#fff" fill-opacity=".7"/>'; }
+      if (v.one) { box.innerHTML = svg(120, 120, ball(60, 60, bs[0], 50), 'vbg-svg'); return; }
+      if (v.sort) {
+        var rows = [0, 1, 2, 3].map(function (c) { return bs.filter(function (b) { return b === c; }); }).filter(function (r) { return r.length; });
+        rows.forEach(function (r, i) { r.forEach(function (c, k) { s += ball(40 + k * 66, 40 + i * 76, c, 28); }); });
+        box.innerHTML = svg(420, rows.length * 76 + 6, s, 'vbg-svg'); return;
+      }
+      s += '<path d="M120 40Q60 90 40 190Q24 330 90 350L310 350Q376 330 360 190Q340 90 280 40Z" fill="#f4f8ff" fill-opacity=".14" stroke="#f4f8ff" stroke-width="6" stroke-linejoin="round"/><path d="M108 40Q200 66 292 40" fill="none" stroke="#ffc93c" stroke-width="12" stroke-linecap="round"/>';
+      // rows from the bottom up, four and then three in a row
+      var at = 0, y = 314, wide = true;
+      while (at < bs.length) { var n = Math.min(wide ? 4 : 3, bs.length - at); for (var q = 0; q < n; q++) s += ball(200 + (q - (n - 1) / 2) * 68, y, bs[at + q], 30); at += n; y -= 60; wide = !wide; }
+      box.innerHTML = svg(400, 360, s, 'vbg-svg');
+    },
     lab: function (box, v, o) { labVis(box, v, o); },
     scene: function (box, v) {
       if (String(v.text || '').length > 100) box.classList.add('is-long');
+      if (!v.pic && !v.emoji) box.classList.add('is-read');   // words alone: he reads them, so they are big
       if (v.pic) box.insertAdjacentHTML('beforeend', '<img class="pic vsc-e vsc-scene" src="' + esc(v.pic) + '" alt="" draggable="false" data-e="' + esc(v.emoji || '') + '" onerror="G.TaskUI._picFail(this)">');
       else if (v.emoji) box.insertAdjacentHTML('beforeend', emoHtml(v.emoji, 'vsc-e'));
       txt('div', 'vsc-t', v.text, box);
@@ -697,6 +757,8 @@ window.G = window.G || {};
     opts.forEach(function (o) { var s = o.label == null ? '' : String(o.label); if (s.replace(/\s/g, '').length > longest.replace(/\s/g, '').length) longest = s; });
     // a longest of five ("10:30", "plays") gets a size of its own: the bucket for up to eight printed it too small
     var lblCls = lenClass(longest) + (longest.replace(/\s/g, '').length === 5 ? ' is-5' : '');
+    // four letters or digits, or three letters with a wide one, fill more than their card: "mand", "som", "1000", "12 cm"
+    if (opts.some(function (o) { return /^([a-zæøå0-9]{4}|(?=.*[mw])[a-zæøå]{3})$/i.test(String(o.label == null ? '' : o.label).replace(/\s/g, '')); })) lblCls += ' is-w';
     var grid = el('div', 'ch-grid' + (rows ? ' is-rows' : ''), null, area);
     grid.style.setProperty('--cols', cols); grid.style.setProperty('--rows', Math.ceil(n / cols));
     var cards = opts.map(function (o, i) {
@@ -1157,6 +1219,8 @@ window.G = window.G || {};
       dots.classList.toggle('is-ghost', ghost > 0);
       again.classList.toggle('is-off', n === 0);
       ok.classList.toggle('is-off', n === 0); ok.classList.toggle('is-ready', n > 0);
+      // help ("follow the light"): the light is on what he taps next, the drum until the lit number is there, then the tick
+      drum.classList.toggle('is-call', ghost > n); ok.classList.toggle('is-call', ghost > 0 && n === ghost);
       api.gather(Math.min(1, n / Math.max(1, bt.n || 1)) * 0.6);
     }
     drum.addEventListener('click', function () {
@@ -1702,11 +1766,12 @@ window.G = window.G || {};
   var TURN = { u: 0, r: 90, d: 180, l: 270 };
   var GO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.5v15l12-7.5z" fill="currentColor" stroke="#0b1430" stroke-width="1.6" stroke-linejoin="round"/></svg>';
   function arrowHtml(d) { return '<span class="st-arr" style="transform:rotate(' + (TURN[d] || 0) + 'deg)">' + ARROW + '</span>'; }
+  function creatureImg(id) { return G.creatureImg ? G.creatureImg(id) : 'assets/creatures/' + id + '.webp'; }
   // the Gromonster on the grid: the one the battle says is fighting (opts.fighter), else the camp's first
   function fighterUrl(who) {
     var id = who || null;
     try { if (!id) id = G.partnerId ? G.partnerId() : null; } catch (e) { id = null; }
-    return BASE + 'assets/creatures/' + (id || 'mosli') + '.webp';
+    return BASE + creatureImg(id || 'mosli');
   }
   function gridSvg(host, g, who) {
     var s = svgEl(host, g.w * 100, g.h * 100, 'st-svg');
@@ -2014,7 +2079,7 @@ window.G = window.G || {};
   var UIS = { build: buildUI, fill: fillUI, choice: choiceUI, spell: spellUI, breathe: breatheUI, secret: secretUI, match: matchUI, beats: beatsUI, give: function (area, task, api) { return task.give && task.give.plates === 2 ? shareUI(area, task, api) : giveUI(area, task, api); }, shapes: shapesUI, place: placeUI,
     test: testUI, strings: stringsUI, steps: stepsUI };
   var VIS_W = { build: 'w34', fill: 'w36', choice: 'w40', spell: 'w30', breathe: 'w40' };
-  var VIS_TYPE_W = { scene: 'w46', line: 'w50', seq: 'w50', balance: 'w44' };
+  var VIS_TYPE_W = { scene: 'w46', line: 'w50', seq: 'w50', balance: 'w44', bars: 'w46', ruler: 'w50', bag: 'w40' };
 
   function render(host, task, opts) {
     opts = opts || {};

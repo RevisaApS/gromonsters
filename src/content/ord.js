@@ -251,32 +251,31 @@
     firstSay: { da: 'Hvilket bogstav starter ordet {w} med?', sv: 'Vilken bokstav börjar {w} på?', no: 'Hvilken bokstav begynner {w} med?', en: 'Which letter does {w} start with?' },
     firstH1: { da: 'Sig {w} langsomt. Lyt efter den første lyd.', sv: 'Säg {w} långsamt. Lyssna på det första ljudet.', no: 'Si {w} sakte. Lytt etter den første lyden.', en: 'Say {w} slowly. Listen for the first sound.' },
     firstH2: { da: '{W} starter med {L}.', sv: '{W} börjar på {L}.', no: '{W} begynner med {L}.', en: '{W} starts with {L}.' },
-    firstP: { da: 'Godt lyttet!', sv: 'Rätt: det första ljudet ger {L}.', no: 'Riktig: den første lyden gir {L}.', en: 'Right: the first sound gives {L}.' },
+    firstP: { da: 'Godt hørt!', sv: 'Rätt: det första ljudet ger {L}.', no: 'Riktig: den første lyden gir {L}.', en: 'Right: the first sound gives {L}.' },
     caseP: { da: 'Find det lille bogstav', sv: 'Hitta den lilla bokstaven', no: 'Finn den lille bokstaven', en: 'Find the small letter' },
     caseS: { da: 'Find det lille bogstav, der passer til det store.', sv: 'Hitta den lilla bokstaven som hör ihop med den stora.', no: 'Finn den lille bokstaven som hører til den store.', en: 'Find the small letter that goes with the big one.' },
-    caseH1: { da: 'Store og små bogstaver ser tit forskellige ud.', sv: 'Stora och små bokstäver ser ofta olika ut.', no: 'Store og små bokstaver ser ofte ulike ut.', en: 'Big and small letters often look different.' },
     caseH2: { da: 'Store {C} og lille {c} er det samme bogstav.', sv: 'Stora {C} och lilla {c} är samma bokstav.', no: 'Store {C} og lille {c} er samme bokstav.', en: 'Big {C} and small {c} are the same letter.' },
     caseOk: { da: 'Ja, de to hører sammen!', sv: 'Rätt: {C} och {c} hör ihop.', no: 'Riktig: {C} og {c} hører sammen.', en: 'Right: {C} and {c} go together.' },
     spellP: { da: 'Stav ordet', sv: 'Stava ordet', no: 'Stav ordet', en: 'Spell the word' },
     spellS: { da: 'Stav ordet {w}.', sv: 'Stava {w}.', no: 'Stav {w}.', en: '{W}. Spell the word. {W}.' },
     spellH1: { da: 'Sig {w} langsomt, lyd for lyd.', sv: 'Säg {w} långsamt, ljud för ljud.', no: 'Si {w} sakte, lyd for lyd.', en: 'Say {w} slowly, sound by sound.' },
     spellH2: { da: '{W} staves {s}.', sv: '{W} stavas {s}.', no: '{W} staves {s}.', en: '{W} is spelled {s}.' },
-    spellOk: { da: 'Flot. Du tog en lyd ad gangen.', sv: 'Rätt: ljud för ljud.', no: 'Riktig: lyd for lyd.', en: 'Right: sound by sound.' },
+    spellOk: { da: 'Flot. Du tog én lyd ad gangen.', sv: 'Rätt: ljud för ljud.', no: 'Riktig: lyd for lyd.', en: 'Right: sound by sound.' },
     rhymeP: { da: 'Hvilket ord rimer?', sv: 'Vilket ord rimmar?', no: 'Hvilket ord rimer?', en: 'Which word rhymes?' },
     rhymeS: { da: 'Hvilket ord rimer på {w}?', sv: 'Vilket ord rimmar på {w}?', no: 'Hvilket ord rimer på {w}?', en: 'Which word rhymes with {w}?' },
     rhymeH: { da: '{w} og {r} ender på samme lyd.', sv: '{w} och {r} låter lika på slutet.', no: '{w} og {r} høres like ut på slutten.', en: '{w} and {r} sound the same at the end.' },
-    rhymeH0: { da: 'Sig ordene højt. Lyt efter, hvordan de ender.', sv: 'Säg orden högt och lyssna på slutet.', no: 'Si ordene høyt og lytt til slutten.', en: 'Say the words out loud and listen to the end.' },
-    rhymeOk: { da: 'Godt hørt. De ender på samme lyd.', sv: 'Rätt: samma ljud på slutet.', no: 'Riktig: samme lyd på slutten.', en: 'Right: the same sound at the end.' },
+    rhymeH0: { da: 'Sig ordene højt. Lyt efter, hvilke der lyder ens til sidst.', sv: 'Säg orden högt och lyssna på slutet.', no: 'Si ordene høyt og lytt til slutten.', en: 'Say the words out loud and listen to the end.' },
+    rhymeOk: { da: 'Godt hørt. De lyder ens til sidst.', sv: 'Rätt: samma ljud på slutet.', no: 'Riktig: samme lyd på slutten.', en: 'Right: the same sound at the end.' },
     compP: { da: 'Hvilket ord passer?', sv: 'Vilket ord passar?', no: 'Hvilket ord passer?', en: 'Which word fits?' },
     compS: { da: 'Hvilket ord kan du sætte efter {w}, så du får et nyt ord?', sv: 'Vilket ord kan sättas ihop med {w} så att det blir ett riktigt ord?', no: 'Hvilket ord kan settes sammen med {w} så det blir et ekte ord?', en: 'Which word joins {w} to make a real word?' },
     compH: { da: '{a} + {b} = {ab}.', sv: '{a} + {b} = {ab}.', no: '{a} + {b} = {ab}.', en: '{a} + {b} = {ab}.' },
-    compHS: { da: 'Sammen bliver de to ord til et nyt ord.', sv: '{a} + {b} = {ab}.', no: '{a} + {b} = {ab}.', en: '{a} + {b} = {ab}.' },
+    compHS: { da: 'To ord bliver til ét.', sv: '{a} + {b} = {ab}.', no: '{a} + {b} = {ab}.', en: '{a} + {b} = {ab}.' },
     compH0: { da: 'Sig hvert ord efter {w}. Kun ét af dem giver et rigtigt ord.', sv: 'Prova varje ord efter {w}. Bara ett blir ett riktigt ord.', no: 'Prøv hvert ord etter {w}. Bare ett blir et ekte ord.', en: 'Try each word after {w}. Only one makes a real word.' },
     compOk: { da: 'Flot. To ord blev til ét.', sv: 'Rätt: två ord blev ett.', no: 'Riktig: to ord ble til ett.', en: 'Right: two words became one.' },
     oppP: { da: 'Hvad er det modsatte?', sv: 'Vad är motsatsen?', no: 'Hva er det motsatte?', en: 'What is the opposite?' },
     oppS: { da: 'Hvilket ord betyder det modsatte?', sv: 'Vad är motsatsen till ordet?', no: 'Hva er det motsatte av ordet?', en: 'What is the opposite of the word?' },
     oppH: { da: 'Det modsatte af {t} er {o}.', sv: 'Motsatsen till {t} är {o}.', no: 'Det motsatte av {t} er {o}.', en: 'The opposite of {t} is {o}.' },
-    oppOk: { da: 'Ja, de to ord betyder det modsatte!', sv: 'Rätt: {t} och {o} är motsatser.', no: 'Riktig: {t} og {o} er motsatte.', en: 'Right: {t} and {o} are opposites.' },
+    oppOk: { da: 'Ja, det er det modsatte!', sv: 'Rätt: {t} och {o} är motsatser.', no: 'Riktig: {t} og {o} er motsatte.', en: 'Right: {t} and {o} are opposites.' },
     clsP: { da: 'Find {c}et', sv: 'Hitta {c}et', no: 'Finn {c}et', en: 'Find the {c}' },
     clsS: { da: 'Hvilket ord er et {c}?', sv: 'Vilket ord är ett {c}?', no: 'Hvilket ord er et {c}?', en: 'Which word is {a} {c}?' },
     clsH2: { da: '{W} er et {c}.', sv: '{W} är ett {c}.', no: '{W} er et {c}.', en: '{W} is {a} {c}.' },
@@ -291,11 +290,11 @@
   // ("Fisk." "F."), shared by every step. Other languages read the text lines with the device voice.
   var SAY_DA = {
     firstSay: '{W}. Hvilket bogstav starter ordet med?', firstH1: 'Sig ordet langsomt. Lyt efter den første lyd.', firstH2: 'Her er det første bogstav. {L}.',
-    caseH2: 'De ser forskellige ud, men det er det samme bogstav.',
+    caseH2: '{C}. De to er det samme bogstav.', caseH2same: '{C}.',
     spellS: '{W}. Stav ordet. {W}.', spellH1: 'Sig ordet langsomt, lyd for lyd.', spellH2: 'Sådan staves det. {s}',
-    rhymeS: '{W}. Hvilket ord rimer på det?', rhymeH: '{W}. {R}. De ender på samme lyd.',
-    compS: 'Hvilket ord kan du sætte efter det første ord, så du får et nyt ord?', compH0: 'Sig hvert ord efter det første ord. Kun ét af dem giver et rigtigt ord.',
-    oppH: 'Se her. Det er det modsatte ord.', clsH2: 'Det her ord er et {c}.', gapH: 'Læs hele sætningen med det rigtige ord.'
+    rhymeS: '{W}. Hvilket ord rimer på det?', rhymeH: '{W}. {R}. De lyder ens til sidst.',
+    compS: 'Hvilket ord passer efter det første ord, så det bliver et nyt ord?', compH0: 'Sæt ordene sammen. Hvad lyder rigtigt?',
+    oppH: 'Se her. Det er det modsatte.', clsH2: 'Det her ord er et {c}.', gapH: 'Læs hele sætningen med det rigtige ord.'
   };
   // the spoken line: the Danish one when there is one, otherwise the text template
   function sp(key, L, v) { return L === 'da' && SAY_DA[key] ? f(SAY_DA[key], v) : tx(T[key], L, v); }
@@ -307,7 +306,7 @@
   // Words that are also a verb in command form ("Varm maden", "Stol på mig"): never a wrong choice when the verb is asked.
   var ALSO_VERB = { da: ['varm', 'stol'] };
   var CLS_HINT = {
-    da: { noun: 'Navneord er ting, dyr og mennesker. Man kan sige en eller et foran.', verb: 'Udsagnsord er noget, man gør. Man kan sige at foran, som i at hoppe.',
+    da: { noun: 'Navneord er ting, dyr og mennesker. Du kan sige en eller et foran.', verb: 'Udsagnsord er noget, man gør, som at hoppe.',
       adj: 'Tillægsord fortæller, hvordan noget er, som i en grøn bold.' },
     sv: { noun: 'Substantiv är saker, djur och personer.', verb: 'Verb är något man gör.', adj: 'Adjektiv berättar hur något är.' },
     no: { noun: 'Substantiv er ting, dyr og personer.', verb: 'Verb er noe man gjør.', adj: 'Adjektiv forteller hvordan noe er.' },
@@ -392,6 +391,9 @@
     }
   });
 
+  // letters whose small form is the big one made smaller: there, the voice says only the letter's name ("they look
+  // different" would be untrue)
+  var ALIKE = 'CJKOPSUVWXYZØ';
   step({
     id: 'o02', grade: 0, name: { da: 'Store og små bogstaver', sv: 'Stora och små bokstäver', no: 'Store og små bokstaver', en: 'Big and small letters' },
     pick: function (U, L) { return { c: U.pick(ALPHA[L].split('').filter(function (c) { return CONFUSE[c.toLocaleLowerCase()]; })) }; },
@@ -406,7 +408,7 @@
         ui: 'choice', prompt: tx(T.caseP, L), say: tx(T.caseS, L),
         visual: big(p.c),
         choice: U.choice({ label: lo }, wr.map(function (c) { return { label: c }; }), 3),
-        how: [H(tx(T.caseH1, L), big(p.c)), H(tx(T.caseH2, L, { C: p.c, c: lo }), big(p.c + ' ' + lo), sp('caseH2', L, { C: p.c, c: lo }))],
+        how: [H(tx(T.caseH2, L, { C: p.c, c: lo }), big(p.c + ' ' + lo), sp(L === 'da' && ALIKE.indexOf(p.c) >= 0 ? 'caseH2same' : 'caseH2', L, { C: p.c, c: lo }))],
         praise: tx(T.caseOk, L, { C: p.c, c: lo }),
         key: { type: 'case' }
       };
@@ -618,12 +620,12 @@
   var T0 = {
     beatP: { da: 'Klap ordet', en: 'Clap the word' },
     beatS: { da: 'Klap ordet på trommen.', en: 'Clap the word on the drum.' },
-    beatI: { da: 'Ét slag for hver del af ordet.', en: 'One beat for each part of the word.' },
+    beatI: { da: 'Klap én gang for hver del af ordet.', en: 'One beat for each part of the word.' },
     beatH1: { da: 'Sig ordet langsomt, og klap med.', en: 'Say the word slowly and clap along.' },
     rpP: { da: 'Hvilken brik rimer?', en: 'Which piece rhymes?' },
     rpI: { da: 'Træk den brik, der rimer, hen til billedet.', en: 'Drag the piece that rhymes to the picture.' },
     swP: { da: 'Find det hemmelige ord', en: 'Find the secret word' },
-    swI: { da: 'Tag det første bogstav i hvert billedes navn.', en: 'Pick the first letter of each picture.' },
+    swI: { da: 'Tag det første bogstav fra hvert billede.', en: 'Pick the first letter of each picture.' },
     swH1: { da: 'Lyt efter den første lyd.', en: 'Listen for the first sound.' },
     swH2: { da: 'Her er det hemmelige ord.', en: 'Here is the secret word.' }
   };
@@ -670,7 +672,7 @@
         ui: 'match', prompt: t0('rpP', L), say: [tn, t0('rpP', L)].concat(ch.options.map(function (o) { return picName(o.emoji, L); })).join(' '), intro: t0('rpI', L),
         visual: null,
         match: { target: p.t, pieces: ch.options.map(function (o) { return { emoji: o.emoji, say: picName(o.emoji, L) }; }), correct: ch.correct, says: [tn].concat(ch.options.map(function (o) { return picName(o.emoji, L); })) },
-        how: [H(tx(T.rhymeH0, L), { type: 'emoji', emoji: p.t }), H(tx(T.rhymeH, L, { w: cap(wordOf(p.t, L)), r: wordOf(p.r, L) }), { type: 'seq', items: [p.t, p.r] }, tn + ' ' + rn + ' De ender på samme lyd.')],
+        how: [H(tx(T.rhymeH0, L), { type: 'emoji', emoji: p.t }), H(tx(T.rhymeH, L, { w: cap(wordOf(p.t, L)), r: wordOf(p.r, L) }), { type: 'seq', items: [p.t, p.r] }, tn + ' ' + rn + ' De lyder ens til sidst.')],
         praise: U.pick(PRAISE0),
         key: { type: 'rhymepiece', lang: L }
       };
@@ -714,17 +716,190 @@
     }
   });
 
+  /* ---------------- reading (2026-12-27, Danish only) ----------------
+     He reads and picks what fits: a word, a longer word, a sentence, two sentences, a small story. `say` gives the
+     instruction alone and never what he must read; the help and the wild one's turn read it aloud. */
+  var READ = {
+    p: 'Læs, og find billedet', s: 'Læs, og find billedet.', sounds: 'Sig lydene én for én, og sæt dem sammen.', wSounds: 'Jeg siger lydene én for én.',
+    parts: 'Del ordet i to.', wParts: 'Jeg deler ordet i to.',
+    two1: 'Find først dem, der passer til den første sætning.', two2: 'Find så den, der også passer til den anden.',
+    story: 'Læs historien, og svar.', hint: 'Se her. Det her hjælper dig.', ans: 'Her er svaret.',
+    odd: 'Ordet staves ikke helt, som det lyder.'
+  };
+  function own(h, say) { h.wild = say; return h; }
+  function pics(list) { return list.map(function (e) { return { emoji: e }; }); }
+  // short words read sound by sound, every letter with its plain sound
+  var READ1 = ['🐱', '🐮', '🐭', '🌞', '🏠', '🚌', '🎩', '🥄', '🐸', '🏰', '🐺', '🚗', '🐟', '🐷', '🐴'];
+  // words of two parts (BEATS says where they part), read as they are spelled
+  var READ2 = ['🐒', '🦁', '🐜', '🌙', '👑', '👃', '🍐', '🧸', '🚀', '🤖', '🍌', '🐰', '🐬', '🔨', '🐍', '🍅', '🐧', '🌋', '🧲', '🎺', '🦀', '🎈'];
+  function readWord(id, grade, list, name, how) {
+    step({
+      id: id, grade: grade, langs: ['da'], name: name,
+      pick: function (U, L, E) {
+        var e = U.pick(list), c = (wordOf(e, 'da') || '').charAt(0), rest = list.filter(function (x) { return x !== e; });
+        var same = rest.filter(function (x) { return wordOf(x, 'da').charAt(0) === c; }), far = rest.filter(function (x) { return same.indexOf(x) < 0; });
+        // later on, one wrong picture starts with the same letter, so the first letter alone is not enough
+        var x = !E && same.length ? [U.pick(same), U.pick(far)] : U.sample(far, 2);
+        return { e: e, x: x };
+      },
+      key: function (p) { return p.e + ':' + p.x.join(''); },
+      same: function (p) { return 'read:' + p.e; },
+      make: function (p, L, U) {
+        var w = wordOf(p.e, L);
+        if (L !== 'da' || !w || p.x.some(function (e) { return !wordOf(e, L); })) return null;
+        return {
+          ui: 'choice', prompt: READ.p, say: READ.s, visual: big(w), choice: U.choice({ emoji: p.e }, pics(p.x), 3),
+          how: [how(p.e, w), H(cap(w) + '.', { type: 'emoji', emoji: p.e }, picName(p.e, L))],
+          praise: U.pick(PRAISE0), key: { type: 'read', w: w }
+        };
+      }
+    });
+  }
+  readWord('o17', 0, READ1, { da: 'Læs et kort ord' }, function (e, w) { return own(H(READ.sounds, big(Array.from(w).join(' ')), READ.sounds), READ.wSounds); });
+  readWord('o18', 1, READ2, { da: 'Læs et længere ord' }, function (e) {
+    var b = BEATS.filter(function (x) { return x[0] === e; })[0];
+    return own(H(READ.parts, big(b[1].replace('-', ' - ')), READ.parts), READ.wParts);
+  });
+
+  // [picture, a sentence true of it, pictures it could also be said of (never offered beside it)]
+  var LINES = [
+    ['🐘', 'Den har en lang snabel.', '🐜🐝🦋'], ['🦒', 'Den har en meget lang hals.', ''], ['🐌', 'Den har sit hus på ryggen.', '🐢'], ['🐝', 'Den laver honning.', ''],
+    ['🐮', 'Den giver os mælk.', '🐐🐑🐴'], ['🐶', 'Den siger vov.', '🐺🦊'], ['🐱', 'Den siger miav.', '🐯🦁'], ['🐷', 'Den siger øf.', ''],
+    ['🐑', 'Det giver os uld.', '🐐🐰'], ['🦓', 'Den har sorte og hvide striber.', ''], ['🐰', 'Den hopper og har lange ører.', ''], ['🐙', 'Den har otte arme.', ''],
+    ['🐍', 'Den er lang og har ingen ben.', '🐟🐌🐳🐬🦈'], ['🐧', 'Den er en fugl, men den kan ikke flyve.', ''], ['🦔', 'Det har mange pigge.', ''], ['🐸', 'Den er grøn og siger kvæk.', '🦆'],
+    ['🦈', 'Den bor i havet og har skarpe tænder.', '🐳🐬'], ['🐨', 'Den sidder i et træ og er grå.', ''],
+    ['🎩', 'Man har den på hovedet.', '👑👓'], ['🔑', 'Den kan låse en dør op.', ''], ['☔', 'Man bruger den, når det regner.', ''], ['🥄', 'Man spiser suppe med den.', ''],
+    ['📖', 'Man kan læse i den.', ''], ['👃', 'Man lugter med den.', ''], ['🦷', 'Den sidder inde i munden.', ''], ['✏️', 'Man skriver med den.', ''],
+    ['⛵', 'Den sejler på vandet.', ''], ['🚀', 'Den flyver ud i rummet.', ''], ['⛄', 'Den smelter i solen.', ''], ['🌙', 'Den lyser om natten.', '⭐'],
+    ['🥁', 'Man slår på den med to pinde.', ''], ['🍌', 'Den er gul og krum.', '🌙'], ['🍋', 'Den er gul og meget sur.', ''], ['🥕', 'Den er orange og vokser i jorden.', ''],
+    ['🔨', 'Man slår søm i med den.', ''], ['🚲', 'Den har kun to hjul.', '']
+  ];
+  var BEASTS = 18;   // the first of LINES are the animals
+  step({
+    id: 'o19', grade: 1, langs: ['da'], name: { da: 'Læs en sætning' },
+    pick: function (U, L, E) {
+      var i = U.int(0, LINES.length - 1), me = LINES[i];
+      var ok = function (r) { return r[0] !== me[0] && me[2].indexOf(r[0]) < 0; };
+      var mine = LINES.filter(function (r, k) { return ok(r) && (k < BEASTS) === (i < BEASTS); }), other = LINES.filter(function (r, k) { return ok(r) && (k < BEASTS) !== (i < BEASTS); });
+      return { i: i, x: (E ? [U.pick(mine), U.pick(other)] : U.sample(mine, 2)).map(function (r) { return r[0]; }) };
+    },
+    key: function (p) { return LINES[p.i] ? LINES[p.i][0] + ':' + p.x.join('') : ''; },
+    same: function (p) { return LINES[p.i] ? 'line:' + LINES[p.i][0] : ''; },
+    make: function (p, L, U) {
+      var r = LINES[p.i];
+      if (L !== 'da' || !r) return null;
+      return {
+        ui: 'choice', prompt: READ.p, say: READ.s, visual: { type: 'scene', emoji: '', text: r[1] }, choice: U.choice({ emoji: r[0] }, pics(p.x), 3),
+        how: [H(r[1], { type: 'scene', emoji: '', text: r[1] }), H(picName(r[0], L), { type: 'emoji', emoji: r[0] })],
+        praise: U.pick(PRAISE0), key: { type: 'readline', i: p.i }
+      };
+    }
+  });
+
+  /* What is true of a picture as it is painted. a: an animal, e: you can eat it, y r g: yellow, red, green, f: it can fly,
+     w: it has wheels. A letter after "?" is a matter of opinion, so the picture is never used where that letter counts. */
+  var FACTS = {
+    '🐸': 'ag?e', '🐍': 'ag?e', '🐊': 'ag?e', '🐞': 'arf?e', '🦀': 'ar?e', '🐦': 'af?eyb', '🦉': 'af?e', '🦅': 'af?ey', '🦋': 'af?eyrg', '🐝': 'af?ey', '🐘': 'a?e', '🐭': 'a?e',
+    '🦓': 'a?e', '🐨': 'a?e', '🐺': 'a?e', '🐮': 'a?e', '🐷': 'a?e', '🐑': 'a?e',
+    '🍎': 'er', '🍌': 'ey', '🍐': 'eg?y', '🍓': 'er', '🍋': 'ey', '🍅': 'er', '🥒': 'eg', '🧀': 'ey', '🥚': 'e?y', '🥕': 'e?gyr', '🍞': 'e?y',
+    '🌞': 'y', '🌙': 'y', '⭐': 'y', '🧲': 'r', '❤️': 'r', '🌳': 'g', '🚌': 'yw', '🚗': 'rw', '🚲': 'w?r', '🚀': 'f?r', '📖': '', '🥄': '', '🦷': '', '🔨': '', '⚓': ''
+  };
+  var SAYS = {
+    a: ['Det er et dyr.', 'Det er ikke et dyr.'], e: ['Man kan spise det.', 'Man kan ikke spise det.'], y: ['Det er gult.', 'Det er ikke gult.'], r: ['Det er rødt.', 'Det er ikke rødt.'],
+    g: ['Det er grønt.', 'Det er ikke grønt.'], f: ['Det kan flyve.', 'Det kan ikke flyve.'], w: ['Det har hjul.', 'Det har ingen hjul.']
+  };
+  // 1 true, 0 not true, null when people could disagree
+  function fact(e, c) { var s = String(FACTS[e] || '').split('?'); return s[0].indexOf(c) >= 0 ? 1 : (s[1] || '').indexOf(c) >= 0 ? null : 0; }
+  function withFacts(x, vx, y, vy) { return Object.keys(FACTS).filter(function (e) { return fact(e, x) === vx && fact(e, y) === vy; }); }
+  var TWO = ['ag', 'ar', 'af', 'ey', 'er', 'eg', 'wy', 'wr'];
+  step({
+    id: 'o20', grade: 2, langs: ['da'], name: { da: 'Læs to sætninger' },
+    pick: function (U, L, E) {
+      var two = U.pick(TWO), a = two.charAt(0), b = two.charAt(1);
+      var x = [U.pick(withFacts(a, 1, b, 0)), U.pick(withFacts(a, 0, b, 1))];
+      if (!E) x.push(U.pick(withFacts(a, 0, b, 0)));
+      return { c: U.chance(0.5) ? [a, b] : [b, a], e: U.pick(withFacts(a, 1, b, 1)), x: x };
+    },
+    key: function (p) { return p.c.join('') + ':' + p.e + p.x.join(''); },
+    make: function (p, L, U) {
+      if (L !== 'da' || !SAYS[p.c[0]] || !SAYS[p.c[1]]) return null;
+      var s1 = SAYS[p.c[0]][0], s2 = SAYS[p.c[1]][0], ch = U.choice({ emoji: p.e }, pics(p.x), p.x.length + 1);
+      if (p.x.length === 3) ch.cols = 2;
+      return {
+        ui: 'choice', prompt: READ.p, say: READ.s, visual: { type: 'scene', emoji: '', text: s1 + ' ' + s2 }, choice: ch,
+        how: [H(s1, { type: 'seq', items: ch.options.map(function (o) { return o.emoji; }).filter(function (e) { return fact(e, p.c[0]) === 1; }) }, READ.two1), H(s2, { type: 'emoji', emoji: p.e }, READ.two2)],
+        praise: U.pick(PRAISE0), key: { type: 'facts', c: p.c, v: 1 }
+      };
+    }
+  });
+
+  // common words with a letter that is silent or sounds like another one: he spells them with that said out loud
+  var TRICKY = ['🐶', '🦆', '📖', '🚂', '🐦', '✋', '🦷', '🦊', '🐌', '🔑', '🐉', '🦉', '🐳', '❤️'];
+  step({
+    id: 'o21', grade: 2, langs: ['da'], name: { da: 'Stav ord, der driller' },
+    pick: function (U) { return { e: U.pick(TRICKY) }; },
+    key: function (p) { return p.e; },
+    make: function (p, L, U) {
+      var w = wordOf(p.e, L);
+      if (L !== 'da' || !w || TRICKY.indexOf(p.e) < 0) return null;
+      var t = spellTask(p.e, w, L, U, 2);
+      t.how[0] = H(READ.odd, { type: 'emoji', emoji: p.e });
+      t.praise = U.pick(PRAISE0);
+      return t;
+    }
+  });
+
+  // [picture, story, question, right, wrong, wrong, the part of the story that helps]
+  var STORIES = [
+    ['🐶', 'Ida har en hund. Den hedder Plet. Plet elsker at grave i haven.', 'Hvad kan Plet godt lide?', 'at grave', 'at sove', 'at svømme', 'Plet elsker at grave i haven.'],
+    ['☔', 'Omar tager støvler på. Han tager også sin paraply med. Så går han ud.', 'Hvordan er vejret?', 'Det regner', 'Det er varmt', 'Solen skinner', 'Han tager også sin paraply med.'],
+    ['🍎', 'Der er fem æbler i skålen. Sara spiser to. Ali spiser ét.', 'Hvor mange æbler er der tilbage?', '2', '3', '5', 'Der er fem æbler i skålen. Sara spiser to. Ali spiser ét.'],
+    ['🐱', 'Katten sad under bordet. Så kom hunden ind. Katten sprang op på skabet.', 'Hvor er katten nu?', 'på skabet', 'under bordet', 'i haven', 'Katten sprang op på skabet.'],
+    ['🚲', 'Freja plejer at cykle til skole. I dag er hendes cykel i stykker. Derfor går hun.', 'Hvordan kommer Freja i skole i dag?', 'Hun går', 'Hun cykler', 'Hun kører i bus', 'Derfor går hun.'],
+    ['🎈', 'Karla har fødselsdag. Hun får en ballon af far og en bog af mormor.', 'Hvad får Karla af mormor?', 'en bog', 'en ballon', 'en kage', 'Hun får en ballon af far og en bog af mormor.'],
+    ['🐢', 'En skildpadde og en hare løb om kap. Haren lagde sig til at sove. Skildpadden blev ved.', 'Hvem kom nok først i mål?', 'skildpadden', 'haren', 'ingen', 'Haren lagde sig til at sove. Skildpadden blev ved.'],
+    ['🦉', 'Alle i huset sover. Kun uglen i træet er vågen. Den leder efter mad.', 'Hvem er vågen?', 'uglen', 'katten', 'mor', 'Kun uglen i træet er vågen.'],
+    ['⛄', 'Børnene byggede en snemand. Så kom solen. Nu er der kun en hat og en gulerod.', 'Hvad er der sket med snemanden?', 'Den er smeltet', 'Den er gået', 'Den sover', 'Så kom solen.'],
+    ['🍕', 'Far laver pizza. Sara vil have ost på. Ali vil ikke have ost.', 'Hvem vil ikke have ost på?', 'Ali', 'Sara', 'far', 'Ali vil ikke have ost.'],
+    ['🔑', 'Yusuf leder efter sin nøgle. Den er ikke i tasken. Den er i hans lomme.', 'Hvor er nøglen?', 'i lommen', 'i tasken', 'i døren', 'Den er i hans lomme.'],
+    ['🐟', 'Ida har tre fisk. To er blå, og én er rød. Den røde hedder Plop.', 'Hvilken farve har Plop?', 'rød', 'blå', 'gul', 'Den røde hedder Plop.'],
+    ['🚂', 'Toget kørte klokken 8. Omar kom klokken 9. Han måtte vente på det næste tog.', 'Hvor meget kom Omar for sent?', '1 time', '2 timer', '8 timer', 'Toget kørte klokken 8. Omar kom klokken 9.'],
+    ['🦷', 'Freja har en løs tand. Hun bider i et æble. Nu ligger tanden i hendes hånd.', 'Hvad fik tanden til at falde ud?', 'æblet', 'en bold', 'en is', 'Hun bider i et æble.'],
+    ['🐻', 'Bjørnen spiser meget om efteråret. Når sneen kommer, går den i hi. Der sover den til foråret.', 'Hvornår sover bjørnen?', 'om vinteren', 'om sommeren', 'om efteråret', 'Når sneen kommer, går den i hi.'],
+    ['📖', 'Karla læser om drager. Ali læser om tog. Bagefter bytter de bøger.', 'Hvad læser Ali om nu?', 'drager', 'tog', 'heste', 'Bagefter bytter de bøger.'],
+    ['🥕', 'Sara såede gulerødder i maj. Hun gav dem vand hver dag. I august trak hun dem op.', 'Hvornår var gulerødderne klar?', 'i august', 'i maj', 'i juni', 'I august trak hun dem op.'],
+    ['🎸', 'Far spiller guitar. Ida spiller tromme. Mor synger.', 'Hvem spiller tromme?', 'Ida', 'far', 'mor', 'Ida spiller tromme.'],
+    ['🧸', 'Karla kan ikke sove. Hun leder efter sin bamse. Den ligger under dynen.', 'Hvor er bamsen?', 'under dynen', 'på gulvet', 'i skabet', 'Den ligger under dynen.'],
+    ['🚌', 'Bussen er fuld. Yusuf rejser sig op. Nu kan en gammel mand sidde ned.', 'Hvorfor rejser Yusuf sig?', 'for at hjælpe', 'for at danse', 'for at sove', 'Nu kan en gammel mand sidde ned.']
+  ];
+  step({
+    id: 'o22', grade: 3, langs: ['da'], name: { da: 'Læs en lille historie' },
+    pick: function (U) { return { i: U.int(0, STORIES.length - 1) }; },
+    key: function (p) { return String(p.i); },
+    make: function (p, L, U) {
+      var r = STORIES[p.i];
+      if (L !== 'da' || !r) return null;
+      return {
+        ui: 'choice', prompt: r[2], say: READ.story, visual: { type: 'scene', emoji: r[0], text: r[1] },
+        choice: U.choice({ label: r[3] }, [{ label: r[4] }, { label: r[5] }], 1),
+        how: [own(H(r[6], { type: 'scene', emoji: r[0], text: r[6] }, READ.hint), 'Jeg leder i historien.'), H(cap(r[3]) + '.', big(r[3]), READ.ans)],
+        praise: U.pick(PRAISE0), key: { type: 'story', i: p.i }
+      };
+    }
+  });
+
   // The ladder in class order (ids stay as they are: saves store them). Slice 4 put the class 0 pack in among the class 0
   // steps, easiest first; a save finds its step by id, so nobody moves (and src/brain.js shows a class 0 child the
   // new games he has passed, see migrate4).
-  var ORDER = ['o14', 'o15', 'o01', 'o16', 'o02', 'o03', 'o04', 'o06', 'o05', 'o07', 'o11', 'o08', 'o12', 'o09', 'o10', 'o13'];
+  var ORDER = ['o14', 'o15', 'o01', 'o16', 'o02', 'o17', 'o03', 'o04', 'o18', 'o06', 'o19', 'o05', 'o07', 'o20', 'o11', 'o21', 'o08', 'o12', 'o22', 'o09', 'o10', 'o13'];
   steps.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
 
   // shared with src/content/engelsk.js: the spelling task and the English sentences with a gap
   var kit = { spellTask: spellTask, H: H, big: big, cap: cap, up: up, letters: letters, close: close, spLetters: spLetters, wordOf: wordOf, LI: LI };
   var api = { steps: steps, lex: LEX, kit: kit, rhymes: RHYMES, compounds: COMPOUNDS, opposites: { da: OPP.da, sv: OPP.sv, no: OPP.no, en: OPP.en.concat(OPP_HARD_EN) },
     classes: CLASSES, sentences: SENTENCES, words: words,
-    beats: BEATS, rhymePics: RHYME_PICS, letterPics: LETTER_PICS, otherName: OTHER_NAME, secret: SECRET, vowels: vowels };
+    beats: BEATS, rhymePics: RHYME_PICS, letterPics: LETTER_PICS, otherName: OTHER_NAME, secret: SECRET, vowels: vowels,
+    lines: LINES, facts: FACTS, says: SAYS, fact: fact, withFacts: withFacts, two: TWO, stories: STORIES };
   G.Content.ord = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

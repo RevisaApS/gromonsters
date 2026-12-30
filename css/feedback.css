@@ -1,0 +1,112 @@
+/* The feedback button, its card and the notes on the grown-ups' page (src/feedback.js). Uses tokens.css. Stage pixels. */
+
+/* ---------- the button: one per screen, in that screen's free corner ---------- */
+.fbk-btn{position:absolute;z-index:60;width:64px;height:64px;min-width:64px;min-height:64px;right:22px;top:104px;color:#eafff6;
+  background:linear-gradient(180deg,rgba(38,150,150,.95),rgba(16,84,104,.96));box-shadow:inset 0 2px 0 rgba(255,255,255,.35),0 5px 0 #0b1430,0 8px 12px rgba(0,0,0,.3)}
+.fbk-btn .ico{width:42px;height:42px}
+.fbk-btn[data-on=battle]{top:122px}
+.fbk-btn[data-on=map]{top:112px}
+.fbk-btn[data-on=camp]{top:118px}
+.fbk-btn[data-on=dex]{top:auto;bottom:26px}
+
+/* ---------- the card ---------- */
+.fbk-root{position:absolute;inset:0;z-index:90;touch-action:none;outline:none}
+.fbk-root [hidden]{display:none!important}
+.fbk-veil{position:absolute;inset:0;background:radial-gradient(90% 90% at 50% 45%,rgba(6,11,31,.62),rgba(3,6,15,.9));animation:fbk-fade .2s both}
+@keyframes fbk-fade{from{opacity:0}}
+.fbk-card{position:absolute;left:50%;top:214px;width:780px;margin-left:-390px;padding:34px 40px 18px;display:flex;flex-direction:column;align-items:center;gap:24px;
+  transition:transform .25s var(--out);animation:fbk-rise .34s var(--spring) both}
+@keyframes fbk-rise{from{transform:translateY(60px) scale(.92);opacity:0}}
+/* his own GroMonster peeks over the card's edge; the card hides its feet */
+.fbk-friend{position:absolute;left:50%;top:62px;width:216px;height:216px;margin-left:-108px;animation:fbk-peek .5s .12s var(--spring) both;transition:transform .25s var(--out)}
+.fbk-friend .pic,.fbk-friend img{width:100%;height:100%;object-fit:contain;display:block}
+.fbk-friend .pic{transform-origin:50% 100%;animation:fbk-breathe 3s ease-in-out infinite}
+@keyframes fbk-peek{from{transform:translateY(150px)}}
+@keyframes fbk-breathe{50%{transform:scale(1.02,.985)}}
+/* it hops or droops with the thumb */
+.fbk-root[data-thumb=up] .fbk-friend .pic{animation:fbk-hop .55s var(--out) 2}
+.fbk-root[data-thumb=down] .fbk-friend .pic{animation:none;transform:translateY(16px) rotate(-5deg);transition:transform .3s var(--out)}
+@keyframes fbk-hop{40%{transform:translateY(-34px) scale(.97,1.05)}100%{transform:none}}
+
+.fbk-close{position:absolute;right:20px;top:20px;width:72px;height:72px;font-size:30px}
+.fbk-gate{position:absolute;inset:0;z-index:5;background:rgba(3,6,15,.72)}
+.fbk-close .ico{width:32px;height:32px}
+.fbk-gate .gate-q{font-size:46px;line-height:70px;white-space:nowrap}
+.fbk-gate .gate-ans{min-width:90px}
+.fbk-gate .keypad.is-resting{opacity:.35}
+.pa-gate{z-index:40}
+.fbk-who{position:absolute;left:20px;top:20px;height:64px;padding:0 18px 0 14px;display:flex;align-items:center;gap:10px;border-radius:999px;border:3px solid var(--line);background:rgba(0,0,0,.35);
+  color:var(--paper);cursor:pointer;overflow:hidden;text-align:left;font-family:var(--body)}
+.fbk-who > *{position:relative}
+.fbk-who .ico{width:26px;height:26px;color:var(--paper-dim)}
+.fbk-who b{font-size:19px;font-weight:800;color:var(--paper-dim)}
+.fbk-who.is-grown{border-color:var(--gold)} .fbk-who.is-grown .ico{color:var(--gold)} .fbk-who.is-grown b{color:#fff}
+.fbk-who .fbk-fill{position:absolute;inset:0;background:rgba(255,211,77,.35);transform:scaleX(0);transform-origin:0 0}
+.fbk-who.holding .fbk-fill{transform:scaleX(1);transition:transform 2s linear}
+
+.fbk-thumbs{display:flex;gap:28px;margin-top:8px}
+.fbk-thumb{width:190px;height:150px;border-radius:var(--r-l);transition:transform .2s var(--spring)}
+.fbk-thumb .ico{width:96px;height:96px;filter:drop-shadow(0 4px 0 rgba(11,20,48,.55))}
+.fbk-thumb.is-up{background:linear-gradient(180deg,#7df09a,#2fbf5d 60%,#1f9a45);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -5px 0 rgba(0,70,20,.3),0 8px 0 #125f2a,0 14px 20px rgba(0,0,0,.35)}
+.fbk-thumb.is-down{background:linear-gradient(180deg,#ffc27d,#f58b3c 60%,#d2651c);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -5px 0 rgba(110,40,0,.3),0 8px 0 #8a3d0c,0 14px 20px rgba(0,0,0,.35)}
+.fbk-root[data-thumb=up] .fbk-thumb.is-down,.fbk-root[data-thumb=down] .fbk-thumb.is-up{filter:saturate(.35) brightness(.62);transform:scale(.9)}
+.fbk-thumb.on{transform:scale(1.06);outline:6px solid #fff;outline-offset:3px}
+.fbk-thumb.on .ico{animation:fbk-wag .5s var(--spring)}
+@keyframes fbk-wag{30%{transform:rotate(-16deg) scale(1.15)}65%{transform:rotate(8deg)}}
+
+/* an old spoken note on the grown-ups' page */
+.fbk-bars{flex:1;min-width:0;height:60px;display:flex;align-items:center;gap:4px}
+.fbk-bars i{flex:1;height:calc(var(--v,.08)*100%);min-height:6px;border-radius:99px;background:rgba(185,198,234,.55)}
+.fbk-bars i.on{background:var(--aur-1)}
+.fbk-play{width:60px;height:60px;min-width:60px;min-height:60px;background:linear-gradient(180deg,#8cf5d6,#2de0b0 55%,#12a583);color:#04352a;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 4px 0 #0b5b49}
+.fbk-play .ico{width:30px;height:30px}
+.fbk-time{font-size:24px;color:#fff;min-width:48px;text-align:right}
+.fbk-text{flex:1;min-width:0;height:116px;border-radius:18px;border:3px solid var(--ink);background:var(--paper);color:var(--ink);font:700 26px/1.3 var(--body);padding:10px 16px;resize:none;touch-action:auto;user-select:text;-webkit-user-select:text}
+.fbk-text:focus{outline:5px solid var(--aur-3);outline-offset:1px}
+
+.fbk-row{display:flex;align-items:center;gap:26px;width:100%}
+.fbk-send{flex:none;width:116px;height:116px} .fbk-send .ico{width:66px;height:66px}
+.fbk-send:not(.is-off){animation:fbk-ready 1.5s ease-in-out infinite}
+@keyframes fbk-ready{50%{transform:scale(1.06)}}
+.nope{animation:pa-shake .35s ease-in-out}
+.fbk-send.nope{animation:pa-shake .35s ease-in-out}
+.fbk-note{min-height:26px;margin-top:-8px;text-align:center;font-size:19px;line-height:26px;font-weight:800;color:var(--paper-dim)}
+/* the tablet's keyboard covers the lower half: the card moves up while he types */
+@media (pointer:coarse){.fbk-root.is-typing .fbk-card,.fbk-root.is-typing .fbk-friend{transform:translateY(-210px)}}
+
+/* ---------- thank you ---------- */
+.fbk-root.is-thanks .fbk-card{animation:fbk-away .3s var(--out) both}
+@keyframes fbk-away{to{transform:translateY(80px) scale(.8);opacity:0}}
+.fbk-thanks{position:absolute;inset:0;pointer-events:none}
+.fbk-thanks .fbk-friend{top:190px;width:320px;height:320px;margin-left:-160px;animation:none}
+.fbk-root.is-thanks .fbk-friend .pic{animation:fbk-hop .55s .1s var(--out) 2}
+.fbk-tak{position:absolute;left:0;right:0;top:520px;text-align:center;font-size:104px;line-height:1;animation:pop-in .45s .1s var(--spring) both}
+.fbk-star{position:absolute;left:50%;top:360px;width:44px;height:44px;margin:-22px;color:var(--h);animation:fbk-burst 1.1s var(--out) both}
+.fbk-star .ico{width:100%;height:100%;stroke:var(--ink);stroke-width:1.4}
+@keyframes fbk-burst{0%{transform:rotate(var(--a)) translateX(0) scale(.2);opacity:0}20%{opacity:1}70%{opacity:1}100%{transform:rotate(var(--a)) translateX(var(--d)) scale(1) rotate(120deg);opacity:0}}
+
+/* ---------- the grown-ups' page, tab Beskeder ---------- */
+.fbn-head{display:flex;align-items:center;gap:22px;min-height:56px;flex:none}
+.fbn-head .set-note{font-size:19px}
+.fbn-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:2px 2px 100px;overscroll-behavior:contain;scrollbar-width:none}
+.fbn-row{flex:none;display:flex;align-items:center;gap:18px;padding:12px 18px;border-radius:var(--r-m);background:var(--card);border:2px solid var(--ln)}
+.fbn-row.is-new{border-color:#79cf94}
+.fbn-row.is-new .fbn-top b::after{content:"";display:inline-block;width:12px;height:12px;margin-left:10px;border-radius:50%;background:var(--ok)}
+.fbn-row.is-done{opacity:.6}
+.fbn-pic{width:76px;height:76px;flex:none} .fbn-pic img{width:100%;height:100%;object-fit:contain}
+.fbn-nopic{display:grid;place-items:center;color:var(--gold);font-size:40px}
+.fbn-thumb{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff}
+.fbn-thumb .ico{width:38px;height:38px} .fbn-thumb.is-up{background:var(--good-d)} .fbn-thumb.is-down{background:var(--soft-d)}
+.fbn-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.fbn-top{display:flex;align-items:baseline;gap:14px} .fbn-top b{font-size:23px;color:var(--fg)} .fbn-top span{font-size:17px;color:var(--dim)}
+.fbn-sound{display:flex;align-items:center;gap:14px;max-width:640px} .fbn-sound .fbk-bars{height:44px}
+.fbn-sound .fbk-time{color:var(--fg)} .fbn-sound .fbk-bars i{background:#a9b5d3} .fbn-sound .fbk-bars i.on{background:var(--ok)}
+.fbn-text{font-size:21px;line-height:1.35;color:var(--fg);overflow-wrap:anywhere;white-space:pre-wrap;user-select:text;-webkit-user-select:text}
+.fbn-text.is-wait{color:var(--dim);font-size:18px}
+.fbn-del{font-size:21px;padding:0 20px;white-space:nowrap} .fbn-del .ico{width:26px;height:26px}
+/* a thumb down: what happened on the screen, one line, and the rest behind a tap */
+.fbn-fold{display:flex;align-items:center;gap:10px;min-height:64px;max-width:100%;padding:0 18px 0 8px;border:0;border-radius:var(--r-m);background:rgba(120,140,190,.16);color:var(--fg);font:700 19px/1.25 var(--body);text-align:left;cursor:pointer}
+.fbn-fold .ico{width:26px;height:26px;flex:none;color:var(--dim);transition:transform .2s} .fbn-fold.is-open .ico{transform:rotate(90deg)}
+.fbn-fold span{min-width:0;overflow-wrap:anywhere}
+.fbn-more{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;margin:0;padding:4px 8px 8px;font-size:17px;line-height:1.35} .fbn-more[hidden]{display:none}
+.fbn-more dt{color:var(--dim)} .fbn-more dd{margin:0;color:var(--fg);white-space:pre-line;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}

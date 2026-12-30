@@ -54,6 +54,18 @@ self.addEventListener('activate', function (e) {
     return Promise.all(names.filter(function (k) { return k.indexOf('gromonsters-') === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
+// The kept copy of a file: by its own address, then by the address without the ending (?try=..., ?install=1). Both are found
+// at once. ignoreSearch makes Chrome read through every kept file for each one asked for: with the 5,500 files of 29 December
+// the game took minutes to open without a network and used gigabytes. So only a page nothing else was found for looks that way
+function held(c, req, url) {
+  var plain = function () { return url.search ? c.match(url.origin + url.pathname, { ignoreVary: true }) : Promise.resolve(null); }, page = req.mode === 'navigate';
+  // a page: the plain address first, which every update renews; one kept with an ending can be older than the scripts it names
+  return (page ? plain() : c.match(req)).then(function (hit) {
+    return hit || (page ? c.match(req) : plain());
+  }).then(function (hit) {
+    return hit || (page ? c.match(req, { ignoreSearch: true }) : null);
+  });
+}
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   // only this site's own GETs are kept. The play data rows (src/playlog.js) are POSTs to the database, on another
@@ -73,6 +85,6 @@ self.addEventListener('fetch', function (e) {
   }, function () {
     // a file src/install.js is keeping must come from the network: an older copy from here would be recorded as new
     if (kept) return Response.error();
-    return caches.open(CACHE).then(function (c) { return c.match(req, { ignoreSearch: true }); }).then(function (hit) { return hit || Response.error(); });
+    return caches.open(CACHE).then(function (c) { return held(c, req, url); }).then(function (hit) { return hit || Response.error(); });
   }));
 });

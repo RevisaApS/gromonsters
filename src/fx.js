@@ -299,17 +299,122 @@ window.G = window.G || {};
     return c;
   }
 
-  function spraySprite() {
-    if (sprites.spray) return sprites.spray;
+  function spraySprite(colors) {
+    var has = Array.isArray(colors) && colors.length >= 3;
+    var key = has ? ('spray:' + colors[0] + '|' + colors[1] + '|' + colors[2]) : 'spray';
+    if (sprites[key]) return sprites[key];
     var c = mkCanvas(40, 40), x = c.getContext('2d');
     var g = x.createRadialGradient(18, 17, 1, 20, 20, 18);
-    g.addColorStop(0, 'rgba(255,253,246,0.96)');
-    g.addColorStop(0.42, 'rgba(222,246,255,0.78)');
-    g.addColorStop(0.76, 'rgba(168,218,242,0.32)');
-    g.addColorStop(1, 'rgba(168,218,242,0)');
+    if (has) {
+      g.addColorStop(0, colors[0]);
+      g.addColorStop(0.42, colors[1]);
+      g.addColorStop(0.76, colors[2]);
+      g.addColorStop(1, rgba(toRgb(colors[2]), 0));
+    } else {
+      g.addColorStop(0, 'rgba(255,253,246,0.96)');
+      g.addColorStop(0.42, 'rgba(222,246,255,0.78)');
+      g.addColorStop(0.76, 'rgba(168,218,242,0.32)');
+      g.addColorStop(1, 'rgba(168,218,242,0)');
+    }
     x.fillStyle = g;
     x.fillRect(0, 0, 40, 40);
-    sprites.spray = c;
+    sprites[key] = c;
+    return c;
+  }
+
+  function emberGustSprite(color, edge) {
+    var col = color || '#ff8424';
+    var rim = edge || '#c8321a';
+    var key = 'eg:' + col + '|' + rim;
+    if (sprites[key]) return sprites[key];
+    var c = mkCanvas(128, 80), x = c.getContext('2d');
+    var rgb = toRgb(col), rimRgb = toRgb(rim);
+    var glowRgb = mix(rgb, [255, 168, 44], 0.35);
+    var hotGlow = mix(rgb, [255, 214, 96], 0.42);
+    x.save();
+    x.translate(68, 40);
+    x.scale(1, 0.64);
+    var og = x.createRadialGradient(0, 0, 4, 0, 0, 60);
+    og.addColorStop(0, rgba(glowRgb, 0.72));
+    og.addColorStop(0.42, rgba(glowRgb, 0.52));
+    og.addColorStop(0.72, rgba(rgb, 0.24));
+    og.addColorStop(0.9, rgba(rgb, 0.06));
+    og.addColorStop(1, rgba(rgb, 0));
+    x.fillStyle = og;
+    x.beginPath();
+    x.arc(0, 0, 60, 0, TAU);
+    x.fill();
+    x.restore();
+    x.save();
+    x.translate(82, 40);
+    x.scale(1, 0.72);
+    var hg = x.createRadialGradient(0, 0, 2, 0, 0, 44);
+    hg.addColorStop(0, rgba(hotGlow, 0.78));
+    hg.addColorStop(0.48, rgba(glowRgb, 0.44));
+    hg.addColorStop(0.78, rgba(rgb, 0.14));
+    hg.addColorStop(1, rgba(rgb, 0));
+    x.fillStyle = hg;
+    x.beginPath();
+    x.arc(0, 0, 44, 0, TAU);
+    x.fill();
+    x.restore();
+    function traceBody() {
+      x.beginPath();
+      x.moveTo(110, 40);
+      x.bezierCurveTo(110, 27, 97, 20, 82, 20);
+      x.bezierCurveTo(60, 20, 40, 36, 18, 40);
+      x.bezierCurveTo(40, 44, 60, 60, 82, 60);
+      x.bezierCurveTo(97, 60, 110, 53, 110, 40);
+      x.closePath();
+    }
+    traceBody();
+    var rg = x.createLinearGradient(110, 40, 18, 40);
+    rg.addColorStop(0, rgba(rimRgb, 0.9));
+    rg.addColorStop(0.7, rgba(rimRgb, 0.82));
+    rg.addColorStop(1, rgba(rimRgb, 0.3));
+    x.strokeStyle = rg;
+    x.lineWidth = 3.6;
+    x.lineJoin = 'round';
+    x.stroke();
+    var bg = x.createLinearGradient(110, 40, 18, 40);
+    bg.addColorStop(0, rgba(mix(rgb, [255, 224, 118], 0.26), 1));
+    bg.addColorStop(0.58, rgba(rgb, 1));
+    bg.addColorStop(0.86, rgba(mix(rgb, rimRgb, 0.24), 0.94));
+    bg.addColorStop(1, rgba(mix(rgb, rimRgb, 0.35), 0.72));
+    x.fillStyle = bg;
+    x.fill();
+    x.save();
+    traceBody();
+    x.clip();
+    x.save();
+    x.translate(82, 40);
+    x.scale(1, 0.5);
+    var ig = x.createRadialGradient(0, 0, 2, 0, 0, 36);
+    ig.addColorStop(0, 'rgba(255,252,212,0.92)');
+    ig.addColorStop(0.58, 'rgba(255,232,134,0.78)');
+    ig.addColorStop(0.85, 'rgba(255,192,68,0.25)');
+    ig.addColorStop(1, 'rgba(255,160,40,0)');
+    x.fillStyle = ig;
+    x.beginPath();
+    x.arc(0, 0, 36, 0, TAU);
+    x.fill();
+    x.restore();
+    x.beginPath();
+    x.moveTo(103, 40);
+    x.bezierCurveTo(103, 31.2, 94.2, 26.5, 82, 26.5);
+    x.bezierCurveTo(67, 26.5, 55, 36.8, 41, 40);
+    x.bezierCurveTo(55, 43.2, 67, 53.5, 82, 53.5);
+    x.bezierCurveTo(94.2, 53.5, 103, 48.8, 103, 40);
+    x.closePath();
+    var cg = x.createLinearGradient(103, 40, 41, 40);
+    cg.addColorStop(0, 'rgba(255,254,224,0.96)');
+    cg.addColorStop(0.28, 'rgba(255,255,234,1)');
+    cg.addColorStop(0.68, 'rgba(255,244,174,0.9)');
+    cg.addColorStop(1, 'rgba(255,216,98,0)');
+    x.fillStyle = cg;
+    x.fill();
+    x.restore();
+    sprites[key] = c;
     return c;
   }
 
@@ -327,6 +432,12 @@ window.G = window.G || {};
     var hl = new Path2D(); hl.ellipse(-0.45, -0.22, 0.2, 0.12, -0.6, 0, TAU); P.heartHi = hl;
     var l = new Path2D(); l.moveTo(0, -1); l.quadraticCurveTo(0.75, -0.35, 0, 1); l.quadraticCurveTo(-0.75, -0.35, 0, -1); l.closePath(); P.leaf = l;
     var lr = new Path2D(); lr.moveTo(0, -0.85); lr.lineTo(0, 1.15); P.rib = lr;
+    var pt = new Path2D();
+    pt.moveTo(0, 0.9);
+    pt.bezierCurveTo(0.78, 0.55, 0.92, -0.55, 0.26, -0.92);
+    pt.quadraticCurveTo(0, -1.04, -0.26, -0.92);
+    pt.bezierCurveTo(-0.92, -0.55, -0.78, 0.55, 0, 0.9);
+    pt.closePath(); P.petal = pt;
     var st = new Path2D();
     for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 0.45 : 1; st[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
     st.closePath(); P.star = st;
@@ -383,7 +494,7 @@ window.G = window.G || {};
     var p = OV.pool.pop() || {};
     p.x = p.y = p.vx = p.vy = p.rot = p.vr = 0; p.g = 0; p.drag = 0; p.age = 0; p.life = 1; p.size = 4;
     p.alpha = 1; p.add = true; p.shape = 'glow'; p.col = '#fff'; p.rgb = null; p.flip = 0; p.vf = 0; p.sway = 0; p.ph = Math.random() * TAU; p.grow = 0; p.shard = 0;
-    p.mode = 0; p.tx = 0; p.ty = 0; p.ang = 0; p.rad0 = 0; p.spin = 0; p.thick = 8; p.whiteCore = false; p.soft = false; p.delay = 0; p.filmLeaf = false; p.edge = null;
+    p.mode = 0; p.tx = 0; p.ty = 0; p.ang = 0; p.rad0 = 0; p.spin = 0; p.thick = 8; p.whiteCore = false; p.soft = false; p.delay = 0; p.filmLeaf = false; p.edge = null; p.spr = null;
     OV.parts.push(p);
     return p;
   }
@@ -583,12 +694,13 @@ window.G = window.G || {};
     var grav = opt.g != null ? +opt.g : 540;
     var drag = opt.drag != null ? +opt.drag : 1.05;
     var alpha = clamp(opt.alpha != null ? +opt.alpha : 0.92, 0.1, 1);
+    var spr = spraySprite(opt.colors);
     for (var i = 0; i < n; i++) {
       var p = newPart(); if (!p) break;
       p.x = rnd(x0, x1); p.y = rnd(y0, y1);
       p.vx = rnd(vx0, vx1); p.vy = rnd(vy0, vy1);
       p.g = grav; p.drag = drag;
-      p.shape = 'spray'; p.add = false;
+      p.shape = 'spray'; p.add = false; p.spr = spr;
       p.size = rnd(s0, s1);
       p.life = rnd(l0, l1);
       p.delay = opt.stagger ? rnd(0, +opt.stagger) : 0;
@@ -597,7 +709,7 @@ window.G = window.G || {};
     wake();
   }
 
-  // Painted leaf drop or wind gust drawn on the single overlay canvas (up to 40 leaves, skipped in fx-lite / reduced motion).
+  // Painted leaf drop or wind gust drawn on the single overlay canvas (up to 40 pieces, skipped in fx-lite / reduced motion).
   function leaves(opt) {
     opt = opt || {};
     if (fast() || still() || fxLevel <= 1 || document.hidden || !ensure()) return;
@@ -613,14 +725,17 @@ window.G = window.G || {};
     var sway = opt.sway != null ? +opt.sway : 48;
     var alpha = clamp(opt.alpha != null ? +opt.alpha : 0.94, 0.1, 1);
     var cols = Array.isArray(opt.colors) && opt.colors.length ? opt.colors : ['#5fb83b', '#88d04a', '#e2b846'];
+    var shape = opt.shape;
+    if (shape !== 'flake' && shape !== 'ember' && shape !== 'petal' && shape !== 'star') shape = 'leaf';
     for (var i = 0; i < n; i++) {
       var p = newPart(); if (!p) break;
       var col = cols[i % cols.length];
       p.x = rnd(x0, x1); p.y = rnd(y0, y1);
       p.vx = rnd(vx0, vx1); p.vy = rnd(vy0, vy1);
       p.g = grav; p.drag = drag; p.sway = sway * rnd(0.7, 1.3);
-      p.shape = 'leaf'; p.add = false; p.filmLeaf = true;
+      p.shape = shape; p.add = false; p.filmLeaf = true;
       p.col = col; p.rgb = toRgb(col); p.edge = opt.edge || null;
+      if (shape === 'ember') p.spr = emberGustSprite(col, p.edge);
       p.size = rnd(s0, s1);
       p.rot = rnd(0, TAU); p.vr = rnd(-5.5, 5.5);
       p.flip = rnd(0, TAU); p.vf = rnd(4.5, 10.5);
@@ -970,7 +1085,7 @@ window.G = window.G || {};
       switch (p.shape) {
         case 'glow': x.drawImage(glow(p.col), p.x - s * 1.6, p.y - s * 1.6, s * 3.2, s * 3.2); break;
         case 'hot': x.drawImage(emberSprite(p.col), p.x - s * 1.4, p.y - s * 1.4, s * 2.8, s * 2.8); break;
-        case 'spray': x.drawImage(spraySprite(), p.x - s, p.y - s, s * 2, s * 2); break;
+        case 'spray': x.drawImage(p.spr || spraySprite(), p.x - s, p.y - s, s * 2, s * 2); break;
         case 'pow':
           // A quick comic-style impact star: grows and fades in a quarter second.
           var ps = s * (0.5 + k * 0.9);
@@ -986,8 +1101,19 @@ window.G = window.G || {};
           x.drawImage(core(), p.x - tw, p.y - 1.5, tw * 2, 3); x.drawImage(core(), p.x - 1.5, p.y - tw, 3, tw * 2);
           break;
         case 'ember':
-          x.globalAlpha = clamp(a * (0.65 + 0.35 * Math.sin(p.age * 25 + p.ph)), 0, 1);
-          x.drawImage(emberSprite(rgba(p.rgb, 1)), p.x - s * 1.6, p.y - s * 1.6, s * 3.2, s * 3.2);
+          if (p.filmLeaf) {
+            var eSpr = p.spr || emberGustSprite(p.col, p.edge);
+            var ew = s * 1.6, eh = s;
+            var eAng = Math.atan2(p.vy, p.vx);
+            var eCos = Math.cos(eAng), eSin = Math.sin(eAng);
+            x.globalAlpha = clamp(a * (0.93 + 0.07 * Math.sin(p.age * 9 + p.ph)), 0, 1);
+            x.setTransform(eCos, eSin, -eSin, eCos, p.x, p.y);
+            x.drawImage(eSpr, -ew * 0.5, -eh * 0.5, ew, eh);
+            x.setTransform(1, 0, 0, 1, 0, 0);
+          } else {
+            x.globalAlpha = clamp(a * (0.65 + 0.35 * Math.sin(p.age * 25 + p.ph)), 0, 1);
+            x.drawImage(emberSprite(rgba(p.rgb, 1)), p.x - s * 1.6, p.y - s * 1.6, s * 3.2, s * 3.2);
+          }
           break;
         case 'flare': var fs = s * (0.6 + k * 0.8); x.globalAlpha = 1 - k; x.drawImage(glow(p.col), p.x - fs, p.y - fs, fs * 2, fs * 2); break;
         case 'ring':
@@ -1041,8 +1167,9 @@ window.G = window.G || {};
       x.setTransform(1, 0, 0, 1, 0, 0);
       return;
     }
-    var fl = p.shape === 'leaf' ? Math.cos(p.flip) : 1;
-    if (p.shape === 'leaf' && p.edge && Math.abs(fl) < 0.35) fl = fl < 0 ? -0.35 : 0.35;
+    var tumble = p.shape === 'leaf' || p.shape === 'petal';
+    var fl = tumble ? Math.cos(p.flip) : 1;
+    if (tumble && p.edge && Math.abs(fl) < 0.35) fl = fl < 0 ? -0.35 : 0.35;
     x.setTransform(c * s * fl, sn * s * fl, -sn * s, c * s, p.x, p.y);
     switch (p.shape) {
       case 'heart':
@@ -1059,9 +1186,17 @@ window.G = window.G || {};
           x.lineWidth = 0.1; x.strokeStyle = rgba(mix(p.rgb, [0, 40, 0], 0.55), 0.9); x.stroke(pp.rib);
         }
         break;
+      case 'petal':
+        x.fillStyle = rgba(p.rgb, 1); x.fill(pp.petal);
+        if (p.edge) {
+          x.lineWidth = 0.14; x.lineJoin = 'round'; x.strokeStyle = p.edge; x.stroke(pp.petal);
+        } else {
+          x.lineWidth = 0.1; x.strokeStyle = rgba(mix(p.rgb, [255, 255, 255], 0.45), 0.7); x.stroke(pp.petal);
+        }
+        break;
       case 'star':
         x.fillStyle = rgba(p.rgb, 1); x.fill(pp.star);
-        x.lineWidth = 0.14; x.strokeStyle = 'rgba(120,70,0,.6)'; x.stroke(pp.star);
+        x.lineWidth = 0.14; x.strokeStyle = p.edge || 'rgba(120,70,0,.6)'; x.stroke(pp.star);
         break;
       case 'shard':
         var glint = Math.pow(Math.abs(Math.cos(p.rot * 1.5)), 6);
@@ -1069,6 +1204,7 @@ window.G = window.G || {};
         x.lineWidth = 0.09; x.strokeStyle = 'rgba(255,255,255,.95)'; x.stroke(pp.shards[p.shard]);
         break;
       case 'flake':
+        if (p.edge) { x.lineWidth = 0.28; x.lineCap = 'round'; x.strokeStyle = p.edge; x.stroke(pp.flake); }
         x.lineWidth = 0.16; x.lineCap = 'round'; x.strokeStyle = rgba(p.rgb, 1); x.stroke(pp.flake);
         break;
       case 'drop':

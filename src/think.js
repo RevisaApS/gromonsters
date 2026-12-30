@@ -26,6 +26,11 @@
     first: { step: { pause: 750, min: 1300 }, count: { pause: 300, min: 650 }, quiet: { pause: 0, min: 1000 } },
     later: { step: { pause: 160, min: 360 }, count: { pause: 60, min: 230 }, quiet: { pause: 0, min: 360 } }
   };
+  // a long row of silent steps (berries onto two plates, balls laid one by one): the first three at full pace show how it
+  // is done, the rest run by. Children skipped most long watches (play data, 2026-12-28)
+  var RUN = { slow: 3, pause: 0, min: 150 };
+  // how long a step is shown. pc: its own pace. quiet: how many silent count steps in a row there were before it
+  function runPace(pc, quiet) { return quiet >= RUN.slow && pc.min + pc.pause > RUN.min + RUN.pause ? { pause: RUN.pause, min: RUN.min } : pc; }
   var MAX_COUNT = 20;   // the highest number with a counting clip ("1." to "20.")
   var SWAP_MS = 2900, SWAP_FAST_MS = 1000;   // a ten-frame swapping into a bar, shown in full: first watch, repeat (B)
 
@@ -157,6 +162,12 @@
   // spelling: the picture's name, each letter said as it drops into its box, then the word
   K.spell = function (t) {
     var word = chars(String(t.spell.word).toUpperCase()), en = !!(t.key && t.key.lang === 'en'), out = [];
+    // numbers in order: the plan, then each one said as it lands; no word at the end
+    if (t.key && t.key.type === 'order') {
+      out.push(B({ name: 'the plan', say: howSay(t.how[0]), vis: howVis(t.how[0]), text: t.how[0].text }));
+      word.forEach(function (n, k) { out.push(B({ name: 'number ' + (k + 1), say: num(+n), pace: 'count', light: [act('[data-act="slot-' + k + '"]')], show: word.slice(0, k + 1).join(''), key: k === word.length - 1 })); });
+      return out;
+    }
     var whole = (en ? '[en] ' : '') + cap(t.spell.word) + '.';
     out.push(B({ name: 'the picture and its name', say: first(t.say), light: [act('.tk-vis')] }));
     word.forEach(function (L, k) { out.push(B({ name: 'letter ' + (k + 1), say: L + '.', pace: 'count', light: [act('[data-act="slot-' + k + '"]')], show: word.slice(0, k + 1).join('') })); });
@@ -445,12 +456,12 @@
     });
   }
 
-  /* Slice 13: no word twice in a row. "Kanin." then "Kanin. Delfin. De ender på samme lyd." said "Kanin" twice
+  /* Slice 13: no word twice in a row. "Kanin." then "Kanin. Delfin. De lyder ens til sidst." said "Kanin" twice
      (play review 2026-12-02: the arrow skipped from the first step to the answer). When a line starts with what the
      line said just before it ended on (with no step shown in silence between them), those sentences are left out of one
      of the two (see plan). Two counts in a row are never trimmed (a word with a double letter is spelled "F." "F.").
      The battle calls unrepeat before each line it says on the wild one's turn, against the line it really said last, so
-     a skip or a later watch, which leave steps out, cannot say a word twice either ("Delfin. De ender på samme lyd."). */
+     a skip or a later watch, which leave steps out, cannot say a word twice either ("Delfin. De lyder ens til sidst."). */
   // how many sentences the end of one line and the start of the next have in common
   function overlap(prev, next) {
     var a = sentences(prev).map(function (x) { return x.toLowerCase(); }), b = sentences(next).map(function (x) { return x.toLowerCase(); });
@@ -490,6 +501,6 @@
     // a beat with nothing to say is shown, never spoken; a kind always ends with its answer on the task
     return { kind: task.ui + (task.visual && task.visual.type ? ':' + task.visual.type : ''), beats: beats };
   }
-  G.Think = { plan: plan, PACE: PACE, SWAP_MS: SWAP_MS, SWAP_FAST_MS: SWAP_FAST_MS, MAX_COUNT: MAX_COUNT, period: period, unrepeat: unrepeat, helpPics: helpPics };
+  G.Think = { plan: plan, PACE: PACE, RUN: RUN, runPace: runPace, SWAP_MS: SWAP_MS, SWAP_FAST_MS: SWAP_FAST_MS, MAX_COUNT: MAX_COUNT, period: period, unrepeat: unrepeat, helpPics: helpPics };
   if (typeof module !== 'undefined' && module.exports) module.exports = G.Think;
 })();

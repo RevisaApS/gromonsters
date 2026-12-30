@@ -59,9 +59,9 @@
     nextNum: { da: 'Hvilket tal kommer nu?', sv: 'Vilket tal kommer sedan?', no: 'Hvilket tall kommer nå?', en: 'Which number comes next?' },
     gapNum: { da: 'Hvilket tal mangler?', sv: 'Vilket tal fattas?', no: 'Hvilket tall mangler?', en: 'Which number is missing?' },
     patH1: { da: 'Mønsteret er {u}. Det kommer igen og igen.', sv: 'Mönstret är {u}, om och om igen.', no: 'Mønsteret er {u}, igjen og igjen.', en: 'The pattern is {u}, again and again.' },
-    patS1: { da: 'Find den del, der kommer igen og igen.', sv: 'Hitta den del av mönstret som upprepas.', no: 'Finn den delen av mønsteret som gjentar seg.', en: 'Find the part of the pattern that repeats.' },
+    patS1: { da: 'Find det, der kommer igen og igen.', sv: 'Hitta den del av mönstret som upprepas.', no: 'Finn den delen av mønsteret som gjentar seg.', en: 'Find the part of the pattern that repeats.' },
     patH2: { da: 'Så skal der stå {x}.', sv: 'Då ska det stå {x}.', no: 'Da skal det stå {x}.', en: 'So it must be {x}.' },
-    patS2: { da: 'Nu ved du, hvad der skal stå på den tomme plads.', sv: 'Då vet du vad som ska stå i luckan.', no: 'Da vet du hva som skal stå i hullet.', en: 'Now you know what goes in the gap.' },
+    patS2: { da: 'Her kan du se, hvad der skal stå.', sv: 'Då vet du vad som ska stå i luckan.', no: 'Da vet du hva som skal stå i hullet.', en: 'Now you know what goes in the gap.' },
     // slice 13: the wild one's own lines on its turn (Wl): it says what it does, and its last line names the answer
     patW1: { da: 'Jeg finder det, der kommer igen og igen.', en: 'I find what comes again and again.' },
     patWnext: { da: 'Så kommer der {x}.', en: 'So next comes {x}.' },
@@ -74,16 +74,16 @@
     oddS1: { da: 'Tre af dem {cat}.', sv: 'Tre av dem {cat}.', no: 'Tre av dem {cat}.', en: 'Three of them {cat}.' },
     oddH2: { da: '{d} hører ikke til.', sv: '{d} passar inte in.', no: '{d} passer ikke inn.', en: '{d} does not belong.' },
     oddS2: { da: 'Den sidste hører ikke til.', sv: 'Den sista passar inte in.', no: 'Den siste passer ikke inn.', en: 'The last one does not belong.' },
-    oddOk: { da: 'Ja! Tre hører sammen, og én gør ikke.', sv: 'Rätt: tre hör ihop, en gör det inte.', no: 'Riktig: tre hører sammen, én gjør ikke.', en: 'Right: three go together, one does not.' },
+    oddOk: { da: 'Ja! Tre hører sammen, og én hører ikke til.', sv: 'Rätt: tre hör ihop, en gör det inte.', no: 'Riktig: tre hører sammen, én gjør ikke.', en: 'Right: three go together, one does not.' },
     growS: { da: 'Mønsteret vokser. Hvad kommer nu?', sv: 'Mönstret växer. Vad kommer sedan?', no: 'Mønsteret vokser. Hva kommer nå?', en: 'The pattern grows. What comes next?' },
-    growH1: { da: 'Hver gang kommer der {d} til.', sv: 'Det blir {d} mer varje gång.', no: 'Det blir {d} mer hver gang.', en: 'It grows by {d} each time.' },
-    growOk: { da: 'Ja! Mønsteret vokser lige meget hver gang.', sv: 'Rätt! Mönstret växer lika mycket varje gång.', no: 'Riktig! Mønsteret vokser like mye hver gang.', en: 'Right! The pattern grows by the same each time.' },
+    growH1: { da: 'Der kommer {d} til hver gang.', sv: 'Det blir {d} mer varje gång.', no: 'Det blir {d} mer hver gang.', en: 'It grows by {d} each time.' },
+    growOk: { da: 'Ja! Der kommer lige mange til hver gang.', sv: 'Rätt! Mönstret växer lika mycket varje gång.', no: 'Riktig! Mønsteret vokser like mye hver gang.', en: 'Right! The pattern grows by the same each time.' },
     up: { da: 'Tallet bliver {k} større hver gang.', sv: 'Det blir {k} mer varje gång.', no: 'Det blir {k} mer hver gang.', en: 'It goes up by {k} each time.' },
     down: { da: 'Tallet bliver {k} mindre hver gang.', sv: 'Det blir {k} mindre varje gång.', no: 'Det blir {k} mindre hver gang.', en: 'It goes down by {k} each time.' },
     stepOk: { da: 'Ja! Samme spring hver gang.', sv: 'Rätt: samma hopp varje gång.', no: 'Riktig: samme hopp hver gang.', en: 'Right: the same jump each time.' },
-    gridS: { da: 'Hver figur er der én gang i hver række og i hver søjle. Hvad mangler?', sv: 'Varje rad och varje kolumn har varje figur en gång. Vad fattas?', no: 'Hver rad og hver kolonne har hver figur én gang. Hva mangler?', en: 'Each row and each column has each picture once. What is missing?' },
-    gridI: { da: 'Hver figur er der én gang i hver række og i hver søjle.', sv: 'Varje rad och varje kolumn har varje figur en gång.', no: 'Hver rad og hver kolonne har hver figur én gang.', en: 'Each row and each column has each picture once.' },
-    gridH1: { da: 'Hver figur er der én gang i hver række og hver søjle.', sv: 'Varje rad och kolumn har varje figur en gång.', no: 'Hver rad og kolonne har hver figur én gang.', en: 'Each row and column has each picture once.' },
+    gridS: { da: 'Hver række og søjle har én af hver figur. Hvad mangler?', sv: 'Varje rad och varje kolumn har varje figur en gång. Vad fattas?', no: 'Hver rad og hver kolonne har hver figur én gang. Hva mangler?', en: 'Each row and each column has each picture once. What is missing?' },
+    gridI: { da: 'Hver række og søjle har én af hver figur.', sv: 'Varje rad och varje kolumn har varje figur en gång.', no: 'Hver rad og hver kolonne har hver figur én gang.', en: 'Each row and each column has each picture once.' },
+    gridH1: { da: 'Hver række og søjle har én af hver figur.', sv: 'Varje rad och kolumn har varje figur en gång.', no: 'Hver rad og kolonne har hver figur én gang.', en: 'Each row and column has each picture once.' },
     gridH2: { da: 'Her mangler {x}.', sv: 'Här fattas {x}.', no: 'Her mangler {x}.', en: '{x} is missing here.' },
     gridS2: { da: 'Se, hvilken figur rækken og søjlen mangler.', sv: 'Se vilken figur raden och kolumnen saknar.', no: 'Se hvilken figur raden og kolonnen mangler.', en: 'See which picture the row and the column are missing.' },
     gridOk: { da: 'Ja! Én af hver i hver række.', sv: 'Rätt: en av varje i varje rad.', no: 'Riktig: én av hver i hver rad.', en: 'Right: one of each in every row.' },
@@ -100,29 +100,29 @@
     bal2a: { da: 'Nederst er der det samme som øverst og så {e} en gang til.', sv: 'Nederst ligger samma sak som överst plus {e}.', no: 'Nederst ligger det samme som øverst pluss {e}.', en: 'The bottom scale has the same as the top, plus {e}.' },
     bal2b: { da: 'Så vejer {e} {T} − {S}. Det er {x}.', sv: 'Alltså väger {e} {T} − {S} = {x}.', no: 'Så veier {e} {T} − {S} = {x}.', en: 'So {e} weighs {T} − {S} = {x}.' },
     bal2c: { da: 'Og {e} vejer {S} − {x}. Det er {y}.', sv: 'Och {e} väger {S} − {x} = {y}.', no: 'Og {e} veier {S} − {x} = {y}.', en: 'And {e} weighs {S} − {x} = {y}.' },
-    machP: { da: 'Hvad kommer ud?', sv: 'Vad kommer ut?', no: 'Hva kommer ut?', en: 'What comes out?' },
-    machS: { da: 'Maskinen gør det samme ved alle tal. Hvad kommer ud?', sv: 'Maskinen gör samma sak med alla tal. Vad kommer ut?', no: 'Maskinen gjør det samme med alle tall. Hva kommer ut?', en: 'The machine does the same thing to every number. What comes out?' },
+    machP: { da: 'Hvad kommer der ud?', sv: 'Vad kommer ut?', no: 'Hva kommer ut?', en: 'What comes out?' },
+    machS: { da: 'Maskinen gør det samme ved alle tal. Hvad kommer der ud?', sv: 'Maskinen gör samma sak med alla tal. Vad kommer ut?', no: 'Maskinen gjør det samme med alle tall. Hva kommer ut?', en: 'The machine does the same thing to every number. What comes out?' },
     machH1: { da: 'Maskinen gør to ting: først {s1}, så {s2}.', sv: 'Maskinen gör två saker: först {s1}, sedan {s2}.', no: 'Maskinen gjør to ting: først {s1}, så {s2}.', en: 'The machine does two things: first {s1}, then {s2}.' },
-    machOk: { da: 'Ja! Begge trin i den rigtige rækkefølge.', sv: 'Rätt: båda stegen i ordning.', no: 'Riktig: begge trinnene i rekkefølge.', en: 'Right: both steps in order.' },
+    machOk: { da: 'Ja! Begge ting i den rigtige rækkefølge.', sv: 'Rätt: båda stegen i ordning.', no: 'Riktig: begge trinnene i rekkefølge.', en: 'Right: both steps in order.' },
     sq: { da: 'Det er kvadrattal. Et tal gange sig selv.', sv: 'Det är kvadrattal: ett tal gånger sig självt.', no: 'Det er kvadrattall: et tall ganget med seg selv.', en: 'These are square numbers: a number times itself.' },
     tri: { da: 'Springet bliver 1 større hver gang.', sv: 'Hoppet blir 1 större varje gång.', no: 'Hoppet blir 1 større hver gang.', en: 'The jump grows by 1 each time.' },
     fib: { da: 'Læg de to sidste tal sammen.', sv: 'Lägg ihop de två sista talen.', no: 'Legg sammen de to siste tallene.', en: 'Add the last two numbers.' },
     ruleOk: { da: 'Ja! Du fandt reglen.', sv: 'Rätt: regeln hittad.', no: 'Riktig: regelen funnet.', en: 'Right: the rule found.' },
     ridH1: { da: 'Tag ét spor ad gangen. Sæt dem i rækkefølge.', sv: 'Ta en ledtråd i taget och ställ dem i ordning.', no: 'Ta ett hint om gangen og sett dem i rekkefølge.', en: 'Take one clue at a time and put them in order.' },
     ridH2: { da: 'Svaret er {a}.', sv: 'Svaret är {a}.', no: 'Svaret er {a}.', en: 'The answer is {a}.' },
-    upS: { da: 'Se, hvor meget tallet ændrer sig hver gang.', sv: 'Se hur mycket talet ändras varje gång.', no: 'Se hvor mye tallet endrer seg hver gang.', en: 'See how much the number changes each time.' },
-    againS: { da: 'Gør det samme én gang til.', sv: 'Gör samma sak en gång till.', no: 'Gjør det samme én gang til.', en: 'Do the same once more.' },
+    upS: { da: 'Hvor stort er hoppet?', sv: 'Se hur mycket talet ändras varje gång.', no: 'Se hvor mye tallet endrer seg hver gang.', en: 'See how much the number changes each time.' },
+    againS: { da: 'Ét hop mere.', sv: 'Gör samma sak en gång till.', no: 'Gjør det samme én gang til.', en: 'Do the same once more.' },
     x2S: { da: 'Gang det sidste tal med 2.', sv: 'Ta det sista talet gånger 2.', no: 'Gang det siste tallet med 2.', en: 'Multiply the last number by 2.' },
     p3S: { da: 'Læg 3 til det sidste tal.', sv: 'Lägg till 3 till det sista talet.', no: 'Legg 3 til det siste tallet.', en: 'Add 3 to the last number.' },
     altS: { da: 'To regler skiftes.', sv: 'Två regler turas om.', no: 'To regler bytter på.', en: 'Two rules take turns.' },
-    altNowS: { da: 'Brug den regel, der gælder nu.', sv: 'Använd regeln som är på tur nu.', no: 'Bruk regelen som har tur nå.', en: 'Use the rule whose turn it is.' },
-    balTakeS: { da: 'Tag det samme tal væk på begge sider.', sv: 'Ta bort samma tal från båda sidor.', no: 'Ta bort det samme tallet fra begge sider.', en: 'Take the same number off both sides.' },
+    altNowS: { da: 'Hvilken regel gælder nu?', sv: 'Använd regeln som är på tur nu.', no: 'Bruk regelen som har tur nå.', en: 'Use the rule whose turn it is.' },
+    balTakeS: { da: 'Tag det samme tal væk fra begge sider.', sv: 'Ta bort samma tal från båda sidor.', no: 'Ta bort det samme tallet fra begge sider.', en: 'Take the same number off both sides.' },
     balSameS: { da: 'Frugterne på vægten vejer lige meget.', sv: 'Frukterna på vågen väger lika mycket.', no: 'Fruktene på vekten veier like mye.', en: 'The fruits on the scale weigh the same.' },
-    balDivS: { da: 'Del med antallet af frugter. Så ved du, hvad én vejer.', sv: 'Dela med antalet frukter. Då vet du vad en väger.', no: 'Del på antallet frukter. Da vet du hva én veier.', en: 'Divide by the number of fruits. Then you know what one weighs.' },
+    balDivS: { da: 'Del tallet lige ud på frugterne. Så ved du, hvad én vejer.', sv: 'Dela med antalet frukter. Då vet du vad en väger.', no: 'Del på antallet frukter. Da vet du hva én veier.', en: 'Divide by the number of fruits. Then you know what one weighs.' },
     balOneS: { da: 'Så ved du, hvad den vejer.', sv: 'Då vet du vad den väger.', no: 'Da vet du hva den veier.', en: 'Then you know what it weighs.' },
     bal2aS: { da: 'Nederst er der én frugt mere end øverst.', sv: 'Nederst finns en frukt mer än överst.', no: 'Nederst er det én frukt mer enn øverst.', en: 'The bottom scale has one more fruit than the top.' },
-    bal2bS: { da: 'Forskellen på de to vægte er, hvad den ekstra frugt vejer.', sv: 'Skillnaden mellan vågarna är vad den extra frukten väger.', no: 'Forskjellen på de to vektene er hva den ekstra frukten veier.', en: 'The difference between the scales is what the extra fruit weighs.' },
-    bal2cS: { da: 'Træk den fra øverst. Så har du den anden.', sv: 'Ta bort den överst. Då har du den andra.', no: 'Trekk den fra øverst. Da har du den andre.', en: 'Take it off the top scale. Then you have the other one.' },
+    bal2bS: { da: 'Forskellen viser, hvad den vejer.', sv: 'Skillnaden mellan vågarna är vad den extra frukten väger.', no: 'Forskjellen på de to vektene er hva den ekstra frukten veier.', en: 'The difference between the scales is what the extra fruit weighs.' },
+    bal2cS: { da: 'Træk den fra, så har du den anden.', sv: 'Ta bort den överst. Då har du den andra.', no: 'Trekk den fra øverst. Da har du den andre.', en: 'Take it off the top scale. Then you have the other one.' },
     machS1: { da: 'Maskinen gør to ting efter hinanden.', sv: 'Maskinen gör två saker efter varandra.', no: 'Maskinen gjør to ting etter hverandre.', en: 'The machine does two things, one after the other.' },
     machS2: { da: 'Gør de to ting med det nye tal.', sv: 'Gör de två sakerna med det nya talet.', no: 'Gjør de to tingene med det nye tallet.', en: 'Do the two things to the new number.' },
     sqS: { da: 'Gang det næste tal med sig selv.', sv: 'Ta nästa tal gånger sig självt.', no: 'Gang det neste tallet med seg selv.', en: 'Multiply the next number by itself.' },
@@ -329,7 +329,7 @@
     id: 'l09', grade: 3, name: { da: 'Vægt med én ukendt', sv: 'Våg med en okänd', no: 'Vekt med én ukjent', en: 'Balance with one unknown' },
     pick: function (U, L, E) {
       var k = U.int(1, E ? 2 : 4), c = U.chance(0.5) || k === 1 ? U.int(1, E ? 5 : 9) : 0;
-      return { e: U.int(0, WEIGHTS.length - 1), x: U.int(2, E ? 6 : 10), k: k, c: c };
+      return { e: U.pick([1, 2, 4]), x: U.int(2, E ? 6 : 10), k: k, c: c };   // "den vejer", "én vejer": et æble and et jordbær do not fit the line
     },
     key: function (p) { return WEIGHTS[p.e] + p.k + 'x+' + p.c + '=' + (p.k * p.x + p.c); },
     make: function (p, L, U) {
@@ -564,12 +564,99 @@
         ui: 'choice', prompt: q, say: tx(T.ridS, L),
         visual: { type: 'scene', emoji: '🧩', text: text },
         choice: U.choice({ label: ans }, N.filter(function (x) { return x !== ans; }).map(function (x) { return { label: x }; }), 3),
-        how: [H(tx(T.ridH1, L), { type: 'scene', emoji: '🧩', text: text }), H(tx(T.ridH2, L, { a: ans }), p.kind === 'has' ? big(ans) : { type: 'seq', items: N.slice() }, tx(T.ridS2, L))],
+        how: [H(tx(p.kind === 'has' ? { da: 'Tag ét spor ad gangen.', sv: 'Ta en ledtråd i taget.', no: 'Ta ett hint om gangen.', en: 'Take one clue at a time.' } : T.ridH1, L), { type: 'scene', emoji: '🧩', text: text }), H(tx(T.ridH2, L, { a: ans }), p.kind === 'has' ? big(ans) : { type: 'seq', items: N.slice() }, tx(T.ridS2, L))],
         praise: tx(T.ridOk, L),
         key: { type: 'riddle', m: meta }
       };
     }
   });
+
+  // which one belongs with the three: the other way round from l02 (2026-12-27)
+  var BEL = {
+    p: { da: 'Hvilken hører til?', en: 'Which one belongs?' }, end: { da: 'Den her hører til.', en: 'This one belongs.' },
+    animal: { da: 'De er dyr.', en: 'They are animals.' }, fruit: { da: 'Det er frugt.', en: 'They are fruit.' },
+    wheels: { da: 'De har hjul.', en: 'They have wheels.' }, wear: { da: 'Det er tøj.', en: 'They are clothes.' }
+  };
+  var CLOTHES = ['👕', '👖', '🧦', '🧣', '👗', '🧢', '🎩'];
+  function ofCat(c) { return CATS[c].map(function (x) { return x[0]; }).filter(function (e) { return c !== 'wear' || CLOTHES.indexOf(e) >= 0; }); }
+  step({
+    id: 'l15', grade: 0, name: { da: 'Hvilken hører til?', en: 'Which one belongs?' },
+    pick: function (U) {
+      var cats = U.shuffle(Object.keys(CATS)), four = U.sample(ofCat(cats[0]), 4), three = four.slice(0, 3), x = [U.pick(ofCat(cats[1])), U.pick(ofCat(cats[2]))];
+      // three different colours, and no wrong one in a colour the three have, so the colour never tells another answer
+      var cols = three.map(function (e) { return COLOUR[e]; });
+      if (cols[0] === cols[1] || cols[1] === cols[2] || cols[0] === cols[2]) return null;
+      if (x.some(function (e) { return cols.indexOf(COLOUR[e]) >= 0 && cols.indexOf(COLOUR[four[3]]) < 0; })) return null;
+      return { c: cats[0], t: three, r: four[3], x: x };
+    },
+    key: function (p) { return p.t.slice().sort().join('') + '|' + p.r + p.x.join(''); },
+    make: function (p, L, U) {
+      var cat = tx(BEL[p.c], L);
+      return {
+        ui: 'choice', prompt: tx(BEL.p, L), say: tx(BEL.p, L), visual: { type: 'seq', items: p.t },
+        choice: U.choice({ emoji: p.r }, p.x.map(function (e) { return { emoji: e }; }), 3),
+        how: [H(cat, { type: 'seq', items: p.t }), H(tx(BEL.end, L), { type: 'emoji', emoji: p.r })],
+        praise: tx(T.patOk, L), key: { type: 'belongs' }
+      };
+    }
+  });
+
+  // two clues that each rule something out; the one left is the answer. He reads the clues himself
+  var CLUE = {
+    p: { da: 'Hvad er det?', en: 'What is it?' },
+    a: { da: 'Det er ikke et dyr.', en: 'It is not an animal.' }, e: { da: 'Man kan ikke spise det.', en: 'You cannot eat it.' }, y: { da: 'Det er ikke gult.', en: 'It is not yellow.' },
+    r: { da: 'Det er ikke rødt.', en: 'It is not red.' }, g: { da: 'Det er ikke grønt.', en: 'It is not green.' }, f: { da: 'Det kan ikke flyve.', en: 'It cannot fly.' }, w: { da: 'Det har ingen hjul.', en: 'It has no wheels.' },
+    h1: { da: 'Med den første sætning er to ude.', en: 'The first clue rules out two of them.' }, h2: { da: 'Med den anden er én mere ude. Så er der kun én tilbage.', en: 'The second clue rules out one more. Then only one is left.' }
+  };
+  step({
+    id: 'l16', grade: 2, name: { da: 'To spor', en: 'Two clues' },
+    pick: function (U) {
+      var O = G.Content.ord, two = U.pick(O.two), a = two.charAt(0), b = two.charAt(1), one = function (va, vb) { return U.pick(O.withFacts(a, va, b, vb)); };
+      return { c: U.chance(0.5) ? [a, b] : [b, a], e: one(0, 0), x: [one(1, 0), one(0, 1), one(1, 1)] };
+    },
+    key: function (p) { return p.c.join('') + ':' + p.e + p.x.join(''); },
+    make: function (p, L, U) {
+      if (!CLUE[p.c[0]] || !CLUE[p.c[1]]) return null;
+      var O = G.Content.ord, s1 = tx(CLUE[p.c[0]], L), s2 = tx(CLUE[p.c[1]], L);
+      var ch = U.choice({ emoji: p.e }, p.x.map(function (e) { return { emoji: e }; }), 2);
+      var left = ch.options.map(function (o) { return o.emoji; }).filter(function (e) { return O.fact(e, p.c[0]) === 0; });
+      return {
+        ui: 'choice', prompt: tx(CLUE.p, L), say: tx(CLUE.p, L), visual: { type: 'scene', emoji: '', text: s1 + ' ' + s2 }, choice: ch,
+        how: [H(s1, { type: 'seq', items: left }, tx(CLUE.h1, L)), H(s2, { type: 'emoji', emoji: p.e }, tx(CLUE.h2, L))],
+        praise: tx(T.patOk, L), key: { type: 'facts', c: p.c, v: 0 }
+      };
+    }
+  });
+
+  // three friends to put in order from two facts: a first small riddle, two classes before l14
+  var LINEUP = [
+    { f: { da: '{a} er højere end {b}.', en: '{a} is taller than {b}.' }, max: { da: 'Hvem er højest?', en: 'Who is tallest?' }, min: { da: 'Hvem er lavest?', en: 'Who is shortest?' } },
+    { f: { da: '{a} er ældre end {b}.', en: '{a} is older than {b}.' }, max: { da: 'Hvem er ældst?', en: 'Who is oldest?' }, min: { da: 'Hvem er yngst?', en: 'Who is youngest?' } },
+    { f: { da: '{a} er stærkere end {b}.', en: '{a} is stronger than {b}.' }, max: { da: 'Hvem er stærkest?', en: 'Who is strongest?' }, min: { da: 'Hvem er svagest?', en: 'Who is weakest?' } },
+    { f: { da: '{a} løber hurtigere end {b}.', en: '{a} runs faster than {b}.' }, max: { da: 'Hvem løber hurtigst?', en: 'Who runs fastest?' }, min: { da: 'Hvem løber langsomst?', en: 'Who runs slowest?' } }
+  ];
+  step({
+    id: 'l17', grade: 3, name: { da: 'Hvem er højest?', en: 'Who is tallest?' },
+    pick: function (U, L, E) { return { d: U.int(0, LINEUP.length - 1), n: U.sample(FRIENDS, 3), ask: E ? 'max' : U.pick(['max', 'min']), sw: E ? 0 : U.int(0, 1) }; },
+    key: function (p) { return p.d + p.ask + p.sw + p.n.join(','); },
+    make: function (p, L, U) {
+      var D = LINEUP[p.d], N = p.n;
+      if (!D) return null;
+      var lines = [tx(D.f, L, { a: N[0], b: N[1] }), tx(D.f, L, { a: N[1], b: N[2] })];
+      if (p.sw) lines.reverse();
+      var ans = p.ask === 'max' ? N[0] : N[2];
+      return {
+        ui: 'choice', prompt: tx(D[p.ask], L), say: tx(T.ridS, L), visual: { type: 'scene', emoji: '', text: lines.join(' ') },
+        choice: U.choice({ label: ans }, N.filter(function (x) { return x !== ans; }).map(function (x) { return { label: x }; }), 3),
+        how: [H(tx({ da: 'Stil dem på række.', en: 'Put them in a row.' }, L), { type: 'rank', names: N.slice() }, tx({ da: 'Stil dem på række.', en: 'Put them in a row.' }, L)), H(ans + '.', { type: 'rank', names: N.slice(), mark: N.indexOf(ans) }, tx(T.ridS2, L))],
+        praise: tx(T.ridOk, L), key: { type: 'riddle', m: { kind: 'order', names: N.slice(), facts: [[N[0], N[1]], [N[1], N[2]]], ask: p.ask } }
+      };
+    }
+  });
+
+  // the ladder in class order; a save finds its step by id
+  var ORDER = ['l01', 'l02', 'l15', 'l03', 'l04', 'l05', 'l06', 'l07', 'l16', 'l08', 'l17', 'l09', 'l10', 'l11', 'l12', 'l13', 'l14'];
+  steps.sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
 
   var api = { steps: steps, cats: CAT_OF, picA: PIC_A };
   G.Content.logik = api;

@@ -16,7 +16,7 @@
 window.G = window.G || {};
 (function () {
   'use strict';
-  var G = window.G, offer = null, state = 'none', subs = [], R = { now: function () { return performance.now(); }, setTimeout: window.setTimeout.bind(window), clearTimeout: window.clearTimeout.bind(window) };
+  var G = window.G, offer = null, state = 'none', subs = [], R = G.clock.real;
   var qs = new URLSearchParams(location.search);
   var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) || location.protocol === 'file:';
   var onSite = !local || qs.get('install') === '1';
@@ -89,18 +89,30 @@ window.G = window.G || {};
   };
   if (onSite && 'serviceWorker' in navigator && (location.protocol === 'https:' || local)) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').then(function () { setTimeout(keepAll, KEEP_AFTER); })
+      navigator.serviceWorker.register('sw.js').then(function () { setTimeout(keepAll, standalone() || (local && !qs.get('keepafter')) ? KEEP_AFTER : IN_BROWSER); })
         .catch(function () { /* the game runs fine without it */ });
     });
   }
 
   /* Everything, kept for a day without a network. The published site has offline.json (gromonsters/publish.py): every
      file the game may load, with a hash. While the tablet has a network, this fetches each file the offline copy does
-     not have yet, or has in an older version, a few at a time, and puts it in the same store the worker answers from
+     not have yet, or has in an older version, one at a time, and puts it in the same store the worker answers from
      (sw.js, CACHE). Before 2026-11-22 only the start-up files were kept and the rest only once used, so the boys'
      tablets, offline on a trip, opened the game with no creatures and no voice.
        G.install.offline()  { state: 'none' | 'working' | 'ready' | 'partial', done, total }  for the grown-ups' page */
-  var CACHE = 'gromonsters-v1', KEPT = 'offline-kept.json', KEEP_AFTER = 2500, AT_ONCE = 3;
+  var CACHE = 'gromonsters-v1', KEPT = 'offline-kept.json', KEEP_AFTER = 2500, AT_ONCE = 6, WHILE_PLAYING = 3;
+  // The app first, the 5,500 files after (Steve, 2026-12-29: "why does it take this long"). They share his network, so in the
+  // browser the files wait a little for him to ask for the app, and stand still while the tablet fetches it. In the app they
+  // go on where they stopped, and the title shows how far they are. Fewer at a time while he plays
+  var IN_BROWSER = +qs.get('keepafter') || 20000;
+  function held() { return state === 'adding'; }
+  function turn(k, over) { // over(): nothing left to fetch, so nobody is kept waiting for his turn
+    return new Promise(function (go) {
+      (function look() {
+        if (over() || (!held() && (k < WHILE_PLAYING || !G.current || G.current() === 'title'))) go(); else R.setTimeout(look, 500);
+      })();
+    });
+  }
   var off = { state: 'none', done: 0, total: 0 };
   function abs(u) { return new URL(u, location.href).href; }
   function readKept(cache) {
@@ -141,8 +153,10 @@ window.G = window.G || {};
             if (!todo.length) return;
             off.state = 'working'; tell();
             var i = 0, sinceSave = 0, failed = 0;
-            function one() {
-              if (i >= todo.length || failed > 20) return Promise.resolve();
+            function over() { return i >= todo.length || failed > 20; }
+            function one(k) { return turn(k, over).then(function () { return next(k); }); }
+            function next(k) {
+              if (over()) return Promise.resolve();
               var f = todo[i++], url = abs(f[0]);
               // the header tells the worker that this fetch is kept here, so it does not store it a second time
               return fetch(url, { cache: 'no-cache', headers: { 'X-Gromonsters-Keep': '1' } }).then(function (res) {
@@ -152,10 +166,10 @@ window.G = window.G || {};
                   kept.files[f[0]] = f[1]; off.done++; tell();
                   if (++sinceSave >= 40) { sinceSave = 0; return writeKept(cache, kept); }
                 }, function () { failed++; });
-              }, function () { failed++; }).then(one);
+              }, function () { failed++; }).then(function () { return one(k); });
             }
             var runs = [];
-            for (var k = 0; k < AT_ONCE; k++) runs.push(one());
+            for (var k = 0; k < AT_ONCE; k++) runs.push(one(k));
             return Promise.all(runs).then(function () { return writeKept(cache, kept); }).then(function () { settle(kept, list); });
           });
         });
@@ -168,6 +182,7 @@ window.G = window.G || {};
   }
   G.install.offline = function () { return { state: off.state, done: off.done, total: off.total }; };
   G.install.keepAll = keepAll;
+  G.install.inApp = function () { return onSite && standalone(); };
   // a network that comes back mid-visit finishes the job
   window.addEventListener('online', function () { if (onSite) setTimeout(keepAll, KEEP_AFTER); });
 })();

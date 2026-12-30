@@ -1,0 +1,140 @@
+/* The camp by the fire (src/screens/camp3d.js, camp3d-day.js). Only transform and opacity move; no filter, no blur, no moving shadow. */
+.c3 { overflow: hidden; background: #1b2a4e; touch-action: none; user-select: none; -webkit-user-select: none; }
+.c3 img { position: absolute; display: block; pointer-events: none; max-width: none; }
+.c3-world, .c3-air, .c3-over { position: absolute; inset: 0; }
+.c3-air, .c3-over { pointer-events: none; }
+.c3-air { z-index: 3; }
+.c3-over { z-index: 4; display: none; } .c3-over.is-on { display: block; }
+.c3-world { z-index: 1; isolation: isolate; }
+.c3 .c3-full { left: 0; top: 0; width: 100%; height: 100%; }
+.c3 .c3-back { left: 0; top: -8px; width: 1440px; height: 432px; will-change: transform; z-index: 0; }
+.c3-ground { position: absolute; left: -240px; top: 330px; width: 1760px; height: 490px; transform-origin: 240px 0; will-change: transform; z-index: 2; pointer-events: none; }
+.c3 .c3-grass { left: 0; top: 34px; width: 1760px; height: 480px; }
+.c3 .c3-grass-lit { left: 618px; top: 184px; width: 720px; height: 280px; will-change: opacity; }
+.c3-tree { position: absolute; left: -110px; top: -98px; width: 1180px; height: 350px; will-change: transform; z-index: 570; pointer-events: none; }
+.c3-crown { position: absolute; left: 0; top: 0; width: 1180px; height: 350px; overflow: hidden; }
+.c3-treefoot { position: absolute; left: -110px; top: 251px; width: 430px; height: 320px; overflow: hidden; will-change: transform; z-index: 569; pointer-events: none; }   /* the same picture, only the box with something in it */
+.c3 .c3-crown img, .c3 .c3-treefoot img { left: 0; top: 0; width: 1180px; height: 669px; } .c3 .c3-treefoot img { top: -349px; }
+.c3-trunk { position: absolute; left: 40px; top: 90px; width: 220px; height: 400px; pointer-events: auto; }
+.c3-lit { will-change: opacity; }
+.c3-t { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; pointer-events: none; }
+.c3-b { position: absolute; transform-origin: 50% 100%; }
+.c3-mon .c3-b { will-change: transform; }
+.c3-hit { position: absolute; pointer-events: auto; }
+.c3-contact { position: absolute; background: radial-gradient(closest-side, rgba(4, 8, 24, .72), rgba(4, 8, 24, .4) 55%, rgba(4, 8, 24, 0)); }
+.c3-shadow { opacity: .5; }
+.c3-face { opacity: 0; }
+.c3-cool { opacity: 0; }
+.c3-shade { position: absolute; inset: 0; background: #0c1840; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; opacity: 0; pointer-events: none; }
+.c3 .c3-fire-halo { left: -25px; top: -200px; width: 380px; height: 380px; will-change: opacity; }
+.c3-flame { position: absolute; left: 94.6px; top: -196.6px; width: 140.8px; height: 339.6px; pointer-events: none; will-change: transform; }
+.c3 .c3-seat-halo { left: -210px; top: -370px; width: 420px; height: 420px; opacity: 0; }
+.c3 .c3-seat-halo.is-on { animation: c3-ask 1.1s ease-in-out infinite; }
+@keyframes c3-ask { 0%, 100% { opacity: .25; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.06); } }
+.c3 .c3-lamp-halo { width: 200px; height: 200px; left: -40px; transition: opacity .15s; }
+.c3-inn { opacity: .9; transition: opacity .15s; }
+.c3-hang { position: absolute; width: 120px; height: 0; transform-origin: 60px 0; will-change: transform; }
+.c3-string { position: absolute; left: 58.5px; top: -6px; width: 3px; border-radius: 2px; background: linear-gradient(90deg, #6d4c2c, #c39a63 60%, #6d4c2c); }
+.c3-dark { position: absolute; left: 39px; width: 42px; height: 46px; border-radius: 45%; background: rgba(10, 16, 40, .62); opacity: 0; transition: opacity .15s; pointer-events: none; }
+.c3 .c3-stick { left: 50%; margin-left: -11px; top: 84px; width: 22px; height: 236px; }
+.c3-spot { position: absolute; left: -110px; top: -36px; width: 220px; height: 72px; border-radius: 50%; border: 6px solid #ffe9a8; box-sizing: border-box; opacity: 0; z-index: 440; pointer-events: none; }
+.c3-spot.is-on { opacity: .85; }
+.c3-b.is-waiting { animation: c3-wait 1.2s ease-in-out infinite; }
+@keyframes c3-wait { 0%, 100% { transform: translateY(-34px); } 50% { transform: translateY(-58px) rotate(3deg); } }
+.c3-chest-halo { left: -170px; top: -270px; width: 340px; height: 340px; animation: c3-ask 2.2s ease-in-out infinite; }
+.c3-veil { position: absolute; inset: 0; background: #0a1230; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+.c3-veil.is-on { opacity: .84; visibility: visible; }
+.c3-mon { transition: opacity .25s; } .is-choosing .c3-mon { opacity: 0; }   /* the three things stand over nobody */
+.c3-choice { position: absolute; left: 0; top: 0; width: 340px; height: 340px; pointer-events: auto; }
+.c3-choice .c3-choice-halo { left: -60px; top: -60px; width: 460px; height: 460px; }
+.c3-bob { position: absolute; inset: 0; animation: c3-bob 2.4s ease-in-out infinite; }
+@keyframes c3-bob { 0%, 100% { transform: translateY(-6px); } 50% { transform: translateY(8px); } }
+.c3-leaf { position: absolute; will-change: transform; z-index: 880; pointer-events: none; }
+.leafL { left: -158px; bottom: -170px; width: 560px; height: 479px; }
+.leafR { right: -216px; bottom: -190px; width: 560px; height: 437px; }
+.leafL img { transform-origin: 0 100%; } .leafR img { transform-origin: 100% 100%; }
+.leafL .c3-hit { left: 158px; top: 180px; width: 130px; height: 130px; } .leafR .c3-hit { right: 216px; top: 150px; width: 96px; height: 100px; }
+.c3-frog { width: 90px; }
+.c3-flash { width: 256px; height: 256px; }
+.c3-ring { position: absolute; left: -110px; top: -110px; width: 220px; height: 220px; border-radius: 50%; border: 8px solid rgba(255, 240, 200, .8); box-sizing: border-box; }
+.c3-shoot { position: absolute; left: 0; top: 0; width: 190px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, #fff, rgba(190, 215, 255, 0)); }
+.c3-bit { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; }
+.b-spark { background: radial-gradient(closest-side, #fff3c0, #ffa331 45%, rgba(255, 110, 20, 0)); }
+.b-fly { background: radial-gradient(closest-side, #fbffd0, #d5f56a 35%, rgba(170, 230, 70, 0)); }
+.b-star { background: #ffe07a; clip-path: polygon(50% 0, 62% 36%, 100% 50%, 62% 64%, 50% 100%, 38% 64%, 0 50%, 38% 36%); }
+.b-snow { background: radial-gradient(closest-side, #fff, #d4ecff 60%, rgba(200, 230, 255, 0)); }
+.b-dust { background: radial-gradient(closest-side, rgba(214, 190, 150, .75), rgba(180, 150, 110, 0)); width: 34px; height: 34px; }
+.b-smoke { background: radial-gradient(closest-side, rgba(190, 190, 205, .6), rgba(150, 150, 170, 0)); width: 40px; height: 40px; }
+.b-leaf { background: linear-gradient(135deg, #b7dc5a, #4d8a2c); border-radius: 0 80% 0 80%; }
+.b-blade { background: linear-gradient(#9fd158, #3e7a2b); border-radius: 80% 80% 20% 20%; width: 6px; height: 22px; }
+.b-petal { background: radial-gradient(closest-side, #fff, #ffd9ea 80%); border-radius: 60% 40% 60% 40%; width: 13px; height: 13px; }
+.b-drop { background: linear-gradient(#e2fbff, #54b9dc); border-radius: 50% 50% 60% 60%; width: 11px; height: 14px; }
+.b-bubble { border-radius: 50%; border: 2px solid rgba(220, 245, 255, .9); background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, .9), rgba(160, 215, 255, .18) 45%); box-sizing: border-box; }
+.b-heart { background: #ff7d8f; clip-path: path('M9 17C3 12 0 9 0 5.4 0 2.6 2.1 1 4.4 1 6.300 1 8 2 9 3.800 10 2 11.700 1 13.600 1 15.900 1 18 2.600 18 5.400 18 9 15 12 9 17Z'); }
+.b-note { background: #ffe9b0; clip-path: path('M7 1 L17 0 L17 12 A3.500 3 0 1 1 14 9.500 L14 4 L9 4.600 L9 14 A3.500 3 0 1 1 6 11.500 L6 1Z'); }
+.c3 .c3-glide { left: 0; top: 0; width: 180px; height: 180px; z-index: 40; }
+.c3 .c3-sign-halo { left: 122px; top: 78px; width: 200px; height: 200px; } .c3 .c3-sign-lamp { left: 204px; top: 128px; width: 40px; transform-origin: 50% 4%; }
+/* the corner: one small gear, and what it opens. The game's own feedback button rests here, its card is opened from the sheet */
+.in-camp3d > .fbk-btn { display: none; }
+.c3 .c3-gear { position: absolute; right: 22px; top: 22px; width: 64px; height: 64px; min-width: 64px; min-height: 64px; z-index: 12; } .c3 .c3-gear .ico { width: 38px; height: 38px; } .c3-gear::after { content: ''; position: absolute; inset: -14px; }
+.c3-sheet { position: absolute; inset: 0; z-index: 28; display: none; touch-action: none; background: rgba(8, 14, 40, .34); } .c3-sheet.is-on { display: block; }
+.c3-card { position: absolute; right: 22px; top: 22px; width: 452px; padding: 88px 28px 28px; box-sizing: border-box; transform-origin: 100% 0; }
+.c3 .c3-card .c3-shut { position: absolute; right: 12px; top: 12px; width: 64px; height: 64px; min-width: 64px; min-height: 64px; } .c3-shut::after { content: ''; position: absolute; inset: -12px; }
+.c3-set-row { display: flex; justify-content: space-between; } .c3 .c3-card .c3-set-row .btn.btn { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: 116px; height: 116px; min-width: 116px; min-height: 116px; margin: 0; } .c3 .c3-card .c3-set-row .btn .ico { width: 68px; height: 68px; }
+.c3 .c3-card .c3-set-row .btn.btn { background: linear-gradient(180deg, #5a6ed2, #33449c); } .c3 .c3-card .c3-set-row .btn.is-muted { background: linear-gradient(180deg, #2b3150, #171c33); }
+.c3-set-line { height: 3px; margin: 28px 0 24px; border-radius: 2px; background: rgba(255, 255, 255, .16); }
+.screen.c3.c3.c3 .c3-card .adults-btn { position: relative; right: auto; left: auto; top: auto; width: 100%; height: 88px; } .screen.c3.c3.c3 .c3-card .lock-tip { right: 28px; top: 100%; margin-top: 10px; }
+/* what can be pressed */
+.c3 .c3-rim { pointer-events: none; } .c3 .c3-call { opacity: .62; pointer-events: none; } .c3-run { position: absolute; left: 0; top: 0; width: 54px; height: 54px; opacity: 0; background: radial-gradient(closest-side, #fffbe2 16%, #ffc02e 34%, rgba(255, 122, 20, .55) 58%, rgba(255, 122, 20, 0)); }
+.c3-page2 { position: absolute; inset: 0; opacity: 0; background: linear-gradient(105deg, #3a2a18 47%, #a9824c 51%, #e9d3a0 55%, #cdb27a 57%, #efdcae 59%, #c9ad74 61%); clip-path: polygon(61px 71px, 142px 60px, 169px 161px, 91px 178px); }
+.c3 .c3-cover { opacity: 0; clip-path: polygon(59px 69px, 143px 58px, 171px 162px, 90px 180px); transform-origin: 75px 124px; }
+.c3 .c3-pad { left: 21px; top: 146px; width: 134px; }
+/* choosing the team */
+.c3-room { position: absolute; inset: 0; z-index: 30; touch-action: none; overflow: hidden; background: #0e1830; }
+.c3 .c3-r-back { left: -80px; top: -8px; width: 1440px; height: 432px; } .c3 .c3-r-ground { left: -338px; top: 360px; width: 1760px; height: 480px; } .c3-r-dusk { position: absolute; inset: 0; background: linear-gradient(rgba(10, 18, 52, .56) 40%, rgba(10, 18, 52, .1) 78%); }
+/* the same fire as in the camp, and its light: on the ground, on the trees behind and on the three (c3-glows goes up and down, never a flash) */
+.c3 .c3-r-lit { left: 280px; top: 544px; width: 720px; height: 280px; }
+.c3-r-warm { position: absolute; left: 60px; top: 150px; width: 1160px; height: 900px; background: radial-gradient(closest-side, rgba(255, 158, 62, .42), rgba(255, 132, 48, .2) 46%, rgba(255, 120, 40, 0)); }
+.c3-r-fire { position: absolute; left: 475px; top: 520px; width: 330px; height: 200px; transform: scale(.6); transform-origin: 50% 100%; } .c3 .c3-r-fire .c3-r-pit { left: 0; bottom: 0; width: 330px; }
+.c3-fig { position: absolute; }
+.c3-glows { will-change: opacity; animation: c3-glow 5.2s linear infinite; }
+@keyframes c3-glow { 0%, 100% { opacity: .78; } 9% { opacity: .94; } 17% { opacity: .84; } 28% { opacity: 1; } 39% { opacity: .8; } 48% { opacity: .9; } 57% { opacity: .72; } 69% { opacity: .96; } 81% { opacity: .82; } 91% { opacity: .92; } }
+.still .c3-glows { animation: none; opacity: .88; }
+/* the story book, open */
+.c3-story { position: absolute; inset: 0; z-index: 30; background: rgba(8, 14, 40, .84); touch-action: none; }
+.c3-spread { position: absolute; left: 130px; top: 60px; width: 1020px; height: 685px; }
+.c3-page, .c3-blank { position: absolute; left: 50%; top: 0; width: 41%; height: 86%; transform-origin: 0 50%; }
+.c3-page { background-size: 1020px 685px; background-position: -510px 0; clip-path: polygon(0 8%, 12% 3%, 40% 2%, 84% 5%, 93% 89%, 50% 88%, 20% 91%, 0 96%); animation: c3-flutter 3.4s ease-in-out infinite; }
+@keyframes c3-flutter { 0%, 46%, 100% { transform: none; } 56% { transform: scaleX(.9) skewY(-3.5deg); } 64% { transform: scaleX(.96) skewY(-1.2deg); } 72% { transform: scaleX(.88) skewY(-4.5deg); } 84% { transform: scaleX(.98) skewY(-.6deg); } }
+.c3-blank { top: 5%; height: 80%; background: linear-gradient(90deg, #b99f74, #f3e3bf 14%, #fff4d8 60%, #ecd9b0); border-radius: 0 12px 10px 0; opacity: 0; animation: c3-turn .8s .38s ease-in-out both; }
+@keyframes c3-turn { 0% { transform: scaleX(1); opacity: 1; } 45% { transform: scaleX(.05) skewY(-9deg); opacity: 1; } 90% { transform: scaleX(-1); opacity: 1; } 100% { transform: scaleX(-1); opacity: 0; } }
+.c3-friend { position: absolute; width: 146px; height: 146px; }
+.c3-ringed { position: absolute; inset: 0; box-sizing: border-box; border-radius: 50%; border: 8px solid var(--tier, #c3cede); background: radial-gradient(circle at 50% 46%, #fff3c8 0, #f6cf7c 52%, #b9762f 100%); box-shadow: 0 0 0 4px #24140a; }
+.c3 .c3-friend img { left: 8px; top: 4px; width: 130px; height: 130px; }
+.c3-friend.is-picked { transform: scale(1.14); z-index: 2; } .c3-friend.is-picked .c3-ringed { border-color: #fff; }
+.c3-place { position: absolute; } .c3-place-in { position: absolute; width: 0; height: 0; }
+.c3 .c3-place-halo { left: 50%; top: 50%; width: 300px; height: 300px; margin: -150px 0 0 -150px; opacity: 0; }
+.c3-place.is-asking .c3-place-halo { animation: c3-ask 1.1s ease-in-out infinite; } .c3-place.is-picked .c3-place-halo { opacity: 1; }
+.c3-place.is-picked .c3-place-in { transform: translateY(-14px); }
+.c3 .c3-ghost { left: 0; top: 0; width: 170px; z-index: 50; }
+.c3 .c3-back-btn, .c3 .c3-turn { position: absolute; width: 96px; height: 96px; min-width: 96px; min-height: 96px; z-index: 6; }
+.c3 .c3-back-btn { left: 22px; top: 20px; } .c3 .c3-back-btn .ico, .c3 .c3-turn .ico { width: 52px; height: 52px; }
+.c3 .c3-turn.is-left { left: 4px; top: 250px; } .c3 .c3-turn.is-right { right: 4px; top: 250px; }
+/* a real day (camp3d-day.js): what hangs over a seat, who plays, and where the lines of the tree house camp stand here */
+.c3-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 890; } .c3-pin .fr-heart { pointer-events: auto; }
+.c3-moon { position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; animation: c3-bob 3.6s ease-in-out infinite; } .c3-moon svg { width: 100%; height: 100%; display: block; }
+.c3-who { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 24px; }
+.c3-player { flex: 1; min-width: 0; height: 88px; display: flex; align-items: center; gap: 14px; padding: 0 22px 0 8px; border: 0; border-radius: 44px; background: linear-gradient(180deg, #4a5cb4, #2b3a80); box-shadow: 0 5px 0 #0b1430; color: #fff; font: 700 26px/1.1 var(--display); cursor: pointer; }
+.c3-player:active { transform: translateY(3px); } .c3-player b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c3-me { flex: none; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; background: #ffe3a0; } .c3 .c3-me .pic, .c3 .c3-me img { position: static; width: 100%; height: 100%; }
+.screens-new .screen-camp.c3 .camp-banner { left: 50%; top: 26px; bottom: auto; max-width: 760px; }
+.screens-new .screen-camp.c3 .cel-line { left: 0; right: 0; top: 26px; bottom: auto; max-width: 860px; }
+.screens-new .screen-camp.c3 .new-place { top: 112px; right: 22px; }
+.celebrating .c3-gear { pointer-events: none; }
+.still .c3-moon { animation: none; }
+/* the team's power after a win: it comes down from the top, counts up and leaves */
+.c3 .c3-power { left: 50%; right: auto; top: 18px; margin-left: -120px; z-index: 31; pointer-events: none; animation: c3-power .34s var(--out) backwards; transition: transform .24s, opacity .24s; }
+.c3 .c3-power.bump { animation: bump .25s var(--spring); } .c3 .c3-power.is-off { transform: translateY(-120px); opacity: 0; }
+.c3 .c3-power .np-ico { width: 40px; height: 40px; }
+@keyframes c3-power { from { transform: translateY(-130px); } }
+.c3 .gc-chips img { position: static; }   /* the card of one GroMonster lies over the camp: its small signs stand in their chips */

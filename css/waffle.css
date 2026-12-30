@@ -1,0 +1,22 @@
+/* Share the waffle, a test (src/screens/waffle.js). Only transform and opacity move; no filter, no blur, no moving shadow. */
+.screen-waffle { touch-action: none; }
+.wf-bg { background: url(../assets/waffle/bg.webp) center / cover no-repeat; }
+.wf-box, .wf-back { position: absolute; inset: 0; overflow: hidden; }
+.wf-table { position: absolute; left: 0; right: 0; top: 463px; bottom: 0; background: url(../assets/waffle/bg.webp) center bottom / 1280px 800px no-repeat; pointer-events: none; }
+.wf-mate { position: absolute; }
+.wf-in { position: absolute; inset: 0; transform-origin: 50% 80%; } .wf-mate.is-r img { transform: scaleX(-1); }
+.wf-in img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .wf-in img.on { opacity: 1; }
+.wf-piece { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; pointer-events: none; }
+.wf-dash { position: absolute; left: 0; top: -8px; width: 100px; height: 16px; transform-origin: 0 8px; opacity: 0; z-index: 950; background: radial-gradient(circle at 50% 50%, #fffde8 0 5px, rgba(74, 34, 4, .75) 6px 7px, transparent 8px) 0 0 / 25px 16px repeat-x; pointer-events: none; } .wf-dash.is-in { opacity: 1; }
+.wf-tip { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 251, 226, .95) 0 22%, rgba(255, 240, 170, .5) 40%, transparent 70%); opacity: 0; z-index: 951; pointer-events: none; } .wf-tip.is-in { opacity: 1; }
+.wf-crumb { position: absolute; left: -6px; top: -5px; width: 12px; height: 10px; border-radius: 45% 55% 50% 40%; background: #c98234; opacity: 0; z-index: 940; pointer-events: none; }
+.wf-badge { position: absolute; top: 562px; width: 74px; height: 74px; border-radius: 50%; box-sizing: border-box; background: #16264d; border: 5px solid var(--gold); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 40px; line-height: 1; opacity: 0; transition: opacity .2s; z-index: 800; pointer-events: none; }
+.wf-badge.is-l { left: 26px; } .wf-badge.is-r { right: 26px; } .wf-badge.is-in { opacity: 1; } .wf-won .wf-badge { background: var(--gold); color: var(--ink); border-color: #fff; }
+.wf-sum { position: absolute; left: 340px; right: 340px; top: 506px; display: flex; justify-content: center; align-items: center; gap: 16px; font-family: var(--display); font-weight: 700; font-size: 84px; line-height: 1; color: #4a2c08; opacity: 0; transition: opacity .2s; z-index: 700; pointer-events: none; } .wf-sum i { font-style: normal; color: #a8640f; font-size: 66px; } .wf-sum.is-in { opacity: 1; }
+.wf-head { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); white-space: nowrap; padding: 11px 30px 13px; border-radius: 40px; background: rgba(22, 38, 77, .86); color: #fff; font-family: var(--display); font-weight: 600; font-size: 30px; line-height: 1.1; pointer-events: none; }
+.wf-hand { position: absolute; left: -45px; top: -8px; width: 105px; height: 142px; transform-origin: 45px 8px; opacity: 0; z-index: 960; pointer-events: none; } .wf-hand.is-in { opacity: 1; }
+.screen-waffle .gs-stars { left: 112px; right: auto; top: 30px; bottom: auto; gap: 4px; padding: 7px 14px; border-radius: 40px; background: rgba(24, 28, 58, .82); } .screen-waffle .gs-stars i, .screen-waffle .gs-stars .ico { width: 36px; height: 36px; filter: none; }
+
+/* its round button in the play place: four squares of the painted waffle */
+.gs-open.is-waffle{background:radial-gradient(circle at 50% 34%,#ffe3c2,#f3a95c 72%);box-shadow:0 6px 0 #96571a,0 12px 20px rgba(0,0,0,.4)}
+.gs-open.is-waffle i{width:62px;height:62px;border-radius:12px;border:3px solid #8a4f14;transform:rotate(-8deg);background:url(../assets/waffle/squares.webp) 0 0/150% no-repeat}

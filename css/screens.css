@@ -4,6 +4,7 @@
 .flag{width:100%;height:100%;display:block}
 .bg{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
 .bg-camp{background-image:url(../assets/bg/camp.webp)}
+.bg-camp-fire{background-image:url(../assets/bg/screens/camp-fire.webp)}
 .bg-map{background-image:url(../assets/bg/map.webp)}
 .weather{position:absolute;inset:0;width:1280px;height:800px;pointer-events:none}
 button{font:inherit;color:inherit}
@@ -49,6 +50,7 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 
 /* ---------- title ---------- */
 .bg-title{background-image:url(../assets/bg/title.webp);background-position:center bottom;animation:title-drift 40s ease-in-out infinite alternate;transform-origin:30% 100%}
+.bg-title.is-3d{background-image:url(../assets/bg/title-3d.webp)}
 @keyframes title-drift{0%{transform:scale(1.04) translateX(0)}100%{transform:scale(1.09) translateX(-14px)}}
 .title-aurora{position:absolute;left:0;top:0;width:1280px;height:520px;mix-blend-mode:screen;pointer-events:none;
   -webkit-mask-image:linear-gradient(180deg,#000 60%,transparent);mask-image:linear-gradient(180deg,#000 60%,transparent)}
@@ -85,10 +87,15 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .install-tick .ico{width:28px;height:28px}
 .install-over[data-app="ready"] .install-tick{display:grid}
 .install-over:not([data-app="adding"]) .install-ring{display:none}
+.install-pal{position:relative;width:300px;height:300px;margin:-10px 0 -14px}
+.install-over[data-app="adding"] .install-app,.install-over:not([data-app="adding"]) .install-pal{display:none}
 .install-more{font-size:22px;line-height:1.35;color:var(--paper-dim)}
 .install-more:empty{display:none}
 .install-files{display:flex;align-items:center;gap:16px;width:100%;font-size:22px;color:var(--paper-dim)}
 .install-files[hidden]{display:none}
+.install-rest{position:absolute;left:196px;top:32px;z-index:19;width:270px;display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:20px;color:var(--paper);text-shadow:0 2px 6px rgba(3,6,15,.8)}
+.install-rest .install-bar{grid-column:1/3}
+.install-rest.is-done .install-bar{display:none}
 .install-files b{min-width:66px;text-align:right;color:#fff}
 .install-bar{flex:1;height:16px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}
 .install-bar i{display:block;height:100%;border-radius:8px;background:var(--good);transform-origin:0 50%;transform:scaleX(0);transition:transform .4s var(--out)}
@@ -415,14 +422,15 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .mk-name small{font-size:16px;font-weight:600;color:var(--aur-1)}
 .mk-camp{background:radial-gradient(circle at 50% 30%,#ffe98a,#ffb21a 65%,#c87800)}
 .mk-camp .mk-ico{color:#5a3200}
-.mk.locked{width:84px;height:84px;margin:-42px 0 0 -42px;background:radial-gradient(circle at 50% 30%,#7d86ad,#3a4270 70%);box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 5px 0 #1a2040,0 8px 14px rgba(0,0,0,.4)}
-.mk.locked .mk-ico{opacity:.55;font-size:40px}
-.mk.locked .mk-ico .ico{width:40px;height:40px}
-.mk.locked .mk-name{top:84px;font-size:20px;background:rgba(11,20,48,.7)}
-.mk.locked .mk-name{color:var(--paper-dim)}
-.mk-lock{position:absolute;right:-22px;top:-16px;display:flex;align-items:center;gap:3px;padding:3px 11px 3px 8px;border-radius:999px;background:var(--night-1);border:3px solid var(--ink);font-size:24px;color:var(--aur-1);box-shadow:0 0 14px rgba(93,242,176,.55)}
-.mk-lock .ico{width:24px;height:24px}
-.mk-lock b{color:#fff;font-size:22px}
+/* a closed place: only a faint lock (Steve, 2026-12-27). is-told: he points at it or taps it, and .mk-need says what it takes */
+.mk.locked{width:88px;height:88px;margin:-44px 0 0 -44px;opacity:.35;transition:opacity .2s;background:radial-gradient(circle at 50% 30%,#7d86ad,#3a4270 70%);box-shadow:none}
+.mk.locked .mk-ico .ico{width:36px;height:36px}
+.mk.locked.is-told{opacity:1}
+.mk-need{position:absolute;transform:translateX(-50%);z-index:20;display:flex;align-items:center;gap:12px;padding:6px 18px 7px 10px;border-radius:999px;white-space:nowrap;pointer-events:none;
+  background:#0b1430;border:3px solid var(--gold);font-family:var(--display);font-weight:700;font-size:26px;color:#fff;animation:mk-need-in .18s ease-out}
+.mn-num{display:flex;align-items:center;gap:4px;color:var(--gold);font-size:30px}
+.mn-num .ico{width:30px;height:30px;flex:none}
+@keyframes mk-need-in{from{opacity:0}}
 .sight-bubble{position:absolute;width:136px;height:136px;margin:-68px 0 0 -68px;cursor:pointer;padding:0;z-index:5;background:none;border:0}
 .sb-in{position:absolute;left:0;top:0;width:136px;height:136px;border-radius:50%;border:4px solid var(--ink);animation:bob 2.2s ease-in-out infinite;animation-delay:inherit;
   background:radial-gradient(circle at 50% 35%,#ffffff,#d7e6ff 55%,#8fb2f0);box-shadow:0 0 0 5px var(--pow,#fff),0 0 26px var(--pow,#fff),0 12px 18px rgba(0,0,0,.4)}
@@ -524,6 +532,12 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .pa-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:18px}
 /* the learn tab, slice 3: a row per topic (switch, starting class, where he is now), then an example and the facts */
 .pa-topics{display:flex;flex-direction:column;gap:8px;position:relative}
+.pa-only{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px}
+.pa-only > b{font-family:var(--display);font-size:24px;color:#fff}
+.pa-only .seg{flex-wrap:nowrap}
+.pa-only .seg-btn{min-height:58px;font-size:19px;padding:0 12px;white-space:nowrap}
+.pa-only .pa-who{margin-left:auto}
+.pa-only .pa-ico{width:30px;height:30px}
 .pa-trow{display:grid;grid-template-columns:190px 150px 370px 1fr;align-items:center;gap:16px;padding:6px 16px;border-radius:var(--r-m);
   background:rgba(11,20,48,.78);border:3px solid transparent;min-height:76px}
 .pa-trow.is-shown{border-color:var(--pow)}
@@ -576,12 +590,13 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .pa-bhline .pa-byheart{display:inline-block;white-space:nowrap}
 .pa-fact{display:flex;flex-direction:column;gap:2px;padding:12px 20px;border-radius:var(--r-m);background:rgba(11,20,48,.8);border:2px solid var(--line);font-size:18px;color:var(--paper-dim)}
 .pa-fact b{font-family:var(--body);font-weight:800;font-size:32px;color:#fff}
-.set-cols{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start;height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px;scrollbar-width:none}
+.set-cols{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:start;height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:12px;scrollbar-width:none}
 .set-cols::-webkit-scrollbar{display:none}
 /* slice 6: Send spilledata, the label and its switch on one line, the note under them */
 .set-row.is-line{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:16px;row-gap:6px}
 .set-row.is-line .set-note{grid-column:1 / -1}
-.set-col{display:flex;flex-direction:column;gap:16px}
+.set-col{display:flex;flex-direction:column;gap:12px}
+.set-row.is-line{padding-top:11px;padding-bottom:11px}
 .set-row{display:flex;flex-direction:column;gap:8px;padding:14px 18px;border-radius:var(--r-m);background:rgba(11,20,48,.75);border:2px solid var(--line)}
 .set-label{font-family:var(--body);font-weight:800;font-size:20px;color:#fff}
 .set-music{display:flex;align-items:center;gap:18px}
@@ -622,18 +637,7 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .team-bar{position:absolute;right:20px;top:16px;width:420px;height:84px;padding:8px 20px 10px 12px;display:flex;align-items:center;gap:12px;z-index:9;border-radius:28px}
 .tb-ico{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:var(--ink);border:3px solid var(--ink)}
 .tb-ico .ico{width:34px;height:34px}
-.tb-mid{flex:1;display:flex;flex-direction:column;gap:8px}
-.tb-top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--display);font-size:22px;color:var(--paper-dim)}
-.tb-top b{font-size:28px;color:#fff}
-.tb-track{height:16px;border-radius:999px;background:rgba(0,0,0,.45);border:2px solid var(--ink);overflow:hidden}
-.tb-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--gold-d),var(--gold));transition:width .9s var(--out)}
 .team-bar.bump{animation:bump .25s var(--spring)}
-/* locked regions: the next one shows its number, the rest are plain, dim locks */
-.mk.locked.far{opacity:.55;filter:saturate(.4)}
-.mk.locked.far .mk-ico{opacity:.7}
-.mk.locked.next{box-shadow:0 0 0 4px var(--gold),inset 0 3px 0 rgba(255,255,255,.3),0 5px 0 #1a2040,0 8px 14px rgba(0,0,0,.4)}
-.mk.locked.next .mk-lock{color:var(--gold);box-shadow:0 0 14px rgba(255,211,77,.55)}
-.mk.locked .mk-ico .ico{width:36px;height:36px}
 .mk.wobble{animation:wobble .4s ease-in-out}
 /* a wild one's power under its bubble, and a tick once he beat it today */
 .sb-kraft{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);padding:1px 12px 2px;border-radius:999px;background:var(--night-1);border:3px solid var(--ink);font-size:22px;color:#fff;z-index:2}
@@ -645,26 +649,21 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .kraft-pill .ico{width:20px;height:20px;color:#3a2300}
 .kraft-pill b{font-weight:700}
 .sb-kraft{background:linear-gradient(180deg,#ffe98a,#ffb21a);color:#3a2300}
-.mk-lock .ico{color:var(--gold)}
 /* camp: the team's power top left, today's friend top centre */
-.team-bar.camp-team{left:20px;right:auto;top:16px;width:420px;height:96px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .14s var(--spring)}
+.team-bar.camp-team{left:20px;right:auto;top:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:transform .14s var(--spring)}
 .team-bar.camp-team:active{transform:scale(.97)}
-.today-slot{position:absolute;left:640px;top:14px;margin-left:-52px;width:104px;height:104px;border-radius:50%;padding:0;cursor:pointer;z-index:6;
-  border:4px solid var(--ink);background:radial-gradient(circle at 50% 35%,#2c3f86,#0b1430);box-shadow:0 0 0 3px rgba(255,255,255,.18),0 8px 16px rgba(0,0,0,.4)}
-.today-slot .pic{position:absolute;inset:6px;width:auto;height:auto;border-radius:50%}
-.today-slot .ts-ico{position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.45)}
-.today-slot .ts-ico .ico{width:44px;height:44px}
-.today-slot.ready{box-shadow:0 0 0 4px var(--gold),0 0 24px rgba(255,211,77,.7);animation:hero-pulse 1.8s ease-in-out infinite}
-.today-slot.ready .ts-ico{color:var(--gold)}
-.today-slot.done{box-shadow:0 0 0 4px var(--good),0 8px 16px rgba(0,0,0,.4)}
-.ts-tick{position:absolute;right:-8px;bottom:-6px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:var(--ink);border:3px solid var(--ink)}
-.ts-tick .ico{width:26px;height:26px}
-.today-slot.wobble{animation:wobble .4s ease-in-out}
 .pp-lvl.kraft-pill{font-size:20px;padding:2px 10px 3px 6px;border-width:2px}
 .pp-lvl.kraft-pill .ico{width:18px;height:18px}
 .gc-lvl.kraft-pill{font-size:22px;padding:6px 16px 6px 10px}
 .pk-lvl .kraft-pill{font-size:16px;padding:1px 8px 2px 5px;border-width:2px}
 .pk-lvl .kraft-pill .ico{width:15px;height:15px}
+/* someone can be his friend today: a beating heart in the empty room (screens/camp.js, friendHeart) */
+.fr-heart{position:absolute;width:88px;height:88px;margin:-44px 0 0 -44px;padding:0;border-radius:50%;z-index:8;cursor:pointer;display:grid;place-items:center;color:#ff6b9d;
+  background:#1b2550;border:4px solid var(--ink);box-shadow:0 0 0 3px rgba(255,255,255,.28),0 8px 16px rgba(0,0,0,.4)}
+.fr-heart svg{width:54px;height:54px;animation:fr-beat 1.4s ease-in-out infinite}
+@keyframes fr-beat{0%,40%,100%{transform:scale(1)}15%{transform:scale(1.16)}28%{transform:scale(1.02)}}
+.celebrating .fr-heart{display:none}
+.still .fr-heart svg{animation:none}
 /* the friend pick: those he beat today, side by side */
 .fr-pick{position:absolute;inset:0;margin:auto;width:fit-content;height:fit-content;z-index:31;padding:26px 34px 30px;display:flex;flex-direction:column;align-items:center;gap:18px;min-width:520px}
 .fr-head{font-size:46px}
@@ -677,10 +676,10 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .fr-pow svg{width:26px;height:26px}
 .fr-btn{min-height:78px;font-size:30px;padding:0 30px}
 .fr-btn .ico{width:30px;height:30px}
-.today-slot.ready{--pow:var(--gold)}
 
 /* map: team power is one number */
 .team-bar.team-num{width:auto;min-width:0;height:84px;padding:8px 26px 8px 12px;gap:14px}
+.team-bar.camp-team.team-num{height:88px;padding-right:22px;gap:10px}
 .team-bar.team-num b{font-family:var(--display);font-size:44px;line-height:1;color:#fff}
 
 /* setup, step 3: how hard each topic starts */
@@ -749,35 +748,6 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .pa-topics.n5 .pa-tname{font-size:24px}
 .pa-topics.n5 + .pa-low{height:236px;margin-top:10px}
 
-/* ---- today's friend (Steve's play notes 4): one mark, the same on the map, at camp and on the card after a win ---- */
-.tm{position:relative;display:block;width:var(--tm,104px);height:var(--tm,104px);border-radius:50%;padding:0;border:4px solid var(--ink);
-  background:radial-gradient(circle at 50% 35%,#2c3f86,#0b1430);box-shadow:0 8px 16px rgba(0,0,0,.4)}
-.tm::before{content:'';position:absolute;inset:-10px;border-radius:50%;border:5px dashed rgba(255,211,77,.55);pointer-events:none}
-.tm-face{position:absolute;inset:6px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:rgba(255,255,255,.28)}
-.tm-face .ico{width:46%;height:46%}
-.tm-face .pic{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
-.tm-face .pic img{width:100%;height:100%;object-fit:contain}
-.tm-heart{position:absolute;right:-12px;bottom:-10px;width:44%;height:44%;max-width:46px;max-height:46px;border-radius:50%;display:grid;place-items:center;
-  background:#2c3f86;color:rgba(255,255,255,.35);border:3px solid var(--ink)}
-.tm-heart svg{width:70%;height:70%}
-.tm-moon{position:absolute;left:-18px;top:-16px;width:54%;height:54%;max-width:58px;max-height:58px;border-radius:50%;display:grid;place-items:center;
-  background:#1d2c63;border:3px solid var(--ink);box-shadow:0 0 14px rgba(120,150,255,.5)}
-.tm-moon svg{width:78%;height:78%}
-/* open: an empty dashed ring */
-.tm-open .tm-face{background:rgba(255,255,255,.04)}
-/* ready: a gold ring that pulses; a beaten one's face shows faintly in it, a paw when there are several */
-.tm-ready::before{border:5px solid var(--gold);box-shadow:0 0 22px rgba(255,211,77,.75);animation:tm-pulse 1.6s ease-in-out infinite}
-.tm-ready .tm-face{color:var(--gold)}
-.tm-ready .tm-face.is-maybe .pic{opacity:.62;filter:saturate(.75)}
-.tm-ready .tm-heart{background:#5a3a1a;color:var(--gold)}
-@keyframes tm-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.07);opacity:.75}}
-/* filled: today's friend, a green ring, a pink heart, and a moon for "a new one tomorrow" */
-.tm-filled::before{border:5px solid var(--good);box-shadow:0 0 16px rgba(88,224,122,.5)}
-.tm-filled .tm-heart{background:#ff6b9d;color:#fff}
-.still .tm-ready::before{animation:none}
-/* camp and map: the slot at the top middle; the map's is only shown, not tapped */
-.today-slot.tm{position:absolute;left:640px;top:24px;margin-left:-52px;width:104px;height:104px;cursor:pointer;z-index:6}
-.map-today.tm{cursor:default;pointer-events:none;z-index:9}
 /* slice 8: each topic's on/off switch in setup step 3 (Engelsk and Natur og teknik start off) */
 .lv-head{display:flex;align-items:center;gap:12px}
 .lv-head .lv-topic{flex:1;min-width:0}

@@ -5,8 +5,9 @@ window.G = window.G || {};
   var G = window.G;
   var KEY = 'gromonsters.v1';
   var qs = new URLSearchParams(location.search);
+  var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   // a try link (src/try.js): the part to open, on this Mac only. It never reads or writes the saved players.
-  G.trying = qs.has('try') && /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? qs.get('try') || 'list' : null;
+  G.trying = qs.has('try') && LOCAL ? qs.get('try') || 'list' : null;
   var FRESH = !!G.trying || qs.get('profile') === 'new';
   var MEM_ONLY = !!G.trying || (FRESH && qs.get('keep') !== '1');
 
@@ -16,6 +17,51 @@ window.G = window.G || {};
   G.LANGS_PARKED = ['en'];
   G.LANGS_SHOWN = G.LANGS.filter(function (l) { return G.LANGS_PARKED.indexOf(l) < 0; });
   G.fast = qs.get('fast') === '1';
+  // The 3D cast and the painted screens are on for everybody; ?cast=old and ?screens=old on this Mac show the old ones.
+  var CAST_3D = true;
+  var castArg = LOCAL ? qs.get('cast') : null;
+  G.cast3d = castArg === '3d' ? true : castArg === 'old' ? false : CAST_3D;
+  var SCREENS_NEW = true;
+  var screensArg = LOCAL ? qs.get('screens') : null;
+  G.screensNew = screensArg === 'new' ? true : screensArg === 'old' ? false : SCREENS_NEW;
+  if (G.screensNew) document.documentElement.classList.add('screens-new');
+  // "What I can now": the small things in the tree house (src/screens/tree.js). ?tree=1 on this Mac (see G.isOn).
+  G.treeOn = LOCAL && (qs.get('tree') === '1' || qs.get('all') === '1' || /^(tree-|camp-home-things$)/.test(qs.get('try') || ''));
+  // The camp that grows (src/camp-home.js): things he earned stand where he put them, and the tent is a home. The game's camp for
+  // everybody since the version of 30 December (night-goal-2026-12-30-level-and-camp.md); ?home=0 is the way back to the camp without it.
+  var homeArg = qs.get('home');
+  G.campHomeOn = LOCAL && (homeArg === '1' || /^camp-home/.test(qs.get('try') || ''));
+  // a wild one with 3D pictures only (data/creatures-wild.js) keeps them with the 3D cast off, for a save that has it as a friend
+  function only3d(id) { return !!(G.creatures && G.creatures[id] && G.creatures[id].only3d); }
+  G.creatureImg = function (id) { return 'assets/creatures/' + (G.cast3d || only3d(id) ? '3d/' : '') + id + '.webp'; };
+  // the small picture for lists, the map and the Gromodex (360 px); the old look has none
+  G.creatureThumb = function (id) { return (G.cast3d && G.creatures && G.creatures[id]) || only3d(id) ? 'assets/creatures/3d/small/' + id + '.webp' : null; };
+  // The number line (src/numline.js) as every other turn of an ordinary battle is the switch lineTurns (G.isOn);
+  // ?fight=turns turns it on from the address. The whole fight on the line is a prototype: on this Mac ?fight=line, and
+  // &line=10, 20 or 100 picks the line; without it the child's class does. A try link sets G.lineFight itself.
+  // ?all=1: everything that is off from the start is on, for one look at the whole game: the number line as every other
+  // turn, catch the mistake, finish it, his turn to ask, the nature sounds, the tree house's small things, the guardians.
+  // A switch set by hand on the grown-ups' page wins over it (G.isOn).
+  G.everything = LOCAL && qs.get('all') === '1';
+  if (G.everything) { G.slips = true; G.finish = true; G.ask = true; }
+  G.lineTurns = LOCAL && (G.everything || qs.get('fight') === 'turns');
+  G.lineFight = G.lineTurns || (LOCAL && qs.get('fight') === 'line') ? (+qs.get('line') || true) : false;
+  G.lineLength = function (p) {
+    if (!G.NumLine || !(G.isOn('lineTurns') || (G.lineFight && !G.lineTurns))) return 0;
+    return G.lineFight && G.lineFight !== true ? G.lineFight : G.NumLine.lengthFor((p && p.grade) | 0);
+  };
+  var NO_ATTACK_3D = {};
+  var NO_HURT_3D = {};
+  G.creaturePoses = function (id) {
+    if ((!G.cast3d && !only3d(id)) || !G.creatures || !Object.prototype.hasOwnProperty.call(G.creatures, id)) return null;
+    var p = 'assets/creatures/3d/' + id + '-';
+    var out = {};
+    if (!NO_ATTACK_3D[id]) out.attack = p + 'attack.webp';
+    if (!NO_HURT_3D[id]) out.hurt = p + 'hurt.webp';
+    out.dizzy = p + 'dizzy.webp';
+    out.happy = p + 'happy.webp';
+    return out;
+  };
   G.robot = G.robot || { screen: null };
   G.screens = G.screens || {};
 
@@ -63,8 +109,16 @@ window.G = window.G || {};
     return g + '<small>. kl.</small>';
   };
 
+  // his turn to ask waits until he has won two battles: his first ones are no harder by it (2026-12-28). xp counts wins
+  G.ASK_AFTER = 2;
+  G.askReady = function (p) { p = p || G.profile; return !!p && Object.keys(p.xp || {}).reduce(function (n, id) { return n + (p.xp[id] | 0); }, 0) >= G.ASK_AFTER; };
+
   // ---------- saved data ----------
-  function defaults() { return { lang: 'da', music: 0.6, musicOn: true, sfx: 0.8, voice: true, still: false, playData: true }; }
+  // playData starts false: nothing is sent before a grown-up turns "Send spilledata" on (src/playlog.js). A saved true is kept.
+  function defaults() { return { subject: '', lang: 'da', music: 0.6, musicOn: true, sfx: 0.8, voice: true, playData: false, chosen: 1, ambience: null, still: null, slips: null, finish: null, ask: null, lineTurns: null, guardian: null, tree: null, feedback: null, fireCamp: null }; }
+  // null: no choice is saved for this switch, so the game's own start decides (G.isOn, src/feedback.js). A save from
+  // before 2026-12-28 (no `chosen`) holds a false for these five, touched or not: it counts as untouched.
+  var FALSE_UNTOUCHED = ['ambience', 'still', 'slips', 'finish', 'ask'];
   var PLACES = 5; // player places
   function blank() { return { settings: defaults(), last: 0, profiles: [null, null, null, null, null] }; }
   function load() {
@@ -73,6 +127,8 @@ window.G = window.G || {};
       var d = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (!d || typeof d !== 'object') return blank();
       var s = defaults(); Object.keys(s).forEach(function (k) { if (d.settings && d.settings[k] != null) s[k] = d.settings[k]; });
+      if (!d.settings || !d.settings.chosen) FALSE_UNTOUCHED.forEach(function (k) { if (s[k] === false) s[k] = null; });
+      if (d.settings && d.settings.campHome != null) s.campHome = !!d.settings.campHome;   // only there once ?home=0&keep=1 (or 1) has asked for it
       d.settings = s;
       if (!Array.isArray(d.profiles)) d.profiles = [];
       while (d.profiles.length < PLACES) d.profiles.push(null);
@@ -200,16 +256,31 @@ window.G = window.G || {};
   // strongest Gromonster. A child who misses a lot can fall behind the world's pace, with every wild one on the map
   // stronger than his team; then the weakest comes down to his level, so there is one he can fight. The map's pill and
   // the battle both read this power. It is worked out from the save each time, so the same save gives the same powers.
+  // whether a GroMonster's own subject is worth a badge: only while it can give tasks from it and there is more than one
+  // subject on (a teacher can choose only maths, grown-ups' page)
+  G.showsPower = function (id) {
+    var c = G.creatures[id], on = null;
+    if (!c || !c.power) return false;
+    try { on = G.brain && G.brain.topics ? G.brain.topics() : null; } catch (e) { console.error(e); }
+    return !on || (on.length > 1 && on.indexOf(c.power) >= 0);
+  };
   G.metKraft = function (id, p) {
     p = p || G.profile;
     var own = G.wildKraft(id), c = G.creatures[id];
     if (!p || !c) return own;
     var lead = (p.team && p.team[0]) || p.starter;
-    var mine = G.wildIds().filter(function (w) { return G.creatures[w].region === c.region; })
+    var mine = G.wildIds(p).filter(function (w) { return G.creatures[w].region === c.region; })
       .sort(function (a, b) { return G.wildKraft(a) - G.wildKraft(b) || (a < b ? -1 : a > b ? 1 : 0); });
     var r = mine.indexOf(id), n = mine.length;
     var share = n > 1 ? G.MEET_LOW + (G.MEET_HIGH - G.MEET_LOW) * r / (n - 1) : 1;
     var at = Math.max(own, Math.round(G.kraftOf(lead, p) * share));
+    // an epic or legendary one is a match for his whole team: an epic one he beats when he does well, a legendary one is
+    // even at best (G.Battle.powerFor). Both are a little weaker for each time they have beaten him (Steve, 2026-12-27)
+    var tier = tierOf(id);
+    if (tier >= 3 && G.Battle && G.Battle.powerFor) {
+      var tired = G.trail(p).tired[id] | 0;
+      return Math.max(G.KRAFT0, Math.round(Math.max(own, G.Battle.powerFor(G.fighters(p), tier === 4 ? 1 : 1.25)) * Math.pow(0.94, tired)));
+    }
     if (G.wildOnMap(null, p)[0] === id) at = Math.min(at, Math.max(G.KRAFT0, G.bestKraft(p)));
     return at;
   };
@@ -251,10 +322,38 @@ window.G = window.G || {};
   // every Gromonster the child can put on the team: the starter and every caught wild one
   G.friendIds = function (p) {
     p = p || G.profile; if (!p) return [];
-    return [p.starter].concat(G.wildIds().filter(function (id) { return G.isCaught(id, p); }));
+    return [p.starter].concat(G.wildIds(p).filter(function (id) { return G.isCaught(id, p); }));
   };
   G.data = load();
   G.settings = G.data.settings;
+  // The guardian of each region (src/guardian.js, 2026-12-28): ?guardian=1 turns it on for this visit, as ?tree=1 does
+  // (where core.js lets an address switch things on: this Mac and the test address). Off: nothing about it is saved.
+  G.guardianOn = LOCAL && (G.everything || qs.get('guardian') === '1' || /^guardian-/.test(G.trying || ''));
+  // The one answer to "is it on?", for the game and for the grown-ups' page alike: what a grown-up chose there, else what
+  // the game starts with (FROM_START), else what the address or a try link turned on for this visit, else off.
+  var ON_BY_ADDRESS = { slips: 'slips', finish: 'finish', ask: 'ask', lineTurns: 'lineTurns', guardian: 'guardianOn', tree: 'treeOn', ambience: 'everything', campHome: 'campHomeOn' };
+  // Three things are still being tried out (chosen 2026-12-28, not yet confirmed by Steve): the number line in ordinary battles, the
+  // guardians, and "What I can now" in the tree house. They are there on this Mac, with a try link and on the test address
+  // (publish.py --test makes LOCAL true there), and nowhere in the published game: no switch, and off whatever a save
+  // says. This one place decides it: empty TRIAL to give them to everybody.
+  var TRIAL = { lineTurns: 1, guardian: 1, tree: 1 };
+  var FROM_START = { fireCamp: 1, ask: 1, campHome: 1 };   // on until a grown-up says no (chosen 2026-12-28, not yet confirmed by Steve)
+  G.testPlace = LOCAL;
+  G.offered = function (k) { return LOCAL || !TRIAL[k]; };
+  G.isOn = function (k) { if (!G.offered(k)) return false; return G.settings[k] != null ? !!G.settings[k] : !!FROM_START[k] || !!G[ON_BY_ADDRESS[k]]; };
+  G.setOn = function (k, on) { G.settings[k] = !!on; G.save(); };
+  // The camp by the fire (screens/camp3d.js) is the game's camp, for everybody. The way back to the tree house, also in the published
+  // game: ?camp=old for this visit, ?camp=old&keep=1 for this tablet from now on (?camp=fire&keep=1 brings the fire back). It
+  // needs the 3D cast and the painted screens. The try links about the tree house itself show the tree house.
+  var campArg = qs.get('camp'), HOUSE_LINK = /^(new-camp|tree-.*)$/.test(G.trying || '');
+  if (campArg !== 'old' && campArg !== 'fire' && campArg !== '3d') campArg = HOUSE_LINK ? 'old' : null;
+  if (campArg && qs.get('keep') === '1' && !FRESH) G.settings.fireCamp = campArg !== 'old';   // written with the next save
+  G.fireCamp = function () { return G.cast3d && G.screensNew && (campArg ? campArg !== 'old' : G.isOn('fireCamp')); };
+  // the camp that grows needs the camp by the fire. ?home=0: without it for this visit, ?home=0&keep=1 for this tablet, ?home=1&keep=1 brings it back.
+  // &room=0: the tent opens the Gromodex as before, not the home inside it
+  if (homeArg && qs.get('keep') === '1' && !FRESH) G.settings.campHome = homeArg === '1';
+  G.campHome = function () { return G.fireCamp() && (homeArg ? homeArg === '1' : (G.campHomeOn || G.isOn('campHome'))); };
+  G.campRoom = function () { return G.campHome() && qs.get('room') !== '0'; };
   if (G.LANGS.indexOf(G.settings.lang) < 0) G.settings.lang = 'da';
   // a game set to a parked language plays in Danish (with no button to switch back it would be stuck in English), but
   // its saved choice is kept, so it opens in English again once the language comes back (Codex review of the answers)
@@ -278,7 +377,7 @@ window.G = window.G || {};
   };
   G.applyStill = function () {
     var sys = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.documentElement.classList.toggle('still', !!(G.settings.still || sys));
+    document.documentElement.classList.toggle('still', G.settings.still != null ? !!G.settings.still : !!sys);   // the switch wins over the tablet's own setting
   };
   G.isStill = function () { return document.documentElement.classList.contains('still'); };
 
@@ -299,7 +398,7 @@ window.G = window.G || {};
   G.createBrain = function () {
     G.brain = null;
     if (!G.profile || !G.Brain || !G.Brain.create) return;
-    try { G.brain = G.Brain.create(G.profile.brain || null, { grade: G.profile.grade, lang: G.lang, levels: G.profile.levels || null }); }
+    try { G.brain = G.Brain.create(G.profile.brain || null, { grade: G.profile.grade, lang: G.lang, levels: G.profile.levels || null, subject: G.settings.subject || null }); }
     catch (e) { console.error('Brain.create failed', e); G.brain = null; }
   };
   G.openProfile = function (slot) {
@@ -334,7 +433,7 @@ window.G = window.G || {};
   };
   G.stageOf = function (id, p) { p = p || G.profile; var e = p && p.dex[id]; return e ? e.stage : null; };
   G.isCaught = function (id, p) { var s = G.stageOf(id, p); return s === 'caught' || s === 'grown'; };
-  G.wildIds = function () { return Object.keys(G.creatures || {}).filter(function (id) { var c = G.creatures[id]; return !c.starter && !c.baseOf; }); };
+  G.wildIds = function (p) { return Object.keys(G.creatures || {}).filter(function (id) { var c = G.creatures[id]; return !c.starter && !c.baseOf && (G.cast3d || !c.only3d || G.isCaught(id, p)); }); };
   // ---------- regions: team power opens the next one, and an opened region stays open ----------
   G.regionOrder = function () { return Object.keys(G.regions || {}); };
   G.unlocked = function (regionId, p) { p = p || G.profile; return !!p && !!G.regions[regionId] && (p.opened || []).indexOf(regionId) >= 0; };
@@ -369,7 +468,7 @@ window.G = window.G || {};
   // hides one (2026-11-29, question 1).
   function dueWild(p) {
     var tk = Math.max(G.teamKraft(p), p.peak | 0);
-    return G.wildIds().filter(function (id) {
+    return G.wildIds(p).filter(function (id) {
       var c = G.creatures[id], e = p.dex[id];
       return G.unlocked(c.region, p) && !G.isCaught(id, p) && (!c.appears || tk >= c.appears || (!!e && !e.visit));
     }).sort(function (a, b) { return G.wildKraft(a) - G.wildKraft(b) || (a < b ? -1 : a > b ? 1 : 0); });
@@ -383,7 +482,7 @@ window.G = window.G || {};
   // as a friend until it is out by the pace (G.isDue), so the wild ones still last about a month.
   G.visitorOf = function (p) {
     p = p || G.profile; if (!p || dueWild(p).length) return null;
-    return G.wildIds().filter(function (id) { return !G.isCaught(id, p); })
+    return G.wildIds(p).filter(function (id) { return !G.isCaught(id, p); })
       .sort(function (a, b) { return G.wildKraft(a) - G.wildKraft(b) || (a < b ? -1 : a > b ? 1 : 0); })[0] || null;
   };
   G.wildOnMap = function (regionId, p) {
@@ -392,12 +491,87 @@ window.G = window.G || {};
     if (!list.length) { var v = G.visitorOf(p); if (v) list = [v]; }
     return regionId ? list.filter(function (id) { return G.creatures[id].region === regionId; }) : list;
   };
+  // The map shows two wild ones, three when an epic or legendary one is out (Steve, 2026-12-27: "maybe two maximum
+  // three", and "the legendary actually is very difficult to get"). How often a tier comes is counted in wins, and every
+  // win counts, also against a friend. The wins stay from day to day: no luck, and nothing is ever lost.
+  //  common: always.  rare: 8 wins after the last one joined.  epic: 25.  legendary: 120, and it joins only after he has
+  //  beaten it on 3 different days (LEGEND_DAYS). One that is out stays out until it is his friend.
+  // When fewer than two common ones are left to beat today, friends he has not got on the team come out to train (`spar`), so there is always one he
+  // can win and a rare one stays rare. What is out by the world's pace (G.isDue) is as before; this only holds back more.
+  // Returns { ids, spar: the ids that are friends, special: the epic or legendary one or null,
+  //   legend: { id, out, won, need } or null: wins until the next legendary one, or, once out, the days he has beaten it }.
+  G.TIER_WINS = { 2: 8, 3: 25, 4: 120 }; G.LEGEND_DAYS = 3;
+  function tierOf(id) { return G.tierOf ? G.tierOf(id) : 1; }
+  // the wins he has towards each tier. A save from before this starts with the wins it already has.
+  G.trail = function (p) {
+    p = p || G.profile;
+    if (!p.trail || typeof p.trail !== 'object') {
+      var n = Object.keys(p.xp || {}).reduce(function (sum, id) { return sum + (p.xp[id] | 0); }, 0);
+      p.trail = { 2: Math.min(n, G.TIER_WINS[2]), 3: Math.min(n, G.TIER_WINS[3]), 4: Math.min(n, G.TIER_WINS[4]), days: {}, tired: {} };
+    }
+    if (!p.trail.days) p.trail.days = {}; if (!p.trail.tired) p.trail.tired = {};
+    return p.trail;
+  };
+  // the days he has beaten this legendary one on
+  function legendDays(id, p) { var e = G.trail(p).days[id]; return e ? e.n | 0 : 0; }
+  // won over already, on a day that had its friend: it waits at camp (G.friendChoices)
+  G.legendReady = function (id, p) { p = p || G.profile; return tierOf(id) === 4 && !G.isCaught(id, p) && legendDays(id, p) >= G.LEGEND_DAYS; };
+  // whether a win now makes this one a friend to pick: a legendary one needs its last day
+  G.canJoin = function (id, p) {
+    p = p || G.profile; if (!G.isDue(id, p)) return false;
+    if (tierOf(id) < 4) return true;
+    var e = G.trail(p).days[id];
+    return (e ? (e.n | 0) + (e.day === G.today() ? 0 : 1) : 1) >= G.LEGEND_DAYS;
+  };
+  // after a battle: every win is one more towards each tier; a legendary one counts the days. An epic or legendary one is a
+  // little more tired for each time it beat him, so also a child who misses a lot gets there in the end
+  function noteTrail(id, won, lost, p) {
+    var t = G.trail(p), d = G.today();
+    if (won) [2, 3, 4].forEach(function (k) { t[k] = Math.min(G.TIER_WINS[k], (t[k] | 0) + 1); });
+    if (G.isCaught(id, p)) return;
+    // it beat him today: the map points him to another one next (map.js)
+    if (lost && p.dayLog) { var l = p.dayLog.lost || (p.dayLog.lost = []); if (l.indexOf(id) < 0) l.push(id); }
+    if (tierOf(id) < 3) return;
+    if (won && tierOf(id) === 4) { var e = t.days[id] || (t.days[id] = { n: 0, day: null }); if (e.day !== d) { e.n++; e.day = d; } }
+    else if (lost) t.tired[id] = (t.tired[id] | 0) + 1;
+  }
+  G.mapWild = function (p) {
+    p = p || G.profile;
+    if (!p) return { ids: [], spar: [], special: null, legend: null };
+    var trail = G.trail(p), due = dueWild(p), all = G.wildOnMap(null, p), dl = p.dayLog && p.dayLog.day === G.today() ? p.dayLog : null, beaten = (dl && dl.beaten) || [];
+    function fresh(id) { return beaten.indexOf(id) < 0 && !G.legendReady(id, p); }
+    function out(t) { return trail[t] >= G.TIER_WINS[t] ? due.filter(function (id) { return tierOf(id) === t; }).sort(function (a, b) { return legendDays(b, p) - legendDays(a, p); })[0] || null : null; }
+    function red(id) { return !!(G.Battle && G.Battle.outlook) && G.Battle.outlook(G.fighters(p), G.metKraft(id, p)) === 'red'; }
+    // the common ones: first the weakest, so one is always within his reach, then one from the place that opened last, so
+    // a new place has somebody new in it at once (with 109 GroMonsters each place has several)
+    var common = all.filter(function (id) { return tierOf(id) === 1; }), order = G.regionOrder();
+    var news = common.filter(fresh).slice(1).sort(function (a, b) { return order.indexOf(G.creatures[b].region) - order.indexOf(G.creatures[a].region) || G.wildKraft(a) - G.wildKraft(b); })[0];
+    if (news && G.cast3d) { common = common.filter(function (id) { return id !== news; }); common.splice(common.indexOf(common.filter(fresh)[0]) + 1, 0, news); }
+    var spar = G.wildIds(p).filter(function (id) { return G.isCaught(id, p) && (p.team || []).indexOf(id) < 0 && tierOf(id) < 3; })
+      .sort(function (a, b) { return G.metOrder(a, p) - G.metOrder(b, p) || G.wildKraft(a) - G.wildKraft(b); });
+    var easy = common.filter(fresh).concat(spar, common.filter(function (id) { return !fresh(id); }));
+    if (!easy.length) easy = all.slice(0, 1);
+    var ids = easy.slice(0, 1), rare = out(2), second = rare && ids[0] !== rare ? rare : easy[1];
+    if (second) ids.push(second);
+    var special = [out(4), out(3)].filter(function (id) { return id && ids.indexOf(id) < 0; })
+      .sort(function (a, b) { return (fresh(b) - fresh(a)) || (red(a) - red(b)) || (tierOf(b) - tierOf(a)); })[0] || null;
+    if (special) ids.push(special);
+    // never only ones that are far too strong: the weakest one meets him at his own power (G.metKraft)
+    if (all.length && ids.every(function (id) { return !G.isCaught(id, p) && red(id); }) && ids.indexOf(all[0]) < 0) ids[0] = all[0];
+    var l = out(4), next = l || G.wildIds(p).filter(function (id) { return tierOf(id) === 4 && !G.isCaught(id, p); })[0] || null;
+    var shown = !!l && (ids.indexOf(l) >= 0 || !fresh(l) || legendDays(l, p) > 0); // an epic one he can beat may stand in its place for now
+    return { ids: ids, spar: ids.filter(function (id) { return G.isCaught(id, p); }), special: special,
+      legend: next ? { id: next, out: shown, won: shown ? Math.min(G.LEGEND_DAYS, legendDays(l, p)) : trail[4], need: shown ? G.LEGEND_DAYS : G.TIER_WINS[4] } : null };
+  };
+  G.lostToday = function (id) { var dl = G.ensureDaily(); return !!dl && (dl.lost || []).indexOf(id) >= 0; };
   G.beatenToday = function (id) { var dl = G.ensureDaily(); return !!dl && dl.beaten.indexOf(id) >= 0; };
   // who he can pick as today's friend: those he beat today that are still wild. Empty once he has picked.
   G.friendChoices = function () {
     var dl = G.ensureDaily(); if (!dl || dl.friend) return [];
     // a visitor (G.visitorOf) never goes on this list (applyOutcome); the check also keeps an older save's list honest
-    return dl.beaten.filter(function (id) { return G.creatures[id] && !G.isCaught(id) && G.isDue(id); });
+    // a legendary one won over on a day that already had its friend is there to pick the next day
+    var ready = G.wildIds().filter(function (id) { return tierOf(id) === 4 && dl.beaten.indexOf(id) < 0 && legendDays(id, G.profile) >= G.LEGEND_DAYS; });
+    return dl.beaten.concat(ready).filter(function (id) { return G.creatures[id] && !G.isCaught(id) && G.isDue(id) && (tierOf(id) < 4 || legendDays(id, G.profile) >= G.LEGEND_DAYS); });
   };
   G.friendToday = function () { var dl = G.ensureDaily(); return dl ? dl.friend : null; };
   // he picks one: it becomes a friend, takes the first empty place on the team, and its power may open a region
@@ -410,6 +584,7 @@ window.G = window.G || {};
     var joined = p.team.indexOf(null);
     if (joined >= 0) p.team[joined] = id;
     p.dayLog.friend = id;
+    if (tierOf(id) > 1) G.trail(p)[tierOf(id)] = 0; // the next one of its tier takes new wins
     var from = G.teamKraft(p) - (joined >= 0 ? G.kraftOf(id, p) : 0);
     var opened = G.openRegions(p);
     G.save();
@@ -422,7 +597,7 @@ window.G = window.G || {};
   var playMs = 0, lastTick = Date.now();
   setInterval(function () {
     var now = Date.now(), dt = now - lastTick; lastTick = now;
-    if (!G.profile || document.hidden || dt > 60000) return;
+    if (!G.profile || document.hidden || dt > 60000 || curName === 'parent') return;   // a grown-up reading is not play time
     playMs += dt;
     if (playMs >= 60000) {
       playMs -= 60000;
@@ -457,6 +632,14 @@ window.G = window.G || {};
       // a visitor (G.visitorOf) is beaten for power only: it is not out by the world's pace when the battle starts, so
       // it can not be picked, also when this win's power brings it out (the card after the win said so; battle.js)
       if (dl.beaten.indexOf(w) < 0) dl.beaten.push(w);
+    }
+    noteTrail(w, res === 'won' || res === 'caught', res === 'slipped', p);
+    // how hard the next wild one hits (src/nerve.js). A battle he left changes nothing.
+    if (res === 'caught' && p.lostTo === w) p.lostTo = null;
+    if (G.Nerve && ctx.mode === 'catch' && (res === 'won' || res === 'slipped')) {
+      var own = G.Nerve.mine(o.records);
+      p.nerve = G.Nerve.next(p.nerve, res === 'won', own.right, own.of);
+      p.lostTo = res === 'slipped' ? w : p.lostTo === w ? null : p.lostTo || null;   // beaten next time: a comeback on the card
     }
     // the first battle counts as done only once Crabbi is really a friend: a lost first battle is tried again
     if (ctx.mode === 'intro' && res === 'caught') p.introDone = true;
@@ -592,6 +775,7 @@ window.G = window.G || {};
 
   // ---------- icons (24 x 24, currentColor) ----------
   var I = {
+    warn: '<path d="M12 2.5 23 21.5H1z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v6" stroke="#8c1414" stroke-width="3" stroke-linecap="round"/><circle cx="12" cy="18.3" r="1.8" fill="#8c1414"/>',
     home: '<path d="M3.5 11.2 12 4l8.5 7.2V20a1 1 0 0 1-1 1H15v-6.2H9V21H4.5a1 1 0 0 1-1-1z" fill="currentColor"/>',
     map: '<path d="M2.5 6.2 8.5 4l7 2.4 6-2.2v13.6l-6 2.2-7-2.4-6 2.2z" fill="currentColor"/><path d="M8.5 4v13.6M15.5 6.4V20" stroke="rgba(0,0,0,.35)" stroke-width="1.6"/>',
     book: '<path d="M3 5.2C5.8 4 8.8 4 12 5.6 15.2 4 18.2 4 21 5.2V19c-2.8-1.1-5.8-1.1-9 .6-3.2-1.7-6.2-1.7-9-.6z" fill="currentColor"/><path d="M12 5.6v14" stroke="rgba(0,0,0,.35)" stroke-width="1.6"/>',
@@ -610,8 +794,14 @@ window.G = window.G || {};
     bolt: '<path d="M13.6 2.5L4.8 13.4h6.1l-1.5 8.1 8.8-11h-6.1z" fill="currentColor" stroke="#0b1430" stroke-width="1.7" stroke-linejoin="round"/>',
     note: '<path d="M9 17.4V5.4l10-2.2v11.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.2" cy="17.6" rx="3.1" ry="2.6" fill="currentColor"/><ellipse cx="16.2" cy="14.6" rx="3.1" ry="2.6" fill="currentColor"/>',
     noteOff: '<g opacity=".55"><path d="M9 17.4V5.4l10-2.2v11.2" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.2" cy="17.6" rx="3.1" ry="2.6" fill="currentColor"/><ellipse cx="16.2" cy="14.6" rx="3.1" ry="2.6" fill="currentColor"/></g><path d="M4 4l16 16" stroke="#ff7a7a" stroke-width="3.2" stroke-linecap="round"/>',
+    letters: '<path d="M2.5 18.5L7 5.5h1.6l4.5 13M4.3 14.2h7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.5 9v9.5M15.5 14a3 3 0 1 1 0 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+    gap: '<path d="M3 7h18M3 12.500h4.500M16.500 12.500H21M3 18h11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="9" y="9.600" width="6" height="5.800" rx="1.400" fill="currentColor"/>',
+    ruler: '<g transform="rotate(-28 12 12)"><rect x="1.5" y="7.4" width="21" height="9.2" rx="1.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M5.6 7.6v4M9.2 7.6v2.8M12.8 7.6v4M16.4 7.6v2.8M19.4 7.6v4" stroke="currentColor" stroke-width="1.8" fill="none"/></g>',
+    again: '<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M20.6 2.6v6.2h-6.2z" fill="currentColor"/>',
     download: '<path d="M12 3.5v10.5M7 9.8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.5 19.8h15" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>',
     del: '<path d="M8.5 5.5H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 18.5H8.5L2.5 12z" fill="currentColor"/><path d="M11.5 9.5l5 5M16.5 9.5l-5 5" stroke="rgba(0,0,0,.45)" stroke-width="2.2" stroke-linecap="round"/>',
+    people: '<circle cx="8.5" cy="8" r="3.7" fill="currentColor"/><circle cx="17" cy="9.2" r="2.9" fill="currentColor"/><path d="M1.8 20c0-4 3-6.4 6.700-6.400s6.700 2.400 6.700 6.400zM16.700 20c0-2.300-.6-4.300-1.700-5.800 3.600-1 7.400 1 7.400 5.800z" fill="currentColor"/>',
+    sliders: '<path d="M4 7h9M18.500 7H20M4 17h1.500M11 17h9" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><circle cx="15.700" cy="7" r="2.600" fill="none" stroke="currentColor" stroke-width="2.400"/><circle cx="8.200" cy="17" r="2.600" fill="none" stroke="currentColor" stroke-width="2.400"/>',
     // regions
     volcano: '<path d="M2 21l6.5-10h7L22 21z" fill="currentColor"/><path d="M10 8c0-2 2-2 2-4M14 8c0-1.6 1.6-1.8 1.6-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     snow: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9 4.5l3 2.5 3-2.5M9 19.5l3-2.5 3 2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
@@ -688,10 +878,15 @@ window.G = window.G || {};
     preloaded = [];
     var urls = [], seen = {};
     function add(u) { if (u && !seen[u]) { seen[u] = 1; urls.push(u); } }
-    ['camp', 'map', 'title'].concat(Object.keys(G.regions || {}).map(function (r) { return G.regions[r].bg; })).forEach(function (b) { add('assets/bg/' + b + '.webp'); });
-    Object.keys(G.creatures || {}).forEach(function (id) { add(G.creatures[id].img); add(G.creatures[id].fallbackImg); });
+    (G.screensNew ? [G.fireCamp() ? 'screens/camp-fire' : 'screens/camp'].concat('screens/map') : ['camp', 'map']).concat(G.cast3d ? 'title-3d' : 'title', Object.keys(G.regions || {}).filter(function (r) { return !(G.Film && G.Film.on && G.Film.on(r)); }).map(function (r) { return G.regions[r].bg; })).forEach(function (b) { add('assets/bg/' + b + '.webp'); });
+    // the creatures: only the three starters here. With 109 of them the tablet has no room for all: G.preloadCast fetches
+    // his team and the ones that are out today, a list shows small pictures (G.creatureThumb), and the rest come when met
+    Object.keys(G.creatures || {}).forEach(function (id) { if (G.creatures[id].starter) { add(G.creatures[id].img); add(G.creatures[id].fallbackImg); } });
     // task pictures, when the table exists: values may be a file name, a path, or {src}
     if (G.PICS && typeof G.PICS === 'object') Object.keys(G.PICS).forEach(function (k) {
+      // only fetch mood pictures for the active cast
+      if (!G.cast3d && k.indexOf('mood3d:') === 0) return;
+      if (G.cast3d && k.indexOf('mood:') === 0 && G.PICS['mood3d:' + k.slice(5)]) return;
       var v = G.PICS[k]; v = v && typeof v === 'object' ? (v.src || v.img || v.file) : v;
       if (typeof v !== 'string' || !v) return;
       add(v.indexOf('/') >= 0 ? v : 'assets/pics/' + v + (/\.(webp|png|jpg)$/.test(v) ? '' : '.webp'));
@@ -703,6 +898,26 @@ window.G = window.G || {};
       loadImg(u).then(function (im) { preloaded.push(im); }, function () { /* missing art: the silhouette covers it */ }).then(next);
     }
     for (var k = 0; k < 3; k++) next();
+  };
+  // the pictures of his team and of the wild ones that are out now (also the attack and the surprised picture, the first
+  // two a battle shows). Called as he comes to the camp and the map; only the latest set is held.
+  var castHeld = {}, castTurn = 0;
+  G.preloadStop = function () { castTurn++; }; // a battle starts: it asks for its own two
+  G.preloadCast = function (p) {
+    p = p || G.profile; if (!p || !G.mapWild) return;
+    var mine = ++castTurn, urls = [], i = 0;
+    function add(u) { if (u && urls.indexOf(u) < 0) urls.push(u); }
+    var ids = G.fighters(p).map(function (f) { return f.id; }).concat(G.mapWild(p).ids);
+    ids.forEach(function (id) { if (G.creatures[id]) add(G.creatures[id].img); });
+    ids.forEach(function (id) { var o = G.creaturePoses(id); if (o) { add(o.attack); add(o.hurt); } });
+    Object.keys(castHeld).forEach(function (u) { if (urls.indexOf(u) < 0) delete castHeld[u]; }); // the old ones go first
+    (function one() {
+      if (mine !== castTurn) return;
+      if (i >= urls.length) return;
+      var u = urls[i++];
+      if (castHeld[u]) { one(); return; }
+      loadImg(u).then(function (im) { if (mine === castTurn) castHeld[u] = im; }, function () { /* the battle asks again */ }).then(one);
+    })();
   };
   // the automatic rig: read the cut-out's shape and give it a chest that breathes, a head that sways and feet on the floor
   function autoRig(im, c) {
@@ -744,10 +959,29 @@ window.G = window.G || {};
     if (c.hover) { cfg.hover = { h: 0.05, amp: 0.025, sp: 1.6, tilt: 0.04 }; cfg.ground = [fx, Math.min(0.95, b + 0.04)]; }
     return cfg;
   }
-  function rigFor(c, id) {
-    if (c.rig && window.STARTER_RIGS && STARTER_RIGS[c.rig]) return STARTER_RIGS[c.rig];
-    if (window.EXTRA_RIGS && EXTRA_RIGS[id]) return EXTRA_RIGS[id];
-    return null;
+  // 3D poses that differ from the old rigs: take soft bones from autoRig and leave emit out, keeping size and feet
+  var REPOSE_3D = { boblo: 1, mosli2: 1, kulli2: 1, narli2: 1 };
+  var rig3dCache = {};
+  function rigFor(c, id, im) {
+    var base = null;
+    if (c.rig && window.STARTER_RIGS && STARTER_RIGS[c.rig]) base = STARTER_RIGS[c.rig];
+    else if (window.EXTRA_RIGS && EXTRA_RIGS[id]) base = EXTRA_RIGS[id];
+    if (!base || (!G.cast3d && !c.only3d)) return base;
+    if (rig3dCache[id]) return rig3dCache[id];
+    var e3 = window.EYES_3D && EYES_3D[id];
+    var copy = Object.assign({}, base, {
+      eyes: e3 && Array.isArray(e3.eyes) ? e3.eyes : [],
+      sleepLidsOnly: true
+    });
+    if (e3 && e3.lash) copy.lash = e3.lash;
+    if (e3 && e3.headTop) copy.headTop = e3.headTop;
+    if (REPOSE_3D[id]) {
+      delete copy.emit;
+      if (!im) return copy;
+      try { copy.bones = autoRig(im, c).bones; } catch (e) { copy.bones = []; }
+    }
+    rig3dCache[id] = copy;
+    return copy;
   }
   function loseGL(box) {
     [].forEach.call(box.querySelectorAll('canvas'), function (cv) {
@@ -763,12 +997,17 @@ window.G = window.G || {};
   G.Creature = {
     mount: function (host, id, opts) {
       opts = opts || {};
-      var c = (G.creatures && G.creatures[id]) || { id: id, img: 'assets/creatures/' + id + '.webp', element: 'plain' };
+      var c = (G.creatures && G.creatures[id]) || { id: id, img: G.creatureImg(id), element: 'plain' };
       host.classList.add('cr-host');
       host.innerHTML = '';
       var box = G.el('div', 'cr-box' + (opts.flip ? ' flip' : ''));
       if (opts.interactive === false) box.style.pointerEvents = 'none';
       host.appendChild(box);
+      if (c.magic) {
+        // Steve's notes, 2026-12-27: one keeps changing its colours, and flies swarm round the smelly one (css/cast.css)
+        box.classList.add('magic-' + c.magic);
+        if (c.magic === 'flies') box.appendChild(G.el('div', 'cr-flies', '<i></i><i></i><i></i><i></i>'));
+      }
       var handlers = {}, living = null, mode = 'loading', queue = [], timers = [], pendingLight = opts.light || null;
       var pendingHopScale = (typeof opts.hopScale === 'number' && isFinite(opts.hopScale)) ? opts.hopScale : null;
       var h = {
@@ -795,7 +1034,7 @@ window.G = window.G || {};
         grow: { cls: 'fb-grow', ms: 1500, ev: ['grown', 900] }, wake: { cls: 'fb-hop', ms: 500 }
       };
       function fallbackAct(name) {
-        var f = FB[name], el = box.firstChild;
+        var f = FB[name], el = box.querySelector('.cr-fb') || box.firstChild;
         if (name === 'sleep') { box.classList.add('fb-sleep'); return; }
         if (name === 'wake') box.classList.remove('fb-sleep');
         if (!f) return;
@@ -806,14 +1045,26 @@ window.G = window.G || {};
         return function () {
           if (mode === 'dead') return;
           if (mode === 'loading') { queue.push(name); return; }
+          if (name === 'attack' && c.magic === 'flies') G.sfx('fart');
           if (living) { try { living[name](); } catch (e) { console.error(e); } }
           else fallbackAct(name);
         };
       }
       ['attack', 'hit', 'hop', 'happy', 'grow', 'sleep', 'wake'].forEach(function (n) { h[n] = act(n); });
-      function flush() { var q = queue; queue = []; q.forEach(function (n) { h[n](); }); }
+      h.pose = function (name) {
+        if (mode === 'dead' || !opts.poses) return;
+        if (mode === 'loading') { queue.push(['pose', name]); return; }
+        if (living && living.pose) { try { living.pose(name); } catch (e) { console.error(e); } }
+      };
+      function flush() {
+        var q = queue; queue = [];
+        q.forEach(function (item) {
+          if (Array.isArray(item)) h[item[0]](item[1]);
+          else h[item]();
+        });
+      }
       function fallback(url, cfg) {
-        box.innerHTML = '';
+        [].forEach.call(box.querySelectorAll('canvas,.cr-fb'), function (x) { x.remove(); });
         var size = (cfg && cfg.size) || 0.78, off = (cfg && cfg.offset) || [0, 0.03];
         var wrap = G.el('div', 'cr-fb');
         wrap.style.cssText = 'width:' + size * 100 + '%;height:' + size * 100 + '%;left:' + (50 - size * 50 + off[0] * 100) + '%;top:' + (50 - size * 50 + off[1] * 100) + '%';
@@ -825,18 +1076,20 @@ window.G = window.G || {};
       }
       function start(im, url) {
         if (mode === 'dead') return;
-        var cfg = url === c.fallbackImg && c.fallbackRig && window.STARTER_RIGS ? STARTER_RIGS[c.fallbackRig] : rigFor(c, id);
+        var cfg = url === c.fallbackImg && c.fallbackRig && window.STARTER_RIGS ? rigFor({ rig: c.fallbackRig }, c.baseOf || id, im) : rigFor(c, id, im);
         if (!cfg) { try { cfg = autoRig(im, c); } catch (e) { cfg = { element: c.element, bones: [] }; } }
         if (opts.onRig) { try { opts.onRig(cfg); } catch (e) { console.error(e); } }
         if (livingCount() >= MAX_LIVING || typeof window.Living !== 'function') { fallback(url, cfg); return; }
         var lcfg = cfg;
-        if (pendingLight || opts.noShadow || pendingHopScale != null || opts.noHappySpin || opts.hurtFlash) {
+        var usePoses = opts.poses && url !== c.fallbackImg ? opts.poses : null;
+        if (pendingLight || opts.noShadow || pendingHopScale != null || opts.noHappySpin || opts.hurtFlash || usePoses) {
           lcfg = Object.assign({}, cfg);
           if (pendingLight) lcfg.light = pendingLight;
           if (opts.noShadow) lcfg.noShadow = true;
           if (pendingHopScale != null) lcfg.hopScale = pendingHopScale;
           if (opts.noHappySpin) lcfg.noHappySpin = true;
           if (opts.hurtFlash) lcfg.hurtFlash = opts.hurtFlash;
+          if (usePoses) lcfg.poses = usePoses;
         }
         try { living = window.Living(box, url, lcfg); } catch (e) { console.error(e); living = null; }
         if (!living) { loseGL(box); fallback(url, cfg); return; }
@@ -844,8 +1097,9 @@ window.G = window.G || {};
         Object.keys(handlers).forEach(function (n) { handlers[n].forEach(function (f) { living.on(n, f); }); });
         flush();
       }
+      h.on('poke', function () { if (G.cry) G.cry(id); });   // tapped: it answers with its own cry (src/cries.js)
       live.push(h);
-      var urls = [c.img || 'assets/creatures/' + id + '.webp'];
+      var urls = [c.img || G.creatureImg(id)];
       if (c.fallbackImg) urls.push(c.fallbackImg);
       (function next(i) {
         if (i >= urls.length) { if (mode !== 'dead') fallback(null, null); return; }
@@ -858,21 +1112,9 @@ window.G = window.G || {};
     livingCount: livingCount
   };
   // a still picture for lists (dex, map, cards): no WebGL. Missing picture = silhouette blob.
-  /* Today's friend (Steve's play notes 4: "make it clear that you can maximum get 1 new gromonster a day"). One round
-     mark, the same picture language in three places: the map (where he picks a wild one), the card after a win, and camp
-     (where the day's friend is picked). No words: a child who can not read sees the state.
-       open    no friend today yet and nobody to pick: an empty dashed ring with a faint paw, a pale heart
-       ready   no friend today yet, and one he beat can be picked: a gold ring that pulses, a gold paw (or that one's face)
-       filled  today's friend is chosen: its face in a green ring, a pink heart, and a moon with a star: a new one tomorrow
-     G.todayMark(host, {state, id}) fills host (any element) and returns it. G.todayState() is today's state now. */
-  G.todayState = function () {
-    var f = G.friendToday ? G.friendToday() : null;
-    if (f) return { state: 'filled', id: f };
-    // one he beat today can be picked: the newest of them shows faintly in the gold ring, as on the card after the win
-    var can = G.friendChoices ? G.friendChoices() : [];
-    return can.length ? { state: 'ready', id: can[can.length - 1] } : { state: 'open', id: null };
-  };
-  var TM_HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.2 15 3.2 8.9A4.6 4.6 0 0112 6.6a4.6 4.6 0 018.8 2.3c0 6.1-8.8 11.6-8.8 11.6z" fill="currentColor" stroke="#0b1430" stroke-width="1.9" stroke-linejoin="round"/></svg>';
+  /* The heart: one he beat can be his friend today (screens/camp.js, friendHeart). Steve, 2026-12-27: no badge for
+     today's friend any more. */
+  G.HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.2 15 3.2 8.9A4.6 4.6 0 0112 6.6a4.6 4.6 0 018.8 2.3c0 6.1-8.8 11.6-8.8 11.6z" fill="currentColor" stroke="#0b1430" stroke-width="1.9" stroke-linejoin="round"/></svg>';
   var TM_MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.2 15.6A7.4 7.4 0 0 1 8.2 5.2a7.4 7.4 0 1 0 9 10.4z" fill="#ffd34d" stroke="#0b1430" stroke-width="1.6" stroke-linejoin="round"/><path d="M17.6 4.2l.8 1.7 1.8.3-1.3 1.3.3 1.8-1.6-.9-1.6.9.3-1.8-1.3-1.3 1.8-.3z" fill="#fff6c9"/></svg>';
   /* Slice 8, "one new Gromonster a day, shown": a wild one he can not make his friend today sleeps until tomorrow. Its
      picture is greyed and gets two small marks in the same picture language as today's mark: the moon (asleep) and a
@@ -880,6 +1122,7 @@ window.G = window.G || {};
   var ZZ_SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#0b1430" stroke-width="1.5" stroke-linejoin="round">' +
     '<path d="M12 1.6l1.7 3.4h-3.4zM12 22.4l-1.7-3.4h3.4zM1.6 12l3.4-1.7v3.4zM22.4 12l-3.4 1.7v-3.4zM4.6 4.6l3.6 1.2-2.4 2.4zM19.4 19.4l-3.6-1.2 2.4-2.4zM19.4 4.6l-1.2 3.6-2.4-2.4zM4.6 19.4l1.2-3.6 2.4 2.4z" fill="#ffb93d"/>' +
     '<circle cx="12" cy="12" r="5.4" fill="#ffd34d"/></g></svg>';
+  G.ZZ_MOON = TM_MOON; G.ZZ_SUN = ZZ_SUN;   // the card after a win draws the two larger (battle.js)
   G.sleepMark = function (host) {
     if (!host || host.querySelector('.zz-mark')) return host;
     host.classList.add('is-asleep');
@@ -890,27 +1133,12 @@ window.G = window.G || {};
     host.appendChild(m);
     return host;
   };
-  G.todayMark = function (host, o) {
-    o = o || {};
-    var state = o.state === 'filled' || o.state === 'ready' ? o.state : 'open';
-    host.classList.remove('tm-open', 'tm-ready', 'tm-filled');
-    host.classList.add('tm', 'tm-' + state);
-    host.innerHTML = '';
-    var face = G.el('span', 'tm-face');
-    if (o.id && G.creatures && G.creatures[o.id]) face.appendChild(G.picture(G.formId ? G.formId(G.profile, o.id) || o.id : o.id));
-    else face.innerHTML = G.icon('paw');
-    if (o.id && state === 'ready') face.classList.add('is-maybe');
-    host.appendChild(face);
-    host.appendChild(G.el('span', 'tm-heart', TM_HEART));
-    if (state === 'filled') host.appendChild(G.el('span', 'tm-moon', TM_MOON));
-    host.dataset.today = state;
-    return host;
-  };
-
-  G.picture = function (id, cls) {
-    var c = (G.creatures && G.creatures[id]) || {}, w = G.el('div', 'pic ' + (cls || ''));
+  // big: true where it is shown large; everywhere else the small picture is enough
+  G.picture = function (id, cls, big) {
+    var c = (G.creatures && G.creatures[id]) || {}, w = G.el('div', 'pic ' + (c.magic === 'colours' ? 'magic-colours ' : '') + (cls || ''));
     var im = new Image(); im.alt = ''; im.draggable = false;
-    var tried = 0, urls = [c.img || 'assets/creatures/' + id + '.webp'];
+    var tried = 0, urls = [c.img || G.creatureImg(id)], thumb = G.creatureThumb(id);
+    if (thumb) urls[big ? 'push' : 'unshift'](thumb);   // big: the small one only if the big one is not there (offline, half copied)
     if (c.fallbackImg) urls.push(c.fallbackImg);
     var retried = false;
     im.onerror = function () {
@@ -964,16 +1192,19 @@ window.G = window.G || {};
   G.go = function (name, params) {
     if (!G.screens[name]) { console.error('No screen', name); return; }
     if (cur) { try { cur.exit(); } catch (e) { console.error(e); } }
+    if (name === 'battle') G.preloadStop();
     G.Creature.destroyAll();
     screensEl.innerHTML = '';
     G.screenId++;
     var root = G.el('div', 'screen screen-' + name);
     screensEl.appendChild(root);
     cur = G.screens[name]; curName = name; G.robot.screen = name;
-    if (!G.trying) try { sessionStorage.setItem('gromonsters.screen', name === 'camp' || name === 'map' || name === 'dex' ? name : name === 'battle' ? 'camp' : 'title'); } catch (e) { /* private mode */ }
+    if (!G.trying) try { sessionStorage.setItem('gromonsters.screen', name === 'camp' || name === 'map' || name === 'dex' ? name : name === 'battle' || name === 'home' ? 'camp' : 'title'); } catch (e) { /* private mode */ }
+    if (G.feedback) G.feedback.entered(name, params);
     try { cur.enter(root, params || {}); } catch (e) { console.error(e); }
     // the battle places its own, under its overlays; the grown-ups' page has the switch among its settings
     if (curName === name && name !== 'battle' && name !== 'parent' && root.parentNode && !root.querySelector('.music-btn')) G.musicButton(root, name);
+    try { if (G.feedback) G.feedback.place(curName); } catch (e) { console.error(e); }
   };
   G.current = function () { return curName; };
 

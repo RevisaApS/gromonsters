@@ -1,5 +1,5 @@
 /* Recorded Danish voice. SPEC-2.md section 8. Replaces G.say when clips exist.
-   Each Danish sentence is one clip in assets/voice/da/ (recorded ahead of time by tools/make_voice.py, voice Marin).
+   Each Danish sentence is one clip in assets/voice/da/ (recorded ahead of time by tools/make_voice.py, ElevenLabs, voice Mathias).
    A line is split into sentences the same way as the recorder (tools/voice-lines.mjs). When every sentence has a clip,
    the clips play back to back; otherwise the whole line goes to the device voice (CORE's G.say).
    Without assets/voice/da/index.json the game speaks exactly as before.
@@ -117,7 +117,7 @@ window.G = window.G || {};
     var mine = turn;
     G.voice.last = { path: 'clips', text: text, files: files.slice(), played: 0 };
     var info = G.voice.last;
-    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* the next tap resumes it */ } }
+    if (ctx.state === 'suspended' && !(G.clock && G.clock.paused)) { try { ctx.resume(); } catch (e) { /* the next tap resumes it */ } }
     var out = ctx.createGain(); out.gain.value = 1; out.connect(ctx.destination);
     var loads = files.map(function (f) { return load(ctx, f); });
     var t = 0, i = 0, lastSrc = null, afterLast = null, stalled = 0;
