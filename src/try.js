@@ -18,6 +18,8 @@ window.G = window.G || {};
      turns: the line as every other turn of an ordinary battle. all: every creature in G.creatures caught, with grown starter forms for the Gromodex.
      card: the feedback card opens by itself once his first task is up. notes: made-up notes are ready on the grown-ups' page (src/feedback.js). */
   var PARTS = {
+    'pixar-bakeoff': { title: 'Pixar 3D bake-off: Narli & Mosli', look: 'Side-by-side before vs after battle test for Pixar Narli (Koralbugten) and Mosli (Gammelskoven) with live FPS counter and synchronized Attack, Hit, Hop and Happy triggers.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', go: 'bakeoff' },
     'camp-home-games': { title: 'The waffle and the bridge in the camp', look: 'Tap the toys by the fire. The waffle (from class 1) and the bridge (from class 2) stand with the other small games, and playing each to its end counts towards its trophy in the tent.',
       cast: '3d', screens: 'new', grade: 2, tal: 't14', friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'elko', 'kobbi'], go: 'camp' },
     'new-waffle': { title: 'Share the waffle (a test)', look: 'Draw a finger along a line to break the waffle. Not the same on both plates? Break a piece again with a short pull, or press, hold and move one over. Five waffles.',

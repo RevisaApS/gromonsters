@@ -87,9 +87,23 @@ window.G = window.G || {};
         mirrorFlip: true
       }
     },
+    // The film-lit ones: their pictures already have the golden edge, the water light and the shade painted in, so the battle only
+    // lays a little of the place's light over them. rim and bounce are factors on the place's own. The other numbers stay as above.
+    pixar: {
+      paintedStrength: 0.16,
+      plainStrength: 0.12,
+      rim: 0.6,
+      bounce: 0.5,
+      ids: [
+        'mosli', 'kulli', 'narli', 'mosli2', 'kulli2', 'narli2',                              // starters and their next forms
+        'crabbi', 'boblo', 'ondi', 'pusto', 'maagi',                                          // Koralbugten
+        'lovi', 'elko', 'kvisti', 'spirri', 'huslo', 'aggo', 'vasko', 'caterp', 'myro'        // Gammelskoven
+      ]
+    },
     // Small shader hint: >0 keeps white highlights neutral to light colour; higher preserves emissive glow lines.
     keepGlowDefault: 0.01,
     // Per-creature factors on strength, rim, warm [r,g,b], cool [r,g,b], and optional keepGlow.
+    // A film-lit one (pixar) skips strength, which only tamed the strong light, and takes the lower of the two rim factors.
     creatures: {
       // Coral red: clear and vivid, not pale or muddy.
       crabbi: { strength: 0.88, warm: [1.05, 0.93, 0.84], cool: [1.14, 0.90, 0.94] },
@@ -155,14 +169,18 @@ window.G = window.G || {};
     return null;
   }
 
-  function light(base, regionId, id, side, flip, painted) {
+  function isPixar(id) { return CAST.pixar.ids.indexOf(id) >= 0; }
+
+  // opts.legacy: the light from before the film-lit pictures, for an old picture of one of them (screens/bakeoff.js)
+  function light(base, regionId, id, side, flip, painted, opts) {
     if (!G.cast3d) return base || null;
+    var P = isPixar(id) && !(opts && opts.legacy) ? CAST.pixar : null;
     var out, warmRgb, coolRgb;
     if (painted && base) {
-      warmRgb = scaleRgb(parseRgb(base.warm, [1, 0.85, 0.58]), CAST.painted.warmShift);
+      warmRgb = scaleRgb(parseRgb(base.warm, [1, 0.85, 0.58]), P ? null : CAST.painted.warmShift);   // the shift turns the edge yellow
       coolRgb = parseRgb(base.cool, [0.23, 0.17, 0.43]);
       out = {
-        strength: CAST.painted.strength,
+        strength: P ? P.paintedStrength : CAST.painted.strength,
         rim: base.rim,
         warm: warmRgb,
         cool: coolRgb,
@@ -180,7 +198,7 @@ window.G = window.G || {};
       warmRgb = parseRgb(L.warm, [1, 0.88, 0.62]);
       coolRgb = parseRgb(L.cool, [0.24, 0.22, 0.44]);
       out = {
-        strength: L.strength,
+        strength: P ? P.plainStrength : L.strength,
         rim: L.rim,
         warm: warmRgb,
         cool: coolRgb,
@@ -193,9 +211,14 @@ window.G = window.G || {};
     }
 
     var tune = id ? CAST.creatures[id] : null;
+    var rim = tune && tune.rim != null ? tune.rim : null;
+    if (P) {
+      rim = rim != null ? Math.min(rim, P.rim) : P.rim;
+      if (out.bounce) out.bounce *= P.bounce;
+    }
+    if (rim != null) out.rim = (out.rim != null ? out.rim : window.Living.DEFAULT_RIM) * rim;
     if (tune) {
-      if (tune.strength != null) out.strength = clamp(out.strength * tune.strength, 0, 1);
-      if (tune.rim != null) out.rim = (out.rim != null ? out.rim : window.Living.DEFAULT_RIM) * tune.rim;
+      if (tune.strength != null && !P) out.strength = clamp(out.strength * tune.strength, 0, 1);
       if (tune.warm) out.warm = scaleRgb(out.warm, tune.warm);
       if (tune.cool) out.cool = scaleRgb(out.cool, tune.cool);
     }
@@ -250,6 +273,7 @@ window.G = window.G || {};
 
   G.CastLook = {
     config: CAST,
+    isPixar: isPixar,
     light: light,
     feet: feet
   };

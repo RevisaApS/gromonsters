@@ -79,6 +79,7 @@ window.G = window.G || {};
     if (G.CastLook && G.CastLook.light) {
       var l = G.CastLook.light(CAMP_LIGHT, null, id, 'w', false, true);
       if (l) {
+        if (G.CastLook.isPixar && G.CastLook.isPixar(id)) return l;   // a film-lit one has its soft light already: scaled down as well, it would be next to none
         var baseStr = (G.CastLook.config && G.CastLook.config.painted && G.CastLook.config.painted.strength) || 0.54;
         l.strength = Math.round(l.strength * (CAMP_LIGHT.strength / baseStr) * 1000) / 1000;
         return l;

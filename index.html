@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<script>window.GROMONSTERS_BUILD = {"version":"0.17.0","codename":"Velkomst","tag":"v0.17.0","channel":"prod","commit":"955f8b54","branch":"main","dirty":false,"builtAt":"2026-12-30T13:07Z","token":"v0.17.0-velkomst+955f8b54"};</script>
-<script>window.GROMONSTERS_SYNC = {"url": "https://anqbpwtmudqraboqqpsp.supabase.co", "key": "sb_publishable_D3ucGSB5F-5N8UdWj76_dw_I8F_dB_4", "version": "v0.17.0-velkomst+955f8b54"};</script>
+<script>window.GROMONSTERS_BUILD = {"version":"0.17.1","codename":"Velkomst","tag":"v0.17.1","channel":"prod","commit":"880a137e","branch":"main","dirty":false,"builtAt":"2026-12-30T20:34Z","token":"v0.17.1-velkomst+880a137e"};</script>
+<script>window.GROMONSTERS_SYNC = {"url": "https://anqbpwtmudqraboqqpsp.supabase.co", "key": "sb_publishable_D3ucGSB5F-5N8UdWj76_dw_I8F_dB_4", "version": "v0.17.1-velkomst+880a137e"};</script>
 <meta name="theme-color" content="#0b1430">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/ui/icon-192.png">
@@ -101,6 +101,8 @@
 <script src="src/feedback.js"></script>
 <script src="src/ahead.js"></script>
 <script>(function(m){(G.fireCamp()?['waffle','bridge']:G.testPlace&&m?[m[1]]:[]).forEach(function(n){document.write('<link rel="stylesheet" href="css/'+n+'.css"><script src="src/screens/'+n+'.js"><\/script>');});})(/[?&]try=(?:new-)?(waffle|bridge)(-|&|$)/.exec(location.search));</script>
+<!-- the Pixar 3D bake-off, a test: only for its own try link, and not in the published game (publish.py, TEST_ONLY) -->
+<script>if(G.testPlace&&G.trying==='pixar-bakeoff'){document.write('<link rel="stylesheet" href="css/bakeoff.css"><script src="src/screens/bakeoff.js"><\/script>');}</script>
 <script src="src/try.js"></script>
 <script>G.boot();</script>
 </body>
