@@ -610,9 +610,8 @@ window.G = window.G || {};
         var sAfter = typeof r.step_after === 'number' ? r.step_after : (typeof r.step === 'number' ? r.step : undefined);
         if (sAfter !== undefined) stepLast = sAfter;
         var d = { mini: id, game: game, round: rounds, grade: r.grade != null ? r.grade : info.grade, step: r.step, step_after: sAfter, reach: r.reach != null ? r.reach : info.reach, secs: Math.round((clk() - rt) / 100) / 10 };
-        if (typeof r.moves === 'number') {
-          d.moves = Math.max(0, r.moves | 0);
-        } else {
+        if (typeof r.moves === 'number') d.moves = Math.max(0, r.moves | 0);
+        if (typeof r.moves !== 'number' || typeof r.slips === 'number') {
           scored = true;
           var sl = Math.max(0, r.slips | 0);
           if (sl === 0) clean++;

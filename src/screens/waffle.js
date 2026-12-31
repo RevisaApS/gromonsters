@@ -1,10 +1,12 @@
-/* Share the waffle (28 December 2026): two friends, one waffle, two plates. A finger drawn along the lines between the
-   squares breaks it; the pieces hop onto the plates. The same on both: they eat. Not the same: the number on each plate says so,
+/* Share the waffle (28 December 2026, the five harder steps 31 December): two or three friends, one waffle, a plate each. A finger drawn along the lines between the
+   squares breaks it; the pieces hop onto the plates. The same on all: they eat. Not the same: the number on each plate says so,
    the one with less looks up, and the child breaks a piece again or moves one over. Nothing is wrong and nothing is counted.
    A finger that starts on a piece: a short pull breaks it, pressing and holding or pulling it off the plate moves it.
    The two friends are from the child's own team when it has two or more on it, else a fixed pair for each round.
-   From class 1: two equal piles, half and double (9 + 9 = 18). Always an even number and always two friends. How many squares
-   follows the step his maths has come to: up to 10, up to 20, and more from class 2 (SHAPES).
+   Two equal piles, half and double (9 + 9 = 18), and later sharing in three. More squares are not harder, since one break in the
+   middle is found by eye, so from step 2 the middle is wrong (STEPS): an uneven waffle, a friend who already has some, both, three
+   friends, and three with one of the others. Two right in a row: the next step, whatever his class. Two bad breaks in one waffle:
+   the step before. His class only says where he starts. Tests: test/waffle-steps.mjs (every waffle), test/waffle.cjs (the finger).
    One of the small games in the camp that grows; ?try=new-waffle opens it alone. Nothing is saved here.
    The squares, the breaks and the numbers are worked out here; the painted pictures (assets/waffle/) only lend their look. */
 window.G = window.G || {};
@@ -14,52 +16,76 @@ window.G = window.G || {};
   G.i18n.add({ da: { 'waffle.head': 'Del vaflen, så de får lige meget.' }, en: { 'waffle.head': 'Share the waffle so they get the same.' } });
 
   var DIR = 'assets/waffle/', ROUNDS = 5, S = null, X = 1.5, visit = 0;       // X: the tablet draws 1.5 dots for each of ours
-  var TILT = .7, PAD = 16, PLATE = [{ x: 260, y: 705 }, { x: 1018, y: 705 }];  // the table is seen from a little above; the plates are in the picture
+  var TILT = .7, PAD = 16, TWO = [{ x: 260, y: 705 }, { x: 1018, y: 705 }], THREE = [{ x: 225, y: 712 }, { x: 640, y: 712 }, { x: 1055, y: 712 }], PLATE = TWO;  // the table is seen from a little above; the plates are in the picture
   var HOLD = 380, REACH = 225;   // how long a still finger waits before the piece comes loose, and how far from the middle of its plate a pull still breaks
 
   // one row of text for each row of squares: # is a square, a space is none. w: how wide a square is. The first of each is for the first visit.
-  // One list for each reach of his numbers (G.numbersTo): a whole waffle never has more squares than the numbers he works with
-  var SHAPES = {
-    10: [   // 4 to 10
+  // One list for each step, with five rounds of two waffles each. n: how many friends (2 when left out). has: squares already on plate `at`.
+  // A waffle never has more than 20 squares, the ones on the plate counted. The number of a step is what a save holds (st.mg.waffle.tier):
+  // 0 to 3 were four sizes until 0.18.1, so a child who had come to the largest goes on at step 3, and nothing in a save is changed
+  var STEPS = [
+    [   // 0: 4 to 10 squares, two friends
       [{ w: 104, m: ['##', '##'] }, { w: 104, m: ['##', '##', '##'] }],
       [{ w: 104, m: ['####', '####'] }, { w: 92, m: ['######'] }],
       [{ w: 74, m: ['##########'] }, { w: 84, m: ['########'] }],
       [{ w: 92, m: ['##  ', '####', '  ##'] }, { w: 92, m: ['#   ', '####', '####', '   #'] }],
       [{ w: 92, m: ['####', '#  #', '####'] }, { w: 92, m: ['#  #', '####', '#  #'] }]
     ],
-    20: [   // 8 to 18
+    [   // 1: 8 to 18
       [{ w: 104, m: ['####', '####'] }, { w: 92, m: ['######', '######'] }],
       [{ w: 88, m: ['######', '######', '######'] }, { w: 92, m: ['####', '####', '####'] }],
       [{ w: 84, m: ['########', '########'] }, { w: 74, m: ['##########'] }],
       [{ w: 88, m: ['##   ', '#####', '#####'] }, { w: 88, m: ['#####', '#####', '   ##'] }],
       [{ w: 88, m: ['######', '##  ##', '######'] }, { w: 92, m: ['####', '#  #', '####'] }]
     ],
-    100: [  // 16 to 24
-      [{ w: 88, m: ['######', '######', '######'] }, { w: 84, m: ['########', '########'] }],
-      [{ w: 74, m: ['##########', '##########'] }, { w: 88, m: ['######', '######', '######', '######'] }],
-      [{ w: 84, m: ['########', '########', '########'] }, { w: 74, m: ['##########', '##########'] }],
-      [{ w: 84, m: ['####    ', '########', '########', '    ####'] }, { w: 88, m: ['###   ', '######', '######', '   ###'] }],
-      [{ w: 84, m: ['########', '##    ##', '########'] }, { w: 84, m: ['######', '##  ##', '##  ##', '######'] }]
+    [   // 2: an uneven waffle. The middle by eye is wrong, so he counts
+      [{ w: 88, m: ['  ####', '######', '    ##'] }, { w: 92, m: ['#### ', '#####', '###  '] }],
+      [{ w: 88, m: ['######', '####  ', '##    '] }, { w: 84, m: ['###    ', ' ######', '#######'] }],
+      [{ w: 84, m: ['##    ', '####  ', '######', '####  '] }, { w: 84, m: ['  ####', '   ###', '######', '   ###'] }],
+      [{ w: 92, m: [' ####', '  ###', '#####'] }, { w: 84, m: ['#######', '####   ', ' ##### '] }],
+      [{ w: 84, m: ['####   ', '#######', '#######'] }, { w: 84, m: ['##    ', ' #### ', '######', '##    '] }]
     ],
-    1000: [ // 20 to 30
-      [{ w: 84, m: ['########', '########', '########'] }, { w: 74, m: ['##########', '##########'] }],
-      [{ w: 80, m: ['#######   ', '##########', '   #######'] }, { w: 74, m: ['##########', '##########', '##########'] }],
-      [{ w: 74, m: ['##########', '##########', '##########'] }, { w: 84, m: ['########', '########', '########'] }],
-      [{ w: 84, m: ['###  ###', '########', '########', '###  ###'] }, { w: 84, m: ['####    ', '########', '########', '    ####'] }],
-      [{ w: 80, m: ['########', '###  ###', '###  ###', '########'] }, { w: 74, m: ['##########', '###    ###', '##########'] }]
+    [   // 3: one friend already has some. All of them, what each gets, and how many are missing
+      [{ w: 92, m: ['#####', '#####'], has: 2, at: 0 }, { w: 92, m: ['###', '###', '###'], has: 3, at: 1 }],
+      [{ w: 92, m: ['######', '######'], has: 4, at: 1 }, { w: 100, m: ['####', '####'], has: 4, at: 0 }],
+      [{ w: 74, m: ['##########'], has: 4, at: 0 }, { w: 92, m: ['####', '####', '####'], has: 6, at: 1 }],
+      [{ w: 84, m: ['#######', '#######'], has: 6, at: 1 }, { w: 80, m: ['########', '########'], has: 4, at: 0 }],
+      [{ w: 88, m: ['#####', '#####', '#####'], has: 3, at: 0 }, { w: 92, m: ['#####', '#####'], has: 6, at: 1 }]
+    ],
+    [   // 4: both: one has some, and the waffle is uneven
+      [{ w: 88, m: ['  ####', '######', '##    '], has: 4, at: 1 }, { w: 92, m: ['  ###', ' ##  ', '#####'], has: 4, at: 0 }],
+      [{ w: 88, m: ['##    ', ' #####', '######'], has: 3, at: 0 }, { w: 92, m: ['#####', ' ##  ', ' ####'], has: 3, at: 1 }],
+      [{ w: 88, m: ['####  ', '  ### ', '######'], has: 5, at: 1 }, { w: 88, m: ['######', '   ## ', '  ####'], has: 2, at: 0 }],
+      [{ w: 88, m: ['######', ' #### ', '   ## ', '   ## '], has: 2, at: 0 }, { w: 88, m: [' #####', '   ###', '######'], has: 2, at: 1 }],
+      [{ w: 84, m: ['###### ', '#######', '  ##   '], has: 3, at: 1 }, { w: 84, m: ['#### ', '  ## ', '#####', '  ###'], has: 6, at: 0 }]
+    ],
+    [   // 5: three friends, at least two breaks: sharing by hand, before "begyndende division"
+      [{ n: 3, w: 74, m: ['######', '######'] }, { n: 3, w: 80, m: ['###', '###', '###'] }],
+      [{ n: 3, w: 74, m: ['#####', '#####', '#####'] }, { n: 3, w: 70, m: ['#########'] }],
+      [{ n: 3, w: 74, m: ['####', '####', '####'] }, { n: 3, w: 66, m: ['#########', '#########'] }],
+      [{ n: 3, w: 56, m: ['###', '###', '###', '###', '###'] }, { n: 3, w: 74, m: ['######', '######', '######'] }],
+      [{ n: 3, w: 58, m: ['############'] }, { n: 3, w: 66, m: ['###', '###', '###', '###'] }]
+    ],
+    [   // 6: three friends, and the waffle is uneven or one has some
+      [{ n: 3, w: 74, m: ['####  ', '######', '##    '] }, { n: 3, w: 74, m: ['######', '######'], has: 3, at: 0 }],
+      [{ n: 3, w: 74, m: ['  ####', '##### ', '###   '] }, { n: 3, w: 74, m: ['   ###', '######', '  ### '], has: 3, at: 2 }],
+      [{ n: 3, w: 74, m: [' #####', '######', ' #### '] }, { n: 3, w: 74, m: ['#### ', ' ####', ' ##  '], has: 2, at: 0 }],
+      [{ n: 3, w: 74, m: ['  #####', '#######', '###    '], has: 3, at: 2 }, { n: 3, w: 74, m: ['####  ', '######', ' #### '], has: 4, at: 0 }],
+      [{ n: 3, w: 74, m: ['####   ', '#######', '#######'] }, { n: 3, w: 74, m: ['######', '####  ', '  ####'], has: 4, at: 2 }]
     ]
-  };
+  ];
   // who sits at the table, where its feet are in its picture (0 to 1) and how wide the picture is shown: the feet are always behind the table
   var PAIRS = [['kobbi', 'mosli'], ['rimo', 'crabbi'], ['elko', 'lovi'], ['paddo', 'gnisti'], ['boblo', 'kvisti']];
   var FEET = { kobbi: [.86, 480], mosli: [.84, 520], rimo: [.91, 450], crabbi: [.81, 500], elko: [.92, 440], lovi: [.91, 450], paddo: [.92, 430], gnisti: [.81, 500], boblo: [.9, 440], kvisti: [.92, 430] };
 
   // anyone else (his own team, also grown): the lowest foot in the list of the 3D pictures, or a little above the bottom for one that floats
   function feet(id) { var f = (window.CAST_FEET || {})[id] || []; return FEET[id] || [f.length ? Math.max.apply(null, f.map(function (q) { return q[1]; })) : .88, 470]; }
-  // the two of a round: from the team, in turn when it is three. Read, never changed
+  // who sits here this round: from the team when it is large enough, in turn when there are more of them. Read, never changed
   function pair(i) {
     var t = (G.profile.team || []).filter(Boolean), n = t.length; if (n < 2) return PAIRS[i];
     return [t[i % n], t[(i + 1) % n]];
   }
+  function trio(i) { var t = (G.profile.team || []).filter(Boolean), n = t.length; return n < 3 ? PAIRS[i].concat(PAIRS[(i + 1) % 5][0]) : [t[i % n], t[(i + 1) % n], t[(i + 2) % n]]; }
 
   function el(c, p, h) { var e = G.el('div', c, h); if (p) p.appendChild(e); return e; }
   function anim(e, f, o) { if (G.isStill()) return null; try { return e.animate(f, o); } catch (x) { return null; } }
@@ -125,31 +151,48 @@ window.G = window.G || {};
   /* ---------- on the plates ---------- */
   function on(side) { return S.pieces.filter(function (p) { return p.side === side; }); }
   function count(side) { return on(side).reduce(function (n, p) { return n + p.cells.length; }, 0); }
-  // rows of pieces from the front of the plate and back; both plates always show squares of one size, or 9 and 9 would not look the same
+  // rows of pieces from the front of the plate and back; all plates always show squares of one size, or 9 and 9 would not look the same
   function rows(side, k) {
     var out = [], row = null;
-    on(side).sort(function (a, b) { return a.x - b.x; }).forEach(function (p) { var w = p.C * S.w * k; if (!row || row.w + w + 14 > 410) { row = { w: -14, h: 0, p: [] }; out.push(row); } row.p.push(p); row.w += w + 14; row.h = Math.max(row.h, (p.R * S.h + S.t) * k + 6); });
+    on(side).sort(function (a, b) { return a.x - b.x; }).forEach(function (p) { var w = p.C * S.w * k; if (!row || row.w + w + 14 > (S.n === 3 ? 330 : 410)) { row = { w: -14, h: 0, p: [] }; out.push(row); } row.p.push(p); row.w += w + 14; row.h = Math.max(row.h, (p.R * S.h + S.t) * k + 6); });
     out.h = out.reduce(function (n, r) { return n + r.h; }, 0); return out;
   }
-  function settle(ms) {
-    for (var k = .76, a, b; k > .42; k -= .06) { a = rows(0, k); b = rows(1, k); if (Math.max(a.h, b.h) <= 196) break; }
-    [a, b].forEach(function (rs, side) {
+  function settle(ms, quiet) {   // quiet: only what a friend already has, before he begins
+    for (var k = .76, all; k > .42; k -= .06) { all = PLATE.map(function (_, i) { return rows(i, k); }); if (Math.max.apply(null, all.map(function (r) { return r.h; })) <= (S.n === 3 ? 160 : 196) && (S.n < 3 || all.every(function (r) { return r.every(function (l) { return l.w <= 390; }); }))) break; }   // three plates lie close: a long piece is shown smaller
+    all.forEach(function (rs, side) {
       var y = PLATE[side].y + Math.min(58, rs.h / 2);
       rs.forEach(function (r) { var x = PLATE[side].x - r.w / 2; r.p.forEach(function (p) { hop(p, x, y - (p.R * S.h + S.t) * k, k, ms, ms > 300 ? 90 : 24); x += p.C * S.w * k + 14; }); y -= r.h; });
     });
-    later(judge, ms + 60);
+    later(quiet ? tell : judge, ms + 60);
   }
+  function sizes(ps) { return ps.map(function (p) { return p.cells.length; }); }
+  function counts() { return PLATE.map(function (_, i) { return count(i); }); }
+  function tell() {   // the number on each plate
+    var n = counts(); S.badge.forEach(function (b, i) { b.textContent = n[i] || ''; b.classList.toggle('is-in', n[i] > 0); if (n[i] !== S.was[i] && n[i]) anim(b, [{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); }); S.was = n; return n;
+  }
+  // can pieces of these sizes be laid out so everyone gets the same, without breaking one more?
+  function even(sizes, n) {
+    var each = sizes.reduce(function (s, v) { return s + v; }, 0) / n, got = [], list = sizes.slice().sort(function (a, b) { return b - a; }); for (var i = 0; i < n; i++) got.push(0);
+    return (function lay(i) {
+      if (i === list.length) return true;
+      for (var j = 0; j < n; j++) { if (got[j] + list[i] > each || got.indexOf(got[j]) < j) continue; got[j] += list[i]; if (lay(i + 1)) return true; got[j] -= list[i]; }
+      return false;
+    })(0);
+  }
+  // is he on the way? The pieces can be shared as they are, or there is a break to go (three friends take two) and one piece is just what somebody needs
+  // fresh: the pieces broken off the waffle, without what a friend already had
+  function onWay(sizes, breaks, fresh) { var each = S.total / S.n; return even(sizes, S.n) || (breaks < S.n - 1 && fresh.some(function (v) { return v === each || v === each - S.own; })); }
   function judge() {
-    var n = [count(0), count(1)]; S.busy = false; G.sfx('step');
-    S.badge.forEach(function (b, i) { b.textContent = n[i] || ''; b.classList.toggle('is-in', n[i] > 0); if (n[i] !== S.was[i] && n[i]) anim(b, [{ transform: 'scale(1.5)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); }); S.was = n;
-    if (n[0] === n[1]) { win(n[0]); return; }
-    S.adjusts = (S.adjusts | 0) + 1;
-    face(n[0] < n[1] ? 0 : 1, 'hurt'); face(n[0] < n[1] ? 1 : 0, ''); hintIn(5200);
+    var n = tell(), low = Math.min.apply(null, n); S.busy = false; G.sfx('step'); S.moves++;
+    // only a break can be a slip: moving a piece, thinking and the first break of two cost nothing
+    if (S.broke) { S.broke = false; if (!onWay(sizes(S.pieces), S.breaks, sizes(S.pieces.filter(function (p) { return !p.own; })))) S.slips++; }
+    if (!S.whole && n.every(function (v) { return v === low; })) { win(low); return; }
+    n.forEach(function (v, i) { face(i, v === low ? 'hurt' : ''); }); hintIn(5200);
   }
 
-  /* ---------- the two friends ---------- */
+  /* ---------- the friends ---------- */
   function seat(side, id) {
-    var m = el('wf-mate is-' + 'lr'[side], S.back), o, inn = el('wf-in', m), f; id = G.formId(G.profile, id); o = G.creaturePoses(id) || {}; m.dataset.id = id; f = feet(id); var x = 306 - f[1] / 2; m.style.cssText = 'width:' + f[1] + 'px;height:' + f[1] + 'px;top:' + Math.round(532 - f[0] * f[1]) + 'px;' + (side ? 'right:' : 'left:') + x + 'px';
+    var m = el('wf-mate is-' + (side === S.n - 1 ? 'r' : 'l'), S.back), o, inn = el('wf-in', m), f; id = G.formId(G.profile, id); o = G.creaturePoses(id) || {}; m.dataset.id = id; f = feet(id); var three = S.n === 3, z = Math.round(f[1] * (three ? .8 : 1)), x = (three ? PLATE[side].x : side ? 974 : 306) - z / 2; m.style.cssText = 'width:' + z + 'px;height:' + z + 'px;top:' + Math.round((three ? 505 : 532) - f[0] * z) + 'px;left:' + x + 'px';
     [['', G.creatureImg(id)], ['hurt', o.hurt], ['happy', o.happy]].forEach(function (q) { var i = new Image(); i.alt = ''; i.draggable = false; i.dataset.face = q[0]; i.src = q[1] || G.creatureImg(id); if (!q[0]) i.className = 'on'; inn.appendChild(i); });
     anim(m, [{ transform: 'translateY(360px)' }, { transform: 'translateY(-16px)', offset: .75 }, { transform: 'none' }], { duration: 560, delay: side * 90, easing: 'ease-out', fill: 'backwards' }); return m;
   }
@@ -184,7 +227,7 @@ window.G = window.G || {};
   function down(e) {
     if (!S || S.busy || e.target.closest('button')) return;
     S.stage = document.getElementById('stage').getBoundingClientRect(); var q = pt(e), at = near(q), p, f; if (S.f && !at && !idle(S.f)) return;
-    if (S.f) drop(); if (at) hintOff(); p = S.whole ? null : grab(q[0], q[1]);
+    if (S.f) drop(); if (at) hintOff(); p = grab(q[0], q[1]); if (p && p.side < 0) p = null; if (p && S.whole) { G.sfx('unpick'); hintIn(5200); return; }   // what a friend already has stays until the waffle is broken
     f = S.f = { id: e.pointerId, last: q, from: q, on: p, p: null, path: null }; try { S.root.setPointerCapture(e.pointerId); } catch (x) { /* a made-up finger */ }
     if (p && p.cells.length === 1) { lift(); return; }
     S.tip.style.transform = 'translate3d(' + q[0] + 'px,' + q[1] + 'px,0)'; if (at) S.tip.classList.add('is-in');
@@ -202,7 +245,7 @@ window.G = window.G || {};
     if (f.p) { f.last = q; carry(f); return; }
     if (f.on) {
       f.last = q; if (Math.hypot(q[0] - f.from[0], q[1] - f.from[1]) > 12) f.went = true;
-      if (Math.abs(q[0] - PLATE[f.on.side].x) > REACH || q[1] < Math.min(PLATE[f.on.side].y - 190, f.on.y - 60)) { lift(); return; }
+      if (Math.abs(q[0] - PLATE[f.on.side].x) > (S.n === 3 ? 196 : REACH) || q[1] < Math.min(PLATE[f.on.side].y - 190, f.on.y - 60)) { lift(); return; }
     }
     if (!f.went && Math.hypot(q[0] - f.from[0], q[1] - f.from[1]) > 12) { f.went = true; hintOff(); S.tip.classList.add('is-in'); }
     S.tip.style.transform = 'translate3d(' + q[0].toFixed(1) + 'px,' + q[1].toFixed(1) + 'px,0)';
@@ -231,7 +274,7 @@ window.G = window.G || {};
   function trace(q) {
     var f = S.f;
     if (!f.cut) {
-      f.cut = S.pieces.filter(function (p) { return p.cells.length > 1 && onto(p, q[0], q[1]); })[0]; if (!f.cut) return;
+      f.cut = S.pieces.filter(function (p) { return (!S.whole || p.side < 0) && p.cells.length > 1 && onto(p, q[0], q[1]); })[0]; if (!f.cut) return;
       var s = cell(f.cut, q[0], q[1]); f.path = [[Math.round(s[0]), Math.round(s[1])]]; f.ax = -1;
     }
     var p = f.cut, u = cell(p, q[0], q[1]), path = f.path; u = [Math.max(0, Math.min(p.R, u[0])), Math.max(0, Math.min(p.C, u[1]))];
@@ -255,7 +298,7 @@ window.G = window.G || {};
   function up(e) {
     var f = S && S.f; if (!f || e.pointerId !== f.id) return; S.tip.classList.remove('is-in'); clearTimeout(f.t);
     if (f.p) {
-      var p = f.p, side = f.last[0] < 640 ? 0 : 1, far = Math.hypot(f.last[0] - f.from[0], f.last[1] - f.from[1]) > 12; p.held = false; S.f = null;
+      var p = f.p, side = PLATE.map(function (q, i) { return [Math.abs(f.last[0] - q.x), i]; }).sort(function (a, b) { return a[0] - b[0]; })[0][1], far = Math.hypot(f.last[0] - f.from[0], f.last[1] - f.from[1]) > 12; p.held = false; S.f = null;
       if (e.type === 'pointercancel' || !far || side === p.side) { hop(p, f.x, f.y, f.k, 200, 0); G.sfx('unpick'); hintIn(5200); return; }
       p.k = f.k; p.side = side; S.busy = true; settle(260); return;
     }
@@ -277,9 +320,9 @@ window.G = window.G || {};
   function snap(p, ks) {
     var cuts = join(p.cuts, ks), ps = parts(p.cells, cuts); G.sfx('snap'); crumbs(p, ks);
     if (ps.length < 2) { p.cuts = cuts; draw(p, p.cells); hintIn(5200); return; }
-    S.busy = true; var x0 = p.x, y0 = p.y, k = p.k, first = S.whole; gone(p); S.whole = false;
+    S.busy = S.broke = true; S.breaks++; var x0 = p.x, y0 = p.y, k = p.k, first = S.whole; gone(p); S.whole = false;
     var mid = p.c + p.C / 2, news = ps.map(function (cells) { var n = piece(cells, cuts, p.side), c = cells.reduce(function (s, q) { return s + q[1] + .5; }, 0) / cells.length; n.mx = c; to(n, x0 + (n.c - p.c) * S.w * k, y0 + (n.r - p.r) * S.h * k, k); return n; });
-    if (first) { news.sort(function (a, b) { return a.mx - b.mx; }); news.forEach(function (n, i) { n.side = i === 0 ? 0 : i === news.length - 1 ? 1 : n.mx < mid ? 0 : 1; }); }
+    if (first) { news.sort(function (a, b) { return a.mx - b.mx; }); news.forEach(function (n, i) { n.side = i === 0 ? 0 : i === news.length - 1 ? S.n - 1 : S.n === 3 ? 1 : n.mx < mid ? 0 : 1; }); }
     // the pieces part a little, so he sees where it broke, and then they hop
     news.forEach(function (n) { var dx = n.mx < mid - .01 ? -9 : n.mx > mid + .01 ? 9 : 0, dy = dx ? 0 : n.r > p.r ? 8 : -8, from = n.el.style.transform; to(n, n.x + dx, n.y + dy, k); anim(n.el, [{ transform: from }, { transform: n.el.style.transform }], { duration: 140, easing: 'ease-out' }); });
     later(function () { settle(first ? 480 : 260); }, 260);
@@ -292,28 +335,22 @@ window.G = window.G || {};
   }
   function crumbs(p, ks) { ks.forEach(function (k, i) { var s = k.slice(1).split(' '), v = k[0] === 'v'; for (var j = 0; j < 2; j++) bit(p.x + (+s[1] - p.c + (v ? 0 : Math.random())) * S.w * p.k, p.y + (+s[0] - p.r + (v ? Math.random() : 0)) * S.h * p.k, i); }); }
 
-  var REACHES = [10, 20, 100, 1000];
-  function anchorTier() { var r = G.numbersTo ? G.numbersTo() : 10, i = REACHES.indexOf(r); return i >= 0 ? i : 0; }
-  function currentTier() { var anc = anchorTier(); return G.brain && G.brain.gameLevel ? G.brain.gameLevel('waffle', { maxTier: REACHES.length - 1, anchor: anc }) : anc; }
+  // where he starts: the small ones, the larger ones, and from class 2 the first two steps where the middle is wrong
+  function anchorTier() { return Math.max(0, [10, 20, 100, 1000].indexOf(G.numbersTo ? G.numbersTo() : 10)); }
+  function currentTier() { var anc = anchorTier(); return G.brain && G.brain.gameLevel ? G.brain.gameLevel('waffle', { maxTier: STEPS.length - 1, anchor: anc }) : anc; }
 
-  /* ---------- the same on both plates ---------- */
+  /* ---------- the same on every plate ---------- */
   function win(n) {
-    S.busy = true; hintOff(); G.sfx('right'); S.root.classList.add('wf-won'); face(0, 'happy'); face(1, 'happy');
-    S.sum.innerHTML = '<b>' + n + '</b><i>+</i><b>' + n + '</b><i>=</i><b>' + 2 * n + '</b>'; S.sum.classList.add('is-in'); anim(S.sum, [{ transform: 'scale(.4)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
+    S.busy = true; hintOff(); G.sfx('right'); S.root.classList.add('wf-won'); PLATE.forEach(function (_, i) { face(i, 'happy'); });
+    S.sum.innerHTML = PLATE.map(function () { return '<b>' + n + '</b>'; }).join('<i>+</i>') + '<i>=</i><b>' + S.n * n + '</b>'; S.sum.classList.add('is-in'); anim(S.sum, [{ transform: 'scale(.4)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
     S.stars.children[S.done].classList.add('on'); S.done++;
-    var slips = S.adjusts | 0, hinted = !!S.hinted, playedReach = S.reach;
+    // the hand never shows the answer, and here he has to think and count: it is logged, and it never takes him a step down
+    var was = S.tier;
     if (G.brain && G.brain.recordGame) {
-      var res = G.brain.recordGame({
-        game: 'waffle', topic: 'tal', maxTier: REACHES.length - 1, anchor: anchorTier(),
-        clean: slips === 0 && !hinted, slips: slips, hinted: hinted, upAfter: 2,
-        today: G.today()
-      });
-      S.tier = res.tierAfter;
-      S.reach = REACHES[S.tier];
-      S.shapes = SHAPES[S.reach];
-      G.save();
+      S.tier = G.brain.recordGame({ game: 'waffle', topic: 'tal', maxTier: STEPS.length - 1, anchor: anchorTier(), clean: !S.slips, slips: S.slips, upAfter: 2, today: G.today() }).tierAfter;
+      S.shapes = STEPS[S.tier]; G.save();
     }
-    if (S.log) S.log.round({ grade: S.grade, reach: playedReach, moves: slips + 1, hinted: hinted });
+    if (S.log) S.log.round({ grade: S.grade, step: was, step_after: S.tier, slips: S.slips, moves: S.moves, hinted: S.hinted });
     for (var i = 1; i <= 4; i++) later(bite.bind(null, i / 4), 700 + i * 330);
     later(function () { S.mates.forEach(function (m) { anim(m, [{ transform: 'none' }, { transform: 'translateY(380px)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); }); S.sum.classList.remove('is-in'); S.badge.forEach(function (b) { b.classList.remove('is-in'); }); }, 3000);
     later(ask, 3340);
@@ -329,18 +366,18 @@ window.G = window.G || {};
   function hintOff() { clearTimeout(S.hintT); if (S.handA) { S.handA.cancel(); S.handA = null; } S.hand.classList.remove('is-in'); }
   // It shows the movement and never the answer. A break is shown along a line that leaves him no way to make it even with what then
   // lies there; when every line would help, the hand draws beside the waffle. A move is shown over the empty table, from the fuller plate towards the other
-  function sums(list) { var o = { 0: 1 }; list.forEach(function (n) { Object.keys(o).forEach(function (k) { o[+k + n] = 1; }); }); return o; }
-  function wrongLine(p, rest, need) {
+  function wrongLine(p, others) {
+    var rest = sizes(others), had = sizes(others.filter(function (q) { return !q.own; }));
     var best = null; [1, 0].forEach(function (m) { for (var n = 1; n < (m ? p.C : p.R); n++) for (var i = 0; i < (m ? p.R : p.C); i++) {
-      var ks = run(p, m, n, i), ps = ks && parts(p.cells, join(p.cuts, ks)); if (!ps || ps.length < 2 || sums(rest.concat(ps.map(function (q) { return q.length; })))[need]) continue;
+      var ks = run(p, m, n, i), ps = ks && parts(p.cells, join(p.cuts, ks)); if (!ps || ps.length < 2 || onWay(rest.concat(ps.map(function (q) { return q.length; })), S.breaks + 1, had.concat(ps.map(function (q) { return q.length; })))) continue;
       var first = ks[0].slice(1).split(' '), j = (m ? first[0] - p.r : first[1] - p.c), o = { a: m ? [j, n] : [n, j], b: m ? [j + ks.length, n] : [n, j + ks.length], n: ps.length * 9 + n + (m ? 0 : .5) }; if (!best || o.n < best.n) best = o;
     } }); return best;
   }
   function way() {   // from where to where, and back when it is a move
-    var n = [count(0), count(1)], heavy = n[0] > n[1] ? 0 : 1, need = S.whole ? S.total / 2 : Math.abs(n[0] - n[1]) / 2, ps = S.whole ? S.pieces.slice() : on(heavy).sort(function (x, y) { return y.cells.length - x.cells.length; }), l = null, p;
-    if (!S.whole && S.shown++ % 2) return { kind: 'move', a: [heavy ? 750 : 530, 640], b: [heavy ? 530 : 750, 640] };
-    for (var i = 0; i < ps.length && !l; i++) { p = ps[i]; l = wrongLine(p, S.whole ? [] : ps.filter(function (q) { return q !== p; }).map(function (q) { return q.cells.length; }), need); }
-    if (!l) { p = ps[0]; var x = S.whole ? p.x - 70 : 640, y = S.whole ? p.y : 590; return { kind: 'beside', a: [x, y - 20], b: [x, y + 110] }; }
+    var n = counts(), low = n.indexOf(Math.min.apply(null, n)), heavy = n.indexOf(Math.max.apply(null, n)), ps = S.whole ? on(-1) : on(heavy).sort(function (x, y) { return y.cells.length - x.cells.length; }), l = null, p;
+    if (!S.whole && S.shown++ % 2) return S.n === 3 ? { kind: 'move', a: [PLATE[heavy].x, 590], b: [PLATE[low].x, 590] } : { kind: 'move', a: [heavy ? 750 : 530, 640], b: [heavy ? 530 : 750, 640] };
+    for (var i = 0; i < ps.length && !l; i++) { p = ps[i]; l = wrongLine(p, S.pieces.filter(function (q) { return q !== p; })); }
+    if (!l) { p = ps[0]; var x = S.whole ? p.x - 70 : S.n === 3 ? 432 : 640, y = S.whole ? p.y : S.n === 3 ? 480 : 590; return { kind: 'beside', a: [x, y - 20], b: [x, y + 110] }; }
     var up = l.a[1] === l.b[1], q = function (c, o) { return [p.x + c[1] * S.w * p.k + (up ? 0 : o), p.y + c[0] * S.h * p.k + (up ? o : 0)]; }; return { kind: 'line', a: q(l.a, -26), b: q(l.b, 30) };
   }
   function hint(v) {
@@ -354,36 +391,42 @@ window.G = window.G || {};
   var HAND = '<svg viewBox="-45 -8 105 142" width="105" height="142"><path d="M0 0c7 0 11 5 11 11v30l4-1c8-2 13 1 15 6l3-1c7-1 12 2 13 8 8-1 14 4 14 12v18c0 22-14 36-35 36-18 0-27-8-36-22L-36 68c-5-8 3-17 12-12l13 10V11C-11 5-7 0 0 0z" fill="#fff" stroke="#16264d" stroke-width="5" stroke-linejoin="round"/></svg>';
 
   /* ---------- a round ---------- */
+  function guests(i, n) { return n === 3 ? trio(i) : pair(i); }
+  function seats(n) {   // two plates as painted, or three
+    S.n = n; PLATE = n === 3 ? THREE : TWO; S.root.classList.toggle('is-three', n === 3);
+    S.badge.forEach(function (b, i) { b.classList.remove('is-in'); b.textContent = ''; b.style.left = i >= n ? '-200px' : n === 3 ? PLATE[i].x + (i === 2 ? 141 : -207) + 'px' : i ? '1180px' : '26px'; });
+  }
   function ask() {
     if (S.done >= ROUNDS) { var b = S.back0; if (S.log) S.log.end(true); S.box.remove(); S.root.classList.remove('wf-won'); S.over = true; G.playEnd(S.root, S.met, function () { G.go('waffle', { back: b, again: true }); }); return; }
     S.root.classList.remove('wf-won'); S.pieces.slice().forEach(gone); S.mates.forEach(function (m) { m.remove(); });
-    var set = S.shapes[S.done], q = set[visit % set.length]; S.w = q.w; S.h = q.w * TILT; S.t = Math.round(q.w * .13) * 2; S.whole = true; S.shown = 0; S.adjusts = 0; S.hinted = false; S.was = [0, 0]; S.busy = true;
+    var set = S.shapes[S.done], q = set[visit % set.length]; seats(q.n || 2); S.own = q.has || 0; S.w = q.w; S.h = q.w * TILT; S.t = Math.round(q.w * .13) * 2; S.whole = true; S.shown = 0; S.slips = S.moves = S.breaks = 0; S.broke = S.hinted = false; S.was = PLATE.map(function () { return 0; }); S.busy = true;
     if (S.log) S.log.ask();
-    var two = pair(S.done), one = two[S.done % 2]; S.mates = two.map(function (id, i) { return seat(i, id); }); if (S.met.indexOf(one) < 0) S.met.push(one); else if (S.met.indexOf(two[1 - S.done % 2]) < 0) S.met.push(two[1 - S.done % 2]);
-    var cells = []; q.m.forEach(function (r, i) { for (var j = 0; j < r.length; j++) if (r[j] === '#') cells.push([i, j]); }); S.total = cells.length;
-    var p = piece(cells, {}, -1); to(p, 639 - p.C * S.w / 2, 566 - p.R * S.h / 2, 1);
+    var who = guests(S.done, S.n), one = who.slice(S.done % 2).concat(who).filter(function (id) { return S.met.indexOf(id) < 0; })[0]; S.mates = who.map(function (id, i) { return seat(i, id); }); if (one) S.met.push(one);
+    var cells = []; q.m.forEach(function (r, i) { for (var j = 0; j < r.length; j++) if (r[j] === '#') cells.push([i, j]); }); S.total = cells.length + S.own;
+    var p = piece(cells, {}, -1); to(p, 639 - p.C * S.w / 2, (S.n === 3 ? 552 : 566) - p.R * S.h / 2, 1);
+    if (S.own) { var own = [], wide = S.own === 4 || S.own < 3 ? 2 : 3; for (var o = 0; o < S.own; o++) own.push([Math.floor(o / wide), o % wide]); own = piece(own, {}, q.at); own.own = true; to(own, PLATE[q.at].x - own.C * S.w * .38, 640, .76); settle(0, true); }
     anim(p.el, [{ transform: move(p, 0, -620), easing: 'ease-in' }, { transform: move(p), offset: .62 }, { transform: move(p, 0, -20), offset: .8 }, { transform: move(p) }], { duration: 640, delay: 260, fill: 'backwards' });
     later(function () { G.sfx('step'); }, 660); later(function () { S.busy = false; hintIn(S.done ? 9000 : 900); if (!S.done && !S.again) G.say(G.t('waffle.head')); }, 920);
-    (S.done < ROUNDS - 1 ? pair(S.done + 1) : []).forEach(function (id) { id = G.formId(G.profile, id); var o = G.creaturePoses(id) || {}; [G.creatureImg(id), o.happy, o.hurt].forEach(function (u) { if (u) { var i = new Image(); i.src = u; } }); });   // the next two are ready
+    (S.done < ROUNDS - 1 ? guests(S.done + 1, (S.shapes[S.done + 1][visit % 2] || q).n || 2) : []).forEach(function (id) { id = G.formId(G.profile, id); var o = G.creaturePoses(id) || {}; [G.creatureImg(id), o.happy, o.hurt].forEach(function (u) { if (u) { var i = new Image(); i.src = u; } }); });   // the next ones are ready
   }
-  // in the play place of the camp by the fire (G.fireCamp), open for every class (SHAPES scales to G.numbersTo()):
-  // halves and two equal piles (school-levels.md: t49 and t53, the draft plan's "fleksible strategier").
+  // in the play place of the camp by the fire (G.fireCamp), open for every class. Steps 0 and 1: two equal piles
+  // (school-levels.md: t49 and t53). 2: the same, by counting. 3 and 4: the missing number (t09). 5 and 6: sharing in three (towards t22).
   if (G.fireCamp && G.fireCamp()) (G.smallGames = G.smallGames || []).push({ id: 'waffle', cls: 'gs-open is-waffle', icon: '<i></i>', label: 'waffle.head', ready: function () { return true; } });
-  G.waffle = { shapes: SHAPES, parts: parts, way: function () { return way(); }, visit: function (n) { visit = n; } };   // for the test script
+  G.waffle = { steps: STEPS, parts: parts, even: even, way: function () { return way(); }, visit: function (n) { visit = n; } };   // for the test script
   G.screens.waffle = {
     enter: function (root, params) {
       if (!G.profile) { G.go('title'); return; }
-      var back = (params && params.back) || 'camp', t0 = currentTier(), reach = REACHES[t0], g = G.profile.grade | 0, v;
-      S = v = { root: root, back0: back, again: !!(params && params.again), grade: g, tier: t0, reach: reach, shapes: SHAPES[reach], done: 0, met: [], pieces: [], mates: [], timers: [], dash: [], bits: [], busy: true, log: G.miniLog ? G.miniLog('waffle', { back: back, grade: g, reach: reach, again: !!(params && params.again) }) : null };
+      var back = (params && params.back) || 'camp', t0 = currentTier(), g = G.profile.grade | 0, v;
+      S = v = { root: root, back0: back, again: !!(params && params.again), grade: g, tier: t0, shapes: STEPS[t0], n: 2, own: 0, done: 0, met: [], pieces: [], mates: [], timers: [], dash: [], bits: [], busy: true, log: G.miniLog ? G.miniLog('waffle', { back: back, grade: g, step: t0, again: !!(params && params.again) }) : null };
       G.music('camp'); el('bg wf-bg', root); S.box = el('wf-box', root); S.back = el('wf-back', S.box); el('wf-table', S.box);
-      S.badge = [el('wf-badge is-l', S.box), el('wf-badge is-r', S.box)]; S.sum = el('wf-sum', S.box); S.tip = el('wf-tip', S.box); S.hand = el('wf-hand', S.box, HAND);
+      S.badge = [0, 1, 2].map(function () { return el('wf-badge', S.box); }); S.sum = el('wf-sum', S.box); S.tip = el('wf-tip', S.box); S.hand = el('wf-hand', S.box, HAND);
       el('wf-head', S.box, G.t('waffle.head')); S.stars = G.playStars(root, ROUNDS); G.homeButton(root, function () { G.go(back); });
       root.addEventListener('pointerdown', down); root.addEventListener('pointermove', drag); root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
       root.addEventListener('contextmenu', function (e) { e.preventDefault(); });   // a held finger must never open a menu
-      S.squares = new Image(); S.squares.onload = S.squares.onerror = function () { if (S === v) ask(); }; S.squares.src = DIR + 'squares.webp';
+      S.squares = new Image(); S.squares.onload = S.squares.onerror = function () { if (S === v) ask(); }; S.squares.src = DIR + 'squares.webp'; new Image().src = DIR + 'table3.webp';
     },
     exit: function () { if (!S) return; if (S.log) S.log.end(false); clearTimeout(S.hintT); if (S.f) clearTimeout(S.f.t); S.timers.forEach(clearTimeout); if (G.voice && G.voice.unsay) G.voice.unsay(G.t('waffle.head')); S = null; visit++; },
     // for the test script: where the squares lie on the screen
-    _state: function () { return S && { done: S.done, busy: S.busy, whole: S.whole, over: !!S.over, total: S.total, finger: S.f ? (S.f.p ? 'move' : 'break') : '', way: S.way || null, plates: S.over ? null : [count(0), count(1)], pieces: S.pieces.map(function (p) { return { side: p.side, n: p.cells.length, cells: p.cells.map(function (q) { return [q[0] - p.r, q[1] - p.c]; }), slits: Object.keys(p.cuts).length, x: p.x, y: p.y, w: S.w * p.k, h: S.h * p.k, R: p.R, C: p.C }; }) }; }
+    _state: function () { return S && { done: S.done, busy: S.busy, whole: S.whole, over: !!S.over, total: S.total, tier: S.tier, n: S.n, own: S.own, slips: S.slips, breaks: S.breaks, finger: S.f ? (S.f.p ? 'move' : 'break') : '', way: S.way || null, plates: S.over ? null : counts(), pieces: S.pieces.map(function (p) { return { side: p.side, n: p.cells.length, cells: p.cells.map(function (q) { return [q[0] - p.r, q[1] - p.c]; }), slits: Object.keys(p.cuts).length, x: p.x, y: p.y, w: S.w * p.k, h: S.h * p.k, R: p.R, C: p.C }; }) }; }
   };
 })();

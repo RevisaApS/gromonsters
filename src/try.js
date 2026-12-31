@@ -16,8 +16,17 @@ window.G = window.G || {};
      the address. world: every region is open and these wild ones are friends; met: seen, not caught; beaten: beaten
      today, so camp offers them as today's friend. line: the number line fight (src/numline.js) with a team of three;
      turns: the line as every other turn of an ordinary battle. all: every creature in G.creatures caught, with grown starter forms for the Gromodex.
+     timer: the play timer is set, with this many minutes left (src/screens/timeup.js).
      card: the feedback card opens by itself once his first task is up. notes: made-up notes are ready on the grown-ups' page (src/feedback.js). */
   var PARTS = {
+    'timer': { title: 'The play timer: 10 minutes left', look: 'The clock at the top left. Go to the map, a battle or a small game: it comes along, and nothing is shut.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo'], team: ['mosli', 'elko', 'kobbi'], timer: 9, go: 'camp' },
+    'timer-soon': { title: 'The play timer: soon a break', look: 'Wait about ten seconds: the clock turns amber, "Snart pause" shows for five seconds, and there is a soft chime.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo'], team: ['mosli', 'elko', 'kobbi'], timer: 5.1, go: 'camp' },
+    'timer-done': { title: 'The play timer: time is up', look: 'Wait about ten seconds. Then tap +5 min. and you are back in the camp. The gear at the top right is the way to the grown-ups\' page.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo'], team: ['mosli', 'elko', 'kobbi'], timer: .03, go: 'camp' },
+    'timer-parent': { title: 'The play timer on the grown-ups\' page', look: 'At the right: set a time, give 15 minutes more, or stop the timer.',
+      grade: 1, tal: 't10', timer: 8, go: 'parent', tab: 'steer' },
     'pixar-bakeoff': { title: 'Pixar 3D bake-off: Narli & Mosli', look: 'Side-by-side before vs after battle test for Pixar Narli (Koralbugten) and Mosli (Gammelskoven) with live FPS counter and synchronized Attack, Hit, Hop and Happy triggers.',
       cast: '3d', screens: 'new', grade: 1, tal: 't10', go: 'bakeoff' },
     'camp-home-games': { title: 'The waffle and the bridge in the camp', look: 'Tap the toys by the fire. The waffle (from class 1) and the bridge (from class 2) stand with the other small games, and playing each to its end counts towards its trophy in the tent.',
@@ -30,7 +39,17 @@ window.G = window.G || {};
       cast: '3d', screens: 'new', grade: 1, tal: 't10', friends: ['crabbi', 'elko', 'kobbi', 'rimo'], team: ['mosli', 'crabbi', 'elko'], opened: ['bay', 'forest'], won: 3, go: 'camp' },
     'waffle-early': { title: 'The waffle, early in class 1', look: 'The same game for a child who works with numbers to 10: small waffles, 4 to 10 squares.',
       cast: '3d', screens: 'new', grade: 1, tal: 't06', friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'kobbi', 'rimo'], go: 'waffle' },
-    'waffle-class-2': { title: 'The waffle in class 2', look: 'The same game for a child in class 2: larger waffles, 16 to 24 squares.',
+    'waffle-step-1': { title: 'The waffle, step 1: uneven', look: 'The first harder step: the middle is wrong, so count the squares. Two right in a row go on to the next step, two bad breaks in one waffle go back.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', waffle: 2, friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'kobbi', 'rimo'], go: 'waffle' },
+    'waffle-step-2': { title: 'The waffle, step 2: one friend already has some', look: 'The second: what is on the plate counts too. Two right in a row go on to the next step, two bad breaks in one waffle go back.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', waffle: 3, friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'kobbi', 'rimo'], go: 'waffle' },
+    'waffle-step-3': { title: 'The waffle, step 3: uneven, and one has some', look: 'The third: both at once. Two right in a row go on to the next step, two bad breaks in one waffle go back.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', waffle: 4, friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'kobbi', 'rimo'], go: 'waffle' },
+    'waffle-step-4': { title: 'The waffle, step 4: three friends', look: 'The fourth: at least two breaks. Two right in a row go on to the next step, two bad breaks in one waffle go back.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', waffle: 5, friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'kobbi', 'rimo'], go: 'waffle' },
+    'waffle-step-5': { title: 'The waffle, step 5: three friends, uneven or one has some', look: 'The last and hardest. Two right in a row go on to the next step, two bad breaks in one waffle go back.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', waffle: 6, friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'kobbi', 'rimo'], go: 'waffle' },
+    'waffle-class-2': { title: 'The waffle in class 2', look: 'A child in class 2 who never played it starts at the first harder step: uneven waffles.',
       cast: '3d', screens: 'new', grade: 2, tal: 't13', friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'kobbi', 'rimo'], go: 'waffle' },
     'bridge-early': { title: 'The bridge with small numbers', look: 'A child in class 2 whose maths is still at numbers to 10: wide steps, and the tape and the log stop at 10.',
       cast: '3d', screens: 'new', grade: 2, tal: 't06', friends: ['kobbi', 'rimo', 'crabbi', 'elko', 'lovi', 'paddo', 'gnisti', 'boblo', 'kvisti'], team: ['mosli', 'kobbi', 'rimo'], go: 'bridge' },
@@ -366,6 +385,7 @@ window.G = window.G || {};
     if (part.slips || part.stars) tal.pr = ids.slice(0, at);   // he has proved all below his step
     if (part.focus) { delete tal.c[part.focus]; delete st.sh.tal[part.focus]; tal.pl = 12; }   // new to him: the opponent shows it first
     if (part.seed) st.rng = part.seed;   // the same days every time the link opens
+    if (part.waffle != null) st.mg = { waffle: { tier: part.waffle, anchor: 1, cleanRun: 0, missRun: 0, rounds: 9 } };
     p.brain = st; G.createBrain();
     if (part.played) playDays(part.played, part.right, part.min);
     if (part.focus) G.brain.setFocus('tal', part.focus);
@@ -471,6 +491,7 @@ window.G = window.G || {};
     if (part.grow) { openGrow(part); return; }
     if (part.family) makeFamily(); else makeChild(part);
     if (part.sounds) G.settings.ambience = true;
+    if (part.timer) G.setVisitTimer(part.timer);
     if (part.line) { G.lineFight = part.line; G.lineTurns = !!part.turns; }
     if (part.nearly || part.proves) ownStepFirst(part.tal);
     if (part.hard) hardFirst(part.hard);

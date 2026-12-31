@@ -586,7 +586,8 @@ window.G = window.G || {};
       S.raf = requestAnimationFrame(frame);
       if (real) { camera(); S.life.begin(params); }
     },
-    exit: function () { document.getElementById('stage').classList.remove('in-camp3d'); if (!S) return; if (S.life) S.life.stop(); cancelAnimationFrame(S.raf); S.timers.forEach(clearTimeout); S.cancelLock(); everyone().forEach(function (m) { clearTimeout(m.faceT); }); S = null; },
+    exit: function () { document.getElementById('stage').classList.remove('in-camp3d'); if (!S) return; if (S.room) setTeam(S.room);   // left with the team's room open (the play timer): his change is kept
+      if (S.life) S.life.stop(); cancelAnimationFrame(S.raf); S.timers.forEach(clearTimeout); S.cancelLock(); everyone().forEach(function (m) { clearTimeout(m.faceT); }); S = null; },
     // for the test script: where things are, and the list as it would be saved
     _state: function () { return S && { things: S.things, own: false, stand: [], chest: false, choices: null, hung: S.hung.map(function (h) { return h.id; }), taps: S.taps, order: S.mon.map(function (m) { return [m.base, m.slot]; }), guest: S.guest ? S.guest.base : null, team: S.room ? S.room.team.slice() : teamNow(), room: !!S.room, story: !!S.story, sheet: S.sheet.classList.contains('is-on'), real: !!S.life, asleep: !!S.asleep, rest: S.room ? S.room.ids.slice() : null, shone: S.shone || null, rims: S.all.filter(function (t) { return t.rim; }).map(function (t) { return [t.key, +getComputedStyle(t.rim).opacity]; }), running: !!S.raf, fire: S.fireN, picked: S.room && S.room.pick ? S.room.pick.id : null, front: S.all.filter(function (t) { return t.y > FRONT && /^(book|sign)$/.test(t.key); }).map(function (t) { return t.key; }), spots: S.all.map(function (t) { var p = at(t, .5, .5); return { k: t.key, id: t.id || t.o.art, x: Math.round(p.x), y: Math.round(p.y) }; }) }; }
   };

@@ -318,6 +318,8 @@ window.G = window.G || {};
   }
 
   G.guardian = {
+    // what a win over a guardian gave is still to be shown at the camp (the play timer waits for it)
+    owed: function () { return !!pend && pend.slot === G.slot; },
     onMap: onMap, waiting: waiting, whoOf: whoOf, skillsOf: skillsOf, measure: measure, reviewBrain: reviewBrain,
     // a try link (src/try.js): straight to the battle or to the win
     open: function (part) {

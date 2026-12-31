@@ -616,17 +616,29 @@ window.G = window.G || {};
   G.firstVisit = function () { return !FRESH && !G.fast && qs.get('onboard') !== '0' && !G.settings.onboard && !G.data.profiles.some(Boolean); };
 
   // ---------- play time and the daily limit ----------
-  // the timer a grown-up sets in the welcome: for this visit only, never saved, for whoever plays. It runs beside the
-  // player's own daily limit, and the first of the two to end is the one that counts
-  var visit = null;   // { min, left }: minutes asked for, milliseconds left
-  G.setVisitTimer = function (min) { visit = min > 0 ? { min: min, left: min * 60000 } : null; };
+  // the timer a grown-up sets in the welcome or on the grown-ups' page: for this visit only, never saved, for whoever plays. What
+  // the child sees of it is in screens/timeup.js. The player's own daily limit is another thing, and it wins (G.timeUp)
+  var visit = null, SOON = 5 * 60000;   // { min, left, warned, said }: minutes asked for, milliseconds left, "Snart pause" shown, the last line said
+  G.setVisitTimer = function (min) { visit = min > 0 ? { min: min, left: min * 60000, warned: false, said: false } : null; };
   G.visitMinutes = function () { return visit ? visit.min : 0; };
+  G.visitLeft = function () { return visit ? Math.max(0, visit.left) : null; };
+  // more time, also when it is up. Five minutes or less are not "Snart pause" at once; with more it comes again.
+  // A new timer of five minutes tells him at once: he does not know of it yet
+  G.addVisit = function (min) {
+    if (!visit) { if (min > 0) G.setVisitTimer(min); return; }
+    if (min < 0) { visit.left = Math.max(Math.min(visit.left, SOON), visit.left + min * 60000); return; }   // less time never ends the play: five minutes stay
+    visit.left = Math.max(0, visit.left) + min * 60000; visit.warned = visit.left <= SOON; visit.said = false;
+  };
+  // true the first time only
+  G.visitWarn = function () { if (!visit || visit.warned) return false; visit.warned = true; return true; };
+  G.visitSaid = function () { if (!visit || visit.said) return false; visit.said = true; return true; };
+  G.timeUp = function () { return !!visit && visit.left <= 0 && !!G.profile && !G.limitReached(); };
   var playMs = 0, lastTick = Date.now();
   setInterval(function () {
     var now = Date.now(), dt = now - lastTick; lastTick = now;
-    if (document.hidden || dt > 60000 || curName === 'parent' || curName === 'onboarding') return;   // a grown-up reading is not play time
+    if (document.hidden || dt > 60000 || curName === 'parent' || curName === 'onboarding' || curName === 'timeup') return;   // a grown-up reading is not play time, nor is the page when time is up
+    if (!G.profile) return;   // nobody plays on the title
     if (visit) visit.left -= dt;
-    if (!G.profile) return;
     playMs += dt;
     if (playMs >= 60000) {
       playMs -= 60000;
@@ -636,7 +648,6 @@ window.G = window.G || {};
   G.minutesOn = function (day) { return (G.profile && G.profile.stats.minutes[day]) || 0; };
   G.limitReached = function () {
     var p = G.profile; if (!p) return false;
-    if (visit && visit.left <= 0) return true;
     if (!p.limitMin) return false;
     var d = G.today(), extra = p.extra && p.extra.day === d ? p.extra.min : 0;
     return G.minutesOn(d) >= p.limitMin + extra;
@@ -1230,6 +1241,7 @@ window.G = window.G || {};
   }
   G.go = function (name, params) {
     if (!G.screens[name]) { console.error('No screen', name); return; }
+    var up = G.playTimer && G.playTimer.reroute(name, params); if (up) { name = up.name; params = up.params; }   // the play timer is up: nothing new is begun
     var prev = curName, prevAt = screenAt, nowMs = G.visMs();
     if (cur) { try { cur.exit(); } catch (e) { console.error(e); } }
     if (name === 'battle') G.preloadStop();
@@ -1251,7 +1263,7 @@ window.G = window.G || {};
     try { cur.enter(root, params || {}); } catch (e) { console.error(e); }
     // the battle places its own, under its overlays; the grown-ups' page has the switch among its settings
     if (curName === name && name !== 'battle' && name !== 'parent' && name !== 'onboarding' && root.parentNode && !root.querySelector('.music-btn')) G.musicButton(root, name);
-    try { if (G.feedback) G.feedback.place(curName); } catch (e) { console.error(e); }
+    try { if (G.feedback) G.feedback.place(curName); if (G.playTimer) G.playTimer.paint(); } catch (e) { console.error(e); }
   };
   G.current = function () { return curName; };
 

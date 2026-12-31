@@ -85,7 +85,7 @@ window.G = window.G || {};
       'gu.of': '{x} af {n} trin for {grade}', 'gu.ofS': '{x} af {n}',
       'gu.focus': 'Øv ekstra', 'gu.focusStop': 'Øves ekstra. Tryk for at stoppe', 'gu.focusAll': 'Øv ekstra for alle', 'gu.focusOn': 'øves ekstra', 'gu.focusQ': 'Øv ekstra', 'gu.paused': '{s} (venter: faget er slået fra)', 'gu.challenge': 'Udfordring: {s}', 'gu.focusNote': 'Cirka hver anden opgave handler om det, indtil barnet har lært det.', 'gu.focusNone': 'Spillet vælger', 'gu.focusMore': 'Se alle trin',
       'gu.proved': 'Barnet har lært det her.', 'gu.offNow': '{s} er slået fra under Opgaver.',
-      'gu.subject': 'Fag', 'gu.onlyFor': 'Kun {name}', 'gu.level': 'Fag og klassetrin', 'gu.held': 'Fag er valgt for alle spillere.', 'gu.heldGo': 'Skift for alle', 'gu.limit': 'Spilletid om dagen', 'gu.limitNote': 'Spillet {n} minutter i dag.', 'gu.free': 'Ingen grænse', 'gu.extraS': '{n} minutter ekstra i dag. Giv 15 mere',
+      'gu.subject': 'Fag', 'gu.onlyFor': 'Kun {name}', 'gu.level': 'Fag og klassetrin', 'gu.held': 'Fag er valgt for alle spillere.', 'gu.heldGo': 'Skift for alle', 'gu.limit': 'Spilletid om dagen', 'gu.timer': 'Spilletid lige nu', 'gu.timerNote': 'Gælder kun denne gang. En kamp bliver altid spillet færdig.', 'gu.timerNone': 'Ingen', 'gu.timerOff': 'Slået fra', 'gu.timerMin': '{n} min.', 'gu.timerLeft': 'tilbage', 'gu.timerUp': 'Tiden er gået', 'gu.timerMore': '5 minutter mere', 'gu.timerLess': '5 minutter mindre', 'gu.limitNote': 'Spillet {n} minutter i dag.', 'gu.free': 'Ingen grænse', 'gu.extraS': '{n} minutter ekstra i dag. Giv 15 mere',
       'gu.allQ': 'Fag for alle', 'gu.own': 'Som valgt for hvert barn', 'gu.extraQ': 'Øv ekstra for alle', 'gu.extraOnly': 'Kun børn omkring klassetrinnet får det.', 'gu.stuck': '{s}: svært for {n}', 'gu.pickStep': 'Vælg i målene', 'gu.eachUp': 'Giv børnene en udfordring', 'gu.undo': 'Fortryd', 'gu.undone': 'Fortrudt.', 'gu.tryOff': 'Prøv uden skærm:', 'gu.placing': '{s} (venter på de første 12 svar)', 'gu.stopAll': 'Stop for alle',
       'gu.set': '{w} fik det.', 'gu.set0': 'Ingen fik det.', 'gu.onlyHard': 'Kun dem, det er svært for', 'gu.wait': '{s} (venter)', 'gu.swap': 'Det afløser {s}.', 'gu.why.proved': 'Har lært det: {w}.', 'gu.why.far': 'Øver på et andet klassetrin: {w}.', 'gu.why.off': 'Faget er slået fra: {w}.', 'gu.why.hard': 'Har svære trin lige nu: {w}.', 'gu.why.none': 'Har mere at lære på eget klassetrin: {w}.', 'gu.why.busy': 'Øver allerede ekstra: {w}.', 'gu.why.done': 'Har klaret alle trin: {w}.', 'gu.why.fresh': 'Er ikke begyndt endnu: {w}.', 'gu.stopped': 'Stoppet for alle.',
       'gu.extra': 'Øver ekstra', 'gu.h.allgoals': 'Alle og skolens mål', 'gu.h2.allgoals': 'Tryk på et trin for at se opgaven eller øve det ekstra.', 'gu.step': 'Trin',
@@ -102,7 +102,7 @@ window.G = window.G || {};
       'gu.of': '{x} of {n} steps for {grade}', 'gu.ofS': '{x} of {n}',
       'gu.focus': 'Extra practice', 'gu.focusStop': 'Extra practice is on. Tap to stop', 'gu.focusAll': 'Extra practice for everyone', 'gu.focusOn': 'extra practice', 'gu.focusQ': 'Extra practice', 'gu.paused': '{s} (waits, the subject is off)', 'gu.challenge': 'Challenge: {s}', 'gu.focusNote': 'About every other task is about it, until the child has learned it.', 'gu.focusNone': 'The game chooses', 'gu.focusMore': 'See all steps',
       'gu.proved': 'The child has learned this.', 'gu.offNow': '{s} is off under Tasks.',
-      'gu.subject': 'Subject', 'gu.onlyFor': 'Only {name}', 'gu.level': 'Subjects and class', 'gu.held': 'The subject is chosen for all players.', 'gu.heldGo': 'Change for everyone', 'gu.limit': 'Time a day', 'gu.limitNote': 'Played {n} minutes today.', 'gu.free': 'No limit', 'gu.extraS': '{n} extra minutes today. Give 15 more',
+      'gu.subject': 'Subject', 'gu.onlyFor': 'Only {name}', 'gu.level': 'Subjects and class', 'gu.held': 'The subject is chosen for all players.', 'gu.heldGo': 'Change for everyone', 'gu.limit': 'Time a day', 'gu.timer': 'Time right now', 'gu.timerNote': 'For this time only. A battle is always played to its end.', 'gu.timerNone': 'None', 'gu.timerOff': 'Off', 'gu.timerMin': '{n} min.', 'gu.timerLeft': 'left', 'gu.timerUp': 'Time is up', 'gu.timerMore': '5 minutes more', 'gu.timerLess': '5 minutes less', 'gu.limitNote': 'Played {n} minutes today.', 'gu.free': 'No limit', 'gu.extraS': '{n} extra minutes today. Give 15 more',
       'gu.allQ': 'Subject for everyone', 'gu.own': 'As chosen for each child', 'gu.extraQ': 'Extra practice for everyone', 'gu.extraOnly': 'Only children at about that class get it.', 'gu.stuck': '{s}: hard for {n}', 'gu.pickStep': 'Pick from the goals', 'gu.eachUp': 'Give the children a challenge', 'gu.undo': 'Undo', 'gu.undone': 'Undone.', 'gu.tryOff': 'Try without a screen:', 'gu.placing': '{s} (waits for the first 12 answers)', 'gu.stopAll': 'Stop for everyone',
       'gu.set': '{w} got it.', 'gu.set0': 'Nobody got it.', 'gu.onlyHard': 'Only those it is hard for', 'gu.wait': '{s} (waits)', 'gu.swap': 'It takes the place of {s}.', 'gu.why.proved': 'Have learned it: {w}.', 'gu.why.far': 'Practise in another class: {w}.', 'gu.why.off': 'The subject is off: {w}.', 'gu.why.hard': 'Have something hard now: {w}.', 'gu.why.none': 'Have more to learn in their own class: {w}.', 'gu.why.busy': 'Already practise something extra: {w}.', 'gu.why.done': 'Hold every step: {w}.', 'gu.why.fresh': 'Have not started yet: {w}.', 'gu.stopped': 'Stopped for everyone.',
       'gu.extra': 'Extra practice', 'gu.h.allgoals': 'Everyone and the school goals', 'gu.h2.allgoals': 'Tap a step to see the task or practise it extra.', 'gu.step': 'Step',
@@ -386,6 +386,21 @@ window.G = window.G || {};
     body.appendChild(bars);
   }
 
+  // the play timer for right now (G.setVisitTimer): it stands still while this page is open, so the minutes shown are the minutes left
+  // big in the middle: what is left now. -5 and +5 change it (none running: +5 starts one), below them the usual times in one tap
+  function timerCard(rerender) {
+    var left = G.visitLeft(), on = left != null, min = on ? Math.ceil(left / 60000) : 0, c = card('gu-timer', G.t('gu.timer')), row = G.el('div', 'gu-step');
+    function step(n, act) {
+      var b = button('gu-btn is-quiet', (n < 0 ? '\u2212' : '+') + '5', act, function () { G.addVisit(n); rerender(); }); b.setAttribute('aria-label', G.t(n < 0 ? 'gu.timerLess' : 'gu.timerMore')); row.appendChild(b); return b;
+    }
+    c.appendChild(G.el('div', 'gu-dim', G.t('gu.timerNote')));
+    step(-5, 'timer-less').disabled = min <= 5;   // never down to nothing: "Ingen" is the way to stop it
+    var now = G.el('div', 'gu-tnow' + (on && !min ? ' is-up' : ''), !on ? G.t('gu.timerOff') : min ? '<b>' + G.t('gu.timerMin', { n: min }) + '</b><small>' + G.t('gu.timerLeft') + '</small>' : G.t('gu.timerUp')); now.setAttribute('role', 'status'); row.appendChild(now);
+    step(5, 'timer-more'); c.appendChild(row);
+    c.appendChild(seg([0, 10, 15, 20, 30].map(function (m) { return { v: m, html: m ? G.t('pa.min', { n: m }) : G.t('gu.timerNone') }; }), on && !min ? -1 : min, function (m) { G.setVisitTimer(m); rerender(); }, 'timer'));
+    return c;
+  }
+
   // ---------- one step: the task as the child sees it, a tip, and "practise most" ----------
   function skillCard(power, id, rerender, group) {
     var n = 0, o = overlay(''), box = o.box, close = function (again) { if (again) o.after = rerender; o.close(); };
@@ -491,7 +506,8 @@ window.G = window.G || {};
       var more = p.extra && p.extra.day === today ? p.extra.min : 0;
       tc.appendChild(button('gu-btn is-quiet', G.icon('plus') + G.t(more ? 'gu.extraS' : 'pa.extra', { n: more }), 'extra', function () { p.extra = { day: today, min: more + 15 }; G.save(); rerender(); }));
     }
-    two.appendChild(tc); body.appendChild(two);
+    var col = G.el('div', 'gu-timecol'); col.appendChild(timerCard(rerender)); col.appendChild(tc);
+    two.appendChild(col); body.appendChild(two);
 
     // extra practice: what is hard, what he works on, the next steps of his class, and one from the class above as a challenge
     var fc = card('gu-focus', G.t('gu.focusQ')), f = G.brain.focus(), offer = [], up = challenge(pr, rep);
