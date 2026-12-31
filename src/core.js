@@ -1305,7 +1305,22 @@ window.G = window.G || {};
     return out.join(' · ');
   };
 
+  /* The loading picture (index.html, #boot) goes when the first screen's own pictures are there, so nobody sees a card
+     with its GroMonsters missing. 6 seconds at the most, and at once for the fast robots. */
+  G.bootDone = function () {
+    var b = document.getElementById('boot'); if (!b) return;
+    function off() { if (!b.parentNode || b.classList.contains('is-off')) return; b.classList.add('is-off'); setTimeout(function () { b.remove(); }, G.isStill() ? 0 : 420); }
+    if (G.fast) { b.remove(); return; }
+    var root = screensEl.lastChild, urls = [].map.call(root ? root.querySelectorAll('img') : [], function (i) { return i.getAttribute('src'); });
+    [].forEach.call(root ? root.querySelectorAll('.bg,.ob-base') : [], function (e) { var m = /url\("?([^")]+)/.exec(getComputedStyle(e).backgroundImage); if (m) urls.push(m[1]); });
+    var all = Promise.all(urls.filter(function (u, i) { return u && urls.indexOf(u) === i; }).map(function (u) { return loadImg(u).catch(function () { /* its colour shows instead */ }); }));
+    Promise.race([all, new Promise(function (r) { setTimeout(r, 6000); })]).then(off, off);
+  };
   G.boot = function () {
+    try { boot(); } catch (e) { console.error(e); }
+    try { G.bootDone(); } catch (e) { console.error(e); var b = document.getElementById('boot'); if (b) b.remove(); }
+  };
+  function boot() {
     stage = document.getElementById('stage');
     if (!stage) { stage = G.el('div'); stage.id = 'stage'; document.body.appendChild(stage); }
     screensEl = G.el('div', 'screens'); screensEl.id = 'screens';
@@ -1334,5 +1349,5 @@ window.G = window.G || {};
       G.go(resume); return;
     }
     G.go(G.firstVisit() ? 'onboarding' : 'title');
-  };
+  }
 })();

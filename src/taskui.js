@@ -679,7 +679,7 @@ window.G = window.G || {};
     draw();
     return {
       solution: function (s) { sol = (s || []).slice(); picked = []; draw(); check(); },
-      hintEl: function (s) { return orbs[(s || [])[0]] || orbs[0]; },
+      hintEl: function (s) { var left = (s || []).filter(function (i) { return picked.indexOf(i) < 0; }); return left.length ? orbs[left[0]] : s && s.length ? ok : orbs[0]; },
       answer: function (s) { picked = []; draw(); (s || []).forEach(function (i) { tapTray(i); }); if (ok) ok.click(); },
       show: function (s) { picked = (s || []).filter(function (i) { return tiles[i]; }); draw(); }
     };
@@ -723,7 +723,9 @@ window.G = window.G || {};
     });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { wrap.addEventListener(n, function () { paint = null; }); });
     function set(i4, v) { on[i4] = v; sfx(v ? 'pick' : 'unpick'); draw(); }
+    var guide = 0;   // while the hand leads (the first task of all) the tick waits until enough are lit
     function count() { return on.filter(Boolean).length; }
+    function done() { return count() >= Math.max(1, guide); }
     function draw() {
       cells.forEach(function (c, i5) {
         c.classList.toggle('is-on', on[i5]);
@@ -731,15 +733,15 @@ window.G = window.G || {};
         if (shape === 'pie') c.setAttribute('fill', on[i5] ? 'var(--pow,#ffc93c)' : 'rgba(255,255,255,.1)');
       });
       api.gather(Math.min(1, count() / Math.max(1, total)));
-      ok.classList.toggle('is-off', count() === 0);
-      ok.classList.toggle('is-ready', count() > 0);
+      ok.classList.toggle('is-off', !done());
+      ok.classList.toggle('is-ready', done());
     }
-    ok.addEventListener('click', function () { if (count() > 0) api.submit(count()); });
+    ok.addEventListener('click', function () { if (done()) api.submit(count()); });
     draw();
     return {
-      solution: function (n) { sol = n | 0; for (var a = 0; a < total; a++) on[a] = false; draw(); },
-      hintEl: function () { return cells[0]; },
-      answer: function (n) { for (var a = 0; a < total; a++) on[a] = a < n; draw(); ok.click(); },
+      solution: function (n) { sol = n | 0; guide = 0; for (var a = 0; a < total; a++) on[a] = false; draw(); },
+      hintEl: function (n) { n = n | 0; if (guide !== n) { guide = n; draw(); } return count() < n || !n ? cells[on.indexOf(false)] || cells[0] : count() > n ? cells[on.lastIndexOf(true)] : ok; },
+      answer: function (n) { guide = 0; for (var a = 0; a < total; a++) on[a] = a < n; draw(); ok.click(); },
       show: function (n) { for (var a = 0; a < total; a++) on[a] = a < n; draw(); }
     };
   }
@@ -2115,7 +2117,11 @@ window.G = window.G || {};
       built: function () { return root.querySelector('.bd-row') || root.querySelector('.sp-slots') || root.querySelector('.ch-card.is-picked') || root.querySelector('.fl-cells') || root.querySelector('.br-ring') ||
         root.querySelector('.sw-cols') || root.querySelector('.rp-spot') || root.querySelector('.bb-dots') || root.querySelector('.sv-plates') || root.querySelector('.gv-plate') || root.querySelector('.sh-grid') || root.querySelector('.pl-band') ||
         root.querySelector('.nt-pick.is-picked') || root.querySelector('.nt-stage') || root.querySelector('.sg-row.is-picked') || root.querySelector('.st-row'); },
-      hint: function (sol) { try { pointAt(root, ui.hintEl(sol)); } catch (e) { /* the hand is a nicety */ } },
+      // the hand shows the first tap, then the next one, until the answer is given (the first task of all)
+      hint: function (sol) {
+        function show() { if (api.locked) return; try { pointAt(root, ui.hintEl(sol)); } catch (e) { /* the hand is a nicety */ } }
+        show(); root.addEventListener('click', function () { setTimeout(show, 0); });
+      },
       answer: function (ans) { if (!api.locked) ui.answer(ans); },
       // someone else's answer, filled in and locked: the wild one's attempt that the child judges
       show: function (ans) { try { if (ui.show) ui.show(ans); } catch (e) { console.error('TaskUI.show', e); } api.locked = true; root.classList.add('is-locked', 'is-shown'); clearHand(root); },
@@ -2125,5 +2131,5 @@ window.G = window.G || {};
     };
   }
 
-  G.TaskUI = { render: render, visual: visual, isEmoji: isEmoji, pic: picUrl, _picFail: picFail };
+  G.TaskUI = { render: render, visual: visual, isEmoji: isEmoji, hand: ICON.hand, pic: picUrl, _picFail: picFail };
 })();

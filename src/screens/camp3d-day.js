@@ -216,7 +216,7 @@ window.G = window.G || {};
       // 4. the first friend, from the first battle
       if (c.newFriend) {
         var here = G.onTeam(c.newFriend), msg = G.t(here ? 'camp.joined' : 'camp.friend', { name: name(c.newFriend) }), l = line('<span class="cel-big">' + msg + '</span>');
-        if (here) H.glad(c.newFriend);
+        if (here && !H.arrive(c.newFriend)) H.glad(c.newFriend);
         G.sfx('win'); G.say(msg); friendHeart();
         await G.wait(2200); l.remove(); if (!on()) return;
       }
@@ -228,10 +228,11 @@ window.G = window.G || {};
     }
 
     // ---------- the one tip, once in his life: a tap on a small one lets it fight (screens/camp.js, TIPS and deliverTip) ----------
+    function tipList(p) { if (!p.tips || typeof p.tips !== 'object' || Array.isArray(p.tips)) p.tips = {}; }   // first, as the tree house does: the save is the same
     function giveTip() {
       var p = G.profile;
       if (tipped) return false;
-      if (!p.tips || typeof p.tips !== 'object' || Array.isArray(p.tips)) p.tips = {};   // first, as the tree house does: the save is the same
+      tipList(p);
       if (p.tips.fighter || (p.team || []).filter(Boolean).length < 2) return false;
       tipped = true; deliverTip(p); return true;
     }
@@ -261,15 +262,24 @@ window.G = window.G || {};
       }); };
     }
     celebrate = safe(celebrate); choose = safe(choose); befriend = safe(befriend); swapped = safe(swapped);
+    // only the first battle behind him: what comes next is the map. A hand taps its sign until he does, and the voice says it once
+    // (a first battle he lost and took again counts too: he comes from it now, cel)
+    function fresh(cel) { var s = G.profile && G.profile.stats; return !!s && ((s.battles | 0) <= 1 || !!(cel && cel.newFriend && cel.mode === 'intro')) && G.friendIds().length <= 2; }
+    function lead(say) { tipList(G.profile); G.leadNext = G.slot; if (H.lead) H.lead();   // and on the map the hand goes on (screens/map.js)
+      if (say) G.say(G.t('camp.go')); }
     return {
       busy: busy, limit: limit, mapTap: mapTap, openPlay: openPlay, games: games, card: card, swapped: swapped, endTip: endTip, refresh: refresh,
       begin: function (params) {
         var cel = params && params.celebrate, meet = G.trying && params && params.meet, st = refresh();
+        G.leadNext = null;
+        if (cel && cel.newFriend && cel.mode === 'intro') H.hide(cel.newFriend);
         if (cel && G.growScene) (cel.evolvedIds || []).forEach(G.growScene.prepare);
         if (meet) befriend(meet);
-        else if (cel) celebrate(cel).then(function (told) { if (on() && !refresh().limit && !told && !over) giveTip(); });
+        else if (cel) celebrate(cel).then(function (told) { if (on() && cel.newFriend) H.arrive(cel.newFriend);   // nobody stays hidden, whatever happened
+          if (!on() || refresh().limit || over) return; if (fresh(cel)) lead(true); else if (!told) giveTip(); });
         else if (st.limit) G.say(G.t('camp.limit'));
         else if (st.canPick) openPick();
+        else if (fresh()) lead(true);
         else if (!giveTip()) G.say(G.t('camp.go'));   // one line a visit
       },
       stop: function () {

@@ -1406,6 +1406,8 @@
         var may = function (m) { return !m.mood || moods.indexOf(m.mood) >= 0; };
         var all = H.moments.filter(function (m) { return m.band === band && may(m); });
         if (!all.length) all = H.moments.filter(function (m) { return !m.mood; });
+        // the first friend of all is won by being kind to it (o.about), not in a story about somebody else
+        if (o && o.about) { var its = all.filter(function (m) { return /\{wild\}/i.test(JSON.stringify(m.s)); }); if (its.length) all = its; }
         var fresh = all.filter(function (m) { return st.hj.rc.indexOf(m.id) < 0; });
         if (!fresh.length) fresh = all;
         var min = Infinity;

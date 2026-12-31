@@ -786,3 +786,16 @@ button:focus-visible{outline:4px solid var(--aur-3);outline-offset:3px}
 .try-card .try-all{display:block;width:max-content;margin:30px auto 0;padding:8px 16px;font-size:20px;color:inherit;opacity:.8;text-decoration:underline}
 .try-list{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .try-list .btn{font-size:21px;padding:16px 12px}
+
+/* out of the welcome's light (onboarding.js) into the choice of the first GroMonster, and the moment he has chosen */
+.setup-light{position:absolute;inset:0;z-index:20;pointer-events:none;background:#fff6d2;animation:setup-light .9s ease-out forwards}
+@keyframes setup-light{to{opacity:0;visibility:hidden}}
+.step-starter.is-chosen{pointer-events:none}
+.step-starter.is-chosen .choose-btn,.step-starter.is-chosen .setup-q,.step-starter.is-chosen .starter-card.dim{opacity:0;transition:opacity .25s}
+.step-starter.is-chosen .starter-card.on .starter-host{transform:scale(1.22)!important;transition:transform .45s var(--spring)}
+/* the first time on the map: a hand taps the one to meet, the others step back (screens/map.js, led) */
+.sb-lead{position:absolute;left:52%;top:52%;width:84px;height:84px;pointer-events:none;z-index:9;filter:drop-shadow(0 6px 6px rgba(0,0,0,.45));animation:bt-tap 1s ease-in-out infinite}
+.sb-lead svg{width:100%;height:100%}
+.screen-map.is-led .sight-bubble.second{opacity:.5;filter:saturate(.5)}
+html.still .sb-lead,html.still .c3-lead svg,html.still .c3-lead i{animation:none}
+.setup-back{opacity:.72}

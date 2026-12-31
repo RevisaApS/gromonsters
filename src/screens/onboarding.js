@@ -1,6 +1,9 @@
 /* The grown-up's welcome, once before the first player (design/onboarding-wizard/mockup-opus.html, approved 2026-12-30):
      1 hello, 2 the family's data and the yes or no, 3a-3c the gear, the tent and the map on the camp itself,
-     4 play time for this visit, 5 all set, then the child's own setup.
+     4 who plays (name, class) and play time for this visit, 5 the handover, then the child's own first screen: the three
+     GroMonsters to choose from (setup.js). Shorter since 2026-12-31: the drawer of 3a opens by itself, and the first time
+     goes from there straight to 4; the tent and the map (3b, 3c) are for a look from the grown-ups' page. The name and the
+     class were the child's own first screens, and one who cannot read met a text field before a GroMonster.
    G.boot opens it when G.firstVisit() says so. The grown-ups' page opens it again with { replay: true, manage: ... }: then
    the last button is Færdig and leads back there, and no player is made or changed. Step 2 then says what is chosen now:
    Fortsæt leaves it as it is, and the calm button under it changes it on the spot. ?try=onboarding shows it with
@@ -12,7 +15,8 @@ window.G = window.G || {};
   var G = window.G;
   G.i18n.add({
     da: { 'ob.on': 'Fortsæt', 'ob.next': 'Næste', 'ob.back': 'Tilbage', 'ob.shut': 'Luk',
-      'ob.hi': 'Velkommen til GroMonsters', 'ob.hiText': 'Et sjovt spil på dansk for 0.–3. klasse med tal, dansk, mønstre og trivsel.',
+      'ob.hi': 'Velkommen til GroMonsters', 'ob.hiText': 'Et eventyr, hvor børn i 0.⁠–⁠3. klasse lærer og får nye venner.',
+      'ob.why1': 'Tal, dansk, mønstre og trivsel', 'ob.why2': 'Opgaver, der passer til dit barn', 'ob.why3': 'Du kan se, hvad dit barn lærer',
       'ob.safe': 'Vi passer godt på jeres data', 'ob.safe1': 'Ingen reklamer eller chat', 'ob.safe2': 'Aldrig barnets navn eller skærmoptagelser', 'ob.safe3': 'Gemmes sikkert i EU og kan slettes igen',
       'ob.ask': 'Vi vil sætte pris på jeres samtykke for at gøre spillet bedre', 'ob.yes': 'Ja, del spil- og læringsdata uden navn', 'ob.no': 'Nej tak', 'ob.none': 'Denne udgave sender ingen data',
       'ob.nowOn': 'Valgt nu: Deler spil- og læringsdata uden navn', 'ob.nowOff': 'Valgt nu: Ingen data sendes', 'ob.stop': 'Slå deling fra',
@@ -20,9 +24,11 @@ window.G = window.G || {};
       'ob.round': 'Rundt i lejren', 'ob.gear': 'Indstillinger', 'ob.tent': 'Teltet', 'ob.map': 'Kortet',
       'ob.sayGear': 'Tryk på <b class="now">Indstillinger</b>.', 'ob.sayTent': 'I <b class="now">teltet</b> bor jeres GroMonsters og ting fra lejren.', 'ob.sayMap': 'Tryk på <b class="now">Kortet</b> for at finde nye GroMonsters.',
       'ob.music': 'Musik', 'ob.musicDoes': 'Tænd eller sluk', 'ob.fb': 'Feedback', 'ob.fbDoes': 'Giv os hurtig feedback', 'ob.adults': 'Voksne', 'ob.adultsDoes': 'Hold inde for Forældresiden',
-      'ob.time': 'Spilletid i dag?', 'ob.noTimer': 'Ingen timer', 'ob.ready': 'Alt er klar!', 'ob.ready2': 'Nu er dit barn klar til at spille!', 'ob.start': 'Start eventyret', 'ob.done': 'Færdig' },
+      'ob.time': 'Spilletid i dag?', 'ob.noTimer': 'Ingen timer', 'ob.who': 'Hvem skal spille?', 'ob.name': 'Fornavn', 'ob.namePh': 'Fornavn (valgfrit)', 'ob.nameSafe': 'Navnet gemmes kun på enheden', 'ob.class': 'Hvilken klasse?', 'ob.turn': 'Nu er det {name} tur!', 'ob.give': 'Giv skærmen til dit barn', 'ob.go': 'Så begynder eventyret!',
+      'ob.ready': 'Alt er klar!', 'ob.ready2': 'Nu er dit barn klar til at spille!', 'ob.start': 'Start eventyret', 'ob.done': 'Færdig' },
     en: { 'ob.on': 'Continue', 'ob.next': 'Next', 'ob.back': 'Back', 'ob.shut': 'Close',
-      'ob.hi': 'Welcome to GroMonsters', 'ob.hiText': 'A fun game in Danish for grades 0 to 3 with numbers, Danish, patterns and well-being.',
+      'ob.hi': 'Welcome to GroMonsters', 'ob.hiText': 'An adventure where children in grades 0 to 3 learn and make new friends.',
+      'ob.why1': 'Numbers, Danish, patterns and well-being', 'ob.why2': 'Tasks that fit your child', 'ob.why3': 'You can see what your child learns',
       'ob.safe': 'We take good care of your data', 'ob.safe1': 'No ads or chat', 'ob.safe2': 'Never the child\'s name or screen recordings', 'ob.safe3': 'Kept safely in the EU and can be deleted again',
       'ob.ask': 'We would value your consent to make the game better', 'ob.yes': 'Yes, share play and learning data without a name', 'ob.no': 'No thanks', 'ob.none': 'This version sends no data',
       'ob.nowOn': 'Chosen now: Sharing play and learning data without a name', 'ob.nowOff': 'Chosen now: No data is sent', 'ob.stop': 'Turn sharing off',
@@ -30,7 +36,8 @@ window.G = window.G || {};
       'ob.round': 'Around the camp', 'ob.gear': 'Settings', 'ob.tent': 'The tent', 'ob.map': 'The map',
       'ob.sayGear': 'Tap <b class="now">Settings</b>.', 'ob.sayTent': 'Your GroMonsters and things from the camp live in <b class="now">the tent</b>.', 'ob.sayMap': 'Tap <b class="now">the map</b> to find new GroMonsters.',
       'ob.music': 'Music', 'ob.musicDoes': 'On or off', 'ob.fb': 'Feedback', 'ob.fbDoes': 'Give us quick feedback', 'ob.adults': 'Grown-ups', 'ob.adultsDoes': 'Hold for the grown-ups\' page',
-      'ob.time': 'Play time today?', 'ob.noTimer': 'No timer', 'ob.ready': 'All set!', 'ob.ready2': 'Your child is ready to play!', 'ob.start': 'Start the adventure', 'ob.done': 'Done' }
+      'ob.time': 'Play time today?', 'ob.noTimer': 'No timer', 'ob.who': 'Who is playing?', 'ob.name': 'First name', 'ob.namePh': 'First name (optional)', 'ob.nameSafe': 'The name stays on your device', 'ob.class': 'Which grade?', 'ob.turn': 'It is {name} turn!', 'ob.give': 'Give the screen to your child', 'ob.go': 'The adventure begins!',
+      'ob.ready': 'All set!', 'ob.ready2': 'Your child is ready to play!', 'ob.start': 'Start the adventure', 'ob.done': 'Done' }
   });
 
   // The full text, in Danish only. No lawyer has read it yet: that comes before a wide launch (SECURITY.md section 6).
@@ -123,6 +130,11 @@ window.G = window.G || {};
     '<button class="ob-back" type="button" id="ob-leave" data-act="ob-leave" aria-label="{back}" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
     '<h1 tabindex="-1">{hi}</h1>' +
     '<p>{hiText}</p>' +
+    '<ul class="ob-why">' +
+    '<li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.700 5.700 6.200.8-4.600 4.300 1.200 6.200L12 17l-5.500 3 1.200-6.200L3.100 9.500l6.200-.8z"/></svg></span>{why1}</li>' +
+    '<li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4v-5h4v-5h4V5h4"/><path d="M16.500 5H20v3.500"/></svg></span>{why2}</li>' +
+    '<li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg></span>{why3}</li>' +
+    '</ul>' +
     '<button class="ob-btn ob-gold" type="button" data-go="2" data-act="ob-on">{on}</button>' +
     '</section>' +
     '<section class="ob-card ob-paper" id="ob-c2" inert>' +
@@ -135,26 +147,31 @@ window.G = window.G || {};
     '</ul>' +
     '<p class="ob-ask" id="ob-ask">{ask}</p>' +
     '<p class="ob-ask ob-now" id="ob-now" role="status" hidden></p>' +
-    '<button class="ob-btn ob-gold" type="button" data-share="1" data-act="ob-yes">{yes}</button>' +
+    '<button class="ob-btn ob-calm" type="button" data-share="1" data-act="ob-yes">{yes}</button>' +
     '<button class="ob-btn ob-calm" type="button" data-share="0" data-act="ob-no">{no}</button>' +
     '<button class="ob-btn ob-gold" type="button" id="ob-pass" data-go="3a" data-act="ob-on" hidden>{on}</button>' +
     '<button class="ob-btn ob-calm" type="button" id="ob-switch" data-act="ob-switch" hidden></button>' +
     '<button class="ob-link" type="button" id="ob-read" data-act="ob-read">{read}</button>' +
     '</section>' +
     '<section class="ob-card ob-paper" id="ob-c4" inert>' +
-    '<button class="ob-back" type="button" data-go="3c" data-act="ob-back" aria-label="{back}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+    '<button class="ob-back" type="button" id="ob-c4back" data-act="ob-back" aria-label="{back}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
     '<div class="ob-clock" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.500" r="8"/><path d="M12 9v4.700l3 2M9.500 2.500h5"/></svg></div>' +
-    '<h2 tabindex="-1">{time}</h2>' +
-    '<div class="ob-times" role="radiogroup" aria-label="{time}">' +
+    '<div class="ob-who"><h2 tabindex="-1">{who}</h2>' +
+    '<input class="ob-name" id="ob-name" type="text" maxlength="12" data-act="ob-name" placeholder="{namePh}" aria-label="{name}" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done">' +
+    '<p class="ob-nameSafe"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="10.500" width="15" height="10.500" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg>{nameSafe}</p>' +
+    '<h3 id="ob-classT">{class}</h3><div class="ob-times ob-classes" role="radiogroup" aria-labelledby="ob-classT"></div></div>' +
+    '<h2 class="ob-timeT" tabindex="-1">{time}</h2>' +
+    '<div class="ob-times ob-mins" role="radiogroup" aria-label="{time}">' +
     '<button type="button" role="radio" data-min="0" data-act="ob-min-0">{noTimer}</button><button type="button" role="radio" data-min="10" data-act="ob-min-10">10 min.</button><button type="button" role="radio" data-min="15" data-act="ob-min-15">15 min.</button><button type="button" role="radio" data-min="20" data-act="ob-min-20">20 min.</button><button type="button" role="radio" data-min="30" data-act="ob-min-30">30 min.</button>' +
     '</div>' +
-    '<button class="ob-btn ob-gold" type="button" data-go="5" data-act="ob-on">{on}</button>' +
+    '<button class="ob-btn ob-gold" type="button" id="ob-c4on" data-act="ob-on">{on}</button>' +
     '</section>' +
     '<section class="ob-card" id="ob-c5" inert>' +
-    '<h2 tabindex="-1">{ready} <span>{ready2}</span></h2>' +
+    '<h2 tabindex="-1"><b id="ob-ready">{ready}</b> <span id="ob-ready2">{ready2}</span></h2>' +
     '<div class="ob-chip" id="ob-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.500" r="8"/><path d="M12 9v4.700l3 2M9.500 2.500h5"/></svg><span id="ob-chipMin"></span></div>' +
     '<button class="ob-btn ob-gold" type="button" id="ob-start" data-act="ob-start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.500v15a1 1 0 0 0 1.500.900l12-7.500a1 1 0 0 0 0-1.700l-12-7.500A1 1 0 0 0 7 4.500z" fill="currentColor"/></svg><span id="ob-startText">{start}</span></button>' +
     '</section>' +
+    '<div class="ob-sun" aria-hidden="true"></div>' +
     '<div id="ob-over" inert>' +
     '<div class="ob-sheet ob-paper" role="dialog" aria-modal="true" aria-labelledby="ob-sheetT">' +
     '<header><h2 id="ob-sheetT">{legal}</h2>' +
@@ -167,7 +184,7 @@ window.G = window.G || {};
     '</div>' +
     '</div>';
 
-  var ORDER = ['1', '2', '3a', '3b', '3c', '4', '5'];
+  var FULL = ['1', '2', '3a', '3b', '3c', '4', '5'], FIRST = ['1', '2', '3a', '4', '5'];   // seen again, and the first time
   // the three places. on: what lights up. hit: where it can be tapped. spot: x, y, rx, ry of the light. at: the bubble's
   // left, top, width. line: the arrow, from the bubble (b) to the place
   var TOUR = {
@@ -184,8 +201,9 @@ window.G = window.G || {};
     var replay = !!params.replay, still = G.isStill(), step = null, open = false, busy = false, gone = false, timers = [], clocks = [], runA = null;
     // a copy that can not send asks for nothing. A try link shows the real question: nothing it does is saved or sent
     var asks = !!(G.playlog && G.playlog.on) || !!G.trying;
-    var minutes = replay ? G.visitMinutes() : 0, picked = false;
-    root.classList.add('ob'); root.dataset.step = '1';
+    var who = !replay && params.who || null;   // back from the child's first choice: the answers stand there, to be put right
+    var minutes = replay || who ? G.visitMinutes() : 0, picked = false, ORDER = replay ? FULL : FIRST, grade = who ? who.grade : null, leaving = false;
+    root.classList.add('ob'); root.classList.toggle('is-first', !replay); root.dataset.step = '1';
     root.innerHTML = PAGE.replace(/\{(\w+)\}/g, function (m, k) { return G.t('ob.' + k); }).replace('@PRIV@', PRIV).replace('@VILK@', VILK);
     function $(s) { return root.querySelector(s); }
     function all(s) { return [].slice.call(root.querySelectorAll(s)); }
@@ -277,13 +295,15 @@ window.G = window.G || {};
           all('.ob-dots i').forEach(function (d, i) { d.className = i === t.n ? 'now' : ''; });
           bubble.classList.add('on'); $(t.on).classList.add('lit'); point(t.line); $('#ob-next').focus({ preventScroll: true });
           if (to === '3c') path();
-          if (to !== '3a') later(answer, 900);
+          if (to === '3a') later(openDrawer, 1100); else later(answer, 900);
         }, 260);
       } else {
         if (to === '5') light(660, 440, 980, 700, .5); else light(696, 560, 420, 320, .62);
-        card.querySelector('h1,h2').focus({ preventScroll: true });   // never on "Ja": a stray Enter is not a consent
+        [].filter.call(card.querySelectorAll('h1,h2'), function (h) { return h.getClientRects().length; })[0].focus({ preventScroll: true });   // never on "Ja": a stray Enter is not a consent
       }
       if (to === '5') {
+        // the first time it is a handover: whose turn it is, big enough to be seen by both
+        if (!replay) { var n = nameNow(); $('#ob-ready').textContent = n ? G.t('ob.turn', { name: owner(n) }) : G.t('ob.ready'); $('#ob-ready2').textContent = G.t('ob.give'); }
         $('#ob-chip').hidden = !minutes; $('#ob-chipMin').textContent = minutes + ' min.';
         burst(330, 330, 14, 190); later(function () { burst(1010, 400, 14, 190); }, 180); later(function () { burst(640, 150, 18, 340); }, 320);
       }
@@ -318,7 +338,26 @@ window.G = window.G || {};
 
     G.tap(hit, function () { if (step === '3a') openDrawer(); else answer(); });
     G.tap($('#ob-next'), next);
-    G.tap($('#ob-tourBack'), function () { go(open ? '3a' : ORDER[ORDER.indexOf(step) - 1]); });
+    function prev() { go(ORDER[ORDER.indexOf(step) - 1]); }
+    G.tap($('#ob-tourBack'), prev);
+    G.tap($('#ob-c4back'), prev);
+    // who plays: the name may be left empty, the class may not (it decides which tasks come)
+    function nameNow() { return $('#ob-name').value.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12); }
+    function owner(n) { return G.lang === 'en' ? n + '\u2019s' : n + (/[sxz]$/i.test(n) ? '\u2019' : 's'); }
+    var classes = replay ? [] : G.START_GRADES.map(function (g) {
+      var b = G.el('button', '', G.classChip(g)); b.type = 'button'; b.dataset.act = 'ob-class-' + g; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', G.gradeLabel(g).full);
+      $('.ob-classes').appendChild(b);
+      G.tap(b, function () { grade = g; paintClass(); });
+      return b;
+    });
+    function paintClass() { classes.forEach(function (b, i) { b.setAttribute('aria-checked', G.START_GRADES[i] === grade); }); $('#ob-c4on').classList.toggle('is-wait', !replay && grade == null); }
+    if (who) $('#ob-name').value = who.name || '';
+    paintClass();
+    $('#ob-name').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); this.blur(); } });
+    G.tap($('#ob-c4on'), function () {
+      if (!replay && grade == null) { var r = $('.ob-classes'); r.classList.remove('nope'); void r.offsetWidth; r.classList.add('nope'); return; }
+      $('#ob-name').blur(); go('5');
+    });
     all('[data-go]').forEach(function (b) { G.tap(b, function () { go(b.dataset.go); }); });
     all('[data-share]').forEach(function (b) { G.tap(b, function () { G.setPlayData(b.dataset.share === '1'); go('3a'); }); });
     all('.ob-star').forEach(function (s) { s.addEventListener('click', function () { hop(s, 34); }); });
@@ -327,10 +366,19 @@ window.G = window.G || {};
     G.tap($('#ob-start'), function () {
       if (picked || !replay) G.setVisitTimer(minutes);   // seen again and not touched: a running timer runs on
       if (replay) { back(); return; }
+      if (leaving) return; leaving = true;
       G.settings.onboard = { v: 1, at: Date.now() }; G.save();
       if (G.install) G.install.full();   // as the title's own play button does
-      G.go('setup');
+      depart();
+      setTimeout(function () { if (!gone) G.go('setup', { grade: grade, name: nameNow() }); }, still ? 0 : 1900);
     }, 'pick');
+    // the child's tap: the fire flares, everyone jumps, and the light takes the whole screen on the way to the three stones
+    function depart() {
+      root.classList.add('is-off'); G.sfx('win'); G.say(G.t('ob.go'));
+      cheer(true); later(function () { cheer(true); }, 750);
+      [[330, 330], [1010, 400], [640, 300], [560, 560], [860, 560]].forEach(function (p, i) { later(function () { burst(p[0], p[1], 16, 260); }, i * 130); });
+      later(function () { G.sfx('whoosh'); }, 1000);
+    }
 
     // play time: one of five, with the arrow keys too
     var times = all('[data-min]');
@@ -356,7 +404,7 @@ window.G = window.G || {};
 
     stop = function () { gone = true; quiet(); clocks.forEach(clearInterval); document.removeEventListener('keydown', key); };
     G.music('title');
-    go('1');
+    go(who ? '4' : '1');
   }
 
   G.screens.onboarding = { enter: enter, exit: function () { if (stop) stop(); stop = null; } };

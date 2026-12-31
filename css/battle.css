@@ -1170,3 +1170,6 @@ html.still .bt.is-finish .is-theirs .ch-card{animation:none}
 html.still .ak-send.is-ready{animation:none}
 .bt.is-asking .bt-p .bt-host{filter:none}
 .bt-panel.is-ask .bt-idk{display:none}.bt-panel.is-ask .ak-send{display:flex;align-items:center;justify-content:center}
+
+/* under the scene of the first friend as it fades: the evening of the camp comes next */
+.bt-dusk{position:absolute;inset:0;z-index:43;background:#131f48 url(../assets/bg/screens/camp-fire.webp) 0 0/1280px 800px}

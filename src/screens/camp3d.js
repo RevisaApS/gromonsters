@@ -230,7 +230,8 @@ window.G = window.G || {};
   function open() { return S.room || S.story || S.sheet.classList.contains('is-on'); }
   function calm() { S.shine.forEach(function (a) { if (a) a.cancel(); }); S.shine = []; S.nextShine = performance.now() + 2600; }
   function shine() {
-    var toy = S.toys || S.book, shut = !!(S.life && S.life.limit()), q = [S.sign, toy, S.tent, S.sign, toy, S.bench].filter(function (x) { return x && !(shut && x === S.sign); })   /* at the day's end the way out is shut: the sign does not call */, t = q[S.shineN++ % q.length], a = S.shine = [anim(t.rim, [{ opacity: t.base }, { opacity: 1, offset: .45 }, { opacity: t.base }], { duration: 2300, easing: 'ease-in-out' })]; S.shone = t.key;
+    if (S.leading && S.life && S.life.limit()) { S.leading = false; var old = S.sign.b.querySelector('.c3-lead'); if (old) old.remove(); }   // the day is over: the way out is shut
+    var toy = S.toys || S.book, shut = !!(S.life && S.life.limit()), q = (S.leading ? [S.sign] : [S.sign, toy, S.tent, S.sign, toy, S.bench]).filter(function (x) { return x && !(shut && x === S.sign); })   /* at the day's end the way out is shut: the sign does not call */, t = q[S.shineN++ % q.length], a = S.shine = [anim(t.rim, [{ opacity: t.base }, { opacity: 1, offset: .45 }, { opacity: t.base }], { duration: 2300, easing: 'ease-in-out' })]; S.shone = t.key;
     if (G.isStill()) return;
     if (t === S.sign) { // its lantern swings and lights up, and a light walks the path on the map
       a.push(anim(t.lamp, [0, 13, -11, 8, -5, 0].map(function (d) { return { transform: 'rotate(' + d + 'deg)' }; }), { duration: 2100, easing: 'ease-in-out' }), anim(t.halo, [{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 2100, easing: 'ease-in-out' }),
@@ -544,9 +545,14 @@ window.G = window.G || {};
   function lend(root) {
     var mine = S; function mon(id) { return S === mine && everyone().filter(function (m) { return m.base === id; })[0]; }
     return {
-      root: root, guide: function () { if (S === mine) guide(); }, seats: function () { reseat(G.profile.team); }, run: function () { if (S === mine && !S.room && !S.story) run(); },
+      root: root, guide: function () { if (S === mine) guide(); },
+      // the very first time in the camp: a hand taps the map's sign, and only the sign calls (camp3d-day.js, fresh)
+      lead: function () { if (S !== mine || S.leading) return; S.leading = true; calm(); S.nextShine = performance.now() + 300; var h = el('c3-lead', S.sign.b); h.innerHTML = '<i></i>' + G.TaskUI.hand; }, seats: function () { reseat(G.profile.team); }, run: function () { if (S === mine && !S.room && !S.story) run(); },
       halt: function rest() { if (S !== mine) return; if (S.now - S.t0 < 300 && S.raf) later(function () { if (S.life.busy()) rest(); }, 80); else halt(); },   // not before the camp has been drawn
       where: function (id) { var m = mon(id), p = m && at(m, .5, .5); return p && { x: p.x, y: Math.max(130, p.y - 150 * m.k) }; },
+      // the first friend of all is not there until it is told: then it hops down on its seat
+      hide: function (id) { var m = mon(id); if (m) m.el.style.visibility = 'hidden'; },
+      arrive: function (id) { var m = mon(id); if (!m || m.el.style.visibility !== 'hidden') return false; m.el.style.visibility = ''; face(m, 'laugh', 1700); if (G.isStill()) return true; anim(m.b, [{ transform: 'translateY(-190px) scale(.8)', opacity: 0 }, { transform: 'translateY(0) scale(1.14,.84)', opacity: 1, offset: .55 }, { transform: 'translateY(-34px)', opacity: 1, offset: .75 }, { transform: 'none', opacity: 1 }], 760); later(function () { var p = at(m, .5, .3); burst('star', p.x, p.y, 9, { r: 130, up: 40 }); }, 420); return true; },
       glad: function (id) { var m = mon(id); if (!m) return; face(m, 'laugh', 1300); anim(m.b, hop(56), 720); var p = at(m, .5, .3); burst('star', p.x, p.y, 9, { r: 130, up: 40 }); },
       grow: function (id) { var m = mon(id), k = m && m.k; delete S.was[id]; if (!m) return; sit(m, REST[m.slot]); face(m, 'laugh', 1500); anim(m.b, [{ transform: 'scale(' + (k / m.k).toFixed(3) + ')' }, { transform: 'scale(1.22)', offset: .45 }, { transform: 'scale(.95,1.05)', offset: .7 }, { transform: 'none' }], 1300); var p = at(m, .5, .4); burst('star', p.x, p.y, 16, { r: 190, up: 50 }); stoke(.8); },
       hold: function (id, f) { if (f) S.was[id] = f; else delete S.was[id]; },

@@ -1281,11 +1281,16 @@ window.G = window.G || {};
       // slice 16: draw the topic once per turn and stay with it so retries never bend the share
       var hard = topics(), own = wildC.power;
       var chosen = pickTopic({ on: hard, wild: own, first: S.tasks === 0 });
+      // the first battle of all begins with numbers he can see and touch, never with a word to clap or a rhyme: the hand can
+      // show those, and he learns what a right answer does before he meets something harder to grasp (2026-12-31)
+      if (mode === 'intro' && S.tasks < 2 && hard.indexOf('tal') >= 0) chosen = 'tal';
       if (!chosen) return null;
       var order = [chosen];
       if (own !== chosen && hard.indexOf(own) >= 0) order.push(own);
       hard.forEach(function (p) { if (order.indexOf(p) < 0) order.push(p); });
-      var skip = function (t) { return !t.ui || t.ui === 'breathe' || seen(t); };
+      // his very first one shows the amount as things to count, never only a number sign
+      var signOnly = function (t) { return mode === 'intro' && !S.tasks && t.ui === 'fill' && !(t.visual && t.visual.type === 'dots' && t.visual.n > 1); };
+      var skip = function (t) { return !t.ui || t.ui === 'breathe' || seen(t) || signOnly(t); };
       function fillTask(p, repeat) {
         var task = null;
         try { task = brain && brain.fill ? brain.fill({ power: p, today: today, skip: skip, repeat: !!repeat }) : null; } catch (e) { console.error('brain.fill', e); }
@@ -1295,7 +1300,7 @@ window.G = window.G || {};
         for (var tries = 0; tries < 10; tries++) {
           var task = null;
           try { task = brain && brain.next ? brain.next({ power: p, today: today, battle: LOG.battle, skip: skip }) : null; } catch (e) { console.error('brain.next', e); }
-          if (task && task.ui && !seen(task)) return task;
+          if (task && task.ui && !seen(task) && !signOnly(task)) return task;
         }
         // in Tal never fall back to the step above on an ordinary turn: fill from known rungs at or below his own
         if (p !== 'tal') {
@@ -1319,6 +1324,8 @@ window.G = window.G || {};
     // the wild one's own task, picked to teach him: the step above his own or one he has found hard, more often from
     // the topic he misses most (brain.teach). An older brain without it gives a step above in the last topic.
     function teachTask() {
+      // in the first battle of all it shows a number task too, never a rhyme or a word to clap
+      if (mode === 'intro' && topics().indexOf('tal') >= 0) { var one = stretchTask('tal', true); if (one) return one; }
       if (!(brain && brain.teach)) return stretchTask(S.lastPower || wildC.power, true);
       for (var tries = 0; tries < 8; tries++) {
         var task = null;
@@ -2003,7 +2010,9 @@ window.G = window.G || {};
       // a step he must be shown first goes before everything; the turn it takes is not counted, so his turn as judge comes next
       var must = S.mustShow, slip = must ? null : slipNow(), asks = !must && !slip && askNow();
       if (!must && !slip && !asks && o.finish && (o.finish === 'always' || !(S.turnsW % 3))) S.mustShow = true;   // 'Finish it' needs its explanation
-      var task = slip || (!asks && explainsNow() ? teachTask() : null);
+      // the first time ever that it is the wild one's turn it only strikes: first your turn, then its turn, nothing to watch yet
+      var plain = mode === 'intro' && !must && !slip && !asks && S.turnsW === 1;
+      var task = slip || (!asks && !plain && explainsNow() ? teachTask() : null);
       if (slip || asks) { S.explained = true; S.quiet++; }   // his turn as judge, or to ask, takes the place of one: the next turn is only a strike. It teaches no new step, so it counts as a turn without (explainsNow: never more than two)
       if ((task || asks) && !tapped) await spoken();   // a turn that is only a strike needs no quiet: his praise may finish over it
       if (S.ui) { S.ui.destroy(); S.ui = null; }
@@ -2291,7 +2300,7 @@ window.G = window.G || {};
       var task = null;
       // the feelings this wild one has a painted picture of: only those stories may ask how it feels
       var moodPre = 'mood:' + wildC.id + ':', moods = Object.keys(G.PICS || {}).filter(function (k) { return k.indexOf(moodPre) === 0; }).map(function (k) { return k.slice(moodPre.length); });
-      try { task = brain && brain.heart ? brain.heart({ today: today, name: wildC.name, moods: moods }) : null; } catch (e) { console.error('brain.heart', e); }
+      try { task = brain && brain.heart ? brain.heart({ today: today, name: wildC.name, moods: moods, about: mode === 'intro' }) : null; } catch (e) { console.error('brain.heart', e); }
       if (!task || !task.ui) { W.wrap.classList.remove('is-dizzy'); return; }
       S.task = task; S.solution = solutionFor(task); S.heartWhy = null;
       showStory(task);
@@ -2392,7 +2401,9 @@ window.G = window.G || {};
       if (G.screensNew && G.friendScene) {
         sfx('catch');
         say(t('b.friend', { name: wildC.name }));
-        await G.friendScene(R, { own: me().id, friend: wildC.id, region: regId, tier: true, confetti: true }, function () { return !S.dead; });
+        await G.friendScene(R, { own: me().id, friend: wildC.id, region: regId, tier: true, confetti: true, hold: 9000,
+          // from the two of them straight into the evening of the camp, with no glimpse of the battle in between
+          onOut: function () { if (!G.fast) el('div', 'bt-dusk', null, R); } }, function () { return !S.dead; });
         if (S.dead) throw DEAD;
         await spoken();
         return;
@@ -2484,7 +2495,10 @@ window.G = window.G || {};
       clearTimeout(lineTimer); lineEl.classList.remove('is-on'); hideBubble();
       story.classList.remove('is-on');
       var res = S.result;
-      if (res === 'caught') { S.phase = 'collect'; await collectCard(); S.phase = 'result'; clearTimeout(lineTimer); lineEl.classList.remove('is-on'); }
+      // not after the first battle: the friend has just been held up big, and the book comes with the next one
+      if (res === 'caught' && mode !== 'intro') { S.phase = 'collect'; await collectCard(); S.phase = 'result'; clearTimeout(lineTimer); lineEl.classList.remove('is-on'); }
+      // the first friend: the scene with the two of them has said it all and had its own button, so no card that says it again
+      if (res === 'caught' && mode === 'intro' && G.screensNew && G.friendScene && !G.fast) { finish(res, false); return; }
       var card = el('div', 'bt-card panel pop-in', null, over);
       txt('div', 'bt-card-title title', res === 'caught' ? t('b.newFriend') : res === 'won' ? (mode === 'train' ? t('b.trained') : o.comeback ? t('b.comeback') : t('b.super')) : t('b.nextTime'), card);
       if (res === 'won' && o.comeback) card.classList.add('is-comeback');

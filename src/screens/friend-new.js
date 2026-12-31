@@ -387,7 +387,7 @@ window.G = window.G || {};
       var ui = G.el('div', 'fr-ui');
       var head = G.el('div', 'fr-head' + (afterReveal ? ' is-sign-only' : ''));
       if (!afterReveal) head.appendChild(G.el('div', 'fr-name title', friendC.name));
-      if (G.tierMark) {
+      if (G.tierMark && !o.hold) {   // the very first friend: only its name
         head.appendChild(G.el('div', 'fr-tier', G.tierMark(friendId, '', !afterReveal)));
       }
       ui.appendChild(head);
@@ -495,7 +495,7 @@ window.G = window.G || {};
       }
 
       // End automatically 4.0 s after opening, or at once on any tap.
-      await waitMs(AUTO_END_MS);
+      await waitMs(o.hold ? dur(o.hold) : AUTO_END_MS);   // hold: longer, for the first friend of all
       if (gone()) return;
 
       // Clear choreography timers and fade out in 250 ms.

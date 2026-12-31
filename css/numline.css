@@ -106,3 +106,21 @@
 .screen-numline .gs-stars i,.screen-numline .gs-stars .ico{width:38px;height:38px}
 .gs-open.is-numline{background:radial-gradient(circle at 50% 34%,#ffd7a3,#f08a42 72%);box-shadow:0 6px 0 #944414,0 12px 20px rgba(0,0,0,.4)}
 .gs-open.is-numline i{width:76px;height:76px;background:url(../assets/numline/heart.webp) center/contain no-repeat}
+
+/* The mini-game's own line (src/numdown.js): every stone in reach, hops drawn on the cards, a hand that shows the first throw */
+.nd .nl-stone.is-call{animation-iteration-count:infinite}
+.nd .nl-lab{font-size:29px}
+.nd.is-land .nl-stone:not(.is-home) img{animation:nl-ready 1.300s ease-in-out infinite}
+.nd .nl-tok:not(.is-small) .nl-tok-b{left:-60px;width:120px;height:120px;bottom:-22px}
+.nd .nl-tok:not(.is-small) .nl-num{bottom:92px}
+.nd .nl-card{width:244px;height:112px;transition:transform .2s,opacity .2s,border-color .15s}
+.nd .nl-card img{width:134px;height:134px;left:-6px;bottom:-14px}
+.nd .nl-card b{right:14px;top:12px;translate:none;font-size:54px}
+.nd-hops{position:absolute;right:18px;bottom:11px;height:16px;display:flex;gap:2px}
+.nd-hops svg{width:18px;height:14px}
+.nd .nl-card.is-flip{transform:rotateY(90deg)}
+.nd .nl-help.is-call{animation:nl-call .9s ease-in-out infinite}
+.nd-hand{position:absolute;left:-45px;top:-8px;width:105px;height:142px;z-index:30;pointer-events:none;opacity:0;transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .25s}
+.nd-hand.is-on{opacity:1}
+.nd-hand svg{transform-origin:45px 8px;transition:transform .15s}
+.nd-hand.is-press svg{transform:scale(.84)}

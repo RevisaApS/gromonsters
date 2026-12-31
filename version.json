@@ -1,11 +1,11 @@
 {
-  "version": "0.19.0",
-  "codename": "Vaffel",
-  "tag": "v0.19.0",
+  "version": "0.20.0",
+  "codename": "Velkommen",
+  "tag": "v0.20.0",
   "channel": "prod",
-  "commit": "1a1e9e14",
+  "commit": "83092d88",
   "branch": "main",
   "dirty": false,
-  "builtAt": "2026-12-31T15:03Z",
-  "token": "v0.19.0-vaffel+1a1e9e14"
+  "builtAt": "2026-12-31T16:37Z",
+  "token": "v0.20.0-velkommen+83092d88"
 }

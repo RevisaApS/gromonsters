@@ -211,8 +211,10 @@ window.G = window.G || {};
       grade: 1, tal: 't10', all: true, go: 'dex' },
     'play-name': { title: 'Spell the word', look: 'Real Danish word spelling game, opened from the toys in the camp. Hear the word, see the picture, put the letters on the sign. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
       anyGrade: true, grade: 1, tal: 't10', all: true, go: 'navn' },
-    'play-numline': { title: 'The number line', look: 'Standalone number line mini-game, opened from the toys in the camp. Pick a friend\'s throw and tap where the wild GroMonster lands to bring it down to 0. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
+    'play-numline': { title: 'The number line', look: 'The new number line game. The first time a friend shows it and he takes the last throw. Then pick a throw and tap where the wild one lands, down to 0. Right is safe, wrong costs a heart. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
       anyGrade: true, grade: 1, tal: 't10', all: true, go: 'numline' },
+    'play-numline-again': { title: 'The number line, a later day', look: 'As a child meets it after the first time: three rounds with new numbers each time. The question mark shows how. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
+      anyGrade: true, grade: 1, tal: 't10', all: true, go: 'numline', lineShown: true },
     'play-size': { title: 'Short to long', look: 'New maths game, opened from the seesaw in the camp. Tap them in order, the shortest first. Then see them in true size next to a child, and tap one to hear it. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
       anyGrade: true, grade: 1, tal: 't10', all: true, go: 'maal' },
     'play-seesaw': { title: 'The seesaw', look: 'New maths game, opened from the seesaw in the camp. Put stones on the right until it is level. Tap a stone to take it off. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
@@ -304,6 +306,7 @@ window.G = window.G || {};
     var cls = part.anyGrade ? /[?&]grade=([0-3])\b/.exec(location.search) : null;   // &grade=0 to 3, where the part allows it
     var p = G.newProfile({ grade: cls ? +cls[1] : part.grade, starter: base });
     p.name = part.name || 'Test'; p.introDone = true;
+    if (part.lineShown) p.lineShown = 1;   // the number line game has been shown to him before
     if (part.lostTo) p.lostTo = part.lostTo;
     if (part.nerve) p.nerve = part.nerve;
     p.xp[base] = base !== starter ? G.LEVEL_XP[4] : 9; // power 10 normally, or level 5 for an evolved starter

@@ -188,7 +188,8 @@ window.G = window.G || {};
         // one that is far too strong is never the big one while there is another he can meet
         return open.slice().sort(function (a, b) { return (odds(a) === 'red') - (odds(b) === 'red') || G.lostToday(a) - G.lostToday(b) || isSpar(a) - isSpar(b) || G.metOrder(a) - G.metOrder(b) || open.indexOf(a) - open.indexOf(b); })[0] || null;
       }
-      var hero = nextOf(wild);
+      var hero = nextOf(wild), led = !!hero && G.leadNext === G.slot;   // the first time here: a hand on the one to meet, the others step back
+      if (led) root.classList.add('is-led');
       var tk = G.teamKraft();
       // team power: just the number
       var bar = G.el('div', 'team-bar team-num panel', '<span class="tb-ico">' + G.icon('bolt') + '</span><b class="num">' + tk + '</b>');
@@ -283,7 +284,8 @@ window.G = window.G || {};
           // slice 8: once today's friend is picked, one he beat can not be a friend before tomorrow: it sleeps until then
           if (beat && G.friendToday()) G.sleepMark(b);
           b.insertAdjacentHTML('beforeend', oddsPill(id, 'sb-kraft'));
-          G.tap(b, function () { meet(id); });
+          if (led && isHero) b.appendChild(G.el('i', 'sb-lead', G.TaskUI.hand));
+          G.tap(b, function () { G.leadNext = null; meet(id); });
           layer.appendChild(b);
         });
       });

@@ -1,7 +1,7 @@
-/* "Tallinjen": standalone Number Line mini-game (wraps src/numline.js for every grade 0 to 3, open from Day 1).
-   Three quick rounds: pick which friend throws, then tap the stone where the wild GroMonster lands to bring it down to 0.
-   Adaptive 4-tier difficulty connected to brain.js (0-10 gentle -> 0-10 tactical -> 0-20 -> 0-100), awarding Maths (tal) XP
-   on each completed round and persisting across reloads. Check: node test/numline-game.cjs. */
+/* "Tallinjen": the number line as a mini-game, for every class, open from day 1. The rules and the line: src/numdown.js.
+   The first time a friend shows it. Then three rounds: pick a throw, tap the stone where the wild GroMonster lands, bring
+   it down to 0. Four levels, kept by brain.js: two clean rounds in a row go one up, two wrong or a lost round one down.
+   Each round gives Maths (tal) XP. Check: node test/numline-game.cjs. */
 window.G = window.G || {};
 (function () {
   'use strict';
@@ -11,16 +11,11 @@ window.G = window.G || {};
     en: { 'numline.head': 'The number line' }
   });
 
-  // Four adaptive tiers mapped to school-levels.md maths progression (all 0-10 and 0-20 sums already have Mathias clips).
-  var TIERS = [
-    { id: 0, length: 10, set: { n: 10, jumps: [1, 2, 3], hearts: 6, climbs: [0, 0, 1], star: 5 } },
-    { id: 1, length: 10, set: { n: 10, jumps: [2, 3, 4], hearts: 6, climbs: [0, 1, 1], star: 5 } },
-    { id: 2, length: 20, set: { n: 20, jumps: [4, 5, 7], hearts: 7, climbs: [0, 1, 2, 2], star: 10 } },
-    { id: 3, length: 100, set: { n: 100, jumps: [9, 25, 30], hearts: 7, climbs: [0, 3, 3, 5], star: 50, then: 20 } }
-  ];
+  // Four levels (G.NumDown.RULES.SETS): 0 to 10 with small throws, 0 to 10, 0 to 20, and whole tens from 0 to 100.
+  // The numbers are saved with the child, so they keep their meaning: a new, harder level goes last.
+  var TIERS = G.NumDown ? G.NumDown.RULES.SETS : [];
 
   var WILDS = ['crabbi', 'elko', 'boblo', 'rimo', 'glodi', 'paddo', 'kobbi', 'lovi'];
-  var ICON_NEXT = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function anchorTier() {
     var reach = G.numbersTo ? G.numbersTo() : 10;
@@ -40,7 +35,7 @@ window.G = window.G || {};
     var ids = G.smallFriends ? G.smallFriends(3) : [(G.profile && G.profile.starter) || 'mosli', 'kobbi', 'elko'];
     return ids.slice(0, 3).map(function (baseId) {
       var id = G.formId ? G.formId(G.profile, baseId) : baseId;
-      return { id: id, baseId: baseId, life: 1, out: false };
+      return { id: id, baseId: baseId };
     });
   }
 
@@ -53,7 +48,7 @@ window.G = window.G || {};
   G.numlineGame = {
     tiers: TIERS,
     anchorTier: anchorTier,
-    ready: function () { return !!G.NumLine; },
+    ready: function () { return !!G.NumDown; },
     state: function () { return S && S.line ? Object.assign({ round: S.done, tier: S.tier, over: !!S.over }, S.line.state()) : null; }
   };
 
@@ -80,18 +75,15 @@ window.G = window.G || {};
       return;
     }
 
-    var tier = TIERS[Math.max(0, Math.min(TIERS.length - 1, v.tier))];
     var wildId = pickWild(v.met);
     v.met.push(wildId);
-    v.fi = 0;
     v.roundSlips = 0;
     v.roundHelped = false;
-    if (v.log) v.log.ask();
 
     // Update fighter and wild portraits on the mini-stage
     v.heroImg.src = G.creatureImg(v.fighters[0].id);
     v.wildImg.src = G.creatureImg(wildId);
-    v.wildWrap.classList.remove('is-dizzy');
+    v.fi = 0;
     v.heartsHost.innerHTML = '';
 
     var waitResolve = null;
@@ -109,51 +101,39 @@ window.G = window.G || {};
     }
 
     var kit = {
-      length: tier.length,
-      set: tier.set,
-      R: v.stage,
-      base: '',
-      wildId: wildId,
-      fighters: v.fighters,
-      heartsIn: v.heartsHost,
-      icon: { next: ICON_NEXT, star: G.icon('star') },
-      w: w,
+      R: v.stage, wildId: wildId, fighters: v.fighters, heartsIn: v.heartsHost, told: v.told,
+      w: w, check: check, waitInput: waitInput, input: input,
       sfx: function (n) { G.sfx(n); },
-      fx: function (name) { G.fxCall.apply(G, arguments); },
+      fx: function () { G.fxCall.apply(G, arguments); },
       calm: function () { return G.isStill(); },
-      setPhase: function () {},
-      standing: function () { return v.fighters.map(function (_, i) { return i; }); },
-      waitInput: waitInput,
-      input: input,
-      check: check,
       pluck: function (m) { try { if (G.audio && G.audio.pluck) G.audio.pluck(m); } catch (e) { /* quiet */ } },
-      say: function (s, soft) { if (!soft || (G.voice && G.voice.has && G.voice.has(s))) G.say(s); },
+      say: function (s) { G.say(s); },
+      quiet: function (ms) { return Promise.resolve(G.voice && G.voice.idle ? G.voice.idle(ms) : null).then(check); },
       banner: function (s) {
         v.banner.textContent = s;
         v.banner.classList.add('is-on');
         setTimeout(function () { if (S === v) v.banner.classList.remove('is-on'); }, G.fast ? 40 : 1200);
       },
-      dizzy: function (on) { v.wildWrap.classList.toggle('is-dizzy', !!on); },
-      swapTo: async function (i) {
-        if (i === v.fi || !v.fighters[i]) return;
+      // the friend on the card he picked runs in
+      hero: function (i) {
+        i = i % v.fighters.length;
+        if (i === v.fi) return;
         v.fi = i;
         v.heroImg.src = G.creatureImg(v.fighters[i].id);
         anim(v.heroWrap, [{ transform: 'translateX(-40px) scale(.86)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: G.fast ? 20 : 220, easing: 'ease-out' });
-        await w(180);
       },
-      strike: async function (big) {
+      strike: async function () {
         anim(v.heroWrap, [{ transform: 'none' }, { transform: 'translate(90px,-28px) scale(1.08)', offset: .45 }, { transform: 'none' }], { duration: G.fast ? 30 : 420, easing: 'ease-in-out' });
         await w(180);
-        G.sfx(big ? 'catch' : 'hit');
+        G.sfx('hit');
         anim(v.wildWrap, [{ transform: 'none' }, { transform: 'translateX(24px) rotate(6deg)', offset: .4 }, { transform: 'none' }], { duration: G.fast ? 30 : 340 });
         await w(220);
       },
-      holds: function () { return v.roundSlips === 0; },
       wildStrike: async function (hurt) {
         anim(v.wildWrap, [{ transform: 'none' }, { transform: 'translate(-80px,-20px) scale(1.06)', offset: .45 }, { transform: 'none' }], { duration: G.fast ? 30 : 420, easing: 'ease-in-out' });
         await w(240);
         G.sfx('hit');
-        if (hurt) hurt();
+        hurt();
         anim(v.heroWrap, [{ transform: 'none' }, { transform: 'translateX(-20px) rotate(-6deg)', offset: .4 }, { transform: 'none' }], { duration: G.fast ? 30 : 320 });
         await w(200);
       },
@@ -163,8 +143,12 @@ window.G = window.G || {};
       }
     };
 
-    v.line = G.NumLine.make(kit);
+    var shape = Math.max(0, Math.min(TIERS.length - 1, v.tier));
+    v.line = G.NumDown.make(kit, shape, v.last);
     try {
+      // the first time ever a friend shows it; seen to the end once, it is not shown again by itself
+      if (!G.profile.lineShown) { await v.line.first(); check(); G.profile.lineShown = 1; G.save(); kit.told.goal = kit.told.land = true; }
+      if (v.log) v.log.ask(); // the time of a round starts with the round, not with the showing
       var won = await v.line.play();
       check();
       v.line.destroy();
@@ -174,7 +158,7 @@ window.G = window.G || {};
       if (G.brain && G.brain.recordGame) {
         var res = G.brain.recordGame({
           game: 'numline', topic: 'tal', maxTier: TIERS.length - 1, anchor: anchorTier(),
-          clean: cleanRound, slips: won ? v.roundSlips : 2, hinted: v.roundHelped, upAfter: 2,
+          clean: cleanRound, slips: v.roundSlips, hinted: v.roundHelped, upAfter: 2,
           today: G.today()
         });
         v.tier = res.tierAfter;
@@ -197,12 +181,12 @@ window.G = window.G || {};
 
   G.screens.numline = {
     enter: function (root, params) {
-      if (!G.profile || !G.NumLine) { G.go('title'); return; }
+      if (!G.profile || !G.NumDown) { G.go('title'); return; }
       var back = (params && params.back) || 'camp';
       var g = Math.max(0, Math.min(3, G.profile.grade | 0)), t0 = currentTier();
       var v = S = {
         root: root, back: back, grade: g, tier: t0, done: 0, met: [], fighters: fightersList(),
-        dead: false, line: null, cancelWait: null,
+        dead: false, line: null, cancelWait: null, last: {}, told: {}, fi: 0,
         log: G.miniLog ? G.miniLog('numline', { back: back, grade: g, step: t0, again: !!(params && params.again) }) : null
       };
       G.music('camp');

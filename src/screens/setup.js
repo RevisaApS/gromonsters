@@ -16,7 +16,8 @@ window.G = window.G || {};
     da: { 'setup.name': 'Hvad hedder du?', 'setup.next': 'Videre', 'setup.skip': 'Spring over', 'setup.namePh': 'Dit navn' },
     en: { 'setup.name': 'What is your name?', 'setup.next': 'Next', 'setup.skip': 'Skip', 'setup.namePh': 'Your name' }
   });
-  var NAME_MAX = 12;
+  var NAME_MAX = 12, WHO = 'gromonsters.who';   // WHO: what the grown-up answered in the welcome, on this device and for this visit only
+  function asked() { if (G.trying || G.fast) return null; try { var w = JSON.parse(sessionStorage.getItem(WHO)); return w && G.START_GRADES.indexOf(w.grade) >= 0 ? w : null; } catch (e) { return null; } }
   var STARTERS = ['mosli', 'kulli', 'narli'];
   var hosts = [], grade = 0, levels = null, ons = null, picked = null, sid = 0, name = '';
   // the topics of this game language, from the brain's one list (Engelsk only in a Danish game)
@@ -271,6 +272,7 @@ window.G = window.G || {};
       if (!picked) return;
       var p = G.newProfile({ grade: grade, starter: picked, levels: levels });
       if (name) p.name = name;
+      try { sessionStorage.removeItem(WHO); } catch (e) { /* private mode */ }
       // the topic switches picked in step 3 (slice 8), or a new player's defaults when the class went straight on (slice 9)
       if (ons && G.brain && G.brain.setTopic) Object.keys(ons).forEach(function (pw) { if (ons[pw]) { try { G.brain.setTopic(pw, true); } catch (e) { console.error(e); } } });
       if (ons && G.brain && G.brain.setTopic) Object.keys(ons).forEach(function (pw) { if (!ons[pw]) { try { G.brain.setTopic(pw, false); } catch (e) { console.error(e); } } });
@@ -278,7 +280,14 @@ window.G = window.G || {};
       G.save();
       // play data (slice 6): the class and the starting class per topic; the name travels as the row's player
       G.plog('setup', { grade: grade, levels: levels || null, off: ons ? Object.keys(ons).filter(function (k) { return !ons[k]; }) : null, starter: picked, named: !!name, lang: G.lang, place: G.slot + 1 });
-      G.go('battle', { wildId: 'crabbi', regionId: 'bay', mode: 'intro' });
+      function off() { if (my === G.screenId) G.go('battle', { wildId: 'crabbi', regionId: 'bay', mode: 'intro' }); }
+      if (G.fast || G.isStill()) { off(); return; }
+      // a short happy moment with the one he chose, before the battle
+      body.classList.add('is-chosen'); G.sfx('win'); if (G.cry) G.cry(picked);
+      var mine = hosts[order.indexOf(picked)], x = stones ? STONES[picked] : 240 + order.indexOf(picked) * 400;
+      mine.happy(); setTimeout(function () { if (my === G.screenId) mine.hop(); }, 620);
+      try { G.fx.burst(x, 420, { kind: 'star', count: 30, color: '#ffd34d' }); } catch (e) { /* effects never break the game */ }
+      setTimeout(off, 1300);
     });
     body.appendChild(choose);
     G.say(G.t('setup.pick'));
@@ -294,11 +303,26 @@ window.G = window.G || {};
       var cv = G.el('canvas', 'setup-aurora'); root.appendChild(cv);
       this.aur = G.aurora(cv, 3);
       var body = G.el('div', 'setup-body'); root.appendChild(body);
-      G.homeButton(root, function () { G.go('title'); });
+      var home = G.homeButton(root, function () { G.go('title'); });
       // the robot players run with ?fast=1: they start at the class step, as before (and with &levels=1 they also get
       // step 3, so a robot can turn topics on there, slice 8)
       ons = null;
       if (G.screensNew) G.loadImg('assets/bg/screens/starter.webp').catch(function () { /* its colour shows instead */ });
+      // from the grown-up's welcome (onboarding.js): it has asked for the name and the class, so the child begins with the three
+      // GroMonsters, coming out of the light the welcome ended in
+      // Kept for this visit until the player is made: a reload in between must not end in a text field for a child who cannot read
+      var who = params && params.grade != null ? params : G.data.profiles.some(Boolean) ? null : asked();
+      if (who) {
+        if (!G.trying) try { sessionStorage.setItem(WHO, JSON.stringify({ grade: who.grade, name: who.name || '' })); } catch (e) { /* private mode */ }
+        // a small arrow back to the grown-up's answers, for a wrong class or name. All of them stand there as they were given
+        home.remove(); var back = G.el('button', 'btn btn-round home-btn setup-back', '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+        back.dataset.act = 'setup-back'; back.setAttribute('aria-label', G.t('ob.back')); root.appendChild(back);
+        G.tap(back, function () { if (!root.querySelector('.is-chosen')) G.go('onboarding', { who: { grade: grade, name: name } }); });
+        params = who;
+        name = params.name || ''; grade = params.grade; levels = null; classDefaults(); stepStarter(root, body);
+        if (!G.isStill()) root.appendChild(G.el('div', 'setup-light'));
+        return;
+      }
       if (G.trying && params && params.step === 'starter') { name = ''; grade = 1; classDefaults(); stepStarter(root, body); return; }
       if (G.fast) { name = ''; stepGrade(root, body); }
       else stepName(root, body);

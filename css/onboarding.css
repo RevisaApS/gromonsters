@@ -142,7 +142,8 @@
 #ob-c2 .ob-now{display:flex;align-items:center;justify-content:center;gap:12px}
 .ob-now svg{width:32px;height:32px;color:#8a6a4a}.ob-now[data-on="1"] svg{color:#2f8a4a}
 #ob-c2 .ob-btn{width:100%;min-height:68px;font-size:25px}
-#ob-c2 .ob-calm{margin-top:16px}
+/* yes and no look the same: a free choice has no favourite */
+#ob-c2 .ob-calm+.ob-calm,#ob-c2 #ob-switch{margin-top:16px}
 .ob .ob-link{margin-top:14px;min-height:48px;padding:0 18px;border:0;background:none;font:700 18px var(--body);color:#76566a;text-decoration:underline;text-underline-offset:4px}
 
 #ob-c4{left:230px;top:196px;width:820px;padding:40px 40px 46px}
@@ -189,3 +190,41 @@
 .ob-bit{position:absolute;left:-13px;top:-13px;width:26px;height:26px;background:#ffe07a;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);pointer-events:none}
 /* the setting for still pictures (.still, css/tokens.css) stops the rest */
 .still #ob-drawer.hold .ob-finger{opacity:1;transform:none}.still #ob-drawer.hold .ob-adults i{transform:scaleX(.6)}.still #ob-arrow.on path{stroke-dashoffset:0}
+
+/* ---------- shorter since 2026-12-31: why it is worth it, who plays, and the way into the adventure ---------- */
+.ob.is-first #ob-bubble .ob-dots{visibility:hidden}
+/* the first time: the two the child has not met yet are not in the camp */
+.ob.is-first #ob-crabbi,.ob.is-first #ob-elko{display:none}
+#ob-c1{top:322px;padding:58px 40px 34px}
+#ob-c1 h1{font-size:44px}
+#ob-c1 p{margin:12px 20px 20px;font-size:24px;line-height:1.35}
+.ob-why{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.ob-why li{font:600 19px/1.25 var(--display);text-wrap:balance}
+.ob-why span{width:54px;height:54px;margin:0 auto 8px;border-radius:18px;display:grid;place-items:center;background:#fff;border:2px solid var(--rim);color:#a8661b}
+.ob-why svg{width:32px;height:32px}
+#ob-c1 .ob-btn{min-height:76px}
+.ob-who{display:none}
+.is-first .ob-who{display:block}
+.is-first #ob-c4{top:52px;padding:34px 40px 32px}
+.is-first #ob-c4 .ob-clock{display:none}
+.is-first #ob-c4 .ob-timeT,.ob-who h3{font-size:26px}
+.ob-name{display:block;width:520px;height:76px;margin:20px auto 0;padding:0 24px;border-radius:22px;border:3px solid var(--edge);background:#fff;color:var(--brown);font:700 30px var(--display);text-align:center;outline:none;user-select:text;-webkit-user-select:text}
+.ob-name:focus{border-color:#2f7bff;box-shadow:0 0 0 4px rgba(47,123,255,.25)}
+.ob-name::placeholder{color:#8a7462;font-weight:600;font-size:24px}
+.ob .ob-nameSafe{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 22px;font-size:18px;color:#76566a}
+.ob-nameSafe svg{width:20px;height:20px}
+.is-first .ob-times{margin:14px 0 24px}
+.ob .ob-classes button{min-width:132px;min-height:80px;font-size:34px;font-weight:700}
+.ob-classes small{font-size:.66em}
+.ob-classes.nope{animation:wobble .35s}
+.ob .ob-gold.is-wait{filter:saturate(.25) opacity(.6)}
+#ob-c5 h2 b{font-weight:700}
+.ob-sun{position:absolute;left:656px;top:560px;width:240px;height:240px;margin:-120px;border-radius:50%;pointer-events:none;opacity:0;transform:scale(.2);background:radial-gradient(closest-side,#fffbe6 55%,#ffe39a 78%,rgba(255,196,90,0))}
+.ob.is-off #ob-c5{opacity:0;transition:opacity .3s}
+.ob.is-off #ob-flame{transition:transform .5s var(--spring);transform:scale(1.25,1.7);transform-origin:50% 92%}
+.ob.is-off .ob-warm{opacity:1;transform:scale(1.4);transition:transform 1s,opacity .4s}
+.ob.is-off #ob-camp{transform:scale(1.32);transform-origin:51% 70%;transition:transform 1.9s cubic-bezier(.5,0,.8,.4)}
+.ob.is-off .ob-sun{animation:ob-sun 1s .95s cubic-bezier(.6,0,.9,.5) forwards}
+@keyframes ob-sun{0%{opacity:0;transform:scale(.2)}30%{opacity:.9}100%{opacity:1;transform:scale(11)}}
+/* nothing scrolls this screen, not even the browser bringing the name field into view when the keyboard opens */
+.screen.ob{overflow:clip}
