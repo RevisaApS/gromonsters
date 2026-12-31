@@ -261,8 +261,4 @@ button.vp-stone { cursor: pointer; } .vp-stone.is-in { animation: vp-drop .32s e
 .ml-next { position: absolute; right: 26px; bottom: 60px; width: 116px; height: 116px; border-radius: 50%; background: var(--gold); border: 6px solid var(--ink); box-shadow: 0 6px 0 #a8640f; color: var(--ink); cursor: pointer; z-index: 3; } .ml-next .ico { width: 62px; height: 62px; }
 .gs-done .ml-box { display: none; } .still .ml-card, .still .ml-fig, .still .ml-fig .pic { animation: none !important; }
 
-/* The camp's play place: the small games, one round button each */
-.play-place { position: absolute; left: 330px; top: 190px; width: 620px; z-index: 31; padding: 34px 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 30px; }
-.play-place > span { position: relative; width: 112px; height: 116px; }
-.play-place > span > button { left: 4px; bottom: 6px; }
 .gs-open.is-chest i { width: 84px; height: 74px; background: url(../assets/tree/chest-closed.webp) center / contain no-repeat; }

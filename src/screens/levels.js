@@ -110,6 +110,11 @@ window.G = window.G || {};
       box.appendChild(card);
     });
     root.appendChild(box);
+    // what stands on no card: today's chest until it is open, and the games of a subject a grown-up has turned off
+    [['chest'], GAMES.tal.concat(GAMES.ord)].forEach(function (list, i) {
+      var more = root.appendChild(G.el('div', 'xc-games xc-more' + (i ? '' : ' is-chest')));
+      list.forEach(function (g) { var b = !box.querySelector('[data-act=play-' + g + ']') && G.smallButton && G.smallButton(g, 'levels'); if (b) more.appendChild(G.el('span', '')).appendChild(b); });
+    });
     G.homeButton(root, function () { G.go('camp'); });
   }
   function allStars() { G.go('levels', { view: 'stars' }); }

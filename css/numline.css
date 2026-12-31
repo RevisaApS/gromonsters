@@ -91,7 +91,7 @@
 @media (prefers-reduced-motion:reduce){.nl *{animation:none!important}.nl-arcs path{stroke-dashoffset:0}}
 
 /* Standalone Number Line mini-game (src/screens/numline-game.js) */
-.nlg-bg{background:url(../assets/bg/bay.webp) center/cover no-repeat}
+.nlg-bg{background:url(../assets/bg/arena-bay.webp) center/cover no-repeat}
 .nlg-stage{position:absolute;inset:0;z-index:2}
 .nlg-hero,.nlg-wild{position:absolute;top:148px;width:270px;height:270px;pointer-events:none}
 .nlg-hero{left:120px}

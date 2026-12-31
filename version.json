@@ -1,11 +1,11 @@
 {
-  "version": "0.18.0",
+  "version": "0.18.1",
   "codename": "Fagkort",
-  "tag": "v0.18.0",
+  "tag": "v0.18.1",
   "channel": "prod",
-  "commit": "806f2427",
+  "commit": "da136d38",
   "branch": "main",
   "dirty": false,
-  "builtAt": "2026-12-31T12:28Z",
-  "token": "v0.18.0-fagkort+806f2427"
+  "builtAt": "2026-12-31T13:54Z",
+  "token": "v0.18.1-fagkort+da136d38"
 }

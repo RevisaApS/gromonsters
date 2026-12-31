@@ -129,6 +129,10 @@ button.xc-stars:active{background:rgba(255,255,255,.12)}
 /* the games' own buttons, as they stand in the camp's play place, made smaller */
 .xc-games span{position:relative;width:114px;height:116px;zoom:.62}
 .xc-games span>button{left:5px;bottom:7px}
+.xc-more{position:absolute;left:112px;top:18px;height:134px}
+/* clear of the music and the thumbs in the corner */
+.xc-more.is-chest{left:auto;right:112px}
+.xc-more.is-chest span{zoom:1}
 .xc-play{flex:none;margin-left:auto;height:80px;padding:0 20px 0 24px;display:flex;align-items:center;gap:8px;border-radius:999px;border:5px solid var(--ink);background:radial-gradient(circle at 50% 30%,#fff0a8,#ffc233 70%);box-shadow:0 6px 0 #9f5d0c,0 12px 18px rgba(0,0,0,.4);color:var(--ink);cursor:pointer}
 .xc-play:active{transform:translateY(4px);box-shadow:0 2px 0 #9f5d0c}
 .xc-play svg{width:42px;height:42px}

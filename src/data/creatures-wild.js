@@ -1,5 +1,5 @@
-/* Made by tools/add-wild.mjs from design/all-gromonsters/wild.tsv, do not edit: the 90 wild ones Steve approved on 2026-12-27.
-   They only have pictures in the 3D look, so without it (G.cast3d) they are not in the wild (G.wildIds). Order: as in the Gromodex. */
+/* Made by tools/add-wild.mjs from design/all-gromonsters/wild.tsv, do not edit: the wild ones Steve approved on 2026-12-27 and 2026-12-31.
+   They only have pictures in the 3D look, so without it (G.cast3d) they are not in the wild (G.wildIds). Order: as in wild.tsv; the Gromodex sorts by tier. */
 (function () {
   'use strict';
   window.G.addWild([
@@ -16,7 +16,7 @@
     ['lavaslug', 'Lavit', 'volcano', 'fire', 'tal', {kraft: 10, tier: 1, color: "#e65514", color2: "#e68b16"}],
     ['popko', 'Poptik', 'volcano', 'fire', 'logik', {kraft: 11, tier: 1, color: "#e69c20", color2: "#8fe650"}],
     ['glidi', 'Skilu', 'snow', 'water', 'tal', {kraft: 11, tier: 1, color: "#59bce6", color2: "#e67523"}],
-    ['snowman', 'Frizet', 'snow', 'water', 'ord', {kraft: 11, tier: 1, color: "#e6642c", color2: "#7cbce6"}],
+    ['snowman', 'Frizet', 'snow', 'water', 'ord', {kraft: 22, tier: 2, color: "#e6622b", color2: "#7cbbe6"}],
     ['husky', 'Borix', 'snow', 'water', 'tal', {kraft: 12, tier: 1, color: "#42bde6", color2: "#735be6"}],
     ['ispi', 'Frippo', 'snow', 'water', 'logik', {kraft: 12, tier: 1, color: "#2fa5e6", color2: "#e6353c"}],
     ['platy', 'Zolti', 'swamp', 'water', 'tal', {kraft: 12, tier: 1, color: "#e6ad59", color2: "#e6667d"}],
@@ -55,14 +55,14 @@
     ['hippo', 'Lotusk', 'swamp', 'water', 'ord', {kraft: 26, tier: 2, color: "#e67263", color2: "#b1e648"}],
     ['snappo', 'Snapex', 'swamp', 'leaf', 'tal', {kraft: 26, tier: 2, color: "#b9e633", color2: "#e63241"}],
     ['snake', 'Flobra', 'swamp', 'leaf', 'logik', {kraft: 27, tier: 2, color: "#e63a6b", color2: "#e6b64b"}],
-    ['magnox', 'Kromak', 'cave', 'plain', 'tal', {kraft: 28, tier: 2, color: "#e68856", color2: "#e69926"}],
+    ['magnox', 'Kromak', 'cave', 'plain', 'tal', {kraft: 13, tier: 1, color: "#e68a55", color2: "#e69d27"}],
     ['ptero', 'Vindrak', 'sky', 'plain', 'ord', {kraft: 29, tier: 2, color: "#e67433", color2: "#5bace6"}],
     ['svaerdo', 'Lanso', 'bay', 'water', 'tal', {kraft: 32, tier: 3, color: "#4b84e6", color2: "#48b4e6", appears: 64}],
     ['turtle', 'Atoldon', 'bay', 'water', 'logik', {kraft: 33, tier: 3, color: "#e6af49", color2: "#5ae6d0", appears: 66}],
     ['plesio', 'Tidalok', 'bay', 'water', 'tal', {kraft: 34, tier: 3, color: "#42b2e6", color2: "#3e8ce6", appears: 68}],
     ['treant', 'Arboron', 'forest', 'leaf', 'ord', {kraft: 35, tier: 3, color: "#e68237", color2: "#d0e638", appears: 70}],
     ['rhino', 'Magrino', 'volcano', 'fire', 'tal', {kraft: 35, tier: 3, color: "#e65d1e", color2: "#e69015", appears: 70}],
-    ['gorro', 'Vitrok', 'volcano', 'fire', 'logik', {kraft: 36, tier: 3, color: "#e66b36", color2: "#af3de6", appears: 72}],
+    ['gorro', 'Vitrok', 'volcano', 'fire', 'logik', {kraft: 52, tier: 4, color: "#e66b36", color2: "#ae3ce6", appears: 104}],
     ['anky', 'Flamodo', 'volcano', 'fire', 'tal', {kraft: 37, tier: 3, color: "#e6773d", color2: "#e69b39", appears: 74}],
     ['obsi', 'Umbrak', 'volcano', 'fire', 'ord', {kraft: 38, tier: 3, color: "#e66624", color2: "#659de6", appears: 76}],
     ['sabre', 'Sabrix', 'snow', 'water', 'tal', {kraft: 38, tier: 3, color: "#62aee6", color2: "#e6615a", appears: 76}],
@@ -71,7 +71,7 @@
     ['croc', 'Krokato', 'swamp', 'water', 'ord', {kraft: 38, tier: 3, color: "#e6b350", color2: "#57e6cc", appears: 76}],
     ['raven', 'Ravnox', 'swamp', 'leaf', 'tal', {kraft: 39, tier: 3, color: "#e6a135", color2: "#49cee6", appears: 78}],
     ['vaetto', 'Lumir', 'swamp', 'leaf', 'logik', {kraft: 40, tier: 3, color: "#b5e635", color2: "#34c5e6", appears: 80, hover: true}],
-    ['boffo', 'Bogtor', 'swamp', 'leaf', 'tal', {kraft: 41, tier: 3, color: "#bbe62e", color2: "#e6924b", appears: 82}],
+    ['boffo', 'Bogtor', 'swamp', 'leaf', 'tal', {kraft: 27, tier: 2, color: "#bbe62e", color2: "#e6914a"}],
     ['kelpie', 'Galomar', 'swamp', 'water', 'ord', {kraft: 42, tier: 3, color: "#47d2e6", color2: "#89e656", appears: 84}],
     ['kluppo', 'Ankodon', 'cave', 'plain', 'tal', {kraft: 42, tier: 3, color: "#e6a75a", color2: "#3be6a8"}],
     ['skyggo', 'Nyxal', 'cave', 'plain', 'logik', {kraft: 43, tier: 3, color: "#7e57e6", color2: "#66b2e6", appears: 86}],
@@ -92,6 +92,12 @@
     ['jokulo', 'Koldar', 'snow', 'water', 'tal', {kraft: 54, tier: 4, color: "#42b0e6", color2: "#408ee6", appears: 108}],
     ['hydri', 'Tridrax', 'swamp', 'water', 'logik', {kraft: 55, tier: 4, color: "#b5e647", color2: "#e67f4d", appears: 110}],
     ['golem', 'Corlux', 'cave', 'plain', 'tal', {kraft: 56, tier: 4, color: "#3eafe6", color2: "#3887e6", appears: 112}],
-    ['eagle', 'Voltaris', 'sky', 'plain', 'ord', {kraft: 60, tier: 4, color: "#e67427", color2: "#e69c2f", appears: 120}]
+    ['eagle', 'Voltaris', 'sky', 'plain', 'ord', {kraft: 60, tier: 4, color: "#e67427", color2: "#e69c2f", appears: 120}],
+    ['ankro', 'Ankoro', 'bay', 'water', 'tal', {kraft: 32, tier: 3, color: "#e65331", color2: "#64b9e6", appears: 64}],
+    ['smeddi', 'Forgo', 'volcano', 'fire', 'logik', {kraft: 11, tier: 1, color: "#e6722d", color2: "#e69d36"}],
+    ['batspider', 'Jewelo', 'cave', 'plain', 'logik', {kraft: 28, tier: 2, color: "#32e6a8", color2: "#5988e6"}],
+    ['bearcub', 'Honbo', 'forest', 'leaf', 'ord', {kraft: 6, tier: 1, color: "#e6711e", color2: "#e6921c"}],
+    ['hamster', 'Nimbi', 'sky', 'plain', 'tal', {kraft: 13, tier: 1, color: "#e67e37", color2: "#e69e47", hover: true}],
+    ['mimic', 'Loota', 'cave', 'plain', 'tal', {kraft: 29, tier: 2, color: "#e6682a", color2: "#e69935"}]
   ]);
 })();

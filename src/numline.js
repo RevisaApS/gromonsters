@@ -69,7 +69,7 @@
   var RULES = { SETS: SETS, land: land, climb: climb, hops: hops, sums: sums, best: best, STARTS: STARTS, stars: stars };
 
   // every sentence the fight can say, for the recordings (tools/voice-lines.mjs)
-  var SAY = { goal: 'Få den ned på 0.', land: 'Hvor lander den?', win: 'Præcis!' };
+  var SAY = { goal: 'Få GroMonsteret ned på 0.', land: 'Hvor lander den?', win: 'Præcis!' };
   function sumLine(s) { return s.a + (s.op === '+' ? ' plus ' : ' minus ') + s.b + ' er ' + s.c + '.'; }
   function lines() {
     var out = [SAY.goal, SAY.land, SAY.win];

@@ -28,15 +28,15 @@ window.G = window.G || {};
     snort: { w: 'sawtooth', f: 118, d: 0.17, n: 2, gap: 0.22, bend: [1.1, 0.9, 0.75], form: [380, 480, 1000, 800], growl: [36, 0.7], air: 0.4 }
   };
   var WHO = {
-    squeak: 'kvisti lovi gnisti rimo glimra spirri vasko skunk platy dovni pandi aggo popko solsi blinko lampo caterp myro kogli papiro',
+    squeak: 'kvisti lovi gnisti rimo glimra spirri vasko skunk platy dovni pandi aggo popko solsi blinko lampo caterp myro kogli papiro hamster',
     bird: 'lunni maagi glidi tukano spurvo regni',
     screech: 'eagle raven griffin phoenix aurelo ptero tordi raptor',
     cat: 'mosli mosli2 sabre lyno obsi',
-    roar: 'trex kluppo anky croc isbo karlo ildrak mammoth gorro wolverine skydrag icedrag trikko hydri plesio treant yeti',
+    roar: 'trex kluppo anky croc isbo karlo ildrak mammoth gorro ankro bearcub wolverine skydrag icedrag trikko hydri plesio treant yeti',
     bark: 'husky kobbi hyena walrus', moo: 'elko bull boffo hippo', baa: 'kulli kulli2 halmo', neigh: 'kelpie unicorn',
     whale: 'orca narli narli2 ondi ondi2 svaerdo turtle eel', bubble: 'boblo pusto gopla octo korallon glodi krysto cham lygti',
-    croak: 'paddo snappo', click: 'crabbi crabking lobster boksi mantis skarabo trilox tandro', hiss: 'snake lindworm lavaslug huslo',
-    stone: 'golem stenni borgo iglo mudmon magnox jokulo ispi snowman', magic: 'vaetto skyggo', snort: 'boar rhino'
+    croak: 'paddo snappo', click: 'crabbi crabking lobster boksi mantis skarabo trilox tandro batspider', hiss: 'snake lindworm lavaslug huslo',
+    stone: 'golem stenni borgo iglo mudmon magnox jokulo ispi snowman smeddi mimic', magic: 'vaetto skyggo', snort: 'boar rhino'
   };
   var OF = {};
   Object.keys(WHO).forEach(function (k) { WHO[k].split(' ').forEach(function (id) { OF[id] = k; }); });

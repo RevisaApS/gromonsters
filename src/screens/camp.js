@@ -391,19 +391,6 @@ window.G = window.G || {};
     G.say(G.t('pick.head') + '.');
   }
 
-  // ---------- the play place: the small games he can play now, one round button each, no words ----------
-  var PLAY = ['vippe', 'maal', 'navn', 'numline', 'chest'];
-  function playGames() { return PLAY.map(function (g) { return G.smallButton && G.smallButton(g, 'camp'); }).filter(Boolean); }
-  function openPlay() {
-    closeOverlay();
-    var veil = G.el('div', 'ov-veil'), box = G.el('div', 'play-place panel pop-in');
-    playGames().forEach(function (b) { var s = G.el('span'); s.appendChild(b); box.appendChild(s); });
-    var x = G.el('button', 'btn btn-round ov-close', G.icon('close')); x.dataset.act = 'play-close'; box.appendChild(x);
-    S.root.appendChild(veil); S.root.appendChild(box);
-    S.overlay = { close: function () { veil.remove(); box.remove(); } };
-    G.tap(x, closeOverlay); G.tap(veil, closeOverlay, 'none');
-  }
-
   // ---------- today's friend ----------
   // Only while there is someone to pick: a small beating heart beside the plus of the first empty room, or at the
   // fighter's side when no room is empty. It opens the pick again after "not now". Nothing at any other time.
@@ -780,10 +767,10 @@ window.G = window.G || {};
       G.tap(dex, function () { G.go('dex'); });
       root.appendChild(dex);
 
-      // the small games share one place: a button with toys on it, then the choice
-      if (G.screensNew && playGames().length) {
+      // the toys: the cards of his subjects, with every small game (screens/levels.js)
+      if (G.screensNew) {
         var vb = G.el('button', 'vp-open', '<i></i>'); vb.type = 'button'; vb.dataset.act = 'play-place'; vb.setAttribute('aria-label', G.t('camp.play'));
-        G.tap(vb, function () { if (!S.root.classList.contains('celebrating') && !S.overlay) openPlay(); }, 'open'); root.appendChild(vb);
+        G.tap(vb, function () { if (!S.root.classList.contains('celebrating') && !S.overlay) G.go('levels'); }, 'open'); root.appendChild(vb);
       }
 
       S.mapBtn = G.el('button', 'btn btn-gold btn-big map-btn', G.icon('map') + '<span>' + G.t('camp.map') + '</span>');

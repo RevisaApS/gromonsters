@@ -109,6 +109,12 @@ window.G.facts = {
   ildrak: 'En vulkan kan sove i flere hundrede år og så vågne.',
   mammoth: 'Mammutten var i familie med elefanten.',
   jokulo: 'En gletsjer er is, der flytter sig meget langsomt.',
+  ankro: 'Havleguanen er den eneste øgle, der finder sin mad i havet.',
+  smeddi: 'En smed varmer jern, til det gløder. Så kan det formes.',
+  batspider: 'En edderkop har otte ben. Et insekt har seks.',
+  bearcub: 'Bjørne kan lugte honning på lang afstand.',
+  hamster: 'En hamster gemmer mad i kinderne.',
+  mimic: 'I gamle historier gemte pirater deres skatte i kister.',
   hydri: 'Tre hoveder med to øjne hver. Det er seks øjne.',
   golem: 'Mange krystaller vokser nede i jorden i tusindvis af år.',
   eagle: 'En kongeørn kan se en hare meget langt væk.'

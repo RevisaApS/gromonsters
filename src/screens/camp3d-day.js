@@ -35,9 +35,7 @@ window.G = window.G || {};
     // ---------- the small games ----------
     function games() { return PLAY.map(function (g) { return G.smallButton && G.smallButton(g, 'camp'); }).filter(Boolean); }
     function openPlay() {
-      if (busy() || !on()) return;
-      var box = panel('play-place', 'play-close');
-      games().forEach(function (b) { var s = G.el('span'); s.appendChild(b); box.appendChild(s); });
+      if (!busy() && on()) G.go('levels');   // the cards of his subjects, with every small game (screens/levels.js)
     }
 
     // ---------- the card of one GroMonster: the same as in the Gromodex (screens/dex.js) ----------

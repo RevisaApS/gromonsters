@@ -12,7 +12,7 @@ window.G = window.G || {};
   var G = window.G;
   G.i18n.add({
     da: { 'ob.on': 'Fortsæt', 'ob.next': 'Næste', 'ob.back': 'Tilbage', 'ob.shut': 'Luk',
-      'ob.hi': 'Velkommen til GroMonsters', 'ob.hiText': 'Et sjovt spil på dansk for 0.–3. klasse med tal, dansk, mønstre og venskab.',
+      'ob.hi': 'Velkommen til GroMonsters', 'ob.hiText': 'Et sjovt spil på dansk for 0.–3. klasse med tal, dansk, mønstre og trivsel.',
       'ob.safe': 'Vi passer godt på jeres data', 'ob.safe1': 'Ingen reklamer eller chat', 'ob.safe2': 'Aldrig barnets navn eller skærmoptagelser', 'ob.safe3': 'Gemmes sikkert i EU og kan slettes igen',
       'ob.ask': 'Vi vil sætte pris på jeres samtykke for at gøre spillet bedre', 'ob.yes': 'Ja, del spil- og læringsdata uden navn', 'ob.no': 'Nej tak', 'ob.none': 'Denne udgave sender ingen data',
       'ob.nowOn': 'Valgt nu: Deler spil- og læringsdata uden navn', 'ob.nowOff': 'Valgt nu: Ingen data sendes', 'ob.stop': 'Slå deling fra',
@@ -22,7 +22,7 @@ window.G = window.G || {};
       'ob.music': 'Musik', 'ob.musicDoes': 'Tænd eller sluk', 'ob.fb': 'Feedback', 'ob.fbDoes': 'Giv os hurtig feedback', 'ob.adults': 'Voksne', 'ob.adultsDoes': 'Hold inde for Forældresiden',
       'ob.time': 'Spilletid i dag?', 'ob.noTimer': 'Ingen timer', 'ob.ready': 'Alt er klar!', 'ob.ready2': 'Nu er dit barn klar til at spille!', 'ob.start': 'Start eventyret', 'ob.done': 'Færdig' },
     en: { 'ob.on': 'Continue', 'ob.next': 'Next', 'ob.back': 'Back', 'ob.shut': 'Close',
-      'ob.hi': 'Welcome to GroMonsters', 'ob.hiText': 'A fun game in Danish for grades 0 to 3 with numbers, Danish, patterns and friendship.',
+      'ob.hi': 'Welcome to GroMonsters', 'ob.hiText': 'A fun game in Danish for grades 0 to 3 with numbers, Danish, patterns and well-being.',
       'ob.safe': 'We take good care of your data', 'ob.safe1': 'No ads or chat', 'ob.safe2': 'Never the child\'s name or screen recordings', 'ob.safe3': 'Kept safely in the EU and can be deleted again',
       'ob.ask': 'We would value your consent to make the game better', 'ob.yes': 'Yes, share play and learning data without a name', 'ob.no': 'No thanks', 'ob.none': 'This version sends no data',
       'ob.nowOn': 'Chosen now: Sharing play and learning data without a name', 'ob.nowOff': 'Chosen now: No data is sent', 'ob.stop': 'Turn sharing off',
