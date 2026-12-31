@@ -1,13 +1,14 @@
 /* The camp by the fire: the game's camp since 29 December 2026 (G.fireCamp in core.js; ?camp=old shows the tree house). It shows the child's
    own team from the save, and what a day brings is in camp3d-day.js. ?try=new-camp-3d (&day=1, 7 or 30), only on this Mac and on the test
-   address, still opens the test of 28 December with the story book. How it is made: design/day-2026-12-28/camp-test/plan.md.
+   address, still opens the test of 28 December, where the book is only a picture. In the game the book on its stump opens the Story Book (screens/story.js). How it is made: design/day-2026-12-28/camp-test/plan.md.
 
    No real-time 3D: pictures rendered in the look of the 3D GroMonsters (assets/camp3d/), each its own layer. A real camera
    gliding sideways over flat ground moves each spot by how near it is, which is a straight skew of the ground picture and a
    plain shift of whatever stands on it. So feet stay on the grass, and every frame only writes transform and opacity.
 
    The team is the child's real one: a swap sets p.team and calls G.save(), as today's camp does. The real camp only reads
-   p.treeThings where "What I can now" is on, ignoring legacy camp-* entries without mutating the save. */
+   p.treeThings where "What I can now" is on, ignoring legacy camp-* entries without mutating the save. What the chest with three
+   locks gave hangs in the trophy tent (screens/home.js), not here (Steve, 2026-12-31). */
 window.G = window.G || {};
 (function () {
   'use strict';
@@ -226,12 +227,12 @@ window.G = window.G || {};
      glow all the time and do a little something. It all rests while a finger is down or something is open. */
   function rim(t, base) { var e = t.rim = pic(t.o.art + '_r', 'c3-rim', t.b); e.style.cssText = 'left:-24px;top:-24px;width:' + (t.art[0] + 48) + 'px;height:' + (t.art[1] + 48) + 'px;opacity:' + base; t.base = base; return t; }
   function call(t, x, y, w) { var h = pic('halo', 'c3-call'); h.style.cssText = 'left:' + (x - w / 2) + 'px;top:' + (y - w / 2) + 'px;width:' + w + 'px;height:' + w + 'px'; t.b.insertBefore(h, t.b.firstChild); }
-  function busy() { return !!(S.life && S.life.busy()); }   // a celebration or a panel of the day: the camp may move, but nothing in it opens
+  function busy() { return !!S.flying || !!(S.life && S.life.busy()); }   // a prize on its way to the tent, a celebration or a panel of the day: the camp may move, but nothing in it opens
   function open() { return S.room || S.story || S.sheet.classList.contains('is-on'); }
   function calm() { S.shine.forEach(function (a) { if (a) a.cancel(); }); S.shine = []; S.nextShine = performance.now() + 2600; }
   function shine() {
     if (S.leading && S.life && S.life.limit()) { S.leading = false; var old = S.sign.b.querySelector('.c3-lead'); if (old) old.remove(); }   // the day is over: the way out is shut
-    var toy = S.toys || S.book, shut = !!(S.life && S.life.limit()), q = (S.leading ? [S.sign] : [S.sign, toy, S.tent, S.sign, toy, S.bench]).filter(function (x) { return x && !(shut && x === S.sign); })   /* at the day's end the way out is shut: the sign does not call */, t = q[S.shineN++ % q.length], a = S.shine = [anim(t.rim, [{ opacity: t.base }, { opacity: 1, offset: .45 }, { opacity: t.base }], { duration: 2300, easing: 'ease-in-out' })]; S.shone = t.key;
+    var shut = !!(S.life && S.life.limit()), q = (S.leading ? [S.sign] : [S.sign, S.book, S.tent, S.toys, S.sign, S.book, S.bench]).filter(function (x) { return x && !(shut && x === S.sign) && !(x === S.book && S.newHere); })   /* at the day's end the way out is shut: the sign does not call */, t = q[S.shineN++ % q.length], a = S.shine = [anim(t.rim, [{ opacity: t.base }, { opacity: 1, offset: .45 }, { opacity: t.base }], { duration: 2300, easing: 'ease-in-out' })]; S.shone = t.key;
     if (G.isStill()) return;
     if (t === S.sign) { // its lantern swings and lights up, and a light walks the path on the map
       a.push(anim(t.lamp, [0, 13, -11, 8, -5, 0].map(function (d) { return { transform: 'rotate(' + d + 'deg)' }; }), { duration: 2100, easing: 'ease-in-out' }), anim(t.halo, [{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { duration: 2100, easing: 'ease-in-out' }),
@@ -312,7 +313,7 @@ window.G = window.G || {};
     S.pins.forEach(function (p) { p.el.style.transform = 'translate3d(' + (p.x + shift(p.y)).toFixed(2) + 'px,' + (p.y - p.up + rise(p.y)).toFixed(2) + 'px,0)'; });
   }
 
-  /* ---------- the tree: what was learned and 3-lock chest prizes hang here ---------- */
+  /* ---------- the tree: what was learned hangs here (in the test camp also a lantern and a bell) ---------- */
   function kindOf(e, seen) { var m = /^skill-([a-z]+)-/.exec(e.id), ks = m && KIND[m[1]] || ['bell'], n = seen[m && m[1]] || 0; if (m) seen[m[1]] = n + 1; return e.id === 'lantern' ? 'lantern' : e.from === 'chest' ? 'own' : ks[n % ks.length]; }
   // seven at a time; the rest wait up in the leaves until the trunk is tapped
   function hangSeven() { var n = S.hung.length, c = Math.min(HOOK.length, n); for (var i = 0; i < c; i++) hang(S.hung[(S.hangFrom + i) % n], i); }
@@ -354,7 +355,7 @@ window.G = window.G || {};
   }
   function cancel(ev) { if (S && S.hold && S.hold.id === ev.pointerId) drop(); }
   function down(ev) {
-    if (!S) return; var h = ev.target.closest && ev.target.closest('[data-k]'), k = h && h.dataset.k, p = point(ev), t = h && h._t; if (ev.target.closest && ev.target.closest('.btn, .adults-btn, .c3-room, .c3-sheet, .panel, .ov-veil, .fr-heart, .new-place, .tier-reveal, .fr-scene, .gr-scene')) return; ev.preventDefault(); if (S.life) { if (S.life.busy()) return; S.life.endTip(); } calm(); if (S.hold && !takes(t, k, p, ev.pointerId)) return;
+    if (!S) return; var h = ev.target.closest && ev.target.closest('[data-k]'), k = h && h.dataset.k, p = point(ev), t = h && h._t; if (ev.target.closest && ev.target.closest('.btn, .adults-btn, .c3-room, .c3-sheet, .panel, .ov-veil, .fr-heart, .new-place, .tier-reveal, .fr-scene, .gr-scene')) return; ev.preventDefault(); if (busy()) return; if (S.life) S.life.endTip(); calm(); if (S.hold && !takes(t, k, p, ev.pointerId)) return;
     S.touched = S.now; S.vx = 0; S.taps++;
     var o = S.hold = { id: ev.pointerId, k: k, x: p.x, y: p.y, px: p.x, py: p.y, moved: false, h: h, was: null, vx: 0 };
     try { S.root.setPointerCapture(ev.pointerId); } catch (e) { /* a made-up pointer */ }
@@ -399,7 +400,7 @@ window.G = window.G || {};
     if (!o.moved && (o.k === 'guest' || o.mon && o.mon.slot === 0)) { cardSoon(o.h._t); return; }
     if (o.k === 'bench' && !o.moved) { S.opening = true; later(benchTap, 420); return; }
     if (o.k === 'toys' && !o.moved) { S.opening = true; later(function () { S.opening = false; S.life.openPlay(); }, 380); return; }
-    if (o.k === 'book' && !o.moved) { S.opening = true; later(openBook, 380); return; }
+    if (o.k === 'book' && !o.moved) { S.opening = true; later(S.life ? bookTap : openBook, 380); return; }
     if (o.k === 'tent' && !o.moved && !S.left) { S.left = true; later(function () { G.sfx('whoosh'); G.go(inTent()); }, 950); return; }   // the way home; until there is one it leads to the Gromodex
     if (o.k === 'sign' && !o.moved && !S.left && (!S.life || S.life.mapTap())) { S.left = true; G.sfx('whoosh'); later(function () { G.go('map'); }, 560); }
   }
@@ -409,10 +410,11 @@ window.G = window.G || {};
     if (S.life && teamNow().indexOf(null) >= 0 && !friends().some(function (id) { return teamNow().indexOf(id) < 0; })) { S.opening = false; if (busy()) return; G.say(G.t('team.catch'), { cut: true }); calm(); S.shineN = 0; S.nextShine = 0; return; }
     openRoom();
   }
+  function bookTap() { S.opening = false; if (busy() || open() || S.left || inHand()) return; S.left = true; G.go('story'); }
   // a press without a finger (a keyboard, a helper for those who can not touch, the robots of test/robots.cjs)
   function press(ev) {
     var h = ev.detail === 0 && ev.target.closest && ev.target.closest('.c3-hit'), k = h && h.dataset.k; if (!k || !S || S.left || open() || busy() || S.hold) return;
-    if (k === 'sign') { if (!S.life || S.life.mapTap()) { S.left = true; G.go('map'); } } else if (k === 'tent') { var to = inTent(); S.left = true; G.go(to); } else if (k === 'bench') benchTap(); else if (k === 'toys') S.life.openPlay(); else if (k === 'mon' && h._t.slot > 0) swap(h._t); else if (S.life && (k === 'mon' || k === 'guest')) S.life.card(h._t.base);
+    if (k === 'sign') { if (!S.life || S.life.mapTap()) { S.left = true; G.go('map'); } } else if (k === 'tent') { var to = inTent(); S.left = true; G.go(to); } else if (k === 'bench') benchTap(); else if (k === 'toys') S.life.openPlay(); else if (k === 'book' && S.life) bookTap(); else if (k === 'mon' && h._t.slot > 0) swap(h._t); else if (S.life && (k === 'mon' || k === 'guest')) S.life.card(h._t.base);
   }
   // the tent: it sneezes, its light goes on and off
   function puffTent(t) { anim(t.b, [{ transform: 'none' }, { transform: 'scale(.94,1.1)', offset: .35 }, { transform: 'scale(1.16,.82)', offset: .5 }, { transform: 'scale(.97,1.04)', offset: .75 }, { transform: 'none' }], 900); later(function () { G.sfx('snap'); var p = at(t, .55, .75); for (var i = 0; i < 9; i++) bit('petal', p.x, p.y, 60 + Math.random() * 90, 20 - Math.random() * 90, 1000, { r: 200, wait: i * 12 }); }, 400); }
@@ -422,6 +424,24 @@ window.G = window.G || {};
     var t = S.tent = thing({ art: big ? 'tent2' : 'tent', w: big ? 800 : 640, x: 548, y: 474, key: 'tent', glow: true, foot: .96 }), a = t.art, box = big ? [.40, .50, .25, .42] : [.44, .40, .30, .46];
     t.inn = pic('halo', 'c3-inn', t.b); t.inn.style.cssText = 'left:' + (box[0] + box[2] / 2 - .3) * a[0] + 'px;top:' + (box[1] + box[3] / 2) * a[1] / 1 - .3 * a[0] + 'px;width:' + .6 * a[0] + 'px;height:' + .6 * a[0] + 'px'; S.tentHalo = t.inn;
     return rim(t, .46);
+  }
+  // what the Story Book gave flies from the book into the tent, and the tent glows until he has been in to see it. Then the day begins
+  function bring(done) {
+    var v = S, won = G.StoryBook ? G.StoryBook.gifts() : [], tent = inTent() === 'home', news = false;
+    try { news = tent && G.screens.home.unseen(G.profile); } catch (e) { console.error(e); }   // a light in the tent never stops the day
+    if (news) { S.newGlow = pic('halo', 'c3-inn c3-new', S.tent.b); S.newGlow.style.cssText = S.tent.inn.style.cssText; }
+    if (!won.length || !tent) { done(); return; }
+    S.flying = true; S.root.classList.add('celebrating');   // the play timer waits for it too (screens/timeup.js)
+    var a = at(S.book, .5, .3), b = at(S.tent, .55, .62);
+    won.forEach(function (s, i) {
+      later(function () {
+        var h = 150, w = h * s.prize.size[0] / s.prize.size[1], e = pic('assets/story/' + s.prize.art + '.webp', 'c3-gift', S.air), last = i === won.length - 1; e.style.width = w + 'px'; e.style.height = h + 'px'; G.sfx('whoosh');
+        function m(x, y, k, r) { return 'translate3d(' + (x - w / 2) + 'px,' + (y - h / 2) + 'px,0) scale(' + k + ') rotate(' + r + 'deg)'; }
+        var q = G.isStill() ? null : anim(e, [{ transform: m(a.x, a.y, .3, 0), opacity: 0 }, { transform: m(a.x - 20, a.y - 150, 1, -8), opacity: 1, offset: .3 }, { transform: m((a.x + b.x) / 2, Math.min(a.y, b.y) - 90, .85, 10), opacity: 1, offset: .68 }, { transform: m(b.x, b.y, .25, 0), opacity: 0 }], { duration: 1500, easing: 'ease-in-out', fill: 'both' }), over = false;
+        function off() { if (over) return; over = true; e.remove(); if (S !== v) return; burst('star', b.x, b.y, 12, { r: 130, up: 40 }); anim(S.tent.b, squash, 520); G.sfx('spark'); if (last) later(function () { S.flying = false; S.root.classList.remove('celebrating'); done(); }, G.isStill() ? 0 : 540); }
+        if (q) q.onfinish = off; else off(); later(off, 2200);   // the timer: the camp is never left waiting for a picture
+      }, 350 + i * 420);
+    });
   }
   function friends() { var ids = (G.friendIds ? G.friendIds() : []).concat(teamNow().filter(Boolean)); return ids.filter(function (id, i) { return id && ids.indexOf(id) === i; }); }
 
@@ -567,7 +587,7 @@ window.G = window.G || {};
     enter: function (root, params, real) {
       var d = +((params && params.day) || qs.get('day') || 1), day = DAYS[d] || DAYS[1], team = (G.profile && G.profile.team || []).slice(0, 3);
       if (real && home.slot !== G.slot) { home.slot = G.slot; home.guided = home.shown = false; }   // another child on the same tablet gets the hints too
-      if (real) { kept = home; kept.things = Array.isArray(G.profile.treeThings) ? G.profile.treeThings.filter(function (t) { return t && typeof t.id === 'string' && !/^camp-/.test(t.id) && (t.from === 'chest' || G.isOn('tree')); }).map(function (t) { return t.pos ? Object.assign({}, t, { pos: undefined }) : t; }) : []; if (!(G.profile.tips && G.profile.tips.fighter)) kept.guided = true; }
+      if (real) { kept = home; kept.things = Array.isArray(G.profile.treeThings) ? G.profile.treeThings.filter(function (t) { return t && typeof t.id === 'string' && !/^camp-/.test(t.id) && t.from !== 'chest' && G.isOn('tree'); }).map(function (t) { return t.pos ? Object.assign({}, t, { pos: undefined }) : t; }) : []; if (!(G.profile.tips && G.profile.tips.fighter)) kept.guided = true; }
       else if (!kept || kept.day !== d) kept = { day: d, things: day.things.map(function (e) { return JSON.parse(JSON.stringify(Object.assign({ at: G.today() }, e))); }) };
       S = { root: root, day: day, all: [], timers: [], pool: [], bits: 0, cx: 0, cy: 0, tx: 0, ty: 0, vx: 0, now: performance.now(), touched: performance.now(), heat: 0, t0: performance.now(), fireAt: 0, nextShine: performance.now() + 1500, shine: [], shineN: 0, free: [], nextSpark: 0, nextFly: 0, first: true, taps: 0, kinds: {}, things: kept.things, was: real ? before(params && params.celebrate) : {}, pins: [] };
       root.classList.add('c3'); document.getElementById('stage').classList.add('in-camp3d'); var w = S.world = el('c3-world', root);
@@ -581,16 +601,17 @@ window.G = window.G || {};
       S.pit = thing({ art: 'pit', w: 330 * FIREK, x: FIRE.x, y: FIRE.y + 14, key: 'fire', shadow: 0, foot: 1.05, hit: 1 }); S.pit.hit.style.cssText = 'width:300px;height:330px;left:-150px;top:-330px';
       S.fireHalo = pic('halo', 'c3-fire-halo', S.pit.b); var cv = document.createElement('canvas'); cv.width = FL.w; cv.height = FL.h + FL.room; cv.className = 'c3-flame'; S.pit.b.appendChild(cv); S.fireOn = cv.getContext('2d'); S.fireN = 0; S.flames = pic('fire-a'); S.flames.onload = function () { if (S && S.root === root) burn(); };
       S.seat = thing({ art: 'seat', w: 316, x: SEAT.x, y: SEAT.y, key: 'seat', glow: true, foot: .9 }); S.pennant = thing({ art: 'pennant', w: 176, x: 122, y: 708, key: 'seat', foot: .2 }); S.seatHalo = pic('halo', 'c3-seat-halo', S.seat.el);
-      if (!real) { S.book = thing({ art: 'book', w: 208, x: 870, y: 782, key: 'book', foot: .9, flip: 1 }); S.book.halo = pic('halo', 'c3-lamp-halo', S.book.b); S.book.halo.style.cssText = 'left:65px;top:-42px'; S.book.page = el('c3-page2', S.book.b); S.book.cover = pic('book', 'c3-full c3-cover', S.book.b); rim(S.book, .62); call(S.book, 112, 116, 330); }
+      { S.book = thing({ art: 'book', w: 208, x: 870, y: 782, key: 'book', foot: .9, flip: 1 }); S.book.halo = pic('halo', 'c3-lamp-halo', S.book.b); S.book.halo.style.cssText = 'left:65px;top:-42px'; S.book.page = el('c3-page2', S.book.b); S.book.cover = pic('book', 'c3-full c3-cover', S.book.b); S.newHere = real && !G.profile.story && !((G.profile.stats || {}).battles >= 3);   // his first battles: the book is there and opens, but only the map sign calls
+        rim(S.book, S.newHere ? .28 : .62); if (S.newHere) S.book.halo.style.opacity = .25; else call(S.book, 112, 116, 330); }
       S.sign = thing({ art: 'sign', w: 244, x: 1150, y: 772, key: 'sign', foot: .6 }); S.sign.halo = pic('halo', 'c3-sign-halo', S.sign.b); S.sign.lamp = pic('lantern', 'c3-sign-lamp', S.sign.b); S.sign.run = el('c3-run', S.sign.b); rim(S.sign, .78); call(S.sign, 140, 96, 420);
-      if (real) { S.life = G.CampDay(lend(root)); if (S.life.games().length) { S.toys = thing({ art: 'toys', w: 140, x: 884, y: 762, key: 'toys', foot: .86, hit: 1 }); rim(S.toys, .62); call(S.toys, 70, 76, 230); S.toys.hit.dataset.act = 'play-place'; } }
-      S.mon = team.map(function (id, i) { return id && monster(id, i); }).filter(Boolean); freeSeats(); settings(root); [[S.sign, 'go-map'], [S.tent, inTent() === 'home' ? 'go-home' : 'go-dex'], [S.bench, 'team-bench']].forEach(function (q) { q[0].hit.dataset.act = q[1]; q[0].hit.dataset.sfx = 'none'; }); if (S.toys) S.toys.hit.dataset.sfx = 'none';
+      if (real) { S.life = G.CampDay(lend(root)); if (S.life.games().length) { S.toys = thing({ art: 'toys', w: 140, x: 636, y: 790, key: 'toys', foot: .86, hit: 1 }); rim(S.toys, .62); call(S.toys, 70, 76, 230); S.toys.hit.dataset.act = 'play-place'; } }
+      S.mon = team.map(function (id, i) { return id && monster(id, i); }).filter(Boolean); freeSeats(); settings(root); [[S.sign, 'go-map'], [S.tent, inTent() === 'home' ? 'go-home' : 'go-dex'], [S.bench, 'team-bench'], [S.book, real ? 'go-story' : 'book']].forEach(function (q) { q[0].hit.dataset.act = q[1]; q[0].hit.dataset.sfx = 'none'; }); if (S.toys) S.toys.hit.dataset.sfx = 'none';
       guest(); glow(); S.seat.g.classList.remove('c3-lit'); S.seat.g.style.opacity = .5;
       [['leafL', -1], ['leafR', 1]].forEach(function (l) { var b = S[l[0]] = el('c3-leaf ' + l[0], w), i = pic(l[0], 'c3-full', b), q = el('c3-hit', b); q.dataset.k = 'leaf'; q._i = i; q._d = -l[1]; });
       root.addEventListener('pointerdown', down); root.addEventListener('pointermove', move); root.addEventListener('pointerup', up); root.addEventListener('pointercancel', cancel); root.addEventListener('click', press);
       G.music('camp'); setTimeout(function () { if (S && S.root === root && G.Ambience) G.Ambience.set('camp', { light: 'evening' }); }, 0);
       S.raf = requestAnimationFrame(frame);
-      if (real) { camera(); S.life.begin(params); }
+      if (real) { camera(); bring(function () { S.life.begin(params); }); }
     },
     exit: function () { document.getElementById('stage').classList.remove('in-camp3d'); if (!S) return; if (S.room) setTeam(S.room);   // left with the team's room open (the play timer): his change is kept
       if (S.life) S.life.stop(); cancelAnimationFrame(S.raf); S.timers.forEach(clearTimeout); S.cancelLock(); everyone().forEach(function (m) { clearTimeout(m.faceT); }); S = null; },

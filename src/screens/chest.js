@@ -1,7 +1,7 @@
 /* The chest with three locks (2026-12-28). A number on the chest, six number cards, three locks: cards that together make
    the number open a lock, and every lock needs a new way. Many right answers, no clock, nothing to lose. Class 0: 5 to 8,
-   with dots to count. Class 1: 10 to 20. Class 2: 50 and 100. Class 3: times. Opened, it gives a thing for the tree
-   house (src/data/tree-things.js), always the next one he does not have. One chest a day; half done, it waits.
+   with dots to count. Class 1: 10 to 20. Class 2: 50 and 100. Class 3: times. Opened, it gives a thing that hangs
+   in the trophy tent (src/data/tree-things.js), always the next one he does not have. One chest a day; half done, it waits.
    Open it with G.go('chest'). G.Chest.ready() says if today's is still locked. It stands at the top of the cards page (levels.js) until today's is open. */
 window.G = window.G || {};
 (function () {

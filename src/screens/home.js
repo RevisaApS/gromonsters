@@ -5,13 +5,20 @@
      top shelf: a place he has finished (every GroMonster that lives there is a friend)
      middle: the first friend of each rarity, and each class he has passed in a subject (from the class he began in)
      low: a small game he has played to its end three times
-     on the floor before the shelf: the guardians he has beaten, only while guardians are on
+     on hooks under the shelf: what the chest with three locks gave (p.treeThings, from 'chest'), each on a hook of its own (Steve, 2026-12-31:
+       out of the oak in the camp, into the tent). From the first one on, one empty hook shows the soft shape of the next
+     by the two lanterns: what a story in the Story Book gave (p.story, screens/story.js), one place for each story there is; and its trophy last on the low
+       board, when he has read three
+     on the floor to the right of the shelf: the guardians he has beaten, only while guardians are on
    The friends who are not on the team live here. The big book opens the Gromodex. One way out, the arrow. No words, nothing said. Only transform and opacity move. */
 window.G = window.G || {};
 (function () {
   'use strict';
   var G = window.G, DIR = 'assets/camp-home/', S = null, visit = 0;
-  var BOARD = [180, 347, 507], FLOOR = 598, X0 = 246, X1 = 1034;      // the three boards of the shelf in the picture of the room, and its ends
+  var BOARD = [180, 347, 507], X0 = 246, X1 = 1034, HOOKS = 526;      // the three boards of the shelf in the picture of the room, and its ends. HOOKS: where the things of the chest hang from
+  var LAMPS = [154, 1128], STORY = 'assets/story/';      // under the two lanterns of the room
+  var KEEPERS = { x: 1092, y: 664, step: 74, down: 92 };   // the statues: three and three, clear of the hooks and of the friends on the rug
+  var HANG = { lantern: [126, 256], kite: [126, 256], rug: [256, 209], chime: [87, 256], cushion: [256, 193], bunting: [256, 85], plant: [226, 256], stars: [200, 256], hammock: [256, 151], bell: [112, 256], map: [256, 232], telescope: [236, 256] };   // the pictures' own sizes
   var GAMES = ['vippe', 'maal', 'navn', 'chest', 'waffle', 'bridge'], ROUNDS = 3;
   G.i18n.add({ da: { 'fbk.at.home': 'I teltet' }, en: { 'fbk.at.home': 'In the tent' } });
 
@@ -42,6 +49,10 @@ window.G = window.G || {};
   function wobble(d) { return [0, d, -d * .8, d * .5, -d * .2, 0].map(function (v) { return { transform: 'rotate(' + v + 'deg)' }; }); }
 
   /* ---------- what stands on the shelf ---------- */
+  // what the chest with three locks has given: read from the save as it is, also an old one, and never written here
+  function prizes(p) { var had = Array.isArray(p.treeThings) ? p.treeThings.filter(function (e) { return e && e.from === 'chest'; }).map(function (e) { return e.id; }) : []; return (G.TREE_THINGS || []).filter(function (id) { return had.indexOf(id) >= 0; }); }
+  // a prize he has not seen in here yet: the tent in the camp glows (camp3d.js)
+  function unseen(p) { var seen = p.home && p.home.tro || {}; return trophies(p).some(function (t) { return t.part >= 1 && (t.kind === 'thing' || t.kind === 'story' || t.kind === 'book') && !seen[t.id]; }); }
   // each { id, row, kind, part: 0 to 1, 1 is won, and what its scene needs }
   function trophies(p) {
     var out = [], H = p.home || {}, games = H.games || {}, ids = Object.keys(p.dex || {}).filter(function (id) { return id !== p.starter && G.isCaught(id, p); });
@@ -59,8 +70,13 @@ window.G = window.G || {};
       var best = 0, won = []; on.forEach(function (t) { t.classes.forEach(function (c) { if (c.klass !== k) return; if (c.passed) { best = 1; won.push(t.id); } else if (c.need) best = Math.max(best, Math.min(.9, c.proved / c.need)); }); });
       out.push({ id: 'class' + k, row: 1, kind: 'class', part: best, klass: k, topics: won });
     }
-    var chests = (p.treeThings || []).filter(function (e) { return e && e.from === 'chest'; }).length;
+    var got = prizes(p), chests = got.length;
     GAMES.forEach(function (g) { var n = Math.max(games[g] | 0, g === 'chest' ? chests : 0); out.push({ id: g, row: 2, kind: 'game', part: Math.min(1, n / ROUNDS) }); });
+    if (G.StoryBook) {
+      var read = G.StoryBook.done(p); out.push({ id: 'storybook', row: 2, kind: 'book', part: G.StoryBook.part(p), pic: STORY + 'trophy-book.webp', box: [420, 442] });
+      G.STORIES.slice(0, LAMPS.length).forEach(function (s) { out.push({ id: 'story-' + s.id, row: 5, kind: 'story', part: read.indexOf(s) >= 0 ? 1 : 0, pic: STORY + s.prize.art + '.webp', box: s.prize.size }); });
+    }
+    if (chests) got.concat(G.TREE_THINGS.filter(function (id) { return got.indexOf(id) < 0; }).slice(0, 1)).forEach(function (id, i) { out.push({ id: 'chest-' + id, row: 4, kind: 'thing', thing: id, part: i < chests ? 1 : 0 }); });
     var won = p.guardian && p.guardian.won || {};
     if (G.guardian && (G.isOn('guardian') || Object.keys(won).length)) G.regionOrder().slice(0, -1).forEach(function (r) { var id = G.guardian.whoOf(r, p); if (id) out.push({ id: 'keeper-' + r, row: 3, kind: 'keeper', part: won[r] ? 1 : 0, who: [id], region: r }); });
     return out;
@@ -76,20 +92,31 @@ window.G = window.G || {};
     im.src = src;
   }
   function draw(t, x, y, most) {
-    var keeper = t.kind === 'keeper', src = keeper ? small(t.who[0]) : DIR + 'tro-' + t.id + '.webp', a = keeper ? [110, 110] : art('tro-' + t.id), tall = keeper ? 1 : Math.min(112 / a[1], (most - 8) / a[0]), w = a[0] * tall, h = a[1] * tall;
-    var b = G.el('button', 'hm-tro' + (t.part >= 1 ? ' is-won' : '') + (t.row ? '' : ' is-high')); b.type = 'button'; b.dataset.act = 'trophy-' + t.id; b.dataset.sfx = 'none'; b.style.cssText = 'left:' + (x - most / 2) + 'px;top:' + (y - 124) + 'px;width:' + most + 'px;height:134px';
-    var i = el('hm-tro-in', b); i.style.cssText = 'left:' + (most - w) / 2 + 'px;top:' + (124 - h) + 'px;width:' + w + 'px;height:' + h + 'px';
+    var keeper = t.kind === 'keeper', src = keeper ? small(t.who[0]) : t.pic || DIR + 'tro-' + t.id + '.webp', a = keeper ? [110, 110] : t.box || art('tro-' + t.id), tall = keeper ? KEEPERS.step / 110 : Math.min(112 / a[1], (most - 8) / a[0]), w = a[0] * tall, h = a[1] * tall, high = keeper ? 78 : 124;
+    var b = G.el('button', 'hm-tro' + (t.part >= 1 ? ' is-won' : '') + (t.row ? '' : ' is-high')); b.type = 'button'; b.dataset.act = 'trophy-' + t.id; b.dataset.sfx = 'none'; b.style.cssText = 'left:' + (x - most / 2) + 'px;top:' + (y - high) + 'px;width:' + most + 'px;height:' + (high + 10) + 'px';
+    var i = el('hm-tro-in', b); i.style.cssText = 'left:' + (most - w) / 2 + 'px;top:' + (high - h) + 'px;width:' + w + 'px;height:' + h + 'px';
     if (t.part < 1) { var d = el('hm-shape', i); d.style.webkitMaskImage = d.style.maskImage = 'url(' + src + ')'; }
     if (t.part > 0) { var f = el('hm-part', i); if (t.part < 1) f.style.clipPath = 'inset(' + Math.round(94 - t.part * 80) + '% 0 0 0)'; if (keeper) statue(src, f); else pic(src, 'hm-full', f); }
     G.tap(b, function () { tapTrophy(t, i); }, 'none'); S.shelf.appendChild(b); t.el = i; t.src = src; t.x = x; t.y = y; t.w = w; t.h = h;
   }
+  // one thing of the chest on its hook, or the prize of a story by a lantern: it hangs by its top, so it swings from there
+  function hangUp(t, x, most, top, tall) {
+    var a = t.box || HANG[t.thing] || [200, 200], k = Math.min((most - 6) / a[0], tall / a[1]), w = a[0] * k, h = a[1] * k, src = t.pic || 'assets/tree/' + t.thing + '.webp';
+    var b = G.el('button', 'hm-tro hm-hung' + (t.part >= 1 ? ' is-won' : '')); b.type = 'button'; b.dataset.act = 'trophy-' + t.id; b.dataset.sfx = 'none'; b.style.cssText = 'left:' + (x - most / 2) + 'px;top:' + (top - 14) + 'px;width:' + most + 'px;height:' + Math.max(64, h + 22) + 'px';
+    el('hm-hook', b); var i = el('hm-tro-in', b); i.style.cssText = 'left:' + (most - w) / 2 + 'px;top:14px;width:' + w + 'px;height:' + h + 'px';
+    if (t.part < 1) { var d = el('hm-shape', i); d.style.webkitMaskImage = d.style.maskImage = 'url(' + src + ')'; } else pic(src, 'hm-full', i);
+    G.tap(b, function () { tapTrophy(t, i); }, 'none'); S.shelf.appendChild(b); t.el = i; t.src = src; t.x = x; t.y = top + h; t.w = w; t.h = h;
+  }
   function shelf() {
     S.all = trophies(G.profile);
-    [0, 1, 2, 3].forEach(function (r) { var row = S.all.filter(function (t) { return t.row === r; }), n = row.length, step = Math.min(r > 2 ? 132 : 118, (X1 - X0) / Math.max(1, n)); row.forEach(function (t, i) { draw(t, 640 + (i - (n - 1) / 2) * step, r > 2 ? FLOOR : BOARD[r], step); }); });
+    [0, 1, 2].forEach(function (r) { var row = S.all.filter(function (t) { return t.row === r; }), n = row.length, step = Math.min(118, (X1 - X0) / Math.max(1, n)); row.forEach(function (t, i) { draw(t, 640 + (i - (n - 1) / 2) * step, BOARD[r], step); }); });
+    S.all.filter(function (t) { return t.row === 3; }).forEach(function (t, i) { draw(t, KEEPERS.x + i % 3 * KEEPERS.step, KEEPERS.y + Math.floor(i / 3) * KEEPERS.down, KEEPERS.step); });
+    var hung = S.all.filter(function (t) { return t.row === 4; }), gap = Math.min(118, (X1 - X0) / Math.max(1, hung.length)); hung.forEach(function (t, i) { hangUp(t, 640 + (i - (hung.length - 1) / 2) * gap, gap, HOOKS, 72); });
+    S.all.filter(function (t) { return t.row === 5; }).forEach(function (t, i) { hangUp(t, LAMPS[i], 96, 146, 134); });
     // the ones he has not seen here yet come up one after the other, the first time all that he has
-    var h = G.profile.home || (G.profile.home = {}), seen = h.tro && typeof h.tro === 'object' ? h.tro : {}, news = S.all.filter(function (t) { return t.part >= 1 && !seen[t.id]; });
+    var h = G.profile.home || (G.profile.home = {}), seen = h.tro && typeof h.tro === 'object' ? h.tro : {}, news = S.all.filter(function (t) { return t.part >= 1 && !seen[t.id]; }), beat = news.length > 3 ? 110 : 230;   // many at once (an old save the first time) come up quickly
     if (!news.length) return;
-    news.forEach(function (t, i) { seen[t.id] = 1; anim(t.el, [{ transform: 'translateY(-70px) scale(.3)', opacity: 0 }, { transform: 'translateY(0) scale(1.15,.85)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 500 + i * 230, easing: 'ease-in', fill: 'backwards' }); later(function () { stars(t.x, t.y - 60, 7, 70); pluck(64 + i % 6 * 3); }, 860 + i * 230); });
+    news.forEach(function (t, i) { seen[t.id] = 1; anim(t.el, [{ transform: 'translateY(-70px) scale(.3)', opacity: 0 }, { transform: 'translateY(0) scale(1.15,.85)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }], { duration: 620, delay: 500 + i * beat, easing: 'ease-in', fill: 'backwards' }); later(function () { stars(t.x, t.y - t.h / 2, 7, 70); pluck(64 + i % 6 * 3); }, 860 + i * beat); });
     h.tro = seen; G.save();
   }
   function stars(x, y, n, r, cls) {
@@ -124,8 +151,8 @@ window.G = window.G || {};
       var last = null; for (var k = 0; k <= t.klass; k++) (function (k) { on(function () { if (last) last.remove(); var a = art('tro-class' + k), w = 300 * a[0] / 230, h = 300 * a[1] / 230; last = el('hm-who', e); last.style.cssText = 'left:' + (640 - w / 2) + 'px;top:' + (560 - h) + 'px;width:' + w + 'px;height:' + h + 'px;transform-origin:50% 100%'; pic(DIR + 'tro-class' + k + '.webp', 'hm-full', last); anim(last, [{ transform: 'scale(.7,.5)' }, { transform: 'scale(.95,1.12)', offset: .6 }, { transform: 'none' }], 420); pluck(60 + k * 4); stars(640, 400, 6, 170, 'b-leaf'); }, k * 460); })(k);
       var row = el('hm-topics', e); t.topics.forEach(function (id) { var s = el('hm-topic pow-' + id, row); s.innerHTML = G.powers[id].icon + '<b class="num">' + t.klass + '.</b>'; }); anim(row, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 300 + (t.klass + 1) * 460, fill: 'backwards' });
       var pal = who(small(me), 300, 690, 230); come(pal, -260, 200); on(function () { G.sfx('win'); anim(pal, hop(60), 720); stars(640, 380, 16, 260); }, 400 + (t.klass + 1) * 460);
-    } else { // the small game's own trophy in the middle, and his three GroMonsters dance round it
-      thing(640, 580, 250); (team.length ? team : [G.profile.starter]).forEach(function (id, i, a) { var o = who(small(form(id)), [350, 930, 640][i], i === 2 ? 760 : 690, i === 2 ? 170 : 220, i === 1); come(o, i === 1 ? 260 : -260, 150 + i * 160); [0, 1, 2].forEach(function (k) { on(function () { anim(o, k === 1 ? wobble(12) : hop(48), 560); pluck(60 + (i + k * 2) * 2); }, 950 + k * 620 + i * 130); }); }); on(function () { G.sfx('win'); stars(640, 430, 16, 260); }, 1000);
+    } else { // the small game's own trophy, or a thing of the chest, in the middle, and his three GroMonsters dance round it
+      thing(640, 580, t.kind === 'thing' || t.kind === 'story' ? Math.min(280, 300 * t.w / t.h) : 250); (team.length ? team : [G.profile.starter]).forEach(function (id, i, a) { var o = who(small(form(id)), [350, 930, 640][i], i === 2 ? 760 : 690, i === 2 ? 170 : 220, i === 1); come(o, i === 1 ? 260 : -260, 150 + i * 160); [0, 1, 2].forEach(function (k) { on(function () { anim(o, k === 1 ? wobble(12) : hop(48), 560); pluck(60 + (i + k * 2) * 2); }, 950 + k * 620 + i * 130); }); }); on(function () { G.sfx('win'); stars(640, 430, 16, 260); }, 1000);
     }
     function end() { if (!S || S.scene !== c) return; c.timers.forEach(clearTimeout); S.scene = null; var a = anim(e, [{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' }); function off() { e.remove(); } if (a) a.onfinish = off; else off(); }
   }
@@ -177,7 +204,7 @@ window.G = window.G || {};
       G.music('camp');
     },
     exit: function () { if (!S) return; S.timers.forEach(clearTimeout); if (S.scene) S.scene.timers.forEach(clearTimeout); S = null; },
-    trophies: trophies,
+    trophies: trophies, prizes: prizes, unseen: unseen,
     _state: function () { return S && { won: S.all.filter(function (t) { return t.part >= 1; }).map(function (t) { return t.id; }), all: S.all.map(function (t) { return [t.id, +t.part.toFixed(2)]; }), scene: !!S.scene, mates: S.mates.map(function (m) { return m.id; }), rest: S.rest.length }; }
   };
 })();

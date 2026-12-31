@@ -254,7 +254,13 @@ window.G = window.G || {};
       grade: 1, tal: 't10', go: 'map', guardian: 'map', team: ['mosli', 'elko', 'glodi'], friends: ['crabbi', 'boblo', 'elko', 'glodi'], power: { mosli: 22, elko: 14, glodi: 12 }, opened: ['bay', 'forest', 'volcano'], quietTips: true },
     'camp-home-tent': { title: 'The trophy tent', look: 'Tap the tent in the camp. Tap the trophies to see how they were won, the friends who live there, and the Gromodex book. The arrow goes back to the fire.',
       grade: 0, tal: 't14', go: 'camp', played: 14, seed: 5, guardian: 'home', team: ['mosli', 'crabbi', 'elko'], opened: ['bay', 'forest', 'volcano', 'snow'], quietTips: true, whole: 'bay',
-      friends: ['crabbi', 'elko', 'lovi', 'kvisti', 'glodi', 'gnisti', 'rimo', 'kobbi', 'lygti'], rounds: { vippe: 3, navn: 1, maal: 3 } },
+      friends: ['crabbi', 'elko', 'lovi', 'kvisti', 'glodi', 'gnisti', 'rimo', 'kobbi', 'lygti'], rounds: { vippe: 3, navn: 1, maal: 3 }, prizes: 5 },
+    'story-book': { title: 'The Story Book', look: 'The shelf with two stories. Mosli and the yellow stone is read aloud with a light on each word. Tap a word, the picture, or a choice. The prize flies into the tent when you go back to the fire.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', friends: ['crabbi', 'elko', 'kvisti', 'kobbi'], team: ['mosli', 'crabbi', 'elko'], go: 'story' },
+    'story-camp': { title: 'The Story Book in the camp', look: 'Tap the book on its stump by the fire. The toys stand in front of the fire now.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', friends: ['crabbi', 'elko', 'kvisti', 'kobbi', 'rimo'], team: ['mosli', 'crabbi', 'elko'], go: 'camp', quietTips: true },
+    'story-tent': { title: 'The prizes of the stories in the tent', look: 'Tap the tent. The two prizes hang under the lanterns, and the golden book stands last on the low shelf.',
+      cast: '3d', screens: 'new', grade: 1, tal: 't10', friends: ['crabbi', 'elko', 'kvisti', 'kobbi', 'rimo'], team: ['mosli', 'crabbi', 'elko'], stories: ['mosli-sten', 'kvisti-agern'], go: 'camp', quietTips: true },
     sounds: { title: 'Nature sounds in the camp and on the map', look: 'Listen in the camp, then open the map. They go quiet when the voice speaks, and the music button turns them off too.',
       grade: 1, tal: 't10', go: 'camp', team: ['mosli', 'crabbi', null], friends: ['crabbi', 'elko'], opened: ['bay', 'forest'], sounds: true, quietTips: true },
     feedback: { title: 'The feedback button', look: 'Give a thumb, or write. Then the green tick. The battle waits meanwhile.',
@@ -422,6 +428,8 @@ window.G = window.G || {};
     var p = G.profile, d = G.today();
     if (part.whole) G.wildIds(p).forEach(function (id) { if (G.creatures[id].region === part.whole) p.dex[id] = { stage: 'caught', metDay: d, caughtDay: d, grownDay: null }; });
     if (part.guardian === 'home') { p.guardian = { met: {}, who: {}, won: { bay: d - 6, forest: d - 2 }, tries: {}, seen: {} }; }
+    if (part.stories) { p.story = { done: {} }; part.stories.forEach(function (id) { p.story.done[id] = G.today(); }); if (part.stories.length >= G.StoryBook.need()) p.story.cup = 1; }
+    if (part.prizes) p.treeThings = (p.treeThings || []).concat(G.TREE_THINGS.slice(0, part.prizes).map(function (id, i) { return { id: id, from: 'chest', at: G.today() - part.prizes + i }; }));
     if (part.rounds) p.home = { games: Object.assign({}, part.rounds) };
   }
   // Four made-up children on one tablet, for the grown-ups' page.

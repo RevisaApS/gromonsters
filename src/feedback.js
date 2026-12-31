@@ -170,7 +170,7 @@ window.G = window.G || {};
   // The last things that happened, newest last. In memory only: a reload empties it, and nothing here is ever saved by
   // itself. It leaves this list only as part of a note with a thumb down. Another player starts with an empty one, also in the same place.
   var RING = 15, ring = [], lastAnswer = null, since = 0, whose = null, version = null;
-  var SMALL = ['vippe', 'navn', 'maal', 'chest', 'waffle', 'bridge', 'numline'];   // practice is not one: it shows the brain's tasks, as a battle does   // their screens hold only the game's own words
+  var SMALL = ['vippe', 'navn', 'maal', 'chest', 'waffle', 'bridge', 'numline', 'story'];   // practice is not one: it shows the brain's tasks, as a battle does   // their screens hold only the game's own words
   function empty() { ring = []; lastAnswer = null; }
   function sameChild() { if (whose !== G.profile) { whose = G.profile; empty(); } }
   function saw(what, more) {

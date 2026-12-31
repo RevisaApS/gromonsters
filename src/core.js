@@ -1251,7 +1251,7 @@ window.G = window.G || {};
     var root = G.el('div', 'screen screen-' + name);
     screensEl.appendChild(root);
     cur = G.screens[name]; curName = name; G.robot.screen = name; screenAt = nowMs;
-    if (!G.trying) try { sessionStorage.setItem('gromonsters.screen', name === 'camp' || name === 'map' || name === 'dex' ? name : name === 'battle' || name === 'home' ? 'camp' : 'title'); } catch (e) { /* private mode */ }
+    if (!G.trying) try { sessionStorage.setItem('gromonsters.screen', name === 'camp' || name === 'map' || name === 'dex' ? name : name === 'battle' || name === 'home' || name === 'story' ? 'camp' : 'title'); } catch (e) { /* private mode */ }
     if (prev && !G.trying) {
       var nav = { from: prev, to: name, secs: Math.round((nowMs - prevAt) / 100) / 10 };
       if (params && typeof params.back === 'string') nav.back = params.back;

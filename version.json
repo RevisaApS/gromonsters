@@ -1,11 +1,11 @@
 {
-  "version": "0.20.0",
-  "codename": "Velkommen",
-  "tag": "v0.20.0",
+  "version": "0.21.0",
+  "codename": "Historiebog",
+  "tag": "v0.21.0",
   "channel": "prod",
-  "commit": "83092d88",
+  "commit": "8cbf3ba9",
   "branch": "main",
   "dirty": false,
-  "builtAt": "2026-12-31T16:37Z",
-  "token": "v0.20.0-velkommen+83092d88"
+  "builtAt": "2026-12-31T17:51Z",
+  "token": "v0.21.0-historiebog+8cbf3ba9"
 }

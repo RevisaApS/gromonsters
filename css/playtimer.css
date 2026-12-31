@@ -8,12 +8,13 @@
 .pt-clock[data-on=camp]{left:24px;right:auto;top:22px;height:58px;font-size:25px}
 .pt-clock[data-on=map]{left:262px;right:auto}
 .pt-clock[data-on=battle],.pt-clock[data-on=numline]{left:50%;right:auto;top:18px;transform:translateX(-50%)}
+.pt-clock[data-on=story]{right:180px;top:11px}
 .pt-clock[data-on=levels]{right:240px}   /* the chest is in the corner */
 .pt-clock[data-on=dex]{left:24px;right:auto;top:auto;bottom:24px}
 /* a celebration has the screen to itself */
 #stage:has(.celebrating) .pt-clock,#stage:has(.ov-veil) .pt-clock{visibility:hidden}
 .pt-toast{position:absolute;z-index:61;left:0;right:0;margin:0 auto;width:max-content;top:22px;display:flex;align-items:center;gap:12px;padding:9px 28px 9px 14px;border-radius:999px;background:linear-gradient(180deg,#fffaf0,#ffeccb);border:3px solid #b88456;box-shadow:0 14px 32px rgba(20,6,20,.42),inset 0 0 0 4px #ebd0a6;color:#3a2030;font-family:var(--display);font-weight:700;font-size:26px;pointer-events:none;animation:pt-in .35s ease-out,pt-out .4s 4.6s ease-in forwards}
-.pt-toast:not([data-on=camp]):not([data-on=map]){top:88px}
+.pt-toast:not([data-on=camp]):not([data-on=map]):not([data-on=story]){top:88px}.pt-toast[data-on=story]{top:6px}
 .pt-ico{display:grid}.pt-ico svg{width:40px;height:40px}.pt-toast .pt-track{stroke:rgba(58,33,0,.16)}.pt-toast .pt-ring{stroke:#e08a00;stroke-dasharray:44 88}.pt-toast .pt-hand{stroke:#8a4b00}
 @keyframes pt-in{from{opacity:0;transform:translateY(-16px)}}@keyframes pt-out{to{opacity:0}}
 

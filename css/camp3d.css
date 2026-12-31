@@ -31,6 +31,9 @@
 @keyframes c3-ask { 0%, 100% { opacity: .25; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.06); } }
 .c3 .c3-lamp-halo { width: 200px; height: 200px; left: -40px; transition: opacity .15s; }
 .c3-inn { opacity: .9; transition: opacity .15s; }
+/* a prize in the tent he has not seen: its light breathes until he has been in */
+.c3-new { animation: c3-new 1.8s ease-in-out infinite alternate; } @keyframes c3-new { from { opacity: .15; transform: scale(.9); } to { opacity: 1; transform: scale(1.35); } } .still .c3-new { animation: none; }
+.c3 .c3-gift { position: absolute; left: 0; top: 0; }
 .c3-hang { position: absolute; width: 120px; height: 0; transform-origin: 60px 0; will-change: transform; }
 .c3-string { position: absolute; left: 58.5px; top: -6px; width: 3px; border-radius: 2px; background: linear-gradient(90deg, #6d4c2c, #c39a63 60%, #6d4c2c); }
 .c3-dark { position: absolute; left: 39px; width: 42px; height: 46px; border-radius: 45%; background: rgba(10, 16, 40, .62); opacity: 0; transition: opacity .15s; pointer-events: none; }

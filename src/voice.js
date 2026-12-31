@@ -14,6 +14,8 @@
                                newer one takes the place of an older one that has not started.
    - G.say(text, {skip: true}) is said only if the voice is free right now (praise, small notes): no queue, no cut.
    - G.say(text, {cut: true})  stops the voice and speaks at once. Only for a child's own "hear it again" tap.
+   {clip: true}, with cut: only a recorded clip will do. No clip, or one that will not load: nothing is said, and the device voice
+   stays quiet (the Story Book, where a light then walks over the words alone).
    G.voice.idle(maxMs) resolves when nothing is spoken or waiting, so a flow can hold its next step until then.
 
    Playback uses the Web Audio context that G.audio.unlock() opens on the first tap: that context is already allowed to
@@ -164,7 +166,10 @@ window.G = window.G || {};
         // A clip would not load. Clips are scheduled one at a time, so only the ones before it can still be playing:
         // let them end, then the device voice says the sentences not heard yet.
         var rest = sentences.slice(i).join(' ');
-        if (!rest) { clearInterval(watch); finish(c); return; }
+        if (!rest || c.clip) { // the line is over when the clip before this one is
+          var over = function () { clearInterval(watch); if (mine === turn) { info.ended = true; finish(c); } };
+          if (lastSrc && playing.indexOf(lastSrc) >= 0) afterLast = over; else over(); return;
+        }
         // Wait for the real end of the last clip (its onended), not a wall-clock timer: the context stops its clock while
         // the tab is hidden. The clip stays in `playing` until it has ended, so a new line can still stop it.
         info.failedAt = i;
@@ -175,14 +180,15 @@ window.G = window.G || {};
     step();
   }
 
-  function start(text) {
+  function start(text, only) {
     var sentences = split(text), da = G.lang === 'da';
     var files = da && index ? sentences.map(clipOf) : null;
     var ctx = G.audio && G.audio.context ? G.audio.context() : null;
-    var c = cur = { text: text, done: false, rec: { text: text, at: now(), end: null, how: null } };
+    var c = cur = { text: text, done: false, clip: !!only, rec: { text: text, at: now(), end: null, how: null } };
     log.push(c.rec); if (log.length > 300) log.shift();
     stats.said++;
     if (files && files.every(Boolean) && ctx) clips(ctx, text, sentences, files, c);
+    else if (only) { G.voice.last = { path: 'silent', text: text }; finish(c); }
     else device(text, c);
   }
 
@@ -194,7 +200,7 @@ window.G = window.G || {};
     if (!G.settings || !G.settings.voice || G.fast) { G.voice.last = { path: 'silent', text: text }; return; }
     if (opt.cut) {                       // his own "hear it again": the only thing that may stop the voice
       if (cur) stats.replays++;
-      waiting = null; hush('replay'); start(text); return;
+      waiting = null; hush('replay'); start(text, opt.clip); return;
     }
     if (cur) {
       if (opt.skip) { stats.skipped++; return; }

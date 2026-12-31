@@ -12,8 +12,8 @@ window.G = window.G || {};
   'use strict';
   var G = window.G, SHOW = 10 * 60000, SOON = 5 * 60000, MORE = 5;
   // where he plays: the clock is there, and a new one of these is not begun once the time is up
-  var PLAY = ['camp', 'map', 'dex', 'home', 'levels', 'battle', 'practice', 'vippe', 'maal', 'navn', 'numline', 'chest', 'waffle', 'bridge'];
-  // where he is between two things: the page can come by itself
+  var PLAY = ['camp', 'map', 'dex', 'home', 'levels', 'battle', 'practice', 'vippe', 'maal', 'navn', 'numline', 'chest', 'waffle', 'bridge', 'story'];
+  // where he is between two things: the page can come by itself (the story book too, when no page of a story is open)
   var IDLE = ['camp', 'map', 'dex', 'home', 'levels'];
   G.i18n.add({
     da: { 'pt.done': 'Flot spillet!', 'pt.over': 'Tiden er gået. Vi ses snart igen!', 'pt.say': 'Flot spillet! Tiden er gået. Vi ses snart igen!', 'pt.soon': 'Snart pause', 'pt.min': '{n} min.', 'pt.left': '{n} minutter tilbage', 'pt.more': '+{n} min.', 'pt.moreA': 'Spil {n} minutter mere', 'pt.set': 'Indstillinger', 'fbk.at.timeup': 'Tiden er gået' },
@@ -51,16 +51,16 @@ window.G = window.G || {};
     paint();
     var name = G.current();
     if (!G.timeUp()) { calm = since = 0; return; }
-    var root = document.querySelector('.screen'), ended = !!root && root.classList.contains('gs-done');   // a small game played to its end
-    if (!root || (IDLE.indexOf(name) < 0 && !ended)) { calm = since = 0; return; }
+    var root = document.querySelector('.screen'), ended = !!root && root.classList.contains('gs-done'), book = name === 'story' && G.StoryBook.rest();   // a small game played to its end
+    if (!root || (IDLE.indexOf(name) < 0 && !ended && !book)) { calm = since = 0; return; }
     if (root.classList.contains('celebrating') || document.querySelector('.fbk-root')) { calm = since = 0; return; }
     var now = Date.now(); if (!since) since = now;
     // in the camp a change of team can open a place, shown up to 2.6 seconds after the touch
     if ((root.querySelector('.ov-veil,.c3-sheet.is-on,.c3-room,.c3-story') || now - touched < (name === 'camp' ? 3500 : 1500)) && now - since < 45000) { calm = 0; return; }
     var gate = name === 'map' && !!(last.params && last.params.guardianWon);   // the guardian is beaten and the way opens
-    if (++calm < (ended || gate ? 6 : 2)) return;
+    if (++calm < (ended || gate || book === 'reward' ? 6 : 2)) return;
     if (owed()) { calm = since = 0; G.go('camp'); return; }   // first home, where the rest of that win is shown
-    var p = last.name === name ? last.params : null;
+    var p = last.name === name && !book ? last.params : null;   // the book opens on its shelf again
     G.go('timeup', ended ? { next: (p && p.back) || 'camp' } : { next: name, params: p });
   }
 

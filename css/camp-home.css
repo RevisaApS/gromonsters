@@ -19,6 +19,11 @@
 .hm-shape { position: absolute; inset: 0; background: linear-gradient(#f6dfae, #c89a5c); opacity: .2; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
 .hm-tro.is-high .hm-shape { background: #4a2c14; opacity: .26; }   /* the top row stands before the light cloth */
 .hm-tro.is-won .hm-tro-in::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: -5px; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 8, 0, .6), rgba(20, 8, 0, 0)); }
+/* what the chest gave, on hooks under the lowest board: it hangs by its top */
+.hm .hm-hung { z-index: 2; }   /* over the friends on the rug, so a finger always reaches it */
+.hm-hung .hm-tro-in { transform-origin: 50% 0; }
+.hm-tro.hm-hung.is-won .hm-tro-in::before { display: none; }
+.hm-hook { position: absolute; left: 50%; top: 2px; width: 6px; height: 14px; margin-left: -3px; border-radius: 3px; background: linear-gradient(90deg, #8a6a3c, #e8c98c 45%, #7a5a30); }
 .hm-mate { left: -75px; top: -150px; width: 150px; height: 150px; transform-origin: 50% 100%; will-change: transform; }
 .hm .hm-mate img { position: absolute; left: 0; top: 0; width: 150px; height: 150px; transform-origin: 50% 96%; }
 .hm-foot { position: absolute; left: 18px; right: 18px; bottom: -8px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(20, 6, 0, .55), rgba(20, 6, 0, 0)); }
