@@ -292,12 +292,28 @@ window.G = window.G || {};
   }
   function crumbs(p, ks) { ks.forEach(function (k, i) { var s = k.slice(1).split(' '), v = k[0] === 'v'; for (var j = 0; j < 2; j++) bit(p.x + (+s[1] - p.c + (v ? 0 : Math.random())) * S.w * p.k, p.y + (+s[0] - p.r + (v ? Math.random() : 0)) * S.h * p.k, i); }); }
 
+  var REACHES = [10, 20, 100, 1000];
+  function anchorTier() { var r = G.numbersTo ? G.numbersTo() : 10, i = REACHES.indexOf(r); return i >= 0 ? i : 0; }
+  function currentTier() { var anc = anchorTier(); return G.brain && G.brain.gameLevel ? G.brain.gameLevel('waffle', { maxTier: REACHES.length - 1, anchor: anc }) : anc; }
+
   /* ---------- the same on both plates ---------- */
   function win(n) {
     S.busy = true; hintOff(); G.sfx('right'); S.root.classList.add('wf-won'); face(0, 'happy'); face(1, 'happy');
     S.sum.innerHTML = '<b>' + n + '</b><i>+</i><b>' + n + '</b><i>=</i><b>' + 2 * n + '</b>'; S.sum.classList.add('is-in'); anim(S.sum, [{ transform: 'scale(.4)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' });
     S.stars.children[S.done].classList.add('on'); S.done++;
-    if (S.log) S.log.round({ grade: S.grade, reach: S.reach, slips: S.adjusts | 0, hinted: !!S.hinted });
+    var slips = S.adjusts | 0, hinted = !!S.hinted, playedReach = S.reach;
+    if (G.brain && G.brain.recordGame) {
+      var res = G.brain.recordGame({
+        game: 'waffle', topic: 'tal', maxTier: REACHES.length - 1, anchor: anchorTier(),
+        clean: slips === 0 && !hinted, slips: slips, hinted: hinted, upAfter: 2,
+        today: G.today()
+      });
+      S.tier = res.tierAfter;
+      S.reach = REACHES[S.tier];
+      S.shapes = SHAPES[S.reach];
+      G.save();
+    }
+    if (S.log) S.log.round({ grade: S.grade, reach: playedReach, moves: slips + 1, hinted: hinted });
     for (var i = 1; i <= 4; i++) later(bite.bind(null, i / 4), 700 + i * 330);
     later(function () { S.mates.forEach(function (m) { anim(m, [{ transform: 'none' }, { transform: 'translateY(380px)' }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); }); S.sum.classList.remove('is-in'); S.badge.forEach(function (b) { b.classList.remove('is-in'); }); }, 3000);
     later(ask, 3340);
@@ -350,15 +366,15 @@ window.G = window.G || {};
     later(function () { G.sfx('step'); }, 660); later(function () { S.busy = false; hintIn(S.done ? 9000 : 900); if (!S.done && !S.again) G.say(G.t('waffle.head')); }, 920);
     (S.done < ROUNDS - 1 ? pair(S.done + 1) : []).forEach(function (id) { id = G.formId(G.profile, id); var o = G.creaturePoses(id) || {}; [G.creatureImg(id), o.happy, o.hurt].forEach(function (u) { if (u) { var i = new Image(); i.src = u; } }); });   // the next two are ready
   }
-  // in the play place of the camp by the fire (G.fireCamp), from class 1 (his own class, or the one his maths has come to): halves and two equal piles
-  // (school-levels.md: t49 and t53, the draft plan's "fleksible strategier").
-  if (G.fireCamp && G.fireCamp()) (G.smallGames = G.smallGames || []).push({ id: 'waffle', cls: 'gs-open is-waffle', icon: '<i></i>', label: 'waffle.head', ready: function () { return Math.max(G.mathsAt(), G.profile.grade | 0) >= 1; } });
+  // in the play place of the camp by the fire (G.fireCamp), open for every class (SHAPES scales to G.numbersTo()):
+  // halves and two equal piles (school-levels.md: t49 and t53, the draft plan's "fleksible strategier").
+  if (G.fireCamp && G.fireCamp()) (G.smallGames = G.smallGames || []).push({ id: 'waffle', cls: 'gs-open is-waffle', icon: '<i></i>', label: 'waffle.head', ready: function () { return true; } });
   G.waffle = { shapes: SHAPES, parts: parts, way: function () { return way(); }, visit: function (n) { visit = n; } };   // for the test script
   G.screens.waffle = {
     enter: function (root, params) {
       if (!G.profile) { G.go('title'); return; }
-      var back = (params && params.back) || 'camp', reach = G.numbersTo(), g = G.profile.grade | 0, v;
-      S = v = { root: root, back0: back, again: !!(params && params.again), grade: g, reach: reach, shapes: SHAPES[reach], done: 0, met: [], pieces: [], mates: [], timers: [], dash: [], bits: [], busy: true, log: G.miniLog ? G.miniLog('waffle', { back: back, grade: g, reach: reach, again: !!(params && params.again) }) : null };
+      var back = (params && params.back) || 'camp', t0 = currentTier(), reach = REACHES[t0], g = G.profile.grade | 0, v;
+      S = v = { root: root, back0: back, again: !!(params && params.again), grade: g, tier: t0, reach: reach, shapes: SHAPES[reach], done: 0, met: [], pieces: [], mates: [], timers: [], dash: [], bits: [], busy: true, log: G.miniLog ? G.miniLog('waffle', { back: back, grade: g, reach: reach, again: !!(params && params.again) }) : null };
       G.music('camp'); el('bg wf-bg', root); S.box = el('wf-box', root); S.back = el('wf-back', S.box); el('wf-table', S.box);
       S.badge = [el('wf-badge is-l', S.box), el('wf-badge is-r', S.box)]; S.sum = el('wf-sum', S.box); S.tip = el('wf-tip', S.box); S.hand = el('wf-hand', S.box, HAND);
       el('wf-head', S.box, G.t('waffle.head')); S.stars = G.playStars(root, ROUNDS); G.homeButton(root, function () { G.go(back); });

@@ -1,10 +1,13 @@
 /* Play data (slice 6, ../../slice-6.md): what happened in a real play, sent to the Supabase table public.play_events
    (../../supabase/001_play_events.sql). The game can only add rows: it cannot read, change or delete.
 
-     one row: { id, player, kind, happened_at, game_version, test, data }
+     one row: { id, player, kind, happened_at, game_version, test, data, family_code }
+     family_code: the family's own code (G.settings.familyCode), so a parent can ask for a copy of the rows or have them
+     deleted. Left out when there is none (a yes from before the code), and never there on `feedback` and `voice_flag` (NO_FAMILY).
+     The table takes a request only when all its rows have the same fields, so rows with and without it never share one (shape)
      data always holds: tablet (a random id kept on this tablet), visit (a random id for this page load), ms (since load).
      Not on a `feedback` row: they would lead from a note to the rows that carry the name. Such a row goes in a request of its
-     own too, and knows only its day: happened_at and received_at are both noon of that day (dayOnly), and its details say in
+     own too, and knows only its day: happened_at and received_at are both noon of that day (dayOnly; the table makes the second the same as the first, and at most noon tomorrow by its own clock), and its details say in
      which order things happened, not how many seconds apart
 
    Who: `player` is a random id kept on the player's own save (profile.logId, "p_" and 16 hex digits, made the first time
@@ -57,10 +60,22 @@ window.G = window.G || {};
   var ADOPT_MS = 30000;   // a visit's copy with no heartbeat for this long belongs to a visit that is gone
   var BEAT_MS = 5000;
   var TOKEN = /^[A-Za-z0-9_.:+-]{1,40}$/;
-  var KINDS = ['open', 'close', 'screen', 'battle_start', 'answer', 'watch', 'battle_end', 'mini_start', 'mini_round', 'mini_end', 'friend', 'growth', 'step', 'setup', 'error', 'stall', 'feedback', 'voice_flag'];
+  var KINDS = ['open', 'close', 'screen', 'battle_start', 'answer', 'watch', 'battle_end', 'mini_start', 'mini_round', 'mini_end', 'friend', 'growth', 'step', 'setup', 'error', 'stall', 'feedback', 'voice_flag', 'consent'];
+  // what a grown-up writes or flags never carries the family's code: it would tie the note to the family
+  var NO_FAMILY = ['feedback', 'voice_flag'];
+  var FAMILY = /^[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$/;   // as the table checks it (../../supabase/002_family_code_and_retention.sql)
+  function familyId(v) { return typeof v === 'string' && FAMILY.test(v) ? v : null; }
   // slice 9: the only rows that carry free text, each in one named field, written by a grown-up: a note from the
   // grown-ups' page ("Skriv til Steve") or a note given as a grown-up on the notes card (src/feedback.js), and a voice line flagged on voice.html. Everything else still goes through slim().
   var FREE = { feedback: { field: 'text', max: 1000 }, voice_flag: { field: 'line', max: 300 } };
+  // PostHog never gets these (mirrorPosthog). Two children who play in one page load share them, so any of them would tie
+  // the two together: the tablet, the visit, ms (happened_at minus ms is the moment the page loaded, the same for both),
+  // the mark that one player took over from another, the window's size, and which place on the tablet a player has.
+  // Supabase keeps them.
+  var SHARED = ['tablet', 'visit', 'ms', 'handover', 'w', 'h', 'place'];
+  // where one player can give way to another. How long such a screen was open began with the one before: a `screen` row
+  // from there goes to PostHog without its secs (its time minus secs is the moment the other one's last row was made)
+  var BETWEEN = ['title', 'setup', 'parent', 'onboarding'];
   var TOPICS = ['tal', 'ord', 'logik', 'engelsk', 'natur', 'hjerte'];
   var HEART = ['feel', 'help', 'breathe', 'grit', 'team'];
 
@@ -253,12 +268,15 @@ window.G = window.G || {};
   /* env: everything this needs from the page, so the test can hand in a fake one.
        cfg, fetch, storage (getItem/setItem/removeItem), search, hostname, online(), allowed() (the grown-ups' switch;
        left out, nothing is sent), player() (the random id, or "-"), names() (the names to keep out of every text),
+       familyCode() (the family's code, or null),
        version, now() (Date ms), perf() (ms since load), setTimeout, clearTimeout,
        auto (true: send by itself a few seconds after a row; false: only when flush() is called) */
   function create(env) {
     env = env || {};
     var cfg = env.cfg || null;
     var okCfg = !!(cfg && /^https:\/\/[a-z0-9]+\.supabase\.co$/.test(cfg.url || '') && /^sb_publishable_[A-Za-z0-9_-]+$/.test(cfg.key || ''));
+    var ph = cfg && cfg.posthog && typeof cfg.posthog === 'object' ? cfg.posthog : null;
+    var okPh = !!(ph && /^https:\/\/eu\.i\.posthog\.com$/.test(ph.host || '') && /^phc_[A-Za-z0-9_-]+$/.test(ph.key || ''));
     var q = new URLSearchParams(env.search || '');
     var local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(env.hostname || '');
     var testRun = q.get('fast') === '1' || q.get('profile') === 'new' || q.get('nolog') === '1' || (local && q.has('try'));
@@ -268,8 +286,10 @@ window.G = window.G || {};
     var now = env.now || Date.now, perf = env.perf || function () { return 0; };
     var online = env.online || function () { return true; };
     var allowed = env.allowed || function () { return false; };
+    var phAllowed = env.posthogAllowed || function () { return false; };
     var who = env.player || function () { return '-'; };
     var names = env.names || function () { return []; };
+    var family = env.familyCode || function () { return null; };
     var test = q.get('test') === '1' || local;
     var version = typeof cfg.version === 'string' && TOKEN.test(cfg.version) ? cfg.version : null;
     var keyMark = hash(cfg.key);
@@ -299,13 +319,16 @@ window.G = window.G || {};
       try { for (var i = 0; store && i < store.length; i++) { var k = store.key(i); if (k && k.indexOf(STORE + '.') === 0 && k !== mine) out.push(k); } } catch (e) { /* none */ }
       return out;
     }
-    // at most BATCH rows from the front, all notes or none of them
+    // at most BATCH rows from the front, all of one shape: notes, rows with the family's code, or rows without it. The
+    // table answers 400 to a mixed request, and the whole batch would be lost
     function isNote(r) { return !!r && r.kind === 'feedback'; }
-    function front(rows) { var n = 1; while (n < rows.length && n < BATCH && isNote(rows[n]) === isNote(rows[0])) n++; return n; }
+    function shape(r) { return isNote(r) ? 'note' : r && r.family_code ? 'family' : 'plain'; }
+    function front(rows) { var n = 1; while (n < rows.length && n < BATCH && shape(rows[n]) === shape(rows[0])) n++; return n; }
     function chunks(rows) { rows = rows.slice(); var out = []; while (rows.length) out.push(rows.splice(0, front(rows))); return out; }
     // clean any row an older version left waiting: strip typed names from player, errors, and notes; strip ids/seconds from notes
     function cleanOld(r) {
       if (!r || typeof r !== 'object') return r;
+      if (NO_FAMILY.indexOf(r.kind) >= 0 || !familyId(r.family_code)) delete r.family_code;
       var oldPlayer = r.player;
       var allNames = names().concat(playerId(oldPlayer) === '-' && oldPlayer && oldPlayer !== '-' ? [oldPlayer] : []);
       if (isNote(r)) {
@@ -366,6 +389,45 @@ window.G = window.G || {};
     function save() { if (!saveTimer) saveTimer = T(saveNow, 1000); }
     function later(ms) { if (env.auto === false || timer || resting()) return; timer = T(function () { timer = null; flush(); }, ms); }
 
+    // Optional zero-SDK PostHog EU mirror (OFF by default unless ?posthog=1 or explicit opt-in).
+    // Mirrors only coded non-text events (never feedback, voice_flag, consent, or error with its message, and never the family's code), personless
+    // ($process_person_profile: false) and without GeoIP ($geoip_disable: true; project 426060 also has anonymize_ips: true).
+    // Two players on one tablet share no id there and no exact moment: nothing in SHARED goes, no row from before a player
+    // is open, and no close row written because another took over (the other one's open row has the very same time). What
+    // is left is that one stops a little before the other starts.
+    // Best-effort: a PostHog failure never delays or breaks Supabase, and is tried again only when Supabase asks for the
+    // batch again. Rows PostHog has answered for are skipped then (mirrored); after a reload its own uuid dedupe has to do.
+    var mirrored = {}, mirroredN = 0;
+    function mirrorPosthog(rows, keepalive, supaBytes) {
+      try {
+        if (!okPh || !phAllowed()) return;
+        var batch = [];
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          if (!r || FREE[r.kind] || r.kind === 'error' || r.kind === 'consent' || mirrored[r.id]) continue;
+          var d = r.data || {};
+          if (r.player === '-' || (r.kind === 'close' && d.handover)) continue;
+          if ((r.kind === 'open' || r.kind === 'close') && d.screen === 'parent') continue;   // a grown-up looks at a child there: nobody plays
+          var props = Object.assign({}, d, { $process_person_profile: false, $geoip_disable: true, game_version: r.game_version, test: !!r.test });
+          SHARED.forEach(function (k) { delete props[k]; });
+          if (r.kind === 'screen' && BETWEEN.indexOf(d.from) >= 0) delete props.secs;
+          batch.push({ event: r.kind, distinct_id: r.player, timestamp: r.happened_at, uuid: r.id, properties: props });
+        }
+        if (!batch.length) return;
+        var body = JSON.stringify({ api_key: ph.key, batch: batch });
+        if (keepalive && (supaBytes || 0) + body.length >= 60000) return;
+        Promise.resolve(env.fetch(ph.host + '/batch/', {
+          method: 'POST', keepalive: !!keepalive,
+          headers: { 'Content-Type': 'application/json' },
+          body: body
+        })).then(function (res) {
+          if (!res || !res.ok) return;
+          if (mirroredN > MAX_QUEUE) { mirrored = {}; mirroredN = 0; }
+          batch.forEach(function (e) { mirrored[e.uuid] = 1; mirroredN++; });
+        }).catch(function () { /* never stops the game or Supabase */ });
+      } catch (e) { /* ignore */ }
+    }
+
     function post(rows, keepalive) {
       var body = JSON.stringify(rows), req;
       // started at once, not in a later tick: a page that is closing may not get one
@@ -376,6 +438,7 @@ window.G = window.G || {};
           body: body
         }));
       } catch (e) { req = Promise.reject(e); }
+      mirrorPosthog(rows, keepalive, body.length);
       return req.then(function (r) {
         if (r.ok || r.status === 409) return 'done';
         if (r.status === 401 || r.status === 402 || r.status === 403 || r.status === 404) return 'refused';
@@ -430,7 +493,9 @@ window.G = window.G || {};
         else { delete d.tablet; delete d.visit; delete d.ms; }
         var p = kind === 'feedback' ? '-' : playerId(as != null ? as : who());
         var row = { id: uuid(), player: p, kind: kind, happened_at: kind === 'feedback' ? dayOnly(now()) : new Date(now()).toISOString(), game_version: version, test: test, data: d };
-        if (kind === 'feedback') row.received_at = row.happened_at;   // or the table writes the second it came
+        if (kind === 'feedback') row.received_at = row.happened_at;   // the same noon as the table gives it (supabase/002)
+        var fam = NO_FAMILY.indexOf(kind) < 0 ? familyId(family()) : null;
+        if (fam) row.family_code = fam;
         queue.push(row); unsaved.push(row);
         if (unsaved.length > MAX_QUEUE) unsaved.splice(0, unsaved.length - MAX_QUEUE);
         if (total() > MAX_QUEUE) trim();
@@ -491,52 +556,95 @@ window.G = window.G || {};
       for (var i = 0; storage && i < storage.length; i++) { var k = storage.key(i); if (k && (k.indexOf(STORE + '.') === 0 || k === REST)) keys.push(k); }
       keys.forEach(function (k) { storage.removeItem(k); });
     } catch (e) { /* storage blocked: nothing waits there either */ }
-    if (settings.playData === false) return false;
+    var changed = settings.playData !== false || settings.posthog === true;
+    if (!changed) return false;
     settings.playData = false;
+    if (settings.posthog === true) settings.posthog = false;
     try { if (typeof save === 'function') save(); } catch (e) { /* storage blocked: off for this visit anyway */ }
     return true;
   }
 
+  // ?posthog=1 saves settings.posthog = true on this device and strips the parameter from the address bar so
+  // copying the link never turns PostHog on for another family; ?posthog=0 turns it off and strips it too.
+  // Ignored when ?nolog=1 is present (nologSettle always wins), and ?posthog=1 also while play data is off: it is
+  // stripped and not kept, so a yes given later is never a yes to PostHog.
+  function posthogSettle(search, settings, save, hist, href) {
+    var q = new URLSearchParams(search || '');
+    if (q.get('nolog') === '1') return null;
+    var val = q.get('posthog');
+    if (val !== '1' && val !== '0') return null;
+    var on = val === '1';
+    if (on && !(settings && settings.playData === true)) on = false;
+    if (settings && settings.posthog !== on) {
+      settings.posthog = on;
+      try { if (typeof save === 'function') save(); } catch (e) { /* storage blocked: in-memory fallback stays */ }
+    }
+    try {
+      if (hist && typeof hist.replaceState === 'function' && href) {
+        var u = new URL(href);
+        u.searchParams.delete('posthog');
+        hist.replaceState(null, '', u.pathname + u.search + u.hash);
+      }
+    } catch (e) { /* ignore */ }
+    return on;
+  }
+
   // Shared helper for the 8 small games: one run id ties mini_start, mini_round and mini_end together.
+  // Uses visible-only clock (G.visMs when available) so tablet sleep never inflates round or run secs.
   // Never takes names, words or task text — only numbers, booleans and fixed tokens that pass slim().
   function miniLog(game, info) {
     info = info || {};
-    var id = uuid().slice(0, 8), t0 = Date.now(), rt = t0, rounds = 0, clean = 0, slipsTotal = 0;
+    var clk = function () { return G.visMs ? G.visMs() : Date.now(); };
+    var id = uuid().slice(0, 8), t0 = clk(), rt = t0, rounds = 0, clean = 0, slipsTotal = 0, scored = false;
     var step0 = typeof info.step === 'number' ? info.step : undefined, stepLast = step0, ended = false;
-    function send(kind, d) { try { if (G.playlog && G.playlog.on) G.playlog.log(kind, d); } catch (e) { /* ignore */ } }
+    function send(kind, d) { try { if (!G.trying && G.playlog && G.playlog.on) G.playlog.log(kind, d); } catch (e) { /* ignore */ } }
     var start = { mini: id, game: game, back: info.back, grade: info.grade, step: step0, reach: info.reach };
     if (info.again) start.again = true;
     send('mini_start', start);
     return {
       id: id,
-      ask: function () { rt = Date.now(); },
+      ask: function () { rt = clk(); },
       round: function (r) {
         r = r || {};
         rounds++;
-        var sl = Math.max(0, r.slips | 0);
-        if (sl === 0) clean++;
-        slipsTotal += sl;
         var sAfter = typeof r.step_after === 'number' ? r.step_after : (typeof r.step === 'number' ? r.step : undefined);
         if (sAfter !== undefined) stepLast = sAfter;
-        var d = { mini: id, game: game, round: rounds, grade: r.grade != null ? r.grade : info.grade, step: r.step, step_after: sAfter, reach: r.reach != null ? r.reach : info.reach, slips: sl, first_try: sl === 0, secs: Math.round((Date.now() - rt) / 100) / 10 };
+        var d = { mini: id, game: game, round: rounds, grade: r.grade != null ? r.grade : info.grade, step: r.step, step_after: sAfter, reach: r.reach != null ? r.reach : info.reach, secs: Math.round((clk() - rt) / 100) / 10 };
+        if (typeof r.moves === 'number') {
+          d.moves = Math.max(0, r.moves | 0);
+        } else {
+          scored = true;
+          var sl = Math.max(0, r.slips | 0);
+          if (sl === 0) clean++;
+          slipsTotal += sl;
+          d.slips = sl;
+          d.first_try = sl === 0;
+        }
         if (r.hinted) d.hinted = true;
         send('mini_round', d);
-        rt = Date.now();
+        rt = clk();
       },
       end: function (completed) {
         if (ended) return;
         ended = true;
-        send('mini_end', { mini: id, game: game, completed: !!completed, rounds: rounds, clean_rounds: clean, slips_total: slipsTotal, step_from: step0, step_to: stepLast, secs: Math.round((Date.now() - t0) / 1000) });
+        var ed = { mini: id, game: game, completed: !!completed, rounds: rounds, step_from: step0, step_to: stepLast, secs: Math.round((clk() - t0) / 1000) };
+        if (scored) { ed.clean_rounds = clean; ed.slips_total = slipsTotal; }
+        send('mini_end', ed);
       }
     };
   }
 
   G.miniLog = miniLog;
-  G.Playlog = { create: create, miniLog: miniLog, nologSettle: nologSettle, playerId: playerId, newLogId: newLogId, cleanName: cleanName, withoutNames: withoutNames, noNames: noNames, idOf: idOf, cleanText: cleanText, FREE: FREE, slim: slim, details: details, DETAILS: DETAILS, fromTask: fromTask, KINDS: KINDS, MAX_QUEUE: MAX_QUEUE, BATCH: BATCH };
+  G.Playlog = { create: create, miniLog: miniLog, nologSettle: nologSettle, posthogSettle: posthogSettle, playerId: playerId, newLogId: newLogId, cleanName: cleanName, withoutNames: withoutNames, noNames: noNames, idOf: idOf, cleanText: cleanText, FREE: FREE, slim: slim, details: details, DETAILS: DETAILS, fromTask: fromTask, KINDS: KINDS, MAX_QUEUE: MAX_QUEUE, BATCH: BATCH };
   if (typeof module !== 'undefined' && module.exports) { module.exports = G.Playlog; return; }
 
   // ---------------- in the page ----------------
   function allowed() { return !!G.settings && G.settings.playData === true; }
+  // PostHog EU mirror stays OFF by default (pending Steve's SECURITY.md carve-out): only active when playData is on AND, after that,
+  // this device was explicitly opted in via ?posthog=1 (saved to settings.posthog and stripped from the URL; ?posthog=0 or ?nolog=1 clears it).
+  try { nologSettle(location.search, G.settings, G.save, (function () { try { return window.localStorage; } catch (e) { return null; } })()); } catch (e) { /* never stops the game */ }
+  try { posthogSettle(location.search, G.settings, G.save, window.history, location.href); } catch (e) { /* ignore */ }
+  function posthogAllowed() { return allowed() && !!G.settings && G.settings.posthog === true; }
   // the open player's random id, made and saved the first time it is needed. Without a grown-up's yes none is made
   function playerLabel() {
     var p = G.profile;
@@ -548,7 +656,6 @@ window.G = window.G || {};
   function namesHere() { return ((G.data && G.data.profiles) || []).concat(G.profile || []).map(function (p) { return String((p && p.name) || '').trim(); }); }
   var names = namesHere;
   G.Playlog.namesHere = namesHere;
-  try { nologSettle(location.search, G.settings, G.save, (function () { try { return window.localStorage; } catch (e) { return null; } })()); } catch (e) { /* never stops the game */ }
   var log;
   try {
     log = create({
@@ -557,8 +664,9 @@ window.G = window.G || {};
       storage: (function () { try { return window.localStorage; } catch (e) { return null; } })(),
       search: location.search, hostname: location.hostname,
       online: function () { return navigator.onLine !== false; },
-      allowed: allowed,
+      allowed: allowed, posthogAllowed: posthogAllowed,
       player: playerLabel, names: namesHere,
+      familyCode: function () { return (G.settings && G.settings.familyCode) || null; },
       now: Date.now, perf: function () { return performance.now(); }
     });
   } catch (e) { log = Object.create(NONE); }

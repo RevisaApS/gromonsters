@@ -137,11 +137,30 @@ window.G = window.G || {};
       go(t, [{ x: (LOG.x + S.xl) / 2, y: TOP - 70, e: 'ease-out', o: .55 }, { x: S.xl, y: TOP, r: r, e: 'ease-in' }], 620); later(function () { t.el.style.zIndex = 2; G.sfx('hit'); for (var i = 0; i < 6; i++) bit('dust', S.xl + Math.random() * len, TOP + 30, (Math.random() - .5) * 60, -30, 480, .9); (d < 0 ? short : d > 0 ? long : right)(n, len, r); }, 640);
     }, 380);
   }
+  var REACHES = [10, 20, 100, 1000];
+  function anchorTier() { var r = G.numbersTo ? G.numbersTo() : 10, i = REACHES.indexOf(r); return i >= 0 ? i : 0; }
+  function currentTier() { var anc = anchorTier(); return G.brain && G.brain.gameLevel ? G.brain.gameLevel('bridge', { maxTier: REACHES.length - 1, anchor: anc }) : anc; }
+
   function right() {
     face(S.b, 'happy'); bounce(S.b, 2, 26); go(S.b, [{ x: S.b.x + 50, y: S.b.y }], 500);
     later(function () {
       var ms = walk(S.a, S.xr + 58);
-      later(function () { face(S.a, 'happy'); bounce(S.a, 3, 38); bounce(S.b, 3, 30); G.sfx('right'); S.stars.children[S.done].classList.add('on'); S.done++; if (S.mlog) S.mlog.round({ grade: S.grade, reach: S.reach, slips: S.missed | 0, hinted: !!S.hinted }); burst('leaf', S.xr + 120, TOP - 120, 14, 380, 150); later(next, 1900); }, ms + 30);
+      later(function () {
+        face(S.a, 'happy'); bounce(S.a, 3, 38); bounce(S.b, 3, 30); G.sfx('right'); S.stars.children[S.done].classList.add('on'); S.done++;
+        var slips = S.missed | 0, hinted = !!S.hinted;
+        if (G.brain && G.brain.recordGame) {
+          var res = G.brain.recordGame({
+            game: 'bridge', topic: 'tal', maxTier: REACHES.length - 1, anchor: anchorTier(),
+            floorTier: Math.max(0, S.startTier - 1), capTier: Math.min(REACHES.length - 1, S.startTier + 1),
+            clean: slips === 0 && !hinted, slips: slips, hinted: hinted, upAfter: 2,
+            today: G.today()
+          });
+          S.tier = res.tierAfter;
+          G.save();
+        }
+        if (S.mlog) S.mlog.round({ grade: S.grade, reach: S.reach, slips: slips, hinted: hinted });
+        burst('leaf', S.xr + 120, TOP - 120, 14, 380, 150); later(next, 1900);
+      }, ms + 30);
     }, 420);
   }
   // too short: out it goes, the end dips, and so do its toes
@@ -200,16 +219,16 @@ window.G = window.G || {};
     (S.done < ROUNDS - 1 ? pair(S.done + 1) : []).forEach(function (id) { id = G.formId(G.profile, id); var o = G.creaturePoses(id) || {}; [G.creatureImg(id), o.happy, o.hurt].forEach(function (u) { if (u) { var i = new Image(); i.src = u; } }); });
   }
   function log(c) { var e = el(c, S.box), t = { el: e, x: 0, y: 0, r: 0 }; t.wood = canvas('', e, S.long * S.u, LOG.h); return t; }
-  // in the play place of the camp by the fire, as the waffle, from class 2 (his own class, or the one his maths has come to): measuring length (school-levels.md:
-  // Fælles Mål, "måle længde", and the draft plan's geometry and measuring)
-  if (G.fireCamp && G.fireCamp()) (G.smallGames = G.smallGames || []).push({ id: 'bridge', cls: 'gs-open is-bridge', icon: '<i></i>', label: 'bridge.measure', ready: function () { return Math.max(G.mathsAt(), G.profile.grade | 0) >= 2; } });
+  // in the play place of the camp by the fire, as the waffle, open for every class (LEVEL scales to G.numbersTo()):
+  // measuring length (school-levels.md: Fælles Mål, "måle længde", and the draft plan's geometry and measuring)
+  if (G.fireCamp && G.fireCamp()) (G.smallGames = G.smallGames || []).push({ id: 'bridge', cls: 'gs-open is-bridge', icon: '<i></i>', label: 'bridge.measure', ready: function () { return true; } });
   G.bridge = { levels: LEVEL };   // for the test script
   G.screens.bridge = {
     enter: function (root, params) {
       if (!G.profile) { G.go('title'); return; }
-      var back = (params && params.back) || 'camp', reach = G.numbersTo(), g = G.profile.grade | 0, v;
+      var back = (params && params.back) || 'camp', t0 = currentTier(), reach = REACHES[t0], g = G.profile.grade | 0, v;
       var lv = LEVEL[reach];
-      S = v = { level: lv, grade: g, reach: reach, u: lv.u, long: lv.long, root: root, back0: back, again: !!(params && params.again), said: {}, done: 0, met: [], timers: [], bits: [], phase: 'busy', out: 0, font: getComputedStyle(document.documentElement).getPropertyValue('--display') || 'sans-serif', mlog: G.miniLog ? G.miniLog('bridge', { back: back, grade: g, reach: reach, again: !!(params && params.again) }) : null };
+      S = v = { level: lv, grade: g, startTier: t0, tier: t0, reach: reach, u: lv.u, long: lv.long, root: root, back0: back, again: !!(params && params.again), said: {}, done: 0, met: [], timers: [], bits: [], phase: 'busy', out: 0, font: getComputedStyle(document.documentElement).getPropertyValue('--display') || 'sans-serif', mlog: G.miniLog ? G.miniLog('bridge', { back: back, grade: g, reach: reach, again: !!(params && params.again) }) : null };
       G.music('camp'); el('bg br-bg', root); S.box = el('br-box', root); S.cl = el('br-cliff', S.box); S.cr = el('br-cliff', S.box); el('br-stump is-l', S.box); el('br-stump is-r', S.box);
       S.work = log('br-log'); S.work.rule = canvas('br-rule', S.work.el, S.long * S.u, 38); S.off = log('br-log is-off'); S.kerf = el('br-kerf', S.box); S.saw = el('br-saw', S.box); S.mark = el('br-mark', S.box);
       S.clip = el('br-clip', S.box); S.clip.style.width = S.long * S.u + 'px'; S.tape = canvas('br-tape', S.clip, S.long * S.u, 38); S.kase = el('br-case', S.box, '<div><b></b></div>'); S.num = S.kase.querySelector('b'); S.ring = el('br-ring', S.box, '<div></div>'); S.hand = el('br-hand', S.box, HAND); S.head = el('br-head', S.box);

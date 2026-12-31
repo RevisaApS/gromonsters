@@ -82,8 +82,18 @@ window.G = window.G || {};
     if (sum > c.n) return tooMuch(sum);
     var old = c.done.map(key).indexOf(key(vals));
     if (old >= 0) return usedBefore(old);
-    c.done.push(vals); S.picked = []; S.misses = 0; G.save();
-    if (S.log) S.log.round({ grade: S.cls, step: S.cls, step_after: S.cls, slips: S.lockSlips | 0, hinted: !!S.lockHinted });
+    c.done.push(vals); S.picked = []; S.misses = 0;
+    var lockSlips = S.lockSlips | 0, lockHinted = !!S.lockHinted;
+    if (G.brain && G.brain.recordGame) {
+      var cls = classOf();
+      G.brain.recordGame({
+        game: 'chest', topic: 'tal', maxTier: 3, anchor: cls,
+        clean: !lockSlips && !lockHinted, slips: lockSlips, hinted: lockHinted, upAfter: 2,
+        today: G.today()
+      });
+    }
+    G.save();
+    if (S.log) S.log.round({ grade: S.cls, step: S.cls, step_after: S.cls, slips: lockSlips, hinted: lockHinted });
     S.lockSlips = 0; S.lockHinted = false;
     S.busy = true; drawLocks();
     G.sfx('snap'); setTimeout(function () { G.sfx('right'); }, 160);
@@ -100,7 +110,7 @@ window.G = window.G || {};
     G.wait(1100).then(function () { if (S !== my) return; S.busy = false; S.picked = []; drawLocks(); if (S.misses >= 3) hint(); });
   }
   function usedBefore(i) {
-    var my = S; S.busy = true;
+    var my = S; S.busy = true; S.lockSlips = (S.lockSlips | 0) + 1;
     S.rows[i].classList.add('is-again'); G.sfx('locked'); G.say(G.t('ch.used'));
     G.wait(1100).then(function () { if (S !== my) return; S.busy = false; S.picked = []; drawLocks(); });
   }

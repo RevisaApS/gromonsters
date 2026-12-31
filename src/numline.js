@@ -85,9 +85,9 @@
   var HEART = '<svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28C6 20.500 2 15.500 2 9.600 2 5.200 5.300 2 9.300 2c2.800 0 5.300 1.500 6.700 4 1.400-2.500 3.900-4 6.700-4C26.700 2 30 5.200 30 9.600 30 15.500 26 20.500 16 28z" fill="#ff6b7d" stroke="#7a1f3a" stroke-width="2.200"/><path d="M7 9.500c0-2 1.300-3.300 3-3.500" fill="none" stroke="#ffd6dc" stroke-width="2.400" stroke-linecap="round"/></svg>';
   var L = 78, W = 1124, Y = 604; // the line on the 1280 x 800 stage: where 0 stands, its length, the stones' middle
 
-  /* ---- on the stage. k: what src/battle.js lends it ---- */
+  /* ---- on the stage. k: what src/battle.js or screens/numline-game.js lends it ---- */
   function make(k) {
-    var N = SETS[k.length] ? k.length : 20, set = SETS[N], el = G.el, IMG = k.base + 'assets/numline/';
+    var N = SETS[k.length] ? k.length : 20, set = k.set ? Object.assign({}, SETS[N], k.set) : SETS[N], el = G.el, IMG = k.base + 'assets/numline/';
     var st = { on: true, phase: 'start', x: set.n, hearts: set.hearts, heartsMax: set.hearts, last: -1, pick: -1, climb: 0, dizzy: false, turn: 0, target: null, sleeps: 0 };
     var view = { from: 0, to: set.n }, swapping = null, want = -1, told = false;
 

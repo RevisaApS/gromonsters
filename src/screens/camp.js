@@ -392,7 +392,7 @@ window.G = window.G || {};
   }
 
   // ---------- the play place: the small games he can play now, one round button each, no words ----------
-  var PLAY = ['vippe', 'maal', 'guess', 'navn', 'mangler', 'chest'];
+  var PLAY = ['vippe', 'maal', 'navn', 'numline', 'chest'];
   function playGames() { return PLAY.map(function (g) { return G.smallButton && G.smallButton(g, 'camp'); }).filter(Boolean); }
   function openPlay() {
     closeOverlay();

@@ -6,7 +6,9 @@
 window.G = window.G || {};
 (function () {
   'use strict';
-  var G = window.G, S = null, ROUNDS = 5, IMG = 'assets/play/', kept = {};
+  var G = window.G, S = null, ROUNDS = 5, IMG = 'assets/play/';
+  // 10-step linear progression across all classes (0..9), mapping cleanly to STEPS.
+  var LINEAR = [0, 1, 9, 2, 3, 4, 5, 6, 7, 8];
   G.i18n.add({ da: { 'vippe.head': 'Få vippen i balance.' }, en: { 'vippe.head': 'Balance the seesaw.' } });
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function sum(a) { return a.reduce(function (x, y) { return x + y; }, 0); }
@@ -27,6 +29,15 @@ window.G = window.G || {};
   // three steps for each class, inside its own numbers: to 10, to 20, to 100, and hundreds. A child starts on the first
   var LADDER = [[0, 1, 9], [2, 3, 4], [4, 5, 6], [6, 7, 8]];
   function grade() { return Math.max(0, Math.min(3, (G.profile && G.profile.grade) | 0)); }
+  function anchorTier() {
+    var g = G.mathsAt ? Math.max(0, Math.min(3, G.mathsAt() | 0)) : grade();
+    return [0, 3, 6, 8][g];
+  }
+  function maxTier() { return Math.min(LINEAR.length - 1, anchorTier() + 3); }
+  function currentTier() {
+    var anc = anchorTier();
+    return G.brain && G.brain.gameLevel ? G.brain.gameLevel('vippe', { maxTier: maxTier(), anchor: anc }) : anc;
+  }
   var CAP = { 9: 10, 3: 20, 4: 20, 6: 100 };   // the four to choose from stay inside the class's numbers too
   function make(step) {
     for (var t = 0; t < 60; t++) { var q = STEPS[step](); q.right = q.right || []; if (q.tray || (q.miss > 1 && !q.right.some(function (r) { return q.left.indexOf(r) >= 0; }))) break; }
@@ -37,8 +48,11 @@ window.G = window.G || {};
     }
     return q;
   }
-  G.vippe = { make: make, steps: STEPS.length, ladder: LADDER, ready: function () { return mates().length > 1; } };
-  function mates() { return G.DEX_ORDER.filter(function (id) { return G.isCaught(id) || (G.profile && id === G.profile.starter); }); }
+  G.vippe = { make: make, steps: STEPS.length, ladder: LADDER, ready: function () { return true; } };
+  function mates() {
+    var own = G.DEX_ORDER.filter(function (id) { return G.isCaught(id) || (G.profile && id === G.profile.starter); });
+    return own.length > 1 ? own : G.smallFriends ? G.smallFriends(4) : own;
+  }
 
   function stone(n, act) {
     var b = G.el(act ? 'button' : 'span', 'vp-stone' + (n >= 100 ? ' n3' : n >= 10 ? ' n2' : ''), '<b>' + n + '</b>');
@@ -48,7 +62,7 @@ window.G = window.G || {};
   function ask() {
     if (S.done >= ROUNDS) { finish(); return; }
     if (S.log) S.log.ask();
-    S.q = make(LADDER[S.grade][S.step]); S.put = []; S.flip = S.done % 2 === 1; S.given = S.flip ? S.sr : S.sl; S.open = S.flip ? S.sl : S.sr; S.over = 0; S.busy = false; S.sum.innerHTML = ''; S.root.classList.remove('is-level');
+    S.q = make(LINEAR[S.tier]); S.put = []; S.flip = S.done % 2 === 1; S.given = S.flip ? S.sr : S.sl; S.open = S.flip ? S.sl : S.sr; S.over = 0; S.busy = false; S.sum.innerHTML = ''; S.root.classList.remove('is-level');
     S.who = S.who.length > 1 ? S.who : mix(mates()).sort(function (a, b) { return (S.met.indexOf(a) >= 0) - (S.met.indexOf(b) >= 0); });
     [S.fl, S.fr].forEach(function (box) {
       var id = S.who.shift(), form = G.formId(G.profile, id); if (S.met.indexOf(id) < 0) S.met.push(id);
@@ -96,11 +110,20 @@ window.G = window.G || {};
     S.sum.innerHTML = '<b>' + sides[0] + '</b><i>=</i><b>' + sides[1] + '</b>'; var len = S.sum.textContent.length; S.sum.classList.toggle('is-long', len > 19); S.sum.classList.toggle('is-longer', len > 32);
     [S.fl, S.fr].forEach(function (box) { var o = G.creaturePoses(box._form); if (o && o.happy) { var im = box.querySelector('img'); if (im) { var n = new Image(); n.onload = function () { im.src = n.src; }; n.src = o.happy; } } });
     S.stars.children[S.done].classList.add('on'); S.done++;
-    // up a step when it came without tipping over, down one after two misses
-    var prevStep = S.step;
-    if (S.over === 0) S.step = Math.min(LADDER[S.grade].length - 1, S.step + 1); else if (S.over > 1) S.step = Math.max(0, S.step - 1);
-    kept[G.profile.id + ':' + S.grade] = S.step;
-    if (S.log) S.log.round({ grade: S.grade, step: prevStep, step_after: S.step, slips: S.over });
+    // Unified adaptive difficulty & Category XP: persisted across reloads and anchored to brain.js
+    var prevTier = S.tier, clean = S.over === 0, hi = maxTier();
+    if (G.brain && G.brain.recordGame) {
+      var res = G.brain.recordGame({
+        game: 'vippe', topic: 'tal', maxTier: hi, anchor: anchorTier(),
+        clean: clean, slips: S.over, hinted: false, upAfter: 2,
+        today: G.today()
+      });
+      S.tier = res.tierAfter;
+      G.save();
+    } else {
+      if (clean) S.tier = Math.min(hi, S.tier + 1); else if (S.over > 1) S.tier = Math.max(0, S.tier - 1);
+    }
+    if (S.log) S.log.round({ grade: S.grade, step: prevTier, step_after: S.tier, slips: S.over });
     var my = S; S.timer = setTimeout(function () { if (S === my) ask(); }, G.fast ? 60 : 2600);
   }
   function finish() { var b = S.back; if (S.log) S.log.end(true); G.playEnd(S.root, S.met.slice(0, 5), function () { G.go('vippe', { back: b, again: true }); }); }
@@ -110,8 +133,8 @@ window.G = window.G || {};
       if (!G.profile) { G.go('title'); return; }
       var back = (params && params.back) || 'camp';
       if (!G.vippe.ready()) { G.go(back); return; }
-      var g = grade(), st0 = kept[G.profile.id + ':' + g] || 0;
-      S = { root: root, done: 0, met: [], who: [], back: back, grade: g, step: st0, log: G.miniLog ? G.miniLog('vippe', { back: back, grade: g, step: st0, again: !!(params && params.again) }) : null };
+      var g = grade(), t0 = currentTier();
+      S = { root: root, done: 0, met: [], who: [], back: back, grade: g, tier: t0, log: G.miniLog ? G.miniLog('vippe', { back: back, grade: g, step: t0, again: !!(params && params.again) }) : null };
       G.music('camp');
       root.appendChild(G.el('div', 'bg vp-bg'));
       root.appendChild(G.el('div', 'vp-stump'));

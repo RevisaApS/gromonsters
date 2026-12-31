@@ -44,7 +44,9 @@ window.G = window.G || {};
   G.lineFight = G.lineTurns || (LOCAL && qs.get('fight') === 'line') ? (+qs.get('line') || true) : false;
   G.lineLength = function (p) {
     if (!G.NumLine || !(G.isOn('lineTurns') || (G.lineFight && !G.lineTurns))) return 0;
-    return G.lineFight && G.lineFight !== true ? G.lineFight : G.NumLine.lengthFor((p && p.grade) | 0);
+    if (G.lineFight && G.lineFight !== true) return G.lineFight;
+    var g = G.mathsAt ? G.mathsAt() : ((p && p.grade) | 0);
+    return G.NumLine.lengthFor(g);
   };
   var NO_ATTACK_3D = {};
   var NO_HURT_3D = {};
@@ -111,7 +113,8 @@ window.G = window.G || {};
 
   // ---------- saved data ----------
   // playData starts false: nothing is sent before a grown-up turns "Send spilledata" on (src/playlog.js). A saved true is kept.
-  function defaults() { return { subject: '', lang: 'da', music: 0.6, musicOn: true, sfx: 0.8, voice: true, playData: false, consent: null, familyCode: null, onboard: null, chosen: 1, ambience: null, still: null, slips: null, finish: null, ask: null, lineTurns: null, guardian: null, tree: null, feedback: null, fireCamp: null }; }
+  // posthog starts false: optional EU mirror only enabled on Steve's own devices via ?posthog=1 (cleared by ?posthog=0, ?nolog=1 or turning play data off).
+  function defaults() { return { subject: '', lang: 'da', music: 0.6, musicOn: true, sfx: 0.8, voice: true, playData: false, posthog: false, consent: null, familyCode: null, onboard: null, chosen: 1, ambience: null, still: null, slips: null, finish: null, ask: null, lineTurns: null, guardian: null, tree: null, feedback: null, fireCamp: null }; }
   // consent: { v, at } once a grown-up said yes to play data, null again after a no. familyCode: made with the first yes and
   // kept. onboard: { v, at } once the grown-up's welcome (src/screens/onboarding.js) has been gone through.
   // null: no choice is saved for this switch, so the game's own start decides (G.isOn, src/feedback.js). A save from
@@ -329,11 +332,10 @@ window.G = window.G || {};
   // The one answer to "is it on?", for the game and for the grown-ups' page alike: what a grown-up chose there, else what
   // the game starts with (FROM_START), else what the address or a try link turned on for this visit, else off.
   var ON_BY_ADDRESS = { slips: 'slips', finish: 'finish', ask: 'ask', lineTurns: 'lineTurns', guardian: 'guardianOn', tree: 'treeOn', ambience: 'everything' };
-  // Three things are still being tried out (chosen 2026-12-28, not yet confirmed by Steve): the number line in ordinary battles, the
-  // guardians, and "What I can now" in the tree house. They are there on this Mac, with a try link and on the test address
-  // (publish.py --test makes LOCAL true there), and nowhere in the published game: no switch, and off whatever a save
-  // says. This one place decides it: empty TRIAL to give them to everybody.
-  var TRIAL = { lineTurns: 1, guardian: 1, tree: 1 };
+  // Two things are still being tried out (not yet confirmed by Steve): the guardians, and "What I can now" in the tree
+  // house. Number line in battles (lineTurns) is now offered as an opt-in Parent Settings switch (off by default) while
+  // the standalone Number Line mini-game is open for everyone in the Play Place.
+  var TRIAL = { guardian: 1, tree: 1 };
   var FROM_START = { fireCamp: 1, ask: 1 };   // on until a grown-up says no (chosen 2026-12-28, not yet confirmed by Steve)
   G.testPlace = LOCAL;
   G.offered = function (k) { return LOCAL || !TRIAL[k]; };
@@ -591,19 +593,24 @@ window.G = window.G || {};
 
   // ---------- the grown-up's yes or no to play data ----------
   // The one way to turn it on or off: the welcome and the grown-ups' page both come here. A yes is written down with its
-  // time and makes the family's code; a no stops at once and empties what waits. The code stays on this device for now
+  // time and makes the family's code; a no stops at once and empties what waits. The code stays on this device
+  // after a no. A yes that is already written down is left as it is: the same answer again is not a new one
   var CODE_SIGNS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';   // 31: none that can be read as another (0 O, 1 I L)
   function newCode() {
     var s = '', b = new Uint8Array(1);
     while (s.length < 12) { crypto.getRandomValues(b); if (b[0] < 248) s += CODE_SIGNS[b[0] % 31]; }   // 248 = 8 x 31: every sign equally often
     return s.replace(/(.{4})(?=.)/g, '$1-');
   }
+  var CONSENT_V = 1;   // the version of the text the grown-up says yes to: one up when it changes, and a yes counts as new
   G.setPlayData = function (yes) {
     var s = G.settings;
-    s.playData = !!yes; s.consent = yes ? { v: 1, at: Date.now() } : null;
+    if (yes && s.playData === true && s.consent && s.consent.v === CONSENT_V && s.familyCode) return;
+    if (!yes || s.playData !== true) s.posthog = false;   // a yes is a yes to play data only, never to the PostHog mirror
+    s.playData = !!yes; s.consent = yes ? { v: CONSENT_V, at: Date.now() } : null;
     if (yes && !s.familyCode) s.familyCode = newCode();
     G.save();
     try { if (G.playlog && G.playlog.setOn) G.playlog.setOn(!!yes); } catch (e) { /* the log never breaks the page */ }
+    if (yes) G.plog('consent', { v: s.consent.v });   // the yes itself, with the family's code on its row. A no sends nothing
   };
   // the welcome comes by itself only on a device nobody has played on. ?onboard=0: not in this visit (tests, films)
   G.firstVisit = function () { return !FRESH && !G.fast && qs.get('onboard') !== '0' && !G.settings.onboard && !G.data.profiles.some(Boolean); };
@@ -1176,7 +1183,15 @@ window.G = window.G || {};
   };
 
   // ---------- stage and router ----------
-  var stage, screensEl, cur = null, curName = null, screenAt = Date.now();
+  // Visible-only clock (ms): pauses while document.hidden is true so tablet sleep never inflates screen or mini-game secs.
+  var visAcc = 0, visFrom = typeof document !== 'undefined' && document.hidden ? null : Date.now();
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', function () {
+    var now = Date.now();
+    if (document.hidden) { if (visFrom !== null) { visAcc += Math.max(0, now - visFrom); visFrom = null; } }
+    else if (visFrom === null) visFrom = now;
+  });
+  G.visMs = function () { return visAcc + (visFrom !== null ? Math.max(0, Date.now() - visFrom) : 0); };
+  var stage, screensEl, cur = null, curName = null, screenAt = G.visMs();
   G.screenId = 0;
   // The size that is really seen. A tablet's browser can give window.innerHeight without its own bars taken off, and send no
   // resize when they come: the stage was then as high as the whole screen and its top was cut off (Steve's tablet,
@@ -1215,7 +1230,7 @@ window.G = window.G || {};
   }
   G.go = function (name, params) {
     if (!G.screens[name]) { console.error('No screen', name); return; }
-    var prev = curName, prevAt = screenAt, nowMs = Date.now();
+    var prev = curName, prevAt = screenAt, nowMs = G.visMs();
     if (cur) { try { cur.exit(); } catch (e) { console.error(e); } }
     if (name === 'battle') G.preloadStop();
     G.Creature.destroyAll();
@@ -1232,6 +1247,7 @@ window.G = window.G || {};
       G.plog('screen', nav);
     }
     if (G.feedback) G.feedback.entered(name, params);
+    if (G.brain && G.brain.xpMark) G.brain.xpMark();   // a small game's end shows what it gave (small-games.js)
     try { cur.enter(root, params || {}); } catch (e) { console.error(e); }
     // the battle places its own, under its overlays; the grown-ups' page has the switch among its settings
     if (curName === name && name !== 'battle' && name !== 'parent' && name !== 'onboarding' && root.parentNode && !root.querySelector('.music-btn')) G.musicButton(root, name);

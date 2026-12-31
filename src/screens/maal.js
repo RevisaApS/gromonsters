@@ -7,7 +7,7 @@
 window.G = window.G || {};
 (function () {
   'use strict';
-  var G = window.G, S = null, ROUNDS = 5, kept = {}, last = [], CHILD = 125;
+  var G = window.G, S = null, ROUNDS = 5, last = [], CHILD = 125;
   G.i18n.add({ da: { 'maal.head': 'Start med den korteste.', 'maal.next': 'Videre' }, en: { 'maal.head': 'Start with the shortest.', 'maal.next': 'Next' } });
   // three steps for each class. n: how many, max: the highest number, gap: how far apart two numbers are at least.
   // unit: 'one' has whole metres or whole centimetres, 'cm' only centimetres, 'mix' both ways of writing in one row. over: how many are longer than a metre, at least
@@ -17,6 +17,16 @@ window.G = window.G || {};
     [{ n: 4, max: 300, gap: 10, unit: 'cm', over: 1 }, { n: 4, max: 1200, gap: 10, unit: 'cm', over: 2 }, { n: 5, max: 1200, gap: 5, unit: 'cm', over: 3 }],
     [{ n: 4, max: 1200, gap: 10, unit: 'mix', over: 3 }, { n: 5, max: 1200, gap: 10, unit: 'mix', over: 3 }, { n: 5, max: 1200, gap: 5, unit: 'mix', over: 4 }]
   ];
+  var LINEAR = [].concat.apply([], LADDER);
+  function anchorTier() {
+    var g = G.mathsAt ? Math.max(0, Math.min(3, G.mathsAt() | 0)) : Math.max(0, Math.min(3, (G.profile && G.profile.grade) | 0));
+    return g * 3;
+  }
+  function maxTier() { return Math.min(LINEAR.length - 1, anchorTier() + 3); }
+  function currentTier() {
+    var anc = anchorTier();
+    return G.brain && G.brain.gameLevel ? G.brain.gameLevel('maal', { maxTier: maxTier(), anchor: anc }) : anc;
+  }
   var SPREAD = 12;   // the longest is at most so many times the shortest, or the small one is a dot on the tape
   function mix(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = a[i]; a[i] = a[j]; a[j] = x; } return a; }
   function all() { return G.DEX_ORDER.filter(function (id) { return G.sizes && G.sizes[id]; }); }
@@ -53,13 +63,13 @@ window.G = window.G || {};
     for (var k = 0; k < 9 && shown.every(function (g, i) { return !i || shown[i - 1].cm < g.cm; }); k++) shown = mix(best);
     return shown;
   }
-  G.maal = { make: make, ladder: LADDER, write: write, ready: function () { return all().filter(friend).length > 2; } };
+  G.maal = { make: make, ladder: LADDER, write: write, ready: function () { return all().length >= 5; } };
   (G.smallGames = G.smallGames || []).push({ id: 'maal', cls: 'gs-open is-third', icon: G.icon('ruler'), label: 'maal.head', ready: G.maal.ready });
 
   function pic(id) { return G.picture(id, friend(id) ? '' : 'shadow', true); }
   function ask() {
     if (S.done.length >= ROUNDS) { last = S.seen.slice(); var b = S.back; if (S.log) S.log.end(true); S.box.remove(); G.playEnd(S.root, S.done, function () { G.go('maal', { back: b, again: true }); }); return; }
-    var q = S.q = make(LADDER[S.grade][S.step], S.seen.concat(last)); if (!q) { G.go(S.back); return; }
+    var q = S.q = make(LINEAR[S.tier], S.seen.concat(last)); if (!q) { G.go(S.back); return; }
     if (S.log) S.log.ask();
     S.order = q.slice().sort(function (a, b) { return a.cm - b.cm; }); S.pos = 0; S.slip = 0; S.miss = 0; S.hinted = false; S.busy = false;
     S.box.innerHTML = ''; S.box.className = 'ml-box n' + q.length;
@@ -79,10 +89,19 @@ window.G = window.G || {};
     S.miss = 0; S.pos++; g.el.classList.remove('is-hint'); g.el.classList.add('is-set'); g.el.appendChild(G.el('b', 'ml-no', String(S.pos)));
     if (S.pos < S.order.length) { G.sfx('pick'); return; }
     S.busy = true; G.sfx('right');
-    var prevStep = S.step;
-    if (S.slip === 0) S.step = Math.min(LADDER[S.grade].length - 1, S.step + 1); else if (S.slip > 2) S.step = Math.max(0, S.step - 1);
-    kept[G.profile.id + ':' + S.grade] = S.step;
-    if (S.log) S.log.round({ grade: S.grade, step: prevStep, step_after: S.step, slips: S.slip, hinted: S.hinted });
+    var prevTier = S.tier, clean = S.slip === 0 && !S.hinted, hi = maxTier();
+    if (G.brain && G.brain.recordGame) {
+      var res = G.brain.recordGame({
+        game: 'maal', topic: 'tal', maxTier: hi, anchor: anchorTier(),
+        clean: clean, slips: S.slip, hinted: S.hinted, upAfter: 2,
+        today: G.today()
+      });
+      S.tier = res.tierAfter;
+      G.save();
+    } else {
+      if (clean) S.tier = Math.min(hi, S.tier + 1); else if (S.slip > 2 || S.hinted) S.tier = Math.max(0, S.tier - 1);
+    }
+    if (S.log) S.log.round({ grade: S.grade, step: prevTier, step_after: S.tier, slips: S.slip, hinted: S.hinted });
     var mine = S.order.filter(function (x) { return friend(x.id) && S.done.indexOf(x.id) < 0; });
     S.done.push(mine.length ? mine[mine.length - 1].id : G.profile.starter); S.order.forEach(function (x) { S.seen.push(x.id); });
     S.stars.children[S.done.length - 1].classList.add('on');
@@ -125,8 +144,8 @@ window.G = window.G || {};
       if (!G.profile) { G.go('title'); return; }
       var back = (params && params.back) || 'dex';
       if (!G.maal.ready()) { G.go(back); return; }
-      var g = Math.max(0, Math.min(3, G.profile.grade | 0)), st0 = kept[G.profile.id + ':' + g] || 0;
-      S = { root: root, back: back, grade: g, step: st0, done: [], seen: [], log: G.miniLog ? G.miniLog('maal', { back: back, grade: g, step: st0, again: !!(params && params.again) }) : null };
+      var g = Math.max(0, Math.min(3, G.profile.grade | 0)), t0 = currentTier();
+      S = { root: root, back: back, grade: g, tier: t0, done: [], seen: [], log: G.miniLog ? G.miniLog('maal', { back: back, grade: g, step: t0, again: !!(params && params.again) }) : null };
       G.music('camp');
       root.appendChild(G.el('div', 'bg vp-bg'));
       S.box = G.el('div', 'ml-box'); root.appendChild(S.box);

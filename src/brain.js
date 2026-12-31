@@ -12,11 +12,13 @@
     if (!G.Engine.mastery) require('./engine/mastery.js');
     if (!G.Engine.goals) require('./engine/school-goals.js');
     if (!G.Engine.level) require('./engine/level.js');
+    if (!G.Engine.catXp) require('./engine/category-xp.js');
   }
   if (!(G.Engine && G.Engine.ladder)) throw new Error('Brain: load src/engine/ladder.js before src/brain.js');
   if (!G.Engine.mastery || !G.Engine.goals) throw new Error('Brain: load src/engine/mastery.js and school-goals.js before src/brain.js');
   if (!G.Engine.level) throw new Error('Brain: load src/engine/level.js before src/brain.js');
   var M = G.Engine.mastery;
+  var CX = G.Engine.catXp;
 
   var LANGS = ['da', 'sv', 'no', 'en'];
   // The topics, in the order every screen shows them. This is the one list: the battle, setup, the parent page, the
@@ -660,6 +662,7 @@
     // Topics a grown-up switched off (the parent page). Only topics of this game can be off.
     if (Array.isArray(opts.off)) st.off = opts.off.filter(function (p) { return HARD.indexOf(p) >= 0; });
     holdParked(st);
+    if (CX) CX.ensure(st);
     function lad(p) { return ladder(p, st.lang); }
     function capOf(power) { return capIndex(power, gradeOf(st, power), st.lang); }
     function topOf(power) { return G.Engine.ladder.topIndex(lad(power)); }   // the end of the ladder, for every child
@@ -834,6 +837,7 @@
     // A step of his class (or over it) he was moved past before he met it: he may be asked it straight away, without
     // being shown it first (2026-12-28; until then a child who was right nearly every time never met some of them). Only while
     // most goes well for him (SURELY of his last SURE answers); a miss brings the help, as any miss does, and it is explained before the next ask; PASSED_MAX at a sitting. New ways to answer (SHOW_ALWAYS) are still shown first.
+    var xpFrom = null;   // the XP when this screen opened (xpMark), never saved
     var passedIn = { at: null, n: 0 };   // how many such steps he has been asked at this sitting (next)
     function skipped(p, i) { var s = lad(p)[i], P = st.p[p], le = (P.le || []).slice(-SURE);
       return !!s && i < P.si && P.pl >= PLACE && le.length >= SURE && le.filter(function (x) { return x[1]; }).length >= SURELY && !SHOW_ALWAYS[s.id] && s.grade >= gradeOf(st, p) && !unmet14(p, i) && !stuck(p) &&
@@ -1121,7 +1125,7 @@
         var can = function (p) { return lad(p).length && knownNear(p, st.p[p].si) >= 0; };
         // the step a grown-up picked, every other time, once the topic is placed and he has been shown the step
         var focus = focusStep(), fp = focus && st.fo.p;
-        if (focus && !st.fl && st.p[fp].pl >= PLACE && knows(fp, focus.id)) {
+        if (focus && (!o.only || fp === power) && !st.fl && st.p[fp].pl >= PLACE && knows(fp, focus.id)) {
           note(today);
           var ft = fresh1(fp, focus, null, isEasy(fp, focus), false, typeof o.skip === 'function' ? o.skip : null);
           if (ft && !(typeof o.skip === 'function' && o.skip(ft))) {
@@ -1195,6 +1199,25 @@
         }
         remember(t);
         st.rng = rng.s;
+        return t;
+      },
+      // One round of quick practice (src/screens/practice.js): always from the topic he picked, or null when a grown-up has
+      // turned it off. When he knows no step of it yet, it is his own step marked first: the screen shows him how, he
+      // follows the light, and it counts only as shown. o.skip as in next and fill.
+      practice: function (o) {
+        o = o || {};
+        var power = o.power, today = o.today != null ? o.today : 0, skip = typeof o.skip === 'function' ? o.skip : null;
+        if (power === 'hjerte') return brain.heart({ today: today, name: o.name, moods: o.moods });
+        if (active().indexOf(power) < 0 || !lad(power).length) return null;
+        if (knownNear(power, st.p[power].si) < 0) {
+          note(today);
+          var step = pending(power) || lad(power)[st.p[power].si], f = fresh1(power, step, null, true);
+          if (f) { f.first = true; if (f.intro) f.say = f.intro + ' ' + f.say; remember(f); }
+          st.rng = rng.s;
+          return f;
+        }
+        var t = brain.next(Object.assign({}, o, { today: today, only: true }));
+        if (t && skip && skip(t)) t = brain.fill({ power: power, today: today, skip: skip, repeat: true }) || t;
         return t;
       },
       // One step above where he is, from the easy half of that step. Used for the wild one's own tasks and the
@@ -1400,14 +1423,26 @@
       record: function (task, res) {
         res = res || {};
         var out = { stepUp: false, stepDown: false, proven: false, comebackFixed: false };
-        if (task && task.power === 'hjerte' && !res.super) { heartRecord(task, res); return out; }
+        if (task && task.power === 'hjerte' && !res.super) {
+          heartRecord(task, res);
+          if (CX) out.xp = CX.award(st, 'hjerte', !!(res.ok && res.firstTry && !res.helped));
+          return out;
+        }
         if (!task || HARD.indexOf(task.power) < 0) return out;
         var P = st.p[task.power], steps = lad(task.power), today = res.today != null ? res.today : 0;
-        // slice 11: a by-heart check of a step he is past feeds only the record, nothing else
-        if (task.bhCheck && !res.super) { heartNote(task, res, today); return out; }
-        // class cap fill: a question he has had in this battle already (brain.fill, repeat) counts nothing
-        if (task.again && !res.super) return out;
+        // slice 11: a by-heart check of a step he is past feeds only the record and his XP, nothing else
+        if (task.bhCheck && !res.super) {
+          heartNote(task, res, today);
+          if (CX && CX.CATS.indexOf(task.power) >= 0) out.xp = CX.award(st, task.power, !!(res.ok && res.firstTry && !res.helped));   // the bar he sees: every question he solves counts
+          return out;
+        }
+        // class cap fill: a question he has had already (brain.fill, repeat) moves nothing, but the bar he sees still gets his effort
+        if (task.again && !res.super) {
+          if (CX && CX.CATS.indexOf(task.power) >= 0) out.xp = CX.award(st, task.power, false);
+          return out;
+        }
         var ft = !!(res.ok && res.firstTry && !res.helped);
+        if (CX && CX.CATS.indexOf(task.power) >= 0) out.xp = CX.award(st, task.power, ft);
         note(today);
         solved(task, ft);
         var kind = task.power + '.' + task.step;
@@ -1675,6 +1710,75 @@
         if (!kinds.length) kinds = [steps[targetIndex(power, g, st.lang)]];
         var at = (((n | 0) % kinds.length) + kinds.length) % kinds.length, step = kinds[at];
         return { stepId: step.id, name: step.name ? step.name[st.lang] : '', grade: step.grade, at: at, kinds: kinds.length, task: fresh1(power, step, avoidId || null, true) };
+      },
+      // Transparent per-category XP/levels (Tal, Ord, Mønstre, Trivsel) and unified adaptive mini-game difficulty.
+      categories: function () {
+        var snap = CX ? CX.snapshot(st) : {};
+        var pr = brain.progress();
+        var byId = {};
+        pr.topics.forEach(function (t) { byId[t.id] = t; });
+        return (CX ? CX.CATS : ['tal', 'ord', 'logik', 'hjerte']).map(function (id) {
+          var base = snap[id] || { id: id, xp: 0, level: 1, into: 0, need: 30, pct: 0 };
+          var t = byId[id];
+          if (t) {
+            var proved = 0, total = 0;
+            t.classes.forEach(function (c) { proved += c.proved | 0; total += c.of | 0; });
+            return Object.assign({}, base, { on: t.on, klass: t.klass, step: t.step, stepName: t.stepName, proved: proved, total: total, classes: t.classes });
+          }
+          // hjerte: band A/B/C and moments completed
+          var hjBand = Math.min(2, (st.grade <= 1 ? 0 : st.grade <= 3 ? 1 : 2) + ((st.hj && st.hj.up) | 0));
+          return Object.assign({}, base, { on: true, klass: st.grade, band: ['A', 'B', 'C'][hjBand], moments: (st.hj && st.hj.m) | 0, topics: clone((st.hj && st.hj.t) || {}) });
+        });
+      },
+      // What he has earned since a screen opened: xpMark() when it opens (G.go), xpGained() at a game's end. Per topic with
+      // something new: { topic, added, before, after }, the last two as levels. Never saved.
+      xpMark: function () { if (CX) { CX.ensure(st); xpFrom = clone(st.cxp); } },
+      xpGained: function () {
+        if (!CX || !xpFrom) return [];
+        CX.ensure(st);
+        return CX.CATS.filter(function (c) { return st.cxp[c] > (xpFrom[c] | 0); }).map(function (c) {
+          return { topic: c, added: st.cxp[c] - (xpFrom[c] | 0), before: CX.levelOf(xpFrom[c]), after: CX.levelOf(st.cxp[c]) };
+        });
+      },
+      // Derive a mini-game's starting anchor tier from the child's real brain level (never capped by profile.grade alone).
+      gameLevel: function (game, opts) {
+        opts = opts || {};
+        var maxTier = Math.max(0, opts.maxTier | 0);
+        var anchor = opts.anchor != null ? opts.anchor : 0;
+        if (!CX) return clamp(anchor | 0, 0, maxTier);
+        return CX.getTier(st, game, maxTier, anchor);
+      },
+      // Record a completed mini-game round: persists adaptive tier and awards Category XP. game: false has no tier of its own, only XP.
+      // Only when the task matches the curriculum step directly (sameTask: true) does it also record step mastery
+      // evidence (q/ld/d/pr, respecting 2-day proof). It never writes P.le so it cannot distort level.target.
+      recordGame: function (opts) {
+        opts = opts || {};
+        var topic = opts.topic || 'tal';
+        var clean = !!opts.clean;
+        var today = opts.today != null ? opts.today : 0;
+        var stepRes = CX && opts.game !== false ? CX.stepGame(st, opts.game || topic, opts) : { tierBefore: 0, tierAfter: 0, rounds: 1 };
+        var xpRes = CX ? CX.award(st, topic, clean) : null;
+        var proven = false;
+        if (opts.sameTask === true && opts.stepId && HARD.indexOf(topic) >= 0 && st.p[topic]) {
+          var P = st.p[topic], f = stepById(topic, opts.stepId);
+          if (f && P.pl >= PLACE && (clean || f.index <= P.si + 1)) {
+            note(today);
+            P.q = P.q || {}; P.ld = P.ld || {}; P.d = P.d || {}; P.pr = P.pr || [];
+            var q = P.q[opts.stepId] = P.q[opts.stepId] || [];
+            q.push(clean ? 1 : 0); if (q.length > M.LAST) q.shift();
+            if (clean) {
+              P.ld[opts.stepId] = today;
+              var d = P.d[opts.stepId] = P.d[opts.stepId] || [];
+              if (d.indexOf(today) < 0 && d.length < 2) d.push(today);
+              if (P.pr.indexOf(opts.stepId) < 0 && stateOf(topic, opts.stepId) === 'proved') {
+                P.pr.push(opts.stepId);
+                (P.pd = P.pd || {})[opts.stepId] = today;
+                proven = true;
+              }
+            }
+          }
+        }
+        return { tierBefore: stepRes.tierBefore, tierAfter: stepRes.tierAfter, rounds: stepRes.rounds, xp: xpRes, proven: proven };
       },
       get lang() { return st.lang; }
     };

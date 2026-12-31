@@ -89,7 +89,8 @@ window.G = window.G || {};
     // Natur og teknik (slice 5): a leaf
     natur: { id: 'natur', name: { da: 'Natur og teknik', sv: 'Natur og teknik', no: 'Natur og teknik', en: 'Nature and technology' },
       icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5C10 3.2 3.6 8.6 3.6 16.2c0 1.5.3 2.8.8 4C6.6 13.6 11 9.6 16 7.6c-4.6 3.4-8 7.5-9.8 12.6 1 .3 2 .4 3 .4 7.6 0 12-7 11.3-17.1z" fill="currentColor"/></svg>' },
-    hjerte: { id: 'hjerte', name: { da: 'Hjerte', sv: 'Hjärta', no: 'Hjerte', en: 'Heart' },
+    // Shown as Trivsel (Steve, 2026-12-31). The id stays hjerte: saves, play data and task ids hold it.
+    hjerte: { id: 'hjerte', name: { da: 'Trivsel', sv: 'Trivsel', no: 'Trivsel', en: 'Well-being' },
       icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 2 12.4 2 8.6A5 5 0 0 1 12 6a5 5 0 0 1 10 2.6C22 12.4 19 16 12 21z" fill="currentColor"/></svg>' }
   };
 })();

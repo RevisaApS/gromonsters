@@ -111,7 +111,7 @@ window.G = window.G || {};
         }, st ? 'open' : 'none');
         grid.appendChild(cell);
       }); }
-      if (!G.screensNew) ['guess', 'navn', 'maal', 'mangler'].forEach(function (g) { var b = G.smallButton && G.smallButton(g, 'dex'); if (b) root.appendChild(b); });   // small games about his friends; with the new screens they stand in the camp's play place (camp.js)
+      if (!G.screensNew) ['navn', 'maal'].forEach(function (g) { var b = G.smallButton && G.smallButton(g, 'dex'); if (b) root.appendChild(b); });   // small games; with the new screens they stand in the camp's play place (camp.js)
       G.homeButton(root, function () { G.go('camp'); });
     },
     exit: function () { closeCard(); S = null; }

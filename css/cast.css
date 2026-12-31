@@ -161,7 +161,7 @@ html.still .bt.cast-3d .cast-feet {
 .gc-fact .ico { flex: none; width: 44px; height: 44px; padding: 8px; box-sizing: border-box; border-radius: 50%; background: var(--gold); color: var(--ink); }
 .gc-fact:active { transform: scale(.98); }
 
-/* "Hvem er det?", the listening game in the Gromodex (src/screens/guess.js) */
+/* Shared small-game buttons, progress stars and end-of-game celebration (src/small-games.js) */
 .gs-open { position: absolute; left: 26px; bottom: 26px; width: 104px; height: 104px; border-radius: 50%; z-index: 4; display: flex; align-items: center; justify-content: center; gap: 2px; background: radial-gradient(circle at 50% 34%, #ffe9a8, #ffc83d 72%); color: var(--ink); border: 5px solid var(--ink); box-shadow: 0 6px 0 #a8640f, 0 12px 20px rgba(0, 0, 0, .4); cursor: pointer; }
 .gs-open .ico { width: 44px; height: 44px; } .gs-open b { font-family: var(--display); font-size: 48px; line-height: 1; }
 .gs-open:active { transform: translateY(4px); }
@@ -216,7 +216,10 @@ button.vp-stone { cursor: pointer; } .vp-stone.is-in { animation: vp-drop .32s e
 
 /* "Skriv navnet", the spelling game in the Gromodex (src/screens/navn.js) */
 .gs-open + .gs-open { left: 150px; } .gs-open.is-second { background: radial-gradient(circle at 50% 34%, #bfeaff, #55bdf5 72%); box-shadow: 0 6px 0 #1f6c9c, 0 12px 20px rgba(0, 0, 0, .4); } .gs-open.is-second .ico { width: 62px; height: 62px; }
-.nv-pic { position: absolute; left: 88px; top: 128px; width: 400px; height: 400px; box-sizing: border-box; border-radius: 50%; padding: 6px; background: radial-gradient(circle at 50% 46%, #fff3c8 0, #f6cf7c 52%, #b9762f 100%); border: 13px solid var(--tier); box-shadow: 0 0 0 6px var(--ink), 0 16px 28px rgba(0, 0, 0, .5); } .nv-pic .pic { width: 100%; height: 100%; }
+.nv-pic { position: absolute; left: 88px; top: 128px; width: 400px; height: 400px; box-sizing: border-box; border-radius: 50%; padding: 6px; background: radial-gradient(circle at 50% 46%, #fff3c8 0, #f6cf7c 52%, #b9762f 100%); border: 13px solid var(--tier, #e8a73a); box-shadow: 0 0 0 6px var(--ink), 0 16px 28px rgba(0, 0, 0, .5); cursor: pointer; } .nv-pic .pic { width: 100%; height: 100%; }
+.nv-pic.is-word { padding: 34px; border-color: #f3c14b; }
+.nv-pic.is-word .nv-shade { inset: 34px; }
+.nv-pic.is-word .nv-emoji { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 210px; line-height: 1; }
 /* two pictures on top of each other: the coloured one is cut from the top, the shadow under it is the rest */
 .nv-pic .nv-shade { position: absolute; inset: 6px; width: auto; height: auto; } .nv-pic:not(.is-happy) .nv-wake img { animation: none !important; } .nv-pic .nv-shade img { filter: brightness(0) opacity(.6) !important; animation: none !important; }
 .nv-pic .nv-wake { position: relative; z-index: 1; clip-path: inset(var(--wake, 100%) 0 0 0); transition: clip-path .45s ease-out; } .nv-pic.is-happy .nv-wake { clip-path: none; transition: none; } .nv-pic.is-happy .nv-shade { display: none; }
@@ -257,23 +260,6 @@ button.vp-stone { cursor: pointer; } .vp-stone.is-in { animation: vp-drop .32s e
 .ml-head i { width: 18px; height: 14px; border-radius: 5px; background: #e59a1c; } .ml-head i + i { height: 24px; } .ml-head i + i + i { height: 35px; } .ml-head i + i + i + i { height: 46px; } .ml-head .ico { width: 44px; height: 44px; margin-left: 12px; } .gs-done .ml-head { display: none; }
 .ml-next { position: absolute; right: 26px; bottom: 60px; width: 116px; height: 116px; border-radius: 50%; background: var(--gold); border: 6px solid var(--ink); box-shadow: 0 6px 0 #a8640f; color: var(--ink); cursor: pointer; z-index: 3; } .ml-next .ico { width: 62px; height: 62px; }
 .gs-done .ml-box { display: none; } .still .ml-card, .still .ml-fig, .still .ml-fig .pic { animation: none !important; }
-
-/* "Hvad mangler?" (src/screens/mangler.js): the friend, its sentence on a big sign with a gap, and the words to choose from */
-.gs-open + .gs-open + .gs-open + .gs-open { left: 398px; }
-.gs-open.is-fourth { background: radial-gradient(circle at 50% 34%, #ecd2ff, #b983f0 72%); box-shadow: 0 6px 0 #6a3aa0, 0 12px 20px rgba(0, 0, 0, .4); }
-.screen-mangler .gs-stars { top: 28px; bottom: auto; } .screen-mangler .gs-stars i, .screen-mangler .gs-stars .ico { width: 50px; height: 50px; }
-.mg-pic { left: 60px; top: 150px; width: 370px; height: 370px; }
-.mg-sign { position: absolute; left: 462px; top: 130px; width: 722px; height: 410px; box-sizing: border-box; padding: 20px 40px; display: flex; align-items: center; border-radius: 38px; background: linear-gradient(180deg, #fffdf6, #f6e6c4); border: 7px solid var(--ink); box-shadow: 0 9px 0 #8d6a3a, 0 18px 26px rgba(0, 0, 0, .45); }
-.mg-sign p { margin: 0; font-family: var(--body, inherit); font-weight: 800; font-size: 56px; line-height: 1.45; color: #2c1a0c; text-align: left; } .mg-sign.is-long p { font-size: 47px; }
-.mg-gap { display: inline-block; height: 1.12em; line-height: 1.12em; vertical-align: -0.2em; border-radius: 14px; background: rgba(120, 80, 30, .2); box-shadow: inset 0 4px 7px rgba(60, 30, 5, .35); text-align: center; font-weight: inherit; }
-.mg-gap.is-in { vertical-align: baseline; background: #ffd34d; box-shadow: none; padding: 0 .22em; animation: gs-star .3s var(--spring); }
-.mg-gap.is-silly { vertical-align: baseline; background: #bfe3ff; box-shadow: none; animation: mg-silly .5s ease-in-out 3; } @keyframes mg-silly { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
-.nv-pic.is-odd .pic { animation: mg-odd .3s ease-in-out 4; } @keyframes mg-odd { 25% { transform: translateX(-12px); } 75% { transform: translateX(12px); } }
-.mg-tray.is-wait { display: none; } .mg-gap.is-ask { animation: mg-ask .9s ease-in-out infinite; } @keyframes mg-ask { 50% { background: rgba(255, 200, 60, .75); } }
-.mg-tray { position: absolute; left: 30px; right: 30px; bottom: 70px; display: flex; justify-content: center; gap: 24px; }
-.mg-word { min-width: 190px; height: 112px; padding: 0 30px 6px; border-radius: 28px; border: 6px solid var(--ink); background: linear-gradient(180deg, #ffe9a0, #ffc83d); box-shadow: 0 8px 0 #a8640f, 0 14px 16px rgba(0, 0, 0, .4); font-family: var(--body, inherit); font-weight: 800; font-size: 46px; color: #2c1a0c; cursor: pointer; }
-.mg-word:not(:disabled):active { transform: translateY(4px); } .mg-word.is-no { cursor: default; animation: wobble .4s; opacity: .45; background: #cfc4ae; } .mg-word.is-used { visibility: hidden; }
-.still .mg-word, .still .mg-gap, .still .mg-pic .pic { animation: none !important; }
 
 /* The camp's play place: the small games, one round button each */
 .play-place { position: absolute; left: 330px; top: 190px; width: 620px; z-index: 31; padding: 34px 26px; display: flex; flex-wrap: wrap; justify-content: center; gap: 26px 30px; }

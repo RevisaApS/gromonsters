@@ -10,7 +10,7 @@
 window.G = window.G || {};
 (function () {
   'use strict';
-  var G = window.G, PLAY = ['vippe', 'maal', 'guess', 'navn', 'mangler', 'chest', 'waffle', 'bridge'];   // the order of screens/camp.js; the last two only in the camp that grows
+  var G = window.G, PLAY = ['vippe', 'maal', 'navn', 'numline', 'chest', 'waffle', 'bridge'];   // the order of screens/camp.js; the last two only in the camp by the fire
   function name(id) { return G.creatures[id] ? G.creatures[id].name : ''; }
 
   G.CampDay = function (H) {

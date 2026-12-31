@@ -66,7 +66,17 @@ window.G = window.G || {};
     level: { title: 'The child\'s own level', look: 'The star with the number at camp, after two weeks of play. Tap it to see his stars, class by class.',
       grade: 1, tal: 't06', played: 14, go: 'camp' },
     stars: { title: 'All his stars', look: 'A child who began in class 0 and moved up fast. Every star he earned is on the page, also from the lowest classes.',
-      grade: 0, tal: 't25', stars: true, go: 'levels' },
+      grade: 0, tal: 't25', stars: true, go: 'levels', view: 'stars' },
+    cards: { title: 'The four subjects', look: 'A card for each subject: level, stars, its small games, and five quick tasks. Tap the stars to see every star. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
+      anyGrade: true, grade: 1, tal: 't10', played: 14, go: 'levels' },
+    'practice-tal': { title: 'Five quick maths tasks', look: 'Five tasks, then the bar fills. Answer one wrong: the friend shows how.', cast: '3d', screens: 'new',
+      anyGrade: true, grade: 1, tal: 't10', go: 'practice', power: 'tal' },
+    'practice-ord': { title: 'Five quick Danish tasks', look: 'Five tasks, then the bar fills. Answer one wrong: the friend shows how.', cast: '3d', screens: 'new',
+      anyGrade: true, grade: 1, tal: 't10', go: 'practice', power: 'ord' },
+    'practice-logik': { title: 'Five quick patterns', look: 'Five tasks, then the bar fills. Answer one wrong: the friend shows how.', cast: '3d', screens: 'new',
+      anyGrade: true, grade: 1, tal: 't10', go: 'practice', power: 'logik' },
+    'practice-trivsel': { title: 'Five quick Trivsel tasks', look: 'Five small stories about being a good friend, then the bar fills.', cast: '3d', screens: 'new',
+      anyGrade: true, grade: 1, tal: 't10', go: 'practice', power: 'hjerte' },
     goals: { title: 'What school expects', look: 'The grown-ups\' page: pick a topic and a class, and see what holds and what it takes to pass.',
       grade: 1, tal: 't06', played: 14, go: 'parent', tab: 'goals' },
     levelup: { title: 'Going up a level', look: 'Answer the first task right and win. The card at the end shows his new level.',
@@ -180,12 +190,10 @@ window.G = window.G || {};
       team: ['mosli', 'crabbi', 'elko'], friends: ['crabbi', 'elko'], opened: ['bay', 'forest', 'volcano', 'snow', 'cave'], quietTips: true },
     'cast-book': { title: 'The Gromodex with all 109', look: 'One page for each place. Tap the round signs at the top. Tap a GroMonster to see its card. On the card, tap the picture: each one has its own cry.', cast: '3d', screens: 'new',
       grade: 1, tal: 't10', all: true, go: 'dex' },
-    'cast-guess': { title: 'Who is it?', look: 'The new listening game in the Gromodex. Hear one true thing, tap the friend it is about. From the second one they hide as shadows (class 0: from the third). Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
-      anyGrade: true, grade: 1, tal: 't10', all: true, go: 'guess' },
-    'play-name': { title: 'Write the name', look: 'New spelling game, opened from the seesaw in the camp. Hear the name, put the letters on the sign. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
+    'play-name': { title: 'Spell the word', look: 'Real Danish word spelling game, opened from the play place in the camp. Hear the word, see the picture, put the letters on the sign. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
       anyGrade: true, grade: 1, tal: 't10', all: true, go: 'navn' },
-    'play-read': { title: 'What is missing?', look: 'New reading game for classes 1 to 3, opened from the seesaw in the camp. Read what a friend tells and find the word that is gone. Add &grade=2 or 3 for the other classes.', cast: '3d', screens: 'new',
-      anyGrade: true, grade: 1, tal: 't10', all: true, go: 'mangler' },
+    'play-numline': { title: 'The number line', look: 'Standalone number line mini-game, opened from the play place in the camp. Pick a friend\'s throw and tap where the wild GroMonster lands to bring it down to 0. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
+      anyGrade: true, grade: 1, tal: 't10', all: true, go: 'numline' },
     'play-size': { title: 'Short to long', look: 'New maths game, opened from the seesaw in the camp. Tap them in order, the shortest first. Then see them in true size next to a child, and tap one to hear it. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
       anyGrade: true, grade: 1, tal: 't10', all: true, go: 'maal' },
     'play-seesaw': { title: 'The seesaw', look: 'New maths game, opened from the seesaw in the camp. Put stones on the right until it is level. Tap a stone to take it off. Add &grade=0, 2 or 3 for the other classes.', cast: '3d', screens: 'new',
@@ -233,6 +241,8 @@ window.G = window.G || {};
     notes: { title: 'The boys\' notes', look: 'Where you read what a child thinks, and delete it. Tap the line under the thumb down to see what happened on the screen. These three notes are made up.',
       grade: 1, tal: 't10', go: 'parent', tab: 'notes', notes: true }
   };
+  // the link from before the subject was called Trivsel still opens it (not in the list)
+  Object.defineProperty(PARTS, 'practice-hjerte', { value: PARTS['practice-trivsel'] });
 
   // new-grow: the starter that grows (&from=narli or &from=kulli)
   function growFor(part) {
@@ -334,8 +344,12 @@ window.G = window.G || {};
       }
     }
     G.openRegions(p);
-    var ids = G.Content.tal.steps.map(function (s) { return s.id; }), at = Math.max(0, ids.indexOf(part.tal)), st = G.brain.toJSON(), tal = st.p.tal;
+    var ids = G.Content.tal.steps.map(function (s) { return s.id; }), talId = cls ? ['t04', 't10', 't14', 't24'][+cls[1]] : part.tal, at = Math.max(0, ids.indexOf(talId)), st = G.brain.toJSON(), tal = st.p.tal;
     tal.si = at; tal.sid = ids[at]; tal.a = 40;
+    if (cls && st.p.ord) {
+      var oids = G.Content.ord.steps.map(function (s) { return s.id; }), oi = Math.max(0, oids.indexOf(['o01', 'o03', 'o05', 'o08'][+cls[1]]));
+      st.p.ord.si = oi; st.p.ord.sid = oids[oi];
+    }
     tal.ft = [1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1]; // his last answers, for the grown-ups' page
     tal.c = tal.c || {}; tal.h = tal.h || {}; st.sh = st.sh || {};
     st.sh.tal = {}; // the steps the wild one has shown him
@@ -476,7 +490,7 @@ window.G = window.G || {};
     else if (part.won) won(part.won);
     else if (part.beaten) G.go('camp', { celebrate: { canPick: true, team: [], teamTo: G.teamKraft() } });
     else if (part.notes) G.feedback.sample().catch(function (e) { console.error(e); }).then(function () { G.go(part.go, { tab: part.tab }); });
-    else G.go(part.go, part.tab ? { tab: part.tab } : undefined);
+    else G.go(part.go, part.tab ? { tab: part.tab } : part.view ? { view: part.view } : part.go === 'practice' ? { power: part.power } : undefined);
     if (part.card) (function wait() {
       if (G.current() !== 'battle') return;
       var s = G.Battle.robot.state();

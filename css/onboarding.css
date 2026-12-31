@@ -138,6 +138,9 @@
 .ob-points span{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:#fff;border:2px solid var(--rim);color:#a8661b}
 .ob-points svg{width:30px;height:30px}
 #ob-c2 .ob-ask{font:600 24px/1.35 var(--display);margin:26px 0 18px;padding-top:24px;border-top:2px solid var(--rim);text-wrap:balance}
+/* seen again: what is chosen now, in the question's place */
+#ob-c2 .ob-now{display:flex;align-items:center;justify-content:center;gap:12px}
+.ob-now svg{width:32px;height:32px;color:#8a6a4a}.ob-now[data-on="1"] svg{color:#2f8a4a}
 #ob-c2 .ob-btn{width:100%;min-height:68px;font-size:25px}
 #ob-c2 .ob-calm{margin-top:16px}
 .ob .ob-link{margin-top:14px;min-height:48px;padding:0 18px;border:0;background:none;font:700 18px var(--body);color:#76566a;text-decoration:underline;text-underline-offset:4px}
@@ -182,8 +185,6 @@
 .ob-sheet .ob-back svg{width:24px;height:24px}
 .ob-sheet .ob-body{overflow:auto;padding:14px 44px 34px;font-weight:600;font-size:18px;line-height:1.6;user-select:text;-webkit-user-select:text}
 .ob-body h3{font-size:22px;margin:22px 0 4px}.ob-body ul{margin:6px 0;padding-left:24px}.ob-body p+p{margin-top:8px}
-.ob-draft{margin-top:10px;padding:10px 16px;border-radius:14px;background:#fff;border:2px dashed #d9a35a;font-size:15px;color:#7a4300}
-.ob mark{background:#ffe08a;border-radius:5px;padding:0 5px}
 
 .ob-bit{position:absolute;left:-13px;top:-13px;width:26px;height:26px;background:#ffe07a;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%);pointer-events:none}
 /* the setting for still pictures (.still, css/tokens.css) stops the rest */

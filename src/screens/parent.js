@@ -8,7 +8,7 @@ window.G = window.G || {};
     da: {
       'pa.gate': 'For voksne', 'pa.gateQ': 'Skriv svaret for at åbne', 'pa.learn': 'Læring', 'pa.settings': 'Indstillinger', 'pa.test': 'Test',
       'pa.step': 'Trin {x} af {y}', 'pa.belongs': 'Passer til {grade}', 'pa.rate': 'Rigtigt i første forsøg, seneste 20', 'pa.proven': 'Trin der også lykkedes en anden dag',
-      'pa.fixed': 'Fejl der senere blev rettet', 'pa.waiting': 'Fejl der skal øves igen', 'pa.none': 'Ingen svar endnu', 'pa.few': 'For få svar endnu', 'pa.moments': 'Hjerteøjeblikke',
+      'pa.fixed': 'Fejl der senere blev rettet', 'pa.waiting': 'Fejl der skal øves igen', 'pa.none': 'Ingen svar endnu', 'pa.few': 'For få svar endnu', 'pa.moments': 'Trivsel',
       'pa.t.feel': 'Følelser', 'pa.t.help': 'At hjælpe', 'pa.t.breathe': 'Falde til ro', 'pa.t.grit': 'Ikke give op', 'pa.t.team': 'Samarbejde',
       'pa.today': 'Spilletid i dag', 'pa.week': 'De sidste 7 dage', 'pa.battles': 'Kampe', 'pa.sparks': 'Gnister', 'pa.min': '{n} min',
       'pa.lang': 'Sprog', 'pa.name': 'Navn', 'pa.grade': 'Klasse', 'pa.voice': 'Stemme', 'pa.music': 'Musik', 'pa.sfx': 'Lyde', 'pa.nature': 'Naturlyde', 'pa.still': 'Mindre bevægelse', 'pa.finish': 'Gør den færdig', 'pa.finishNote': 'Modstanderen forklarer og stopper før svaret. Barnet finder det.', 'pa.ask': 'Din tur til at spørge', 'pa.askNote': 'Barnet laver en opgave til modstanderen og siger, om svaret er rigtigt.', 'pa.line': 'Tallinjen', 'pa.lineNote': 'Hver anden tur i kampen er på tallinjen.', 'pa.guardian': 'Vogtere', 'pa.guardianNote': 'Et stort GroMonster vogter vejen til det næste sted.', 'pa.tree': 'Det kan jeg nu', 'pa.treeNote': 'Alt det, barnet har lært, hænger som små ting i træhuset.', 'pa.slips': 'Fang fejlen', 'pa.slipsNote': 'Modstanderen svarer nogle gange forkert. Barnet siger, om svaret er rigtigt.',
@@ -19,7 +19,7 @@ window.G = window.G || {};
     en: {
       'pa.gate': 'For grown-ups', 'pa.gateQ': 'Type the answer to open', 'pa.learn': 'Learning', 'pa.settings': 'Settings', 'pa.test': 'Testing',
       'pa.step': 'Step {x} of {y}', 'pa.belongs': 'Belongs to {grade}', 'pa.rate': 'Right first time (last 20)', 'pa.proven': 'Steps that held on a later day',
-      'pa.fixed': 'Misses later got right', 'pa.waiting': 'Misses coming back', 'pa.none': 'No answers yet', 'pa.few': 'Not enough play yet', 'pa.moments': 'Heart moments',
+      'pa.fixed': 'Misses later got right', 'pa.waiting': 'Misses coming back', 'pa.none': 'No answers yet', 'pa.few': 'Not enough play yet', 'pa.moments': 'Well-being',
       'pa.t.feel': 'Feelings', 'pa.t.help': 'Helping', 'pa.t.breathe': 'Calming down', 'pa.t.grit': 'Not giving up', 'pa.t.team': 'Together',
       'pa.today': 'Played today', 'pa.week': 'Last 7 days', 'pa.battles': 'Battles', 'pa.sparks': 'Sparks', 'pa.min': '{n} min',
       'pa.lang': 'Language', 'pa.name': 'Name', 'pa.grade': 'Grade', 'pa.voice': 'Voice', 'pa.music': 'Music', 'pa.sfx': 'Sounds', 'pa.nature': 'Nature sounds', 'pa.still': 'Less motion', 'pa.finish': 'Finish it', 'pa.finishNote': 'The opponent explains and stops before the answer. The child finds it.', 'pa.ask': 'Your turn to ask', 'pa.askNote': 'The child makes a sum for the opponent and says if the answer is right.', 'pa.line': 'The number line', 'pa.lineNote': 'Every other turn of the battle is on the number line.', 'pa.guardian': 'Guardians', 'pa.guardianNote': 'A big GroMonster guards the way to the next place.', 'pa.tree': 'What I can now', 'pa.treeNote': 'All that the child has learned hangs as small things in the tree house.', 'pa.slips': 'Catch the mistake', 'pa.slipsNote': 'The opponent sometimes answers wrong. The child says if the answer is right.',
@@ -89,7 +89,7 @@ window.G = window.G || {};
       'gu.allQ': 'Fag for alle', 'gu.own': 'Som valgt for hvert barn', 'gu.extraQ': 'Øv ekstra for alle', 'gu.extraOnly': 'Kun børn omkring klassetrinnet får det.', 'gu.stuck': '{s}: svært for {n}', 'gu.pickStep': 'Vælg i målene', 'gu.eachUp': 'Giv børnene en udfordring', 'gu.undo': 'Fortryd', 'gu.undone': 'Fortrudt.', 'gu.tryOff': 'Prøv uden skærm:', 'gu.placing': '{s} (venter på de første 12 svar)', 'gu.stopAll': 'Stop for alle',
       'gu.set': '{w} fik det.', 'gu.set0': 'Ingen fik det.', 'gu.onlyHard': 'Kun dem, det er svært for', 'gu.wait': '{s} (venter)', 'gu.swap': 'Det afløser {s}.', 'gu.why.proved': 'Har lært det: {w}.', 'gu.why.far': 'Øver på et andet klassetrin: {w}.', 'gu.why.off': 'Faget er slået fra: {w}.', 'gu.why.hard': 'Har svære trin lige nu: {w}.', 'gu.why.none': 'Har mere at lære på eget klassetrin: {w}.', 'gu.why.busy': 'Øver allerede ekstra: {w}.', 'gu.why.done': 'Har klaret alle trin: {w}.', 'gu.why.fresh': 'Er ikke begyndt endnu: {w}.', 'gu.stopped': 'Stoppet for alle.',
       'gu.extra': 'Øver ekstra', 'gu.h.allgoals': 'Alle og skolens mål', 'gu.h2.allgoals': 'Tryk på et trin for at se opgaven eller øve det ekstra.', 'gu.step': 'Trin',
-      'gu.askT': '{name}: {grade} i {s}?', 'gu.askTall': '{name}: {grade} i alle fag?', 'gu.askN': 'Spillet tilpasser opgaverne til det nye klassetrin. Det, barnet har lært, bliver husket.', 'gu.askYes': 'Ja, skift', 'gu.askNo': 'Nej', 'gu.player': 'Spiller', 'gu.days': '7 dage', 'gu.nothing': 'Intet', 'gu.notYet': 'Ikke begyndt' },
+      'gu.askT': '{name}: {grade} i {s}?', 'gu.askTall': '{name}: {grade} i alle fag?', 'gu.askN': 'Spillet tilpasser opgaverne til det nye klassetrin. Det, barnet har lært, bliver husket.', 'gu.askYes': 'Ja, skift', 'gu.askNo': 'Nej', 'gu.player': 'Spiller', 'gu.days': '7 dage', 'gu.nothing': 'Intet', 'gu.notYet': 'Ikke begyndt', 'gu.lv': 'Niveau {l} ({a}/{b} XP)' },
     en: { 'gu.game': 'To the game', 'gu.today': 'today', 'gu.all': 'Everyone', 'gu.tablet': 'Tablet', 'gu.close': 'Close',
       'gu.t.overview': 'Overview', 'gu.t.goals': 'Goals', 'gu.t.steer': 'Tasks', 'gu.t.sound': 'Sound and screen', 'gu.t.players': 'Players', 'gu.t.write': 'Write to Steve', 'gu.t.test': 'Testing',
       'gu.s.tal': 'Maths', 'gu.s.ord': 'Danish', 'gu.s.logik': 'Patterns', 'gu.s.engelsk': 'English', 'gu.s.natur': 'Nature',
@@ -106,7 +106,7 @@ window.G = window.G || {};
       'gu.allQ': 'Subject for everyone', 'gu.own': 'As chosen for each child', 'gu.extraQ': 'Extra practice for everyone', 'gu.extraOnly': 'Only children at about that class get it.', 'gu.stuck': '{s}: hard for {n}', 'gu.pickStep': 'Pick from the goals', 'gu.eachUp': 'Give the children a challenge', 'gu.undo': 'Undo', 'gu.undone': 'Undone.', 'gu.tryOff': 'Try without a screen:', 'gu.placing': '{s} (waits for the first 12 answers)', 'gu.stopAll': 'Stop for everyone',
       'gu.set': '{w} got it.', 'gu.set0': 'Nobody got it.', 'gu.onlyHard': 'Only those it is hard for', 'gu.wait': '{s} (waits)', 'gu.swap': 'It takes the place of {s}.', 'gu.why.proved': 'Have learned it: {w}.', 'gu.why.far': 'Practise in another class: {w}.', 'gu.why.off': 'The subject is off: {w}.', 'gu.why.hard': 'Have something hard now: {w}.', 'gu.why.none': 'Have more to learn in their own class: {w}.', 'gu.why.busy': 'Already practise something extra: {w}.', 'gu.why.done': 'Hold every step: {w}.', 'gu.why.fresh': 'Have not started yet: {w}.', 'gu.stopped': 'Stopped for everyone.',
       'gu.extra': 'Extra practice', 'gu.h.allgoals': 'Everyone and the school goals', 'gu.h2.allgoals': 'Tap a step to see the task or practise it extra.', 'gu.step': 'Step',
-      'gu.askT': '{name}: {grade} in {s}?', 'gu.askTall': '{name}: {grade} in every subject?', 'gu.askN': 'The game finds the right step again from that class. What the child has learned is remembered.', 'gu.askYes': 'Yes, change', 'gu.askNo': 'No', 'gu.player': 'Player', 'gu.days': '7 days', 'gu.nothing': 'Nothing', 'gu.notYet': 'Not started' }
+      'gu.askT': '{name}: {grade} in {s}?', 'gu.askTall': '{name}: {grade} in every subject?', 'gu.askN': 'The game finds the right step again from that class. What the child has learned is remembered.', 'gu.askYes': 'Yes, change', 'gu.askNo': 'No', 'gu.player': 'Player', 'gu.days': '7 days', 'gu.nothing': 'Nothing', 'gu.notYet': 'Not started', 'gu.lv': 'Level {l} ({a}/{b} XP)' }
   });
   // The explanations, one card for each tab behind the small "i" (Steve, 2026-12-28: no long text on the page itself).
   // [what, in a word or two; one short line]. A line that starts with pa. or fbk. is the text of that switch.
@@ -369,14 +369,20 @@ window.G = window.G || {};
     two.appendChild(wc); body.appendChild(two);
 
     var bars = card('gu-bars');
+    var catById = {};
+    if (G.brain && G.brain.categories) G.brain.categories().forEach(function (x) { catById[x.id] = x; });
     pr.topics.forEach(function (t) {
       var c = classNow(t); if (!c) return;
-      bars.appendChild(button('gu-line' + (t.on ? '' : ' is-off'), '<b>' + subject(t.id) + '</b>' + bar(t, c) + '<span>' + G.t('gu.of', { grade: G.gradeLabel(c.klass).full, x: held(c), n: c.of }) + '</span>', 'goals-' + t.id, function () {
+      var cx = catById[t.id], lvTag = cx ? ' · ' + G.t('gu.lv', { l: cx.level, a: cx.into, b: cx.need }) : '';
+      bars.appendChild(button('gu-line' + (t.on ? '' : ' is-off'), '<b>' + subject(t.id) + '</b>' + bar(t, c) + '<span>' + G.t('gu.of', { grade: G.gradeLabel(c.klass).full, x: held(c), n: c.of }) + lvTag + '</span>', 'goals-' + t.id, function () {
         goalAt = { slot: G.slot, topic: t.id, klass: c.klass }; page(S.root, 'goals');
       }));
     });
-    var h = (G.brain.summary().hjerte) || { moments: 0, topics: {} };
-    if (h.moments) bars.appendChild(G.el('div', 'gu-line gu-heart', '<b>' + G.t('pa.moments') + '</b><span class="gu-hl">' + ['feel', 'help', 'breathe', 'grit', 'team'].map(function (k) { return '<span>' + G.t('pa.t.' + k) + ' <b>' + ((h.topics && h.topics[k]) | 0) + '</b></span>'; }).join('') + '</span>'));
+    var h = (G.brain.summary().hjerte) || { moments: 0, topics: {} }, hx = catById.hjerte;
+    if (h.moments || (hx && hx.xp > 0)) {
+      var hTag = hx ? G.t('gu.lv', { l: hx.level, a: hx.into, b: hx.need }) + ' · ' : '';
+      bars.appendChild(G.el('div', 'gu-line gu-heart', '<b>' + G.t('pa.moments') + '</b><span class="gu-hl">' + hTag + ['feel', 'help', 'breathe', 'grit', 'team'].map(function (k) { return '<span>' + G.t('pa.t.' + k) + ' <b>' + ((h.topics && h.topics[k]) | 0) + '</b></span>'; }).join('') + '</span>'));
+    }
     body.appendChild(bars);
   }
 

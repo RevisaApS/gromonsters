@@ -1,11 +1,11 @@
 {
-  "version": "0.17.1",
-  "codename": "Velkomst",
-  "tag": "v0.17.1",
+  "version": "0.18.0",
+  "codename": "Fagkort",
+  "tag": "v0.18.0",
   "channel": "prod",
-  "commit": "880a137e",
+  "commit": "806f2427",
   "branch": "main",
   "dirty": false,
-  "builtAt": "2026-12-30T20:34Z",
-  "token": "v0.17.1-velkomst+880a137e"
+  "builtAt": "2026-12-31T12:28Z",
+  "token": "v0.18.0-fagkort+806f2427"
 }

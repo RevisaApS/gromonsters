@@ -46,7 +46,7 @@ window.G = window.G || {};
       'fbk.e.screen': 'åbnede {x}', 'fbk.e.tap': 'trykkede på {x}', 'fbk.e.idk': 'bad om hjælp', 'fbk.e.error': 'fejl i spillet', 'fbk.e.right': 'klarede en opgave', 'fbk.e.miss': 'ramte ved siden af',
       'fbk.a.home': 'Hjem', 'fbk.a.speak': 'Hør igen', 'fbk.a.idk': 'Hjælp', 'fbk.a.music': 'Musik', 'fbk.a.opt': 'svar {n}', 'fbk.a.tile': 'brik {n}', 'fbk.a.next': 'Videre',
       'fbk.sw': 'Knap til beskeder',
-      'fbk.at.title': 'Forsiden', 'fbk.at.setup': 'Ny spiller', 'fbk.at.onboarding': 'Velkomsten', 'fbk.at.camp': 'Lejren', 'fbk.at.map': 'Kortet', 'fbk.at.dex': 'Gromodex', 'fbk.at.parent': 'Voksensiden', 'fbk.at.battle': 'Kamp', 'fbk.at.levels': 'Level og stjerner', 'fbk.at.guess': 'Hvem er det?', 'fbk.at.vippe': 'Vippen', 'fbk.at.navn': 'Skriv navnet', 'fbk.at.maal': 'Kort til lang', 'fbk.at.mangler': 'Hvad mangler?', 'fbk.at.chest': 'Kisten',
+      'fbk.at.title': 'Forsiden', 'fbk.at.setup': 'Ny spiller', 'fbk.at.onboarding': 'Velkomsten', 'fbk.at.camp': 'Lejren', 'fbk.at.map': 'Kortet', 'fbk.at.dex': 'Gromodex', 'fbk.at.parent': 'Voksensiden', 'fbk.at.battle': 'Kamp', 'fbk.at.levels': 'Level og stjerner', 'fbk.at.practice': 'Fem hurtige', 'fbk.at.guess': 'Hvem er det?', 'fbk.at.vippe': 'Vippen', 'fbk.at.navn': 'Stav ordet', 'fbk.at.maal': 'Kort til lang', 'fbk.at.mangler': 'Hvad mangler?', 'fbk.at.chest': 'Kisten', 'fbk.at.numline': 'Tallinjen',
       'fbk.at.starter': 'Vælg GroMonster', 'fbk.at.friend': 'Ny ven', 'fbk.at.grow': 'Bliver stor', 'fbk.at.line': 'Tallinjen', 'fbk.at.other': 'I spillet' },
     en: { 'fbk.open': 'Say what you think', 'fbk.up': 'Good', 'fbk.down': 'Not good', 'fbk.pen': 'Type', 'fbk.send': 'Keep', 'fbk.close': 'Close',
       'fbk.play': 'Listen', 'fbk.thanks': 'Thanks!', 'fbk.whoSteve': 'Steve', 'fbk.whoGrown': 'Grown-up', 'fbk.stays': 'The note stays on this device.', 'fbk.sends': 'Sent to Steve.', 'fbk.sendsAll': 'Sent to Steve with what happened on the screen.',
@@ -59,7 +59,7 @@ window.G = window.G || {};
       'fbk.e.screen': 'opened {x}', 'fbk.e.tap': 'tapped {x}', 'fbk.e.idk': 'asked for help', 'fbk.e.error': 'a fault in the game', 'fbk.e.right': 'solved one', 'fbk.e.miss': 'missed',
       'fbk.a.home': 'Home', 'fbk.a.speak': 'Listen again', 'fbk.a.idk': 'Help', 'fbk.a.music': 'Music', 'fbk.a.opt': 'answer {n}', 'fbk.a.tile': 'tile {n}', 'fbk.a.next': 'Next',
       'fbk.sw': 'Notes button',
-      'fbk.at.title': 'Title', 'fbk.at.setup': 'New player', 'fbk.at.onboarding': 'The welcome', 'fbk.at.camp': 'Camp', 'fbk.at.map': 'Map', 'fbk.at.dex': 'Gromodex', 'fbk.at.parent': 'Grown-ups\' page', 'fbk.at.battle': 'Battle', 'fbk.at.levels': 'Level and stars', 'fbk.at.guess': 'Who is it?', 'fbk.at.vippe': 'The seesaw', 'fbk.at.navn': 'Write the name', 'fbk.at.maal': 'Short to long', 'fbk.at.mangler': 'What is missing?', 'fbk.at.chest': 'The chest',
+      'fbk.at.title': 'Title', 'fbk.at.setup': 'New player', 'fbk.at.onboarding': 'The welcome', 'fbk.at.camp': 'Camp', 'fbk.at.map': 'Map', 'fbk.at.dex': 'Gromodex', 'fbk.at.parent': 'Grown-ups\' page', 'fbk.at.battle': 'Battle', 'fbk.at.levels': 'Level and stars', 'fbk.at.practice': 'Five quick ones', 'fbk.at.guess': 'Who is it?', 'fbk.at.vippe': 'The seesaw', 'fbk.at.navn': 'Spell the word', 'fbk.at.maal': 'Short to long', 'fbk.at.mangler': 'What is missing?', 'fbk.at.chest': 'The chest', 'fbk.at.numline': 'The number line',
       'fbk.at.starter': 'Choosing a GroMonster', 'fbk.at.friend': 'New friend', 'fbk.at.grow': 'Growing up', 'fbk.at.line': 'The number line', 'fbk.at.other': 'In the game' }
   });
 
@@ -170,7 +170,7 @@ window.G = window.G || {};
   // The last things that happened, newest last. In memory only: a reload empties it, and nothing here is ever saved by
   // itself. It leaves this list only as part of a note with a thumb down. Another player starts with an empty one, also in the same place.
   var RING = 15, ring = [], lastAnswer = null, since = 0, whose = null, version = null;
-  var SMALL = ['guess', 'vippe', 'navn', 'maal', 'mangler', 'chest', 'waffle', 'bridge'];   // their screens hold only the game's own words
+  var SMALL = ['vippe', 'navn', 'maal', 'chest', 'waffle', 'bridge', 'numline'];   // practice is not one: it shows the brain's tasks, as a battle does   // their screens hold only the game's own words
   function empty() { ring = []; lastAnswer = null; }
   function sameChild() { if (whose !== G.profile) { whose = G.profile; empty(); } }
   function saw(what, more) {

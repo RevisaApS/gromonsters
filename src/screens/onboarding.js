@@ -2,7 +2,8 @@
      1 hello, 2 the family's data and the yes or no, 3a-3c the gear, the tent and the map on the camp itself,
      4 play time for this visit, 5 all set, then the child's own setup.
    G.boot opens it when G.firstVisit() says so. The grown-ups' page opens it again with { replay: true, manage: ... }: then
-   the last button is Færdig and leads back there, and no player is made or changed. ?try=onboarding shows it with
+   the last button is Færdig and leads back there, and no player is made or changed. Step 2 then says what is chosen now:
+   Fortsæt leaves it as it is, and the calm button under it changes it on the spot. ?try=onboarding shows it with
    nothing saved. The parent sets the pace: only a button moves on, never a clock.
    What it saves: G.setPlayData (the yes or no), G.setVisitTimer (in memory only) and settings.onboard. */
 window.G = window.G || {};
@@ -14,6 +15,7 @@ window.G = window.G || {};
       'ob.hi': 'Velkommen til GroMonsters', 'ob.hiText': 'Et sjovt spil på dansk for 0.–3. klasse med tal, dansk, mønstre og venskab.',
       'ob.safe': 'Vi passer godt på jeres data', 'ob.safe1': 'Ingen reklamer eller chat', 'ob.safe2': 'Aldrig barnets navn eller skærmoptagelser', 'ob.safe3': 'Gemmes sikkert i EU og kan slettes igen',
       'ob.ask': 'Vi vil sætte pris på jeres samtykke for at gøre spillet bedre', 'ob.yes': 'Ja, del spil- og læringsdata uden navn', 'ob.no': 'Nej tak', 'ob.none': 'Denne udgave sender ingen data',
+      'ob.nowOn': 'Valgt nu: Deler spil- og læringsdata uden navn', 'ob.nowOff': 'Valgt nu: Ingen data sendes', 'ob.stop': 'Slå deling fra',
       'ob.read': 'Læs vilkår og privatliv', 'ob.legal': 'Vilkår og privatliv', 'ob.priv': 'Privatliv', 'ob.terms': 'Vilkår',
       'ob.round': 'Rundt i lejren', 'ob.gear': 'Indstillinger', 'ob.tent': 'Teltet', 'ob.map': 'Kortet',
       'ob.sayGear': 'Tryk på <b class="now">Indstillinger</b>.', 'ob.sayTent': 'I <b class="now">teltet</b> bor jeres GroMonsters og ting fra lejren.', 'ob.sayMap': 'Tryk på <b class="now">Kortet</b> for at finde nye GroMonsters.',
@@ -23,6 +25,7 @@ window.G = window.G || {};
       'ob.hi': 'Welcome to GroMonsters', 'ob.hiText': 'A fun game in Danish for grades 0 to 3 with numbers, Danish, patterns and friendship.',
       'ob.safe': 'We take good care of your data', 'ob.safe1': 'No ads or chat', 'ob.safe2': 'Never the child\'s name or screen recordings', 'ob.safe3': 'Kept safely in the EU and can be deleted again',
       'ob.ask': 'We would value your consent to make the game better', 'ob.yes': 'Yes, share play and learning data without a name', 'ob.no': 'No thanks', 'ob.none': 'This version sends no data',
+      'ob.nowOn': 'Chosen now: Sharing play and learning data without a name', 'ob.nowOff': 'Chosen now: No data is sent', 'ob.stop': 'Turn sharing off',
       'ob.read': 'Read terms and privacy', 'ob.legal': 'Terms and privacy', 'ob.priv': 'Privacy', 'ob.terms': 'Terms',
       'ob.round': 'Around the camp', 'ob.gear': 'Settings', 'ob.tent': 'The tent', 'ob.map': 'The map',
       'ob.sayGear': 'Tap <b class="now">Settings</b>.', 'ob.sayTent': 'Your GroMonsters and things from the camp live in <b class="now">the tent</b>.', 'ob.sayMap': 'Tap <b class="now">the map</b> to find new GroMonsters.',
@@ -30,11 +33,9 @@ window.G = window.G || {};
       'ob.time': 'Play time today?', 'ob.noTimer': 'No timer', 'ob.ready': 'All set!', 'ob.ready2': 'Your child is ready to play!', 'ob.start': 'Start the adventure', 'ob.done': 'Done' }
   });
 
-  // The full text, in Danish only. A draft: no lawyer has read it, and the yellow blanks are Steve's to fill in before
-  // anyone outside the family gets the game (design/onboarding-wizard/spec.md).
-  var PRIV = '<div class="ob-draft">Udkast til gennemsyn. Teksten er ikke gennemgået af en advokat. Felter markeret med gult mangler at blive udfyldt.</div>' +
-    '<h3>Hvem har ansvaret?</h3>' +
-    '<p><mark>[Navn på dataansvarlig]</mark>, <mark>[adresse]</mark>. Skriv til <mark>[kontaktmail]</mark>, hvis I har spørgsmål om data.</p>' +
+  // The full text, in Danish only. No lawyer has read it yet: that comes before a wide launch (SECURITY.md section 6).
+  var PRIV = '<h3>Hvem har ansvaret?</h3>' +
+    '<p>Revisa ApS (CVR 39357755). Skriv til steven@revisa.dk, hvis I har spørgsmål om data.</p>' +
     '<h3>Hvis I ikke siger ja</h3>' +
     '<p>Der sendes ingen spilledata. Navn, fremskridt og børnenes beskeder bliver på jeres enhed. Hele spillet virker på samme måde.</p>' +
     '<h3>Hvis I siger ja</h3>' +
@@ -61,9 +62,8 @@ window.G = window.G || {};
     '<p>Data slettes automatisk, når der ikke er spillet i 12 måneder.</p>' +
     '<h3>Jeres rettigheder</h3>' +
     '<p>I kan trække samtykket tilbage på Forældresiden. Så stopper afsendelsen med det samme. Det, der allerede er sendt, bliver liggende, indtil I beder om at få det slettet, eller fristen på 12 måneder er gået.</p>' +
-    '<p>I kan bede om indsigt, rettelse, en kopi eller sletning. Familiekoden finder I på Forældresiden under Indstillinger. Send den til <mark>[kontaktmail]</mark>. Vi svarer senest efter 30 dage. I kan også klage til Datatilsynet på datatilsynet.dk.</p>';
-  var VILK = '<div class="ob-draft">Udkast til gennemsyn. Teksten er ikke gennemgået af en advokat.</div>' +
-    '<h3>En testudgave</h3>' +
+    '<p>I kan bede om indsigt, rettelse, en kopi eller sletning. Familiekoden finder I på Forældresiden under Indstillinger. Send den til steven@revisa.dk. Vi svarer senest efter 30 dage. I kan også klage til Datatilsynet på datatilsynet.dk.</p>';
+  var VILK = '<h3>En testudgave</h3>' +
     '<p>GroMonsters er i en lukket test for inviterede familier. Der kan være fejl, og spillet kan ændre sig.</p>' +
     '<h3>Pris</h3>' +
     '<p>Det koster ikke noget at være med i testen, og der kan ikke købes noget i spillet.</p>' +
@@ -134,9 +134,11 @@ window.G = window.G || {};
     '<li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4.500" y="10.500" width="15" height="10.500" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2.500"/></svg></span>{safe3}</li>' +
     '</ul>' +
     '<p class="ob-ask" id="ob-ask">{ask}</p>' +
+    '<p class="ob-ask ob-now" id="ob-now" role="status" hidden></p>' +
     '<button class="ob-btn ob-gold" type="button" data-share="1" data-act="ob-yes">{yes}</button>' +
     '<button class="ob-btn ob-calm" type="button" data-share="0" data-act="ob-no">{no}</button>' +
     '<button class="ob-btn ob-gold" type="button" id="ob-pass" data-go="3a" data-act="ob-on" hidden>{on}</button>' +
+    '<button class="ob-btn ob-calm" type="button" id="ob-switch" data-act="ob-switch" hidden></button>' +
     '<button class="ob-link" type="button" id="ob-read" data-act="ob-read">{read}</button>' +
     '</section>' +
     '<section class="ob-card ob-paper" id="ob-c4" inert>' +
@@ -193,7 +195,22 @@ window.G = window.G || {};
     function every(f, ms) { if (!still) clocks.push(setInterval(f, ms)); }
     function anim(e, frames, o) { return still ? null : e.animate(frames, o); }
 
-    if (!asks) { $('#ob-ask').textContent = G.t('ob.none'); all('[data-share]').forEach(function (b) { b.hidden = true; }); $('#ob-pass').hidden = false; }
+    if (!asks || replay) { all('[data-share]').forEach(function (b) { b.hidden = true; }); $('#ob-pass').hidden = false; }
+    if (!asks) $('#ob-ask').textContent = G.t('ob.none');
+    // seen again: what is chosen now stands there. Only the calm button changes it, and it stays on this step
+    else if (replay) {
+      var flipped = 0;
+      $('#ob-ask').hidden = true; $('#ob-now').hidden = $('#ob-switch').hidden = false; paintNow();
+      G.tap($('#ob-switch'), function () {
+        if (Date.now() - flipped < 700) return;   // a double tap on "Slå deling fra" must never turn into a yes
+        flipped = Date.now(); G.setPlayData(G.settings.playData !== true); paintNow();
+      });
+    }
+    function paintNow() {
+      var on = G.settings.playData === true;
+      $('#ob-now').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.500"/><path d="' + (on ? 'M7.500 12.300l3 3 6-6.300' : 'M7.500 12h9') + '"/></svg><span>' + G.t(on ? 'ob.nowOn' : 'ob.nowOff') + '</span>';
+      $('#ob-now').dataset.on = on ? '1' : '0'; $('#ob-switch').textContent = G.t(on ? 'ob.stop' : 'ob.yes');
+    }
     if (replay) { $('#ob-startText').textContent = G.t('ob.done'); $('#ob-start svg').remove(); $('#ob-leave').hidden = false; }
 
     // the game's own gear (screens/camp3d.js)

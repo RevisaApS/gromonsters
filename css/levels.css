@@ -89,3 +89,64 @@
 /* his page stands on the tree house, dimmed by the plain shade: no blur on the tablet */
 .screens-new .screen-levels .bg{filter:none;transform:none}
 .screens-new .screen-levels .dex-shade{background:rgba(6,11,31,.62)}
+
+/* ---------- his four subjects, a card for each (src/screens/levels.js; the picture: design/category-xp, option B) ---------- */
+.xp-bar{display:flex;align-items:center;gap:16px}
+.xp-sign{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;color:var(--ink);border:4px solid var(--ink);background:radial-gradient(circle at 38% 30%,#fff,var(--pow) 62%);box-shadow:0 5px 0 rgba(10,16,38,.7),inset 0 4px 8px rgba(255,255,255,.55)}
+.xp-sign svg{width:44px;height:44px}
+.xp-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.xp-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.xp-name{font-size:29px;line-height:1.15;white-space:nowrap}
+.xp-lv{padding:3px 14px;border-radius:999px;border:3px solid var(--ink);background:linear-gradient(180deg,#ffe799,#f7b831);color:#3a2300;font-size:23px;line-height:1.15;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.xp-num{justify-self:end;font-size:21px;color:#fff4d2}
+.xp-track{height:24px;border-radius:999px;border:3px solid var(--ink);background:rgba(8,13,32,.65);box-shadow:inset 0 4px 7px rgba(0,0,0,.55);overflow:hidden}
+.xp-track i{display:block;height:100%;border-radius:999px;transform-origin:0 50%;background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0) 60%),var(--pow);transition:transform .7s var(--out)}
+.xp-bar.is-jump .xp-track i{transition:none}
+.xp-bar.is-up .xp-lv{animation:lv-up .7s var(--spring)}
+
+.lv-head-btn{position:absolute;left:50%;top:18px;margin-left:-69px;width:138px;height:134px;padding:0;border:0;background:none;cursor:pointer;z-index:2}
+.lv-head-btn .lv-star.is-big{width:138px;height:133px}
+.lv-head-btn:active{transform:scale(.95)}
+.xc-page{position:absolute;left:46px;right:46px;top:174px;bottom:24px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:18px 22px}
+.xc-card{min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:14px 24px 12px;border:5px solid var(--ink);box-shadow:inset 0 4px 0 rgba(255,255,255,.2),0 12px 26px rgba(0,0,0,.5),0 0 0 2px var(--pow);background:linear-gradient(165deg,rgba(48,60,114,.93),rgba(21,29,64,.96))}
+.xc-card.is-off .xp-bar{opacity:.55}
+.xc-stars{display:flex;align-items:center;gap:6px;min-height:52px;padding:0 8px;margin:0 -8px;border:0;border-radius:18px;background:none;color:#fff;text-align:left}
+button.xc-stars{cursor:pointer}
+button.xc-stars:active{background:rgba(255,255,255,.12)}
+.xc-stars .lv-knum{width:auto;margin-right:9px;font-size:26px}
+.xc-stars .lv-dot{flex:0 1 32px;min-width:0;height:auto;aspect-ratio:1}
+/* many stars and medals: they get smaller together and stay round */
+.xc-stars .lv-dot .ico{width:84%;height:84%}
+.xc-stars .lv-dot.is-gold .ico{width:118%;height:118%;margin:-9%}
+.xc-stars .lv-dot.is-heart{background:none;border-color:transparent}
+.xc-stars .lv-dot.is-heart svg{flex:none;width:34px;height:34px;color:var(--hjerte);filter:drop-shadow(0 2px 0 rgba(6,11,31,.6))}
+.xc-stars .lv-dot.is-heart.is-new svg{color:#fff;opacity:.24;filter:none}
+.xc-stars .lv-medal{width:38px;height:42px;margin-left:4px}
+.xc-stars .lv-medal .tick{display:none}
+.xc-stars .lv-medal b{position:absolute;left:0;right:0;top:15px;text-align:center;font-size:19px;line-height:1.1;color:#3a2300}
+.xc-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:86px}
+.xc-games{display:flex;align-items:center;gap:4px}
+/* the games' own buttons, as they stand in the camp's play place, made smaller */
+.xc-games span{position:relative;width:114px;height:116px;zoom:.62}
+.xc-games span>button{left:5px;bottom:7px}
+.xc-play{flex:none;margin-left:auto;height:80px;padding:0 20px 0 24px;display:flex;align-items:center;gap:8px;border-radius:999px;border:5px solid var(--ink);background:radial-gradient(circle at 50% 30%,#fff0a8,#ffc233 70%);box-shadow:0 6px 0 #9f5d0c,0 12px 18px rgba(0,0,0,.4);color:var(--ink);cursor:pointer}
+.xc-play:active{transform:translateY(4px);box-shadow:0 2px 0 #9f5d0c}
+.xc-play svg{width:42px;height:42px}
+.xc-play b{font-size:30px;line-height:1}
+
+/* what a small game gave (src/small-games.js) */
+.xp-got{position:absolute;left:300px;width:680px;top:236px;z-index:6;padding:18px 26px;border:5px solid var(--ink);background:linear-gradient(180deg,rgba(44,58,114,.96),rgba(22,31,68,.97));box-shadow:inset 0 4px 0 rgba(255,255,255,.22),0 16px 34px rgba(0,0,0,.55)}
+.xp-plus{position:absolute;right:24px;top:-34px;padding:5px 18px;border-radius:999px;border:4px solid var(--ink);background:linear-gradient(180deg,#fff19c,#ffb829);color:#3a2300;font-size:28px;line-height:1.2;box-shadow:0 5px 0 #9b5c0c,0 0 24px rgba(255,211,77,.7);animation:lv-up .7s .3s var(--spring) both}
+.has-xp .gs-again{top:62px}
+.has-xp .gs-row{top:374px;height:270px}
+
+/* ---------- quick practice (src/screens/practice.js): the battle's panel, and a friend who cheers ---------- */
+.pr-friend{position:absolute;left:490px;top:140px;width:300px;height:300px}
+.pr-friend .pic{width:300px;height:300px}
+.pr-friend.is-hop{animation:pr-hop .7s var(--out)}
+@keyframes pr-hop{30%{transform:translateY(-46px) scale(.97,1.05)}60%{transform:none}78%{transform:translateY(-14px)}}
+.screen-practice .bt-story{left:670px}
+.screen-practice:has(.bt-story.is-on) .pr-friend{left:310px}
+.screen-practice .gs-stars{top:24px;bottom:auto}
+.screen-practice .gs-stars i,.screen-practice .gs-stars .ico{width:54px;height:54px}
+.screen-practice.gs-done .gs-stars{top:auto;bottom:38px}
