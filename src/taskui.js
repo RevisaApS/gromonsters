@@ -86,6 +86,17 @@ window.G = window.G || {};
         if (part) d.appendChild(document.createTextNode(part));
       });
     },
+    // the working of a sum (G.Think, working): the question on top, every sum so far under it, the newest lit
+    work: function (box, v, o) {
+      box.classList.add('wk-' + Math.min(3, Math.max(1, v.rows | 0)));
+      function row(cls, s) {
+        var d = el('div', cls + ' num' + (String(s).length > 16 ? ' is-long' : ''), null, box);
+        String(s).split('▢').forEach(function (part, i) { if (i) el('span', 'vb-blank', '?', d); if (part) d.appendChild(document.createTextNode(part)); });
+      }
+      row('wk-q' + (v.done ? ' is-done' : ''), v.q);
+      if (v.pic) { box.classList.add('has-pic'); var p = el('div', 'wk-pic', null, box); visual(p, v.pic, o); }
+      else for (var i = 0; i < v.rows; i++) row('wk-l' + (i === v.lines.length - 1 && !v.done ? ' is-now' : ''), v.lines[i] || '\u00a0');
+    },
     emoji: function (box, v) {
       box.insertAdjacentHTML('beforeend', emoHtml(v.emoji, 've-e'));
       if (v.caption) txt('div', 've-c num', v.caption, box);

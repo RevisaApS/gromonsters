@@ -74,7 +74,7 @@ window.G = window.G || {};
         v.howVis.innerHTML = ''; v.how.classList.toggle('has-vis', !!pics[i]);
         v.howVis.classList.toggle('is-wide', !!pics[i] && pics[i].type === 'figs' && (pics[i].items || []).length > 1);
         if (pics[i]) G.TaskUI.visual(v.howVis, pics[i], { fighter: v.friend });
-        v.howText.textContent = steps[i].text || '';
+        v.howText.textContent = G.Think.helpText(steps[i], pics[i]);
         v.how.classList.remove('is-step'); void v.how.offsetWidth; v.how.classList.add('is-step');
         v.line = steps[i].say || steps[i].text; G.say(v.line);
         await nextOr(v.line);

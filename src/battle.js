@@ -1653,7 +1653,7 @@ window.G = window.G || {};
       if (!wild) P.wrap.classList.add('is-teach');
       call(who.m, 'hop');
       howDots.innerHTML = '';
-      var pics = G.Think.helpPics(task, steps);   // the picture of each step (src/think.js)
+      var pics = G.Think.helpPics(task, steps, all, from);   // the picture of each step (src/think.js)
       var dots = steps.map(function () { return el('span', 'bt-dot', null, howDots); });
       for (var i = 0; i < steps.length; i++) {
         var st = steps[i];
@@ -1675,7 +1675,7 @@ window.G = window.G || {};
         filmHowVis(sv);
         howVis.classList.remove('is-anim'); void howVis.offsetWidth; howVis.classList.add('is-anim');
         var visAt = G.nowMs();
-        howText.textContent = st.text || '';
+        howText.textContent = G.Think.helpText(st, sv);
         how.classList.remove('is-step'); void how.offsetWidth; how.classList.add('is-step');
         S.howSay = st.say || st.text;
         say(S.howSay);
@@ -2135,6 +2135,7 @@ window.G = window.G || {};
           var b = beats[i];
           if (S.thinkSkip && i < beats.length - 1 && i !== base) continue;   // the arrow: straight to its answer
           lit.forEach(function (e) { e.classList.remove('is-think'); });
+          root.classList.toggle('is-hush', !!b.hush);   // a sum on the way: the answer cards have nothing to do with it yet
           // a picture of its how, drawn where the question's picture is (the question's own comes back after)
           if (b.vis && vbox) {
             if (!kept) kept = Array.prototype.slice.call(vbox.childNodes);
@@ -2176,8 +2177,8 @@ window.G = window.G || {};
         }
       } finally {
         lit.forEach(function (e) { e.classList.remove('is-think'); });
-        if (!open) restoreVis();
-        root.classList.remove('is-thinking');
+        if (!open && !(end.vis && end.vis.type === 'work' && !S.dead)) restoreVis();   // the finished working stays with its answer
+        root.classList.remove('is-thinking', 'is-hush');
         R.classList.remove('is-thinkturn');
       }
       var ms = Math.round(nowMs() - t0);

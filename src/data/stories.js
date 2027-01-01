@@ -1,6 +1,6 @@
 /* The stories of the Story Book (src/screens/story.js). The text is Steve's approved text, design/story-book/stories-draft.md: change it there
-   first. A changed line needs a new clip (tools/make_voice.py) and new word times (tools/story-times.mjs).
-   Each story: id (kept in the save, never changed), lv (stars: 1 is read aloud from the start), prize, pages, party (the picture at its end).
+   first. Each word needs its own clip (tools/make_voice.py): the child taps a word to hear it, and nothing else of a story is said (Steve, 2027-01-01).
+   Each story: id (kept in the save, never changed), lv (stars: 1 is the easiest to read), prize, pages, party (the picture at its end).
    A page: t, its lines. art, the picture in assets/story/. ask: three choices [text, token, the help when it is wrong, or 1 for the right one].
    Places in a picture are per cent of its frame: sun, fire and gem (with its width in px) shine; who [left, top, right, bottom] answers a finger;
    things are what the choices show; then is the picture after the right choice. cam: how the picture drifts. */
@@ -35,19 +35,21 @@ window.G = window.G || {};
       party: { art: 's2-reward', fire: [42, 78], gem: [62, 88, 150, 'green'], cam: [IN, 'scale(1.055) translate(0,-1.6%)'], who: { mosli: [70, 56, 97, 86], kvisti: [46, 42, 70, 77], elko: [0, 25, 42, 80] } } }
   ];
 
-  /* What is said. One place for the recorder (tools/voice-lines.mjs), the word times (tools/story-times.mjs) and the book itself, so they can not differ. */
+  /* What is said. One place for the recorder (tools/voice-lines.mjs) and the book itself, so they can not differ. */
   var MARKS = /[”“"„]/g;
   G.StoryText = {
     said: function (line) { return line.replace(MARKS, '') + (/[.!?…]”?$/.test(line) ? '' : '.'); },   // a line as it is said: no quotation marks, and an end
     bare: function (w) { return w.replace(/[”“"„.,!?…:;]/g, ''); },                                       // a word as it looks alone
     word: function (w) { w = this.bare(w); return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() + '.'; },   // and as it is said alone: one clip, small or capital letter
     YES: 'Ja!',
-    lines: function (only) {   // every line and every word of the stories (or of one)
-      var out = [], self = this; if (!only) out.push(this.YES);
-      G.STORIES.forEach(function (s) { if (only && s.id !== only) return; s.pages.forEach(function (p) {
-        p.t.forEach(function (l) { out.push(self.said(l)); l.split(' ').forEach(function (w) { out.push(self.word(w)); }); });
-        (p.ask || []).forEach(function (c) { out.push(self.said(c[0])); if (c[2] !== 1) out.push(self.said(c[2])); });
-      }); });
+    words: function (only) {   // every word the child can tap, in the text, the choices and the help, as it is said
+      var out = [], self = this; function add(l) { l.split(' ').forEach(function (w) { w = self.word(w); if (out.indexOf(w) < 0) out.push(w); }); }
+      G.STORIES.forEach(function (s) { if (only && s.id !== only) return; s.pages.forEach(function (p) { p.t.forEach(add); (p.ask || []).forEach(function (c) { add(c[0]); if (c[2] !== 1) add(c[2]); }); }); });
+      return out;
+    },
+    whole: function () {   // the whole lines, as they were read aloud until 2027-01-01. Not said any more; their clips are kept
+      var out = [], self = this; G.STORIES.forEach(function (s) { s.pages.forEach(function (p) {
+        p.t.forEach(function (l) { out.push(self.said(l)); }); (p.ask || []).forEach(function (c) { out.push(self.said(c[0])); if (c[2] !== 1) out.push(self.said(c[2])); }); }); });
       return out.filter(function (x, i) { return out.indexOf(x) === i; });
     },
     pictures: function (s) { var out = []; s.pages.concat(s.party).forEach(function (p) { out.push(p.art); if (p.then) out.push(p.then); (p.ask || []).forEach(function (c) { out.push('prop-' + c[1]); }); }); out.push(s.prize.art); return out; }

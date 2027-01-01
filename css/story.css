@@ -62,16 +62,6 @@
 .sb.open .top.on {opacity:1;pointer-events:auto}
 .sb .back {left:32px;width:58px}
 .sb .back svg {width:32px;height:32px}
-.sb .along {right:32px;width:128px;border-radius:29px;display:flex;align-items:center;gap:9px;padding:0 13px;color:#fff;background:linear-gradient(180deg,#5a5164,#37303f);border:3px solid #17121c;box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 5px 0 #17121c,0 9px 14px rgba(0,0,0,.3)}
-.sb .along svg {width:35px;height:35px;opacity:.75}
-.sb .along u {position:relative;width:46px;height:28px;border-radius:14px;background:#1f1926;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
-.sb .along u::after {content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#cfc6d8;transition:transform .25s var(--spring),background .2s}
-.sb .along[aria-pressed=true] {color:#4a2a06;background:linear-gradient(180deg,#ffeb98,#ffc93c 52%,#ffab1a);border-color:#7c4a08;box-shadow:inset 0 3px 0 rgba(255,255,255,.75),0 5px 0 #965a02,0 9px 16px rgba(0,0,0,.35)}
-.sb .along[aria-pressed=true] svg {opacity:1}
-.sb .along[aria-pressed=true] u {background:#8a5206}
-.sb .along[aria-pressed=true] u::after {transform:translateX(18px);background:#fffbe9}
-.sb.reading .along {animation:sb-hear 1.3s ease-in-out infinite}
-@keyframes sb-hear {0%,100%{filter:none}50%{filter:drop-shadow(0 0 16px rgba(255,205,90,.95))}}
 .sb .shotbox {position:absolute;overflow:hidden;border-radius:16px;background:#33402c;isolation:isolate}
 .sb .shotbox {cursor:pointer}
 .sb .film {left:28px;top:32px;width:490px;height:520px;border-radius:13px;background:#c9a064;overflow:visible}
@@ -114,43 +104,29 @@
 .sb .w {position:relative;z-index:1;display:inline-block;line-height:1.38;padding:0 5px;margin:0 -5px;word-spacing:0;border-radius:12px;font-family:inherit}
 .sb .w::after {content:"";position:absolute;inset:-10px -4px}
 @media (hover: hover) { .sb .w:hover {background:rgba(255,206,100,.28)} }
+.sb .w.hot {background:linear-gradient(180deg,#ffe49a,#ffc956);box-shadow:0 0 0 2px rgba(222,146,20,.45),0 0 20px rgba(255,190,70,.75)}
 .sb .w.pop {animation:sb-wpop .36s var(--spring)}
 @keyframes sb-wpop {0%{transform:scale(1)}40%{transform:scale(1.13) translateY(-3px)}100%{transform:none}}
-.sb .glide {position:absolute;left:0;top:0;z-index:0;border-radius:13px;background:linear-gradient(180deg,#ffe49a,#ffc956);box-shadow:0 0 0 2px rgba(222,146,20,.45),0 0 20px rgba(255,190,70,.75);opacity:0;pointer-events:none;transition:opacity .22s}
-.sb .glide.on {opacity:1}
-.sb .guide {position:absolute;left:0;top:0;width:0;height:0;z-index:12;opacity:0;pointer-events:none;transition:transform .44s cubic-bezier(.35,.85,.3,1),opacity .3s}
-.sb .guide.on {opacity:1}
-.sb .guide b {position:absolute;left:-17px;top:-17px;width:34px;height:34px;border-radius:50%;background:radial-gradient(closest-side,#fffef0 0 17%,#ffd23e 27%,#f59a0c 36%,rgba(255,176,32,.42) 44%,transparent);animation:sb-flut 1.7s ease-in-out infinite}
-.sb .guide b::before, .sb .guide b::after {content:"";position:absolute;top:3px;width:9px;height:12px;border-radius:50% 50% 45% 45%;background:rgba(255,250,226,.92);box-shadow:0 0 0 1px rgba(196,128,24,.55);animation:sb-wing .16s ease-in-out infinite alternate}
-.sb .guide b::before {left:7px;--r:-34deg;transform-origin:90% 100%;transform:rotate(-34deg)}
-.sb .guide b::after {right:7px;--r:34deg;transform-origin:10% 100%;transform:rotate(34deg)}
-.sb .guide:not(.on) b, .sb .guide:not(.on) b::before, .sb .guide:not(.on) b::after {animation-play-state:paused}
-@keyframes sb-flut {0%,100%{transform:translate(0,0)}25%{transform:translate(3px,-4px) rotate(7deg)}50%{transform:translate(-1px,-6px)}75%{transform:translate(-3px,-2px) rotate(-7deg)}}
-@keyframes sb-flut2 {0%,100%{transform:translate(0,0)}25%{transform:translate(1.5px,-2px) rotate(7deg)}50%{transform:translate(-.5px,-3px)}75%{transform:translate(-1.5px,-1px) rotate(-7deg)}}
-@keyframes sb-wing {from{transform:rotate(var(--r)) scaleX(1)}to{transform:rotate(var(--r)) scaleX(.5)}}
-.sb .lv2+.guide b {width:24px;height:24px;left:-12px;top:-9px;animation-name:sb-flut2}
-.sb .lv2+.guide b::before, .sb .lv2+.guide b::after {top:2px;width:6px;height:8px}
-.sb .lv2+.guide b::before {left:5px}
-.sb .lv2+.guide b::after {right:5px}
-.sb .glide.go {transition:transform .2s var(--out),width .2s var(--out),opacity .2s}
 .sb .choices {position:absolute;left:32px;width:480px;bottom:108px;display:grid;gap:11px}
 .sb .lv1 .choices {bottom:120px}
-.sb .crow {position:relative;display:flex;align-items:center}
-.sb .choice {position:relative;flex:1;display:flex;align-items:center;gap:16px;height:74px;padding:0 64px 0 8px;border-radius:20px;text-align:left;font:400 24px/1.2 var(--read);color:var(--ink);background:linear-gradient(180deg,#fffefa,#fdeecb);border:3px solid #c08a45;box-shadow:inset 0 2px 0 #fff,0 5px 0 #b27d3b,0 8px 12px rgba(90,50,10,.18);transition:transform .12s var(--spring),box-shadow .12s,opacity .3s,filter .3s,background .3s}
+/* a choice: its picture and its ring choose it (.pick lies over the whole card), its words lie on top and are only heard */
+.sb .choice {position:relative;display:flex;align-items:center;height:74px;padding:0 66px 0 94px;border-radius:20px;text-align:left;font:400 24px/33px var(--read);color:var(--ink);background:linear-gradient(180deg,#fffefa,#fdeecb);border:3px solid #c08a45;box-shadow:inset 0 2px 0 #fff,0 5px 0 #b27d3b,0 8px 12px rgba(90,50,10,.18);transition:transform .12s var(--spring),box-shadow .12s,opacity .3s,filter .3s,background .3s}
+.sb .pick {position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);border-radius:inherit}
+.sb .ws {text-wrap:balance;word-spacing:.1em}
+.sb .choice .ws {position:relative;z-index:1;flex:1;align-self:stretch;margin:-3px 0;display:flex;align-items:center}
+.sb .choice.rest .ws {pointer-events:none}
+.sb .ws .w {line-height:31px}
+.sb .ws .w::after {inset:-1px -4px}
+.sb .lv1 .choice .ws .w::after {inset:-12px -4px}
+.sb .ring {position:absolute;right:12px;top:50%;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:radial-gradient(circle at 50% 32%,#fffdf2,#f3dca8);border:3px solid #b47c34;box-shadow:inset 0 3px 5px rgba(120,70,14,.38),0 1px 0 #fff}
+.sb .choice.no .ring, .sb .choice.rest .ring {visibility:hidden}
 .sb .lv1 .choice {font-size:28px;height:84px;border-radius:24px}
-.sb .cspeak {position:absolute;right:10px;top:50%;width:48px;height:48px;margin-top:-24px;z-index:2;display:grid;place-items:center;border-radius:50%;color:#6a3f08;background:linear-gradient(180deg,#fffdf4,#f6dfae);border:2.5px solid #b47c34;box-shadow:0 3px 0 #9c6a28;transition:transform .12s var(--spring),opacity .25s}
-.sb .cspeak svg {width:26px;height:26px}
-.sb .cspeak:active {transform:translateY(2px) scale(.95)}
-.sb .crow.done .cspeak {opacity:0;pointer-events:none}
-.sb .choice>span:nth-child(2) {text-wrap:balance}
-.sb .choice:active {transform:translateY(4px);box-shadow:inset 0 2px 0 #fff,0 1px 0 #b27d3b}
-.sb .choice .ic {position:relative;flex:none;width:74px;height:56px;border-radius:13px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#fff7dc,#f0d59c);box-shadow:inset 0 0 0 2px rgba(150,96,34,.3)}
-.sb .choice .ic svg {position:absolute;inset:0;width:100%;height:100%}
-.sb .choice .tok {width:70px;height:70px;border-radius:50%;padding:4px;overflow:visible;background:linear-gradient(155deg,#fff4cf,#e3b260 38%,#a8712a 78%,#d9a551);box-shadow:0 3px 5px rgba(84,44,6,.42),0 0 0 1px rgba(110,66,16,.55)}
+.sb .choice:has(.pick:active) {transform:translateY(4px);box-shadow:inset 0 2px 0 #fff,0 1px 0 #b27d3b}
+.sb .choice .tok {position:absolute;left:11px;top:50%;margin-top:-35px;width:70px;height:70px;border-radius:50%;padding:4px;overflow:visible;background:linear-gradient(155deg,#fff4cf,#e3b260 38%,#a8712a 78%,#d9a551);box-shadow:0 3px 5px rgba(84,44,6,.42),0 0 0 1px rgba(110,66,16,.55)}
 .sb .choice .tok img {width:62px;height:62px;border-radius:50%;object-fit:cover}
 .sb .choice .tok.stone img {filter:saturate(1.45) hue-rotate(4deg) brightness(1.04)}
 .sb .choice .tok::after {content:"";position:absolute;inset:4px;border-radius:50%;box-shadow:inset 0 3px 6px rgba(96,54,10,.42),inset 0 -2px 3px rgba(255,255,255,.75)}
-.sb .choice .ok {position:absolute;right:13px;top:50%;width:40px;height:40px;margin-top:-20px;transform:scale(0);transition:transform .4s .1s var(--spring)}
+.sb .choice .ok {position:absolute;z-index:2;pointer-events:none;right:9px;top:50%;width:46px;height:46px;margin-top:-23px;transform:scale(0);transition:transform .4s .1s var(--spring)}
 .sb .choice.lit {background:linear-gradient(180deg,#fff0bd,#ffd977);border-color:#d68f16}
 .sb .choice.no {opacity:.55;filter:saturate(.55);box-shadow:0 2px 0 #b27d3b}
 .sb .choice.wob {animation:sb-wob .62s ease-in-out}
@@ -163,31 +139,30 @@
 .sb .choices.call .choice:nth-child(2) {animation-delay:.09s}
 .sb .choices.call .choice:nth-child(3) {animation-delay:.18s}
 @keyframes sb-call {40%{transform:scale(1.03);box-shadow:0 5px 0 #b27d3b,0 0 24px rgba(255,190,60,.9)}}
+/* the first time: a hand shows that a word can be tapped */
+.sb .tap {position:absolute;z-index:12;width:0;height:0;pointer-events:none;animation:sb-tapin .5s var(--out) both}
+.sb .tap svg {position:absolute;left:-32px;top:-6px;width:88px;height:88px;filter:drop-shadow(0 6px 6px rgba(60,30,0,.4));animation:sb-press .9s ease-in-out both;transform-origin:40% 10%}
+.sb .tap i {position:absolute;left:-42px;top:-42px;width:84px;height:84px;border-radius:50%;border:6px solid #f0a51c;opacity:0}
+.sb .tap.on i {animation:sb-tapring .8s ease-out 2}
+@keyframes sb-tapin {from{transform:translate(40px,70px);opacity:0}}
+@keyframes sb-press {0%,60%{transform:none}85%{transform:scale(.86) translateY(-4px)}100%{transform:none}}
+@keyframes sb-tapring {0%{transform:scale(.25);opacity:1}100%{transform:scale(1.3);opacity:0}}
 .sb .foot {position:absolute;bottom:24px;height:72px;display:flex;align-items:center}
 .sb .R .foot {left:32px;right:33px;gap:8px}
 .sb .L .foot {left:24px;right:26px;justify-content:center}
 .sb .foot .round {width:68px;height:68px;flex:none}
 .sb .foot .round svg {width:38px;height:38px}
 .sb .prev {position:absolute!important;left:0;top:0}
-.sb .speak.on {background:linear-gradient(180deg,#ffeb98,#ffc93c 52%,#ffab1a)}
-.sb .speak.hint {animation:sb-call2 1.8s ease-in-out 3}
 .sb .next.ready {animation:sb-nextp 1.25s ease-in-out infinite}
 .sb .next.wait {opacity:.5;filter:saturate(.35)}
 @keyframes sb-nextp {0%,100%{transform:none;filter:none}50%{transform:translateX(5px) scale(1.06);filter:drop-shadow(0 0 13px rgba(255,180,40,.95))}}
-@keyframes sb-call2 {50%{transform:scale(1.08);filter:drop-shadow(0 0 12px rgba(255,190,60,.95))}}
 .sb .say {flex:1;min-width:0;display:flex;justify-content:center}
 .sb .bub {display:flex;align-items:center;gap:11px;max-width:100%;min-height:52px;padding:6px 18px 6px 13px;border-radius:24px;font:400 23px/1.22 var(--read);color:var(--ink);background:#fff;border:2px solid #e2ad54;box-shadow:0 4px 12px rgba(110,64,10,.2);animation:sb-bub .32s var(--spring)}
 .sb .bub svg {width:29px;height:29px;color:#b06a08}
-.sb .bub.help {gap:7px;font-size:20.5px;line-height:1.24;border-radius:20px;background:#fff6dc;padding:7px 8px 7px 9px}
+.sb .bub.help .w {line-height:30px}
+.sb .bub.help {gap:7px;font-size:22px;line-height:31px;border-radius:20px;background:#fff6dc;padding:4px 16px}
 .sb .bub.help svg {width:24px;height:24px}
 @keyframes sb-bub {from{transform:translateY(12px) scale(.86);opacity:0}}
-.sb .eq {display:flex;gap:4px;align-items:center;height:26px}
-.sb .eq i {width:5px;height:100%;border-radius:3px;background:#dc9322;animation:sb-eq .8s ease-in-out infinite alternate}
-.sb .eq i:nth-child(2) {animation-delay:-.5s}
-.sb .eq i:nth-child(3) {animation-delay:-.25s}
-.sb .eq i:nth-child(4) {animation-delay:-.65s}
-.sb .eq i:nth-child(5) {animation-delay:-.4s}
-@keyframes sb-eq {from{transform:scaleY(.25)}to{transform:scaleY(1)}}
 .sb .dots {display:flex;gap:11px}
 .sb .dots i {width:13px;height:13px;border-radius:50%;background:#dcc293;box-shadow:inset 0 1px 2px rgba(90,50,10,.35)}
 .sb .dots i.was {background:#c3924b}
@@ -202,7 +177,6 @@
 .sb .card b {font:700 24px/1.2 var(--read);color:#3c2510;text-wrap:balance}
 .sb .card .row {display:flex;align-items:center;gap:12px;color:#a8741f}
 .sb .card .stars svg {width:31px;height:31px;filter:drop-shadow(0 0 5px rgba(255,190,60,.9))}
-.sb .card .row .hp {width:27px;height:27px}
 .sb .card.play {border-color:#e09a1c;animation:sb-warm 2.8s ease-in-out infinite}
 .sb .card.play.two {animation-delay:-1.4s}
 @keyframes sb-warm {0%,100%{box-shadow:inset 0 2px 0 #fff,0 4px 0 #c98a26,0 0 12px rgba(255,185,50,.5)}50%{box-shadow:inset 0 2px 0 #fff,0 4px 0 #c98a26,0 0 0 3px rgba(255,201,60,.75),0 0 30px rgba(255,185,50,.95)}}
@@ -258,9 +232,9 @@
 .sb .fills svg { width: 40px; height: 40px; }
 .sb .box .charm { top: 12px; }
 .sb .bub svg { flex: none; }
-.still .sb .mote, .still .sb .ember, .still .sb .fall, .still .sb .guide { display: none; }
+.still .sb .mote, .still .sb .ember, .still .sb .fall { display: none; }
 /* calm mode: nothing drifts, swings or turns by itself */
-.still .sb .kb, .still .sb .beam, .still .sb .glow, .still .sb .aura i, .still .sb .charm, .still .sb .halo, .still .sb .card, .still .sb .rays, .still .sb .seal, .still .sb .round, .still .sb .eq i, .still .sb .along, .still .sb .card.fresh .seal, .still .sb .medal .seal, .still .sb .trophy, .still .sb .fills .in { animation: none; }
+.still .sb .kb, .still .sb .beam, .still .sb .glow, .still .sb .aura i, .still .sb .charm, .still .sb .halo, .still .sb .card, .still .sb .rays, .still .sb .seal, .still .sb .round, .still .sb .card.fresh .seal, .still .sb .medal .seal, .still .sb .trophy, .still .sb .fills .in { animation: none; }
 /* the ways on come when the medal has landed; they can not be tapped before (openAt in screens/story.js) */
 .sb .ways { visibility: hidden; } .sb .ways.ready { visibility: visible; animation: sb-ways .35s both; } @keyframes sb-ways { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-.still .sb .ways.ready, .still .sb .bloomy .bloom, .still .sb .w.pop, .still .sb .choice.wob, .still .sb .choice.yes, .still .sb .choices.call .choice, .still .sb .bub { animation: none; }
+.still .sb .tap, .still .sb .tap svg, .still .sb .tap i, .still .sb .ways.ready, .still .sb .bloomy .bloom, .still .sb .w.pop, .still .sb .choice.wob, .still .sb .choice.yes, .still .sb .choices.call .choice, .still .sb .bub { animation: none; }

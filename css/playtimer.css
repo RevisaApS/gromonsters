@@ -8,7 +8,7 @@
 .pt-clock[data-on=camp]{left:24px;right:auto;top:22px;height:58px;font-size:25px}
 .pt-clock[data-on=map]{left:262px;right:auto}
 .pt-clock[data-on=battle],.pt-clock[data-on=numline]{left:50%;right:auto;top:18px;transform:translateX(-50%)}
-.pt-clock[data-on=story]{right:180px;top:11px}
+.pt-clock[data-on=story]{right:32px;top:8px}
 .pt-clock[data-on=levels]{right:240px}   /* the chest is in the corner */
 .pt-clock[data-on=dex]{left:24px;right:auto;top:auto;bottom:24px}
 /* a celebration has the screen to itself */

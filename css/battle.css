@@ -414,6 +414,21 @@ html.still .bt-xp{animation:bt-xpstill 1.4s linear both}
 .vis-big.has-above{flex-direction:column;gap:3cqh}
 .vb-above{font-family:var(--display);font-weight:700;white-space:nowrap;line-height:1;font-size:min(22cqh,9cqw);color:rgba(244,248,255,.72);-webkit-text-stroke:2px var(--ink);paint-order:stroke fill}
 .vis-big.has-above .vb-t{font-size:min(40cqh,17cqw)}
+/* the working of a sum (src/taskui.js work): the question on top, each sum under it, the newest in gold */
+.vis-work{flex-direction:column;gap:1.5cqh}
+.wk-q,.wk-l{font-family:var(--display);font-weight:700;white-space:nowrap;line-height:1.05;color:#fff;-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:0 3px 0 var(--ink)}
+.wk-1 .wk-q{font-size:min(42cqh,12cqw)}.wk-1 .wk-l{font-size:min(36cqh,10.5cqw)}
+.wk-2 .wk-q{font-size:min(32cqh,11cqw)}.wk-2 .wk-l{font-size:min(27cqh,9.5cqw)}
+.wk-3 .wk-q{font-size:min(25cqh,10cqw)}.wk-3 .wk-l{font-size:min(20cqh,8.5cqw)}
+.vis-work .wk-q.is-long{font-size:min(25cqh,7cqw)}
+.vis-work .wk-l.is-long{font-size:min(20cqh,7cqw)}
+.has-pic .wk-q{font-size:min(26cqh,10cqw)}
+.wk-l{color:rgba(244,248,255,.8)}
+.wk-l.is-now{color:#ffd34d}.wk-q.is-done{color:#5df2b0}
+.wk-pic{position:relative;flex:1 1 0;min-height:0;width:100%}
+.vis-work .wk-pic>.vis{position:absolute!important;inset:0!important}
+/* a sum on the way: the answer cards wait until the answer is there */
+.tk.is-hush .tk-ans{visibility:hidden}
 .vb-blank{display:inline-flex;align-items:center;justify-content:center;width:.95em;height:1.08em;margin:0 .1em;vertical-align:-.12em;font-size:.82em;color:#5df2b0;
   border:.07em dashed #5df2b0;border-radius:.2em;background:rgba(93,242,176,.12);-webkit-text-stroke:0;animation:glow-pulse 1.6s ease-in-out infinite}
 .vis-emoji{flex-direction:column;gap:2cqh}

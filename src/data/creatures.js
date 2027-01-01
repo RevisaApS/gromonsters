@@ -38,9 +38,10 @@ window.G = window.G || {};
   G.creatures = {};
   list.forEach(function (c) { G.creatures[c.id] = c; });
   // the wild ones that only have 3D pictures (data/creatures-wild.js calls this); without the 3D look they stay out of the book
-  // Held back (0.18.1): their names are not final, so nothing they say is recorded and the device voice would read it.
-  // Take a name out of this list once its lines have clips. On this Mac ?held=1 shows them.
-  G.HELD = window.location && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]held=1/.test(location.search) ? [] : ['ankro', 'smeddi', 'batspider', 'bearcub', 'hamster', 'mimic'];
+  // Held back: put an id in the last list when its name is not settled or its lines have no clips yet, and take it out when they do.
+  // Nobody waits now (the six of 0.18.1 got their names on 2026-12-31). publish.py reads the last list, so keep the shape of this
+  // line even when it is empty. On this Mac ?held=1 shows the ones that wait.
+  G.HELD = window.location && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]held=1/.test(location.search) ? [] : [];
   G.addWild = function (rows) {
     rows = rows.filter(function (r) { return G.HELD.indexOf(r[0]) < 0; });
     rows.forEach(function (r) {

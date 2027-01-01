@@ -55,7 +55,7 @@
     // repeat, where the battle draws the fast swap. With still motion the bar is there at once and nothing waits (the
     // battle). src/taskui.js tens; Codex review, slice 13
     var sw = !!(o.vis && o.vis.type === 'tens' && o.vis.swap);
-    return { name: o.name, say: o.say || null, key: !!o.key, pace: o.pace || 'step', light: o.light || [], show: o.show, vis: o.vis || null, text: o.text || null, pluck: o.pluck, hold: !!o.hold, wait: o.wait || null,
+    return { name: o.name, say: o.say || null, key: !!o.key, pace: o.pace || 'step', light: o.light || [], show: o.show, vis: o.vis || null, text: o.text || null, pluck: o.pluck, hold: !!o.hold, wait: o.wait || null, how: o.how,
       min: sw ? SWAP_MS : 0, minLater: sw ? SWAP_FAST_MS : 0 };
   }
   // slice 12: counted aloud after a how step (h.count, from its wildCount): each number is said and lit on the number
@@ -286,7 +286,7 @@
     var hs = t.how || [];
     hs.forEach(function (h, k) {
       var end = k === hs.length - 1, pic = !end || !!h.keep;
-      out.push(B({ name: end ? 'the answer: ' + (h.text || '').slice(0, 40) : 'how, part ' + (k + 1) + ': ' + (h.text || '').slice(0, 40), say: howSay(h), key: end || !!h.key,
+      out.push(B({ how: k, name: end ? 'the answer: ' + (h.text || '').slice(0, 40) : 'how, part ' + (k + 1) + ': ' + (h.text || '').slice(0, 40), say: howSay(h), key: end || !!h.key,
         vis: pic ? howVis(h) : null, text: pic ? h.text : null, show: end ? t.choice.correct : undefined,
         // with no picture of its own, the choices are what it looks over
         light: end ? [act('[data-act="opt-' + t.choice.correct + '"]')] : t.visual ? [act('.tk-vis')] : (t.choice.options || []).map(function (o, i) { return act('[data-act="opt-' + i + '"]'); }) }));
@@ -443,9 +443,59 @@
     if (task.beats && task.beats.emoji) return { type: 'emoji', emoji: task.beats.emoji };
     return null;
   }
-  function helpPics(task, steps) {
-    var lastVis = null;
-    return (steps || []).map(function (st) {
+  /* The sum stays in sight (2027-01-01). A help step such as "69 − 20 = 49" took the question's place, with the question's own
+     answer cards (39, 50, 40) under it on the wild one's turn: a child and his father could not see what the one had to do with the other.
+     So when a step works out something on the way, the picture is the whole working ('work', src/taskui.js): the question on
+     top, every sum so far under it, the newest lit, and at the last step the question with its answer put in.
+     Returns null for each how step that is not part of such a working (the whole task keeps its pictures as before), else
+     { type: 'work', q, done, lines, rows, pic, cap, mid }. cap: the step's words without the sum that is drawn; mid: not the last
+     step, so the answer cards have nothing to do with it yet. Spoken lines are not touched. */
+  function bigOf(h) { return h && h.visual && h.visual.type === 'big' ? String(h.visual.text).trim() : null; }
+  function bare(s) { return String(s || '').trim().replace(/\.$/, ''); }
+  function isSum(s) { return !!s && s.indexOf('=') > 0 && s.indexOf('▢') < 0; }
+  function onlySum(s) { return /^[\d\s.,%:\/()+\-−×÷]+=[\d\s.,%\/]+$/.test(s); }
+  function working(task, hows) {
+    var hs = hows || [], none = hs.map(function () { return null; }), n = hs.length, end = bigOf(hs[n - 1]), c = task.choice;
+    var q = bigOf(task);
+    if (n < 2) return none;
+    if (!q || q.indexOf('▢') < 0) q = isSum(end) ? end.replace(/=[^=]*$/, '= ▢') : null;   // "Hvad er halvdelen?" 28: "28 : 2 = ▢"
+    if (!q || q.indexOf('=') < 0) return none;
+    var at = q.split('▢'), right = c && c.options && c.options[c.correct] ? String(c.options[c.correct].label) : null;
+    function fills(s) { return !!s && s.indexOf('▢') < 0 && s.length > at[0].length + at[1].length && s.indexOf(at[0]) === 0 && s.slice(s.length - at[1].length) === at[1]; }
+    function midSum(h) { var b = bigOf(h), x = bare(h && h.text); return b ? isSum(b) && !fills(b) : !!(h && h.visual && h.visual.type === 'dots' && onlySum(x) && !fills(x)); }
+    if (!hs.slice(0, -1).some(midSum)) return none;
+    var done = fills(end) ? end : right != null ? q.replace('▢', right) : null, lines = [], out = [];
+    hs.forEach(function (h, k) {
+      var b = bigOf(h), x = bare(h && h.text), last = k === n - 1, pic = h && h.visual && !b ? h.visual : null;
+      if (pic && pic.type !== 'dots') { out.push(null); return; }   // a picture of its own (the scales) stays as it is
+      if (b && !fills(b)) lines.push(b);
+      if (!pic && onlySum(x) && !fills(x) && lines.indexOf(x) < 0) { if (lines.length && x.indexOf(lines[lines.length - 1] + ' =') === 0) lines.pop(); lines.push(x); }   // "40 + 12 = 52" under "25 + 27 = 52"
+      var drawn = lines[lines.length - 1], text = h && h.text || '';
+      if (!pic && (x === drawn || x === done)) text = '';
+      else if (!pic && drawn && x.length > drawn.length && x.slice(-drawn.length) === drawn) text = x.slice(0, -drawn.length).replace(/[\s:,.]+$/, '').replace(/([^!?])$/, '$1.');
+      else if (pic && last && done && onlySum(x)) text = '';   // "4 + 5 = 9" under "5 + 4 = 9"
+      out.push({ type: 'work', q: last && done ? done : q, done: !!(last && done), lines: lines.slice(), pic: lines.length ? null : pic, cap: text, mid: !last });
+    });
+    var rows = Math.max.apply(null, out.map(function (w) { return w ? w.lines.length : 0; }));
+    out.forEach(function (w) { if (w) w.rows = rows; });
+    return out;
+  }
+  // the words beside a help step's picture
+  function helpText(st, pic) { return pic && pic.type === 'work' ? pic.cap : (st && st.text) || ''; }
+  // the same working on the wild one's turn: where a beat drew a step's picture, and at the end, where a choice is made
+  function drawWorking(task, view, beats) {
+    var hs = view.how || [], w = working(task, hs), end = beats[beats.length - 1], lastW = w[w.length - 1];
+    if (!w.some(Boolean)) return;
+    beats.forEach(function (b) {
+      for (var k = 0; k < hs.length; k++) if (w[k] && hs[k] && ((w[k].mid && b.how === k) || (b.vis && hs[k].visual === b.vis))) { b.vis = w[k]; b.text = w[k].cap || null; b.hush = task.ui === 'choice' && w[k].mid; return; }
+    });
+    if (task.ui === 'choice' && end && !end.vis && lastW) { end.vis = lastW; end.text = lastW.cap || null; }
+  }
+  // all, from: the whole help, and where steps begins in it, when only some of the steps are shown (HELP_ONE in src/battle.js)
+  function helpPics(task, steps, all, from) {
+    var lastVis = null, work = working(task, all || steps).slice(from | 0);
+    return (steps || []).map(function (st, k) {
+      if (work[k]) return (lastVis = work[k]);
       var sv = st && st.visual && st.visual.type ? st.visual : null;
       if (sv && sv.type === 'big' && String(sv.text).trim() === String(st.text || '').trim()) sv = null; // say it once, not twice
       if (sv) { lastVis = sv; return sv; }
@@ -481,7 +531,7 @@
   function plan(task, sol, opt) {
     if (!task || !K[task.ui]) return { kind: task ? task.ui : null, beats: [] };
     var beats = [];
-    try { beats = K[task.ui](wildView(task), sol) || []; } catch (e) { if (typeof console !== 'undefined') console.error('Think.plan', task && task.id, e); beats = []; }
+    try { var view = wildView(task); beats = K[task.ui](view, sol) || []; drawWorking(task, view, beats); } catch (e) { if (typeof console !== 'undefined') console.error('Think.plan', task && task.id, e); beats = []; }
     beats.forEach(function (b) { b.say = withoutQuestion(task, b.say); });
     // its question is read out first (src/battle.js, wildTurn), then each line in turn. Of two lines in a row that
     // repeat each other, the one left short is the earlier step's (its end), so the later line, most often the key one,
@@ -501,6 +551,6 @@
     // a beat with nothing to say is shown, never spoken; a kind always ends with its answer on the task
     return { kind: task.ui + (task.visual && task.visual.type ? ':' + task.visual.type : ''), beats: beats };
   }
-  G.Think = { plan: plan, PACE: PACE, RUN: RUN, runPace: runPace, SWAP_MS: SWAP_MS, SWAP_FAST_MS: SWAP_FAST_MS, MAX_COUNT: MAX_COUNT, period: period, unrepeat: unrepeat, helpPics: helpPics };
+  G.Think = { plan: plan, PACE: PACE, RUN: RUN, runPace: runPace, SWAP_MS: SWAP_MS, SWAP_FAST_MS: SWAP_FAST_MS, MAX_COUNT: MAX_COUNT, period: period, unrepeat: unrepeat, helpPics: helpPics, helpText: helpText };
   if (typeof module !== 'undefined' && module.exports) module.exports = G.Think;
 })();

@@ -2,10 +2,10 @@
    a choice that shows the child has understood, and the prize at the end, which hangs in the trophy tent (screens/home.js).
    Text and pictures: data/stories.js. How it was drawn: design/story-book/ (mockup.html, plan.md).
 
-   Reading aloud: Mathias says one sentence at a time, and an amber light walks from word to word at the times measured in his clip
-   (data/story-times.js, made by tools/story-times.mjs). It starts when the clip starts. No clip, or the voice switched off: the light walks alone.
+   The child reads. The book never reads a page, a choice or a help aloud, and nothing is said by itself (Steve, 2027-01-01: children pick that
+   instead of practising). A tap on any single word says that word, also in the choices and in the help. The first time, a hand shows it once
+   without a sound (p.tips.bookword). A choice is made on its picture or its ring; its words are only heard.
    The device voice is never used here. Whatever the child taps cuts what is being said.
-   Reading aloud is on from the start in class 0 and in a story with one star; the switch in the corner holds for this visit.
 
    The save, only added to: p.story = { done: { <story id>: day }, cup: 1 }. Reading gives no points and says nothing to the brain. */
 window.G = window.G || {};
@@ -14,8 +14,8 @@ window.G = window.G || {};
   var G = window.G, ART = 'assets/story/', T = G.StoryText, S = null, K = null;
   var gifts = [];                       // prizes won since the child was last by the fire: they fly into the tent there (screens/camp3d.js)
   G.i18n.add({
-    da: { 'fbk.at.story': 'Historiebogen', 'sb.back': 'Tilbage til lejren', 'sb.shelf': 'Til hylden', 'sb.along': 'Læs højt', 'sb.read': 'Læs siden højt', 'sb.stop': 'Stop', 'sb.next': 'Næste side', 'sb.end': 'Færdig', 'sb.prev': 'Forrige side', 'sb.more': 'Flere historier' },
-    en: { 'fbk.at.story': 'The Story Book', 'sb.back': 'Back to camp', 'sb.shelf': 'To the shelf', 'sb.along': 'Read aloud', 'sb.read': 'Read the page aloud', 'sb.stop': 'Stop', 'sb.next': 'Next page', 'sb.end': 'Done', 'sb.prev': 'The page before', 'sb.more': 'More stories' }
+    da: { 'fbk.at.story': 'Historiebogen', 'sb.back': 'Tilbage til lejren', 'sb.shelf': 'Til hylden','sb.next': 'Næste side', 'sb.end': 'Færdig', 'sb.prev': 'Forrige side', 'sb.more': 'Flere historier' },
+    en: { 'fbk.at.story': 'The Story Book', 'sb.back': 'Back to camp', 'sb.shelf': 'To the shelf','sb.next': 'Next page', 'sb.end': 'Done', 'sb.prev': 'The page before', 'sb.more': 'More stories' }
   });
 
   /* ---------- what is won ---------- */
@@ -50,8 +50,6 @@ window.G = window.G || {};
     shelf: line('<path d="' + PAGES + 'M12 6.500v13.700"/>', 2.4), camp: line('<path d="M12 4L3 20h18zM12 4l1.500-2M12 4l-1.500-2M12 11l-4 9M12 11l4 9"/>', 2.4),
     cloud: line('<path d="M7 18.500a4.300 4.300 0 01-.4-8.600A5.600 5.600 0 0117.300 9a4.800 4.800 0 01.2 9.500zM4 3l16 18"/>', 2.2),
     speak: svg() + '<path d="M3 9.200v5.600c0 .5.400.9.900.9H7l4.600 4c.6.5 1.400.1 1.400-.7V5c0-.8-.8-1.200-1.400-.7L7 8.300H3.900c-.5 0-.9.4-.9.900z" fill="currentColor"/><path d="M16 8.700c1.700 1.900 1.700 4.700 0 6.600M18.700 5.800c3.300 3.500 3.300 8.900 0 12.400" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>',
-    stop: svg() + '<rect x="6" y="5.500" width="4.300" height="13" rx="1.600" fill="currentColor"/><rect x="13.700" y="5.500" width="4.300" height="13" rx="1.600" fill="currentColor"/></svg>',
-    phones: svg('24 24', 'class="hp"') + '<path d="M4 14.500V12a8 8 0 0116 0v2.500" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round"/><rect x="2.500" y="13" width="5.200" height="8" rx="2.300" fill="currentColor"/><rect x="16.300" y="13" width="5.200" height="8" rx="2.300" fill="currentColor"/></svg>',
     star: svg() + '<path d="' + STAR + '" fill="url(#sbStar)" stroke="#a96503" stroke-width="1.300" stroke-linejoin="round"/><path d="M12 4.300l2 4.500-6.800 1.100 4-.9z" fill="#fff" opacity=".6"/></svg>',
     hole: svg() + '<path d="' + STAR + '" fill="rgba(150,100,40,.16)" stroke="#b98f55" stroke-width="1.500" stroke-linejoin="round" stroke-dasharray="2.200 1.800"/></svg>',
     spark: svg() + '<path d="M12 0c1 7.500 4.500 11 12 12-7.500 1-11 4.500-12 12-1-7.500-4.500-11-12-12C7.500 11 11 7.500 12 0z" fill="#fff3b0"/><path d="M12 5c.6 4.500 2.500 6.400 7 7-4.500.6-6.400 2.500-7 7-.6-4.500-2.500-6.400-7-7 4.500-.6 6.400-2.500 7-7z" fill="#ffc93c"/></svg>',
@@ -74,8 +72,6 @@ window.G = window.G || {};
   function pluck(m) { try { G.audio.pluck(m); } catch (e) { /* no sound */ } }
   function chord(l, gap) { l.forEach(function (m, i) { later(function () { pluck(m); }, i * gap); }); }
   function again(e, c) { e.classList.remove(c); void e.offsetWidth; e.classList.add(c); }
-  function small() { return (G.profile.grade | 0) === 0; }
-  function aloud(st) { return S.along === null ? st.lv === 1 || small() : S.along; }
   function page() { return S.st.pages[S.page]; }
   function key() { return S.st.id + '-' + S.page; }
   function rnd(seed) { return function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
@@ -92,6 +88,7 @@ window.G = window.G || {};
       (p.gem ? glow(p.gem[3] || '', p.gem, p.gem[2]) : '') + air + (p.ask ? '<i class="bloom" style="left:' + (p.found || [50, 56])[0] + '%;top:' + (p.found || [50, 56])[1] + '%"></i>' : '') + '<span class="vig"></span></div></div>';
   }
   function charm(p, h) { return '<span class="ch" style="height:' + h + 'px;width:' + Math.round(h * p.size[0] / p.size[1]) + 'px">' + art(p.art, '') + '</span>'; }
+  function wordsOf(l) { return l.split(' ').map(function (w) { return '<button type="button" class="w" data-do="word" data-act="story-word" data-sfx="none" tabindex="-1">' + w + '</button>'; }).join(' '); }   // each word is its own button
   function btn(cls, act, label, inner, more) { return '<button type="button" class="' + cls + '" data-do="' + act + '" data-act="story-' + act + '" data-sfx="none" aria-label="' + label + '"' + (more || '') + '>' + inner + '</button>'; }
 
   /* ---------- the spreads of the book: [left page, right page] ---------- */
@@ -101,20 +98,21 @@ window.G = window.G || {};
       var c = G.STORIES.map(function (s) {
         var got = won[s.id], off = S.off[s.id];
         return btn('card' + (s === first ? ' play' : '') + (off ? ' off' : '') + (S.fresh === s.id ? ' fresh' : ''), 'story', s.title, '<span class="shotbox">' + art(s.cover, 'cov') + '<span class="vig"></span></span>' + (off ? '<span class="cloud">' + I.cloud + '</span>' : '') +
-          '<span class="tx"><b>' + s.title + '</b><span class="row"><span class="stars">' + new Array(s.lv + 1).join(I.star) + '</span>' + (aloud(s) ? I.phones : '') + '</span></span>' + (got ? seal() : ''), ' data-id="' + s.id + '"');
+          '<span class="tx"><b>' + s.title + '</b><span class="row"><span class="stars">' + new Array(s.lv + 1).join(I.star) + '</span></span></span>' + (got ? seal() : ''), ' data-id="' + s.id + '"');
       });
       return ['<div class="shelf">' + c.slice(0, half).join('') + '</div>', '<div class="shelf">' + c.slice(half).join('') + '</div>'];
     },
     story: function () {
-      var st = S.st, p = page(), n = st.pages.length, glad = !!S.right[key()], wrong = S.wrong[key()] || [], end = S.page === n - 1, ears = st.lv === 1 || small();
+      var st = S.st, p = page(), n = st.pages.length, glad = !!S.right[key()], wrong = S.wrong[key()] || [], end = S.page === n - 1;
       var dots = st.pages.map(function (_, i) { return '<i class="' + (i === S.page ? 'now' : i < S.page ? 'was' : '') + '"></i>'; }).join('');
-      var text = p.t.map(function (l) { return '<p>' + l.split(' ').map(function (w) { return '<button type="button" class="w" data-do="word" data-act="story-word" data-sfx="none" tabindex="-1">' + w + '</button>'; }).join(' ') + '</p>'; }).join('');
+      var text = p.t.map(function (l) { return '<p>' + wordsOf(l) + '</p>'; }).join('');
       var ask = !p.ask ? '' : '<div class="choices">' + p.ask.map(function (c, i) {
-        return '<div class="crow' + (glad ? ' done' : '') + '">' + btn('choice' + (glad ? c[2] === 1 ? ' yes' : ' rest' : wrong.indexOf(i) >= 0 ? ' no' : ''), 'choice', c[0], '<span class="ic tok ' + c[1] + '">' + art('prop-' + c[1], '') + '</span><span>' + c[0] + '</span><span class="ok">' + I.check + '</span>', ' data-i="' + i + '"' + (glad || wrong.indexOf(i) >= 0 ? ' disabled' : '')) +
-          (ears && !glad ? btn('cspeak', 'hear', c[0], I.speak, ' data-i="' + i + '"') : '') + '</div>'; }).join('') + '</div>';
+        var no = wrong.indexOf(i) >= 0;
+        return '<div class="choice' + (glad ? c[2] === 1 ? ' yes' : ' rest' : no ? ' no' : '') + '">' + btn('pick', 'choice', c[0], '<span class="tok ' + c[1] + '">' + art('prop-' + c[1], '') + '</span><span class="ring"></span>', ' data-i="' + i + '"' + (glad || no ? ' disabled' : '')) +
+          '<span class="ws"><span>' + wordsOf(c[0]) + '</span></span><span class="ok">' + I.check + '</span></div>'; }).join('') + '</div>';
       return [picture(p, glad, G.STORIES.indexOf(st) * 10 + S.page + 1) + '<div class="foot">' + (S.page ? btn('round prev', 'prev', G.t('sb.prev'), I.left) : '') + '<span class="dots">' + dots + '</span></div>',
-        '<div class="lv' + st.lv + (p.ask ? ' ask' : '') + '"><div class="text"><span class="glide"></span>' + text + '</div>' + ask + '<div class="foot">' + btn('round speak', 'speak', G.t('sb.read'), I.speak) + '<div class="say"></div>' +
-          btn('round gold next ' + (p.ask ? glad ? 'ready' : 'wait' : ''), 'next', G.t(end ? 'sb.end' : 'sb.next'), end ? I.star : I.right) + '</div></div><span class="guide" aria-hidden="true"><b></b></span>'];
+        '<div class="lv' + st.lv + (p.ask ? ' ask' : '') + '"><div class="text">' + text + '</div>' + ask + '<div class="foot"><div class="say"></div>' +
+          btn('round gold next ' + (p.ask ? glad ? 'ready' : 'wait' : ''), 'next', G.t(end ? 'sb.end' : 'sb.next'), end ? I.star : I.right) + '</div></div>'];
     },
     reward: function () {
       var st = S.st, n = done(G.profile).length, m = need(), f = '', i; for (i = 0; i < m; i++) f += i < n ? '<span class="' + (S.fresh && i === n - 1 ? 'in' : '') + '">' + I.star + '</span>' : I.hole;
@@ -151,7 +149,7 @@ window.G = window.G || {};
 
   /* ---------- from one spread to the next ---------- */
   function show(view, dir) {   // dir 1: a page forward, -1: back, 0: no turning
-    hush(true); clear(); var v = S, me = S.run, turn = dir && !calm(), oL, oR, h; S.view = view;
+    hush(); clear(); var v = S, me = S.run, turn = dir && !calm(), oL, oR, h; S.view = view;
     S.turning = !!dir && !G.fast; if (S.turning && !turn) setTimeout(function () { v.turning = false; }, 350);   // calm mode turns no leaf: the same lock against quick taps
     S.openAt = view === 'reward' && !G.fast ? performance.now() + 1500 : 0;   // a tap too many on the last arrow must not leave the prize before it is seen
     if (turn) { oL = ghost(S.L, 'stay'); oR = ghost(S.R, 'stay'); }
@@ -163,9 +161,8 @@ window.G = window.G || {};
     }
   }
   function bar() {
-    var v = S.view; S.back.classList.toggle('on', v !== 'reward'); S.sw.classList.toggle('on', v === 'story'); S.back.disabled = v === 'reward'; S.sw.disabled = v !== 'story';
+    var v = S.view; S.back.classList.toggle('on', v !== 'reward'); S.back.disabled = v === 'reward';
     S.back.innerHTML = v === 'story' ? I.shelf : I.left; S.back.setAttribute('aria-label', G.t(v === 'story' ? 'sb.shelf' : 'sb.back'));
-    if (v === 'story') S.sw.setAttribute('aria-pressed', String(aloud(S.st)));
   }
   function turnLeaf(dir, oL, oR) {   // the old page is the front of the leaf, the new one its back; the page under it stays until the leaf lies down
     var v = S, t = document.createElement('div'), front = dir > 0 ? oR : oL, keep = dir > 0 ? oL : oR, back = ghost(dir > 0 ? S.L : S.R, 'back'), extra = [keep], go = { duration: 680, easing: 'cubic-bezier(.45,.05,.3,1)', fill: 'forwards' };
@@ -176,10 +173,11 @@ window.G = window.G || {};
     function off() { if (over) return; over = true; clearTimeout(tid); t.remove(); extra.forEach(function (e) { e.remove(); }); v.turning = false; }
     if (a) { a.onfinish = a.oncancel = off; tid = setTimeout(off, 1500); } else off();   // the timer: a turn that never ends must not shut the book
   }
-  function arrive(me) {   // me: nothing has been tapped since the page was turned, else he goes on by himself
+  function arrive(me) {   // me: nothing has been tapped since the page was turned, else the hand waits for the next page
     if (S.view === 'shelf') { if (S.fresh) later(function () { S.fresh = null; }, 1500); return; }
     if (S.view === 'reward') { later(function () { G.sfx('win'); burstAt($('.medal'), .5, .5, 24, 230); }, 560); later(function () { burst(245, 330, 16, 230, $('.film', S.L)); }, 900); return; }
-    var v = S; if (S.run === me && aloud(S.st)) S.readT = setTimeout(function () { v.readT = 0; if (S === v) read(); }, G.fast ? 0 : 260); else if (!S.heard[key()] && !S.right[key()]) $('.speak', S.R).classList.add('hint');   // who can not read finds the voice on every page
+    if (!page().ask) later(function () { $('.next', S.R).classList.add('ready'); }, 5000);   // the arrow works at once; it calls when he has had time to read
+    if (S.run === me && !(G.profile.tips || {}).bookword) lead();
     preload(S.st.pages[S.page + 1] || S.st.party);
   }
   function preload(p) { [p.art, p.then].concat((p.ask || []).map(function (c) { return 'prop-' + c[1]; })).forEach(function (n) { if (n) new Image().src = ART + n + '.webp'; }); }
@@ -195,85 +193,50 @@ window.G = window.G || {};
   }
   function burstAt(e, fx, fy, n, r) { var b = e.getBoundingClientRect(), z = S.root.getBoundingClientRect(), k = 1280 / z.width; burst((b.left + b.width * fx - z.left) * k, (b.top + b.height * fy - z.top) * k, n, r); }
 
-  /* ---------- reading aloud ---------- */
-  function words() { return $$('.w', S.R); }
-  function guide(el) {   // the firefly sits on the corner of the word, or of the choice, that is being read
-    var g = $('.guide', S.R), x, y, e; if (!g) return; if (!el) { g.classList.remove('on'); S.guideY = null; return; }
-    x = el.offsetWidth - 2; y = -1; if (el.classList.contains('choice')) { x = 76; y = 10; }
-    for (e = el; e && e !== S.R; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
-    if (!g.classList.contains('on') || S.guideY !== y) { g.style.transition = 'none'; g.style.transform = 'translate(' + (x - 40) + 'px,' + (y - 24) + 'px)'; void g.offsetWidth; g.style.transition = ''; }
-    S.guideY = y; g.style.transform = 'translate(' + x + 'px,' + y + 'px)'; g.classList.add('on');
+  /* ---------- a word ---------- */
+  function words() { return $$('.w', S.R).filter(function (w) { return !w.closest('.choice.rest'); }); }
+  function oneStop() {   // Tab stops at one word, also when that word was in a help that is gone or in a choice that has turned grey
+    var l = words(), at = l.filter(function (w) { return w.tabIndex === 0; })[0] || l[0]; $$('.w', S.R).forEach(function (w) { w.tabIndex = w === at ? 0 : -1; });
   }
-  function light(w) {   // the one amber light: it slides along a line, and appears anew on the next
-    var g = $('.glide', S.R); if (!g) return; guide(w); if (!w) { g.classList.remove('on'); return; }
-    g.classList.toggle('go', S.lightY === w.offsetTop && g.classList.contains('on')); S.lightY = w.offsetTop;
-    g.style.width = w.offsetWidth + 'px'; g.style.height = w.offsetHeight + 'px'; g.style.transform = 'translate(' + w.offsetLeft + 'px,' + w.offsetTop + 'px)'; g.classList.add('on');
-  }
-  function unlit() { $$('.choice.lit', S.R).forEach(function (c) { c.classList.remove('lit'); }); }
+  function step(f, ms) { var v = S, me = S.run; S.steps.push(setTimeout(function () { if (S === v && v.run === me) f(); }, G.fast ? 0 : ms)); }   // gone with the next tap
+  function unlit() { $$('.w.hot, .choice.lit', S.R).forEach(function (e) { e.classList.remove('hot', 'lit'); }); }
   function bubble(html, cls, ms) { var s = $('.say', S.R); clearTimeout(S.sayT); if (!s) return; s.innerHTML = html ? '<div class="bub ' + (cls || '') + '">' + html + '</div>' : ''; if (ms) S.sayT = setTimeout(function () { s.innerHTML = ''; }, G.fast ? 0 : ms); }
-  // stop what is said and the light that follows it: every tap, every page, and leaving
-  function hush(leaving) {
-    var due = S.readT; S.readT = 0; clearTimeout(due); S.run++; S.steps.forEach(clearTimeout); S.steps = []; G.voice.onSentence = null; G.voice.stop();   // readT: a page about to be read is not read once he has tapped
-    clearTimeout(S.sayT); S.reading = false; S.root.classList.remove('reading'); light(null); unlit(); bubble('');
-    var b = $('.speak', S.R); if (b) { b.classList.remove('on'); if (due && !leaving && S.view === 'story' && !S.heard[key()]) b.classList.add('hint'); b.innerHTML = I.speak; b.setAttribute('aria-label', G.t('sb.read')); }
+  // stop what is said and the light on it: every tap, every page, and leaving. The help stays: its words can be tapped too
+  function hush() {
+    S.run++; S.steps.forEach(clearTimeout); S.steps = []; G.voice.stop(); unlit(); var h = $('.tap', S.R); if (h) h.remove(); if (!$('.bub.help', S.R)) bubble('');
   }
-  // when each word starts in ms, and last when the sentence ends: measured in the clip, else counted from the letters
-  function timesOf(text, n) {
-    var t = (G.STORY_TIMES || {})[text], at = 80, out; if (t && t.length === n + 1) return t;
-    out = text.split(' ').map(function (w) { var a = at; at += 190 + w.length * 52; return a; }); out.push(at + 250); return out;
-  }
-  // say one sentence; step(i) as word i starts, then end(). The light waits for the clip
-  function speak(text, n, step, end) {
-    var me = S.run, t = timesOf(text, n), begun = false, over = false, v = S;
-    function on(f, ms) { v.steps.push(setTimeout(function () { if (S === v && v.run === me && !over) f(); }, G.fast ? 0 : ms)); }
-    function last() { over = true; end(); }   // no word of this sentence is lit once the next has begun
-    function walk(alone) { begun = true; for (var i = 0; i < n; i++) (function (i) { on(function () { step(i); }, t[i]); })(i); if (alone) on(last, t[n]); }
-    if (!G.voice.on() || !G.voice.has(text)) { walk(true); return; }
-    G.voice.onSentence = function (k, s, l) { if (S === v && v.run === me && l === text && !begun) walk(false); };
-    G.say(text, { cut: true, clip: true });
-    (function look() { on(function () { if (G.voice.saying(text)) look(); else if (begun) on(last, 160); else walk(true); }, 60); })();   // it ended, or its clip would not come
-  }
-  function read() {
-    if (S.view !== 'story' || S.reading) return; hush();
-    var me = S.run, list = [], p = page(), ws = words(), b = $('.speak', S.R), at = 0, k = key(); S.reading = true; S.readAt = performance.now(); S.root.classList.add('reading');
-    b.classList.remove('hint'); b.classList.add('on'); b.innerHTML = I.stop; b.setAttribute('aria-label', G.t('sb.stop')); bubble(I.phones + '<span class="eq"><i></i><i></i><i></i><i></i><i></i></span>');
-    p.t.forEach(function (l) { G.voice.split(T.said(l)).forEach(function (s) { var n = s.split(' ').length; list.push({ text: s, words: ws.slice(at, at + n) }); at += n; }); });
-    if (p.ask && !S.right[k]) $$('.choice', S.R).forEach(function (c, i) { list.push({ text: T.said(p.ask[i][0]), choice: c }); });
-    (function next() {
-      if (!S || S.run !== me) return; unlit(); var it = list.shift();
-      if (!it) { S.heard[k] = true; hush(); if (!p.ask) $('.next', S.R).classList.add('ready'); return; }
-      if (it.choice) { light(null); guide(it.choice); it.choice.classList.add('lit'); speak(it.text, it.text.split(' ').length, function () {}, next); }
-      else speak(it.text, it.words.length, function (i) { light(it.words[i]); }, next);
-    })();
-  }
-  function hearWord(w) {
-    hush(); var t = T.bare(w.textContent), s = T.word(t); light(w); again(w, 'pop'); G.say(s, { cut: true, clip: true }); if (!G.voice.on()) pluck(67);
-    bubble(I.speak + '<span>”' + t + '”</span>', '', 2200); S.steps.push(setTimeout(function () { light(null); }, 2200));
+  function glow1(w, ms) { w.classList.add('hot'); again(w, 'pop'); if (!$('.bub.help', S.R)) bubble(I.speak + '<span>”' + T.bare(w.textContent) + '”</span>', '', ms); step(unlit, ms); }
+  function hearWord(w) { hush(); glow1(w, 1800); G.say(T.word(w.textContent), { cut: true, clip: true }); if (!G.voice.on()) pluck(67); taught(); }
+  function taught() { var p = G.profile; if (!p.tips || typeof p.tips !== 'object' || Array.isArray(p.tips)) p.tips = {}; if (!p.tips.bookword) { p.tips.bookword = 1; G.save(); } }
+  // the first time in the book: a hand taps a long word, it lights and the loudspeaker shows. Nothing is said. A tap of his own takes the hand away
+  function lead() {
+    var w = $$('.text .w', S.R).reduce(function (a, b) { return T.bare(b.textContent).length > T.bare(a.textContent).length ? b : a; });
+    step(function () {
+      var h = document.createElement('div'), x = w.offsetWidth / 2, y = w.offsetHeight * .62, e; for (e = w; e && e !== S.R; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+      h.className = 'tap'; h.style.left = x + 'px'; h.style.top = y + 'px'; h.innerHTML = '<i></i>' + G.TaskUI.hand; S.R.appendChild(h);
+      step(function () { h.classList.add('on'); glow1(w, 2300); taught(); }, 900); step(function () { h.remove(); }, 3100);
+    }, 700);
   }
 
   /* ---------- a finger in the picture ---------- */
   function bounce(pic, x, y, k) { var p = $('.poke', pic); if (!p || calm()) return; p.style.transformOrigin = x + 'px ' + y + 'px'; anim(p, [{ transform: 'scale(1)' }, { transform: 'scale(' + k + ')', offset: .3 }, { transform: 'scale(1.004)', offset: .62 }, { transform: 'scale(' + (1 + (k - 1) * .3) + ')', offset: .8 }, { transform: 'scale(1)' }], { duration: 620, easing: 'ease-out' }); }
-  function touch(pic, ev) {   // gold where the finger is, and an answer from the one who was touched. Reading aloud goes on
+  function touch(pic, ev) {   // gold where the finger is, and an answer from the one who was touched
     var b = pic.getBoundingClientRect(), fx = (ev.clientX - b.left) / b.width, fy = (ev.clientY - b.top) / b.height, x = fx * pic.offsetWidth, y = fy * pic.offsetHeight, p = S.view === 'reward' ? S.st.party : page(), who = null, k, i, r;
     function inside(q) { return fx * 100 > q[0] && fx * 100 < q[2] && fy * 100 > q[1] && fy * 100 < q[3]; }
-    if (p.things && !S.right[key()]) for (i = 0; i < p.things.length; i++) if (inside(p.things[i])) { hearChoice(i); bounce(pic, x, y, 1.025); burst(x, y, 10, 70, pic); return; }
+    if (p.things && !S.right[key()]) for (i = 0; i < p.things.length; i++) if (inside(p.things[i])) { hush(); $$('.choice', S.R)[i].classList.add('lit'); step(unlit, 1100); pluck(64 + i * 3); bounce(pic, x, y, 1.025); burst(x, y, 10, 70, pic); return; }
     for (k in p.who) if (!who && inside(p.who[k])) who = k;
-    bounce(pic, x, y, 1.03); if (who && !S.reading) { try { G.audio.cry(who); } catch (e) { /* no sound */ } } else pluck(60 + (fx * 8 | 0) * 2); if (calm()) return;
+    bounce(pic, x, y, 1.03); if (who) { try { G.audio.cry(who); } catch (e) { /* no sound */ } } else pluck(60 + (fx * 8 | 0) * 2); if (calm()) return;
     r = document.createElement('i'); r.className = 'ripple'; r.style.left = x + 'px'; r.style.top = y + 'px'; $('.win0', pic).appendChild(r); after(anim(r, [{ transform: 'scale(.15)', opacity: 1 }, { transform: 'scale(1)', opacity: 0 }], { duration: 560, easing: 'ease-out' }), function () { r.remove(); }); burst(x, y, 12, 82, pic);
   }
 
   /* ---------- the choice ---------- */
-  function hearChoice(i) {
-    var c = page().ask[i], b = $$('.choice', S.R)[i], s = T.said(c[0]); hush(); b.classList.add('lit'); guide(b);
-    speak(s, s.split(' ').length, function () {}, function () { b.classList.remove('lit'); guide(null); });
-  }
   function choose(el) {
-    var k = key(), i = +el.dataset.i, c = page().ask[i], pic = $('.film', S.L), n = $('.next', S.R), at;
-    if (S.right[k] || el.classList.contains('no')) return; hush();
-    if (c[2] !== 1) { (S.wrong[k] = S.wrong[k] || []).push(i); el.classList.add('no'); el.disabled = true; at = S.kbd && $('.choice:not(:disabled)', S.R); if (at) at.focus(); again(el, 'wob'); G.sfx('unpick'); bubble(I.speak + '<span>' + c[2] + '</span>', 'help'); G.say(T.said(c[2]), { cut: true, clip: true }); return; }
-    S.right[k] = true; $('.speak', S.R).classList.remove('hint'); G.sfx('right'); bubble('<span>' + T.YES + '</span>', '', 2600); G.say(T.YES, { cut: true, clip: true });
-    $$('.crow', S.R).forEach(function (r) { r.classList.add('done'); }); $$('.cspeak', S.R).forEach(function (b) { b.disabled = true; }); $$('.choice', S.R).forEach(function (x) { x.classList.remove('no', 'wob', 'lit'); x.classList.add(x === el ? 'yes' : 'rest'); x.disabled = true; }); if (S.kbd) n.focus();
-    burstAt(el, .1, .5, 14, 150); at = page().found || [50, 56]; pic.classList.add('found'); again(pic, 'bloomy'); bounce(pic, at[0] * 4.9, at[1] * 5.2, 1.05); burst(at[0] * 4.9, at[1] * 5.2, 18, 190, pic);
+    var k = key(), i = +el.dataset.i, c = page().ask[i], box = el.parentNode, pic = $('.film', S.L), n = $('.next', S.R), at;
+    if (S.right[k] || box.classList.contains('no')) return; hush();
+    if (c[2] !== 1) { (S.wrong[k] = S.wrong[k] || []).push(i); box.classList.add('no'); el.disabled = true; at = S.kbd && $('.pick:not(:disabled)', S.R); if (at) at.focus(); again(box, 'wob'); G.sfx('unpick'); bubble('<span class="ws">' + wordsOf(c[2]) + '</span>', 'help'); oneStop(); return; }   // the help is read, not said
+    S.right[k] = true; G.sfx('right'); bubble('<span>' + T.YES + '</span>', '', 2600); G.say(T.YES, { cut: true, clip: true });
+    $$('.pick', S.R).forEach(function (b) { b.disabled = true; }); $$('.choice', S.R).forEach(function (x) { x.classList.remove('no', 'wob', 'lit'); x.classList.add(x === box ? 'yes' : 'rest'); }); if (S.kbd) n.focus(); oneStop();
+    burstAt(box,.1, .5, 14, 150); at = page().found || [50, 56]; pic.classList.add('found'); again(pic, 'bloomy'); bounce(pic, at[0] * 4.9, at[1] * 5.2, 1.05); burst(at[0] * 4.9, at[1] * 5.2, 18, 190, pic);
     later(function () { burst(at[0] * 4.9, at[1] * 5.2, 20, 250, pic); }, 420); n.classList.remove('wait'); n.classList.add('ready');
   }
   function next() {
@@ -290,20 +253,18 @@ window.G = window.G || {};
   }
   function camp() { if (S.turning || S.left) return; S.left = true; G.go('camp'); }
   var DO = {
-    story: function (e) { open_(e.dataset.id); }, word: hearWord, choice: choose, touch: touch, next: next, prev: prev, hear: function (e) { hearChoice(+e.dataset.i); },
+    story: function (e) { open_(e.dataset.id); }, word: hearWord, choice: choose, touch: touch, next: next, prev: prev,
     back: function () { if (S.turning) return; if (S.view !== 'story') camp(); else if (!late()) show('shelf', -1); },
-    along: function () { if (S.view !== 'story') return; S.along = !aloud(S.st); pluck(S.along ? 72 : 60); bar(); clear(); if (S.along) read(); else { hush(); $('.speak', S.R).classList.add('hint'); } },
-    speak: function () { if (S.reading && performance.now() - S.readAt < 400) return; clear(); if (S.reading) hush(); else read(); },   // the second tap of a double tap is no stop
     charm: function (e) { pluck(64); later(function () { pluck(71); }, 120); again(e, 'ring'); burstAt(e, .5, .6, 8, 90); }, more: function () { if (!S.turning && !late()) show('shelf', -1); }, home: camp
   };
   function click(ev) {
-    var e = ev.target.closest('[data-do]'), best = null, bd = 28, k; if (!S || S.turning || performance.now() < S.openAt || e && !S.root.contains(e)) return;   // nor the page under a turning leaf
-    if (e) { DO[e.dataset.do](e, ev); return; } if (S.view !== 'story' || !ev.target.closest('.text')) return;
-    k = 1280 / S.root.getBoundingClientRect().width;   // beside a short word: the nearest one
-    words().forEach(function (w) { var r = w.getBoundingClientRect(), dx = Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), dy = Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom), d = Math.sqrt(dx * dx + dy * dy) * k; if (d < bd) { bd = d; best = w; } });
+    var e = ev.target.closest('[data-do]'), best = null, bd, k, box; if (!S || S.turning || performance.now() < S.openAt || e && !S.root.contains(e)) return;   // nor the page under a turning leaf
+    if (e) { DO[e.dataset.do](e, ev); return; } box = ev.target.closest('.text, .ws, .bub.help'); if (S.view !== 'story' || !box) return;
+    k = 1280 / S.root.getBoundingClientRect().width; bd = box.closest('.choice') ? 999 : 28;   // beside a word: the nearest one in the same text. Between the picture and the ring of a choice there is always one: a tap there never chooses
+    $$('.w', box).forEach(function (w) { var r = w.getBoundingClientRect(), dx = Math.max(r.left - ev.clientX, 0, ev.clientX - r.right), dy = Math.max(r.top - ev.clientY, 0, ev.clientY - r.bottom), d = Math.sqrt(dx * dx + dy * dy) * k; if (d < bd) { bd = d; best = w; } });
     if (best) hearWord(best);
   }
-  // the keyboard of a school laptop: arrows turn the page, up and down go from word to word, space reads aloud, Escape goes back
+  // the keyboard of a school laptop: arrows turn the page, up and down go from word to word and say it, Escape goes back
   function keys(ev) {
     var k = ev.key, w, i, n; if (!S || ev.metaKey || ev.ctrlKey || ev.altKey || ev.target.closest && ev.target.closest('input, textarea') || document.querySelector('.fbk-card')) return;
     if (k === 'Tab') { S.kbd = true; S.root.classList.add('kbd'); return; }
@@ -311,7 +272,7 @@ window.G = window.G || {};
     if (k === 'Escape') { if (S.view === 'reward') DO.more(); else DO.back(); return; } if (S.view !== 'story') return;
     if (k === 'ArrowRight' || k === 'ArrowLeft') { ev.preventDefault(); if (!ev.repeat) (k === 'ArrowRight' ? next : prev)(); }
     else if (k === 'ArrowDown' || k === 'ArrowUp') { ev.preventDefault(); S.kbd = true; S.root.classList.add('kbd'); w = words(); i = w.indexOf(document.activeElement); n = w[Math.max(0, Math.min(w.length - 1, i < 0 ? 0 : i + (k === 'ArrowDown' ? 1 : -1)))]; w.forEach(function (x) { x.tabIndex = -1; }); n.tabIndex = 0; n.focus(); hearWord(n); }
-    else if (k === ' ' && !(S.kbd && document.activeElement && document.activeElement.tagName === 'BUTTON')) { ev.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); if (!ev.repeat) DO.speak(); }
+    else if (k === ' ' && !(S.kbd && document.activeElement && document.activeElement.tagName === 'BUTTON')) { ev.preventDefault(); if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
   }
   function finger() { if (S) { S.kbd = false; S.root.classList.remove('kbd'); } }
 
@@ -320,7 +281,7 @@ window.G = window.G || {};
     if (navigator.onLine !== false || !window.caches) return Promise.resolve(true);
     var url = T.pictures(s).concat('trophy-book').map(function (n) { return ART + n + '.webp'; });
     return (G.settings.voice ? fetch('assets/voice/da/index.json').then(function (r) { return r.json(); }) : Promise.resolve(null)).then(function (ix) {
-      if (ix) T.lines(s.id).concat(T.YES).forEach(function (l) { G.voice.split(l).forEach(function (x) { if (ix[x]) url.push('assets/voice/da/' + ix[x]); }); });
+      if (ix) T.words(s.id).concat(T.YES).forEach(function (l) { G.voice.split(l).forEach(function (x) { if (ix[x]) url.push('assets/voice/da/' + ix[x]); }); });
       return Promise.all(url.map(function (u) { return caches.match(u).then(function (hit) { return !!hit; }); }));
     }).then(function (l) { return l.every(Boolean); }).catch(function () { return false; });
   }
@@ -329,9 +290,9 @@ window.G = window.G || {};
     enter: function (root, params) {
       if (!G.profile) { G.go('title'); return; }
       root.classList.add('sb', 'open'); root.innerHTML = DEFS + '<img class="night" alt="" src="assets/bg/screens/camp-fire.webp"><div class="dim"></div><div class="aura"><i></i></div><div class="book"><canvas class="shell" width="1600" height="954" aria-hidden="true"></canvas><div class="pg L"></div><div class="pg R"></div><div class="leaf"></div></div>' +
-        btn('round top back', 'back', '', '') + btn('top along', 'along', G.t('sb.along'), I.phones + '<u></u>') + '<div class="air"></div>';
-      S = { root: root, timers: [], steps: [], run: 0, view: '', st: null, page: 0, along: null, right: {}, wrong: {}, heard: {}, off: {}, fresh: null, turning: false };
-      S.book = $('.book'); S.shell = $('.shell'); S.L = $('.pg.L'); S.R = $('.pg.R'); S.leaf = $('.leaf'); S.air = $('.air'); S.back = $('.back'); S.sw = $('.along');
+        btn('round top back', 'back', '', '') +'<div class="air"></div>';
+      S = { root: root, timers: [], steps: [], run: 0, view: '', st: null, page: 0, right: {}, wrong: {}, off: {}, fresh: null, turning: false };
+      S.book = $('.book'); S.shell = $('.shell'); S.L = $('.pg.L'); S.R = $('.pg.R'); S.leaf = $('.leaf'); S.air = $('.air'); S.back = $('.back');
       document.getElementById('stage').classList.add('in-story'); root.addEventListener('click', click); root.addEventListener('pointerdown', finger, true); window.addEventListener('keydown', K = keys);
       drawBook(S.shell); G.sfx('open'); G.music('camp');
       if (!calm()) anim(S.book, [{ transform: 'translate(0,20px) scale(.13) rotate(-7deg)', opacity: 0 }, { opacity: 1, offset: .35 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.22,1.1,.36,1)' });
@@ -343,6 +304,6 @@ window.G = window.G || {};
       }
     },
     exit: function () { window.removeEventListener('keydown', K); document.getElementById('stage').classList.remove('in-story'); if (!S) return; hush(); clear(); S = null; },
-    _state: function () { return S && { view: S.view, story: S.st && S.st.id, page: S.page + 1, pages: S.st && S.st.pages.length, aloud: !!S.st && aloud(S.st), reading: S.reading, turning: S.turning, off: Object.keys(S.off), right: !!(S.st && S.right[key()]), lit: words().indexOf(words().filter(function (w) { var g = $('.glide', S.R); return g && g.classList.contains('on') && g.style.transform === 'translate(' + w.offsetLeft + 'px, ' + w.offsetTop + 'px)'; })[0]) }; }
+    _state: function () { return S && { view: S.view, story: S.st && S.st.id, page: S.page + 1, pages: S.st && S.st.pages.length, turning: S.turning, off: Object.keys(S.off), right: !!(S.st && S.right[key()]), hot: $$('.w.hot', S.R).map(function (w) { return w.textContent; }).join(), hand: !!$('.tap', S.R) }; }
   };
 })();

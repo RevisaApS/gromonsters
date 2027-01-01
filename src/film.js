@@ -3296,7 +3296,7 @@ window.G = window.G || {};
         if (vb.length === 4 && vb[2] > 0 && vb[3] > 0 && (vb[2] / vb[3]) > 1.5) return true;
       }
       var vt = sv.type || '';
-      if (vt === 'line' || vt === 'seq' || vt === 'balance') return true;
+      if (vt === 'line' || vt === 'seq' || vt === 'balance' || vt === 'work') return true;
       if (vt === 'figs' && (sv.items || []).length > 1) return true;
       if (vt === 'orbs' && (sv.vals || []).length > 1) return true;
       if (vt === 'big' && String(sv.text || '').replace(/\s/g, '').length >= 5) return true;

@@ -1,3 +1,4 @@
+/* Not loaded since 2027-01-01: the Story Book no longer reads whole lines aloud (PRODUCT.md section 9). Kept with the recordings it belongs to. */
 /* Made by tools/story-times.mjs, not by hand: when each word starts in its clip, in ms, and last when the sentence ends. */
 window.G = window.G || {};
 window.G.STORY_TIMES = {
