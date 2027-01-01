@@ -337,8 +337,14 @@
     key: function (g) { return gridKey(g) + ':' + g.row.join(''); },
     make: function (g, L, U) {
       if (L !== 'da') return null;
-      var fix = shortest(g), at = -1;
-      for (var i = 0; i < g.row.length; i++) if (g.row[i] !== fix[i]) at = i;
+      // the row that is laid with one arrow turned, never another way that is as short: the help showed a whole new way
+      // and "den pil" was the last of several (2027-01-01)
+      var fix = null, at = -1;
+      for (var i = 0; i < g.row.length && !fix; i++) for (var j = 0; j < DIR_KEYS.length && !fix; j++) {
+        var one = g.row.slice(); one[i] = DIR_KEYS[j];
+        if (DIR_KEYS[j] !== g.row[i] && walk(g, one).ok) { fix = one; at = i; }
+      }
+      if (!fix) return null;
       return {
         ui: 'steps', prompt: ASK_FIX, say: ASK_FIX + '.', intro: RULE_FIX,
         visual: null,

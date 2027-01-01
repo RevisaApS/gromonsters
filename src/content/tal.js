@@ -1271,8 +1271,9 @@
   // slice 13 (Steve's marks on t20 and t21): a times table drawn as equal groups, one row of k for each group, so
   // 2 × 3 is two rows of three, never a row of 5 and 1. add: the last groups, put to the first five, in the second colour
   function groups(n, k, add, span) { var v = { type: 'dots', n: n, groups: k }; if (add) v.add = add; if (span) v.span = span; return v; }
-  function tableHow(U, L, fct, k) {
-    var p = fct * k, v = { f: fct, k: k, p: p, p5: 5 * k, r: fct - 5, pr: (fct - 5) * k };
+  // turned: the sum on the screen is the other way round, and the help says so first ("3 × 7 = 7 × 3.")
+  function tableHow(U, L, fct, k, turned) {
+    var p = fct * k, turn = turned ? k + ' × ' + fct + ' = ' + fct + ' × ' + k + '. ' : '', v = { f: fct, k: k, p: p, p5: 5 * k, r: fct - 5, pr: (fct - 5) * k };
     if (fct <= 5) {
       var parts = [];
       for (var i = 0; i < fct; i++) parts.push(k);
@@ -1284,7 +1285,7 @@
       ];
     }
     return [
-      H(U, L, tx({ da: 'Start med 5 × {k} = {p5}.', sv: 'Börja med 5 × {k} = {p5}.', no: 'Start med 5 × {k} = {p5}.', en: 'Start with 5 × {k} = {p5}.' }, L, v), groups(v.p5, k, 0, fct),
+      H(U, L, turn + tx({ da: 'Start med 5 × {k} = {p5}.', sv: 'Börja med 5 × {k} = {p5}.', no: 'Start med 5 × {k} = {p5}.', en: 'Start with 5 × {k} = {p5}.' }, L, v), groups(v.p5, k, 0, fct),
         tx({ da: 'Start med 5 gange tallet.', sv: 'Börja med 5 gånger talet.', no: 'Start med 5 ganger tallet.', en: 'Start with 5 times the number.' }, L)),
       H(U, L, tx({ da: 'Så {r} × {k} mere: {pr}. I alt {p5} + {pr} = {p}.', sv: '{r} × {k} = {pr} till. {p5} + {pr} = {p}.', no: '{r} × {k} = {pr} til. {p5} + {pr} = {p}.', en: '{r} × {k} = {pr} more. {p5} + {pr} = {p}.' }, L, v), groups(p, k, v.pr),
         tx({ da: 'Læg så resten til.', sv: 'Lägg sedan till resten.', no: 'Legg så til resten.', en: 'Then add the rest.' }, L))
@@ -1303,7 +1304,11 @@
       make: function (p, L, U) {
         // the voice says the table question ("Hvad er 7 gange 8?"): one spoken number pair, a small fixed set
         var prod = p.k * p.f, q = (p.o ? p.k + ' ' + TIMES + ' ' + p.f : p.f + ' ' + TIMES + ' ' + p.k) + ' = ▢';
-        return eqChoice(U, L, q, prod, [prod + p.k, prod - p.k, prod + 1, prod - 1, p.k + p.f], tableHow(U, L, p.f, p.k), tablePraise(L, p.f), { min: 1 });
+        // the help explains the sum as it is asked: 3 × 5 is 3 groups of 5. Only 3 × 7 is turned round (7 × 3: five threes and
+        // two more), as 7 + 7 + 7 is hard, and it says so (2027-01-01: 3 × 5 was explained as 5 × 3 without a word).
+        // Only where 3 is the table he learns (t20, p.o): in t21 he learns the 7s, and 3 × 7 stays 7 + 7 + 7 as it was
+        var a = p.o ? p.k : p.f, b = p.o ? p.f : p.k, turned = a <= 5 && b > 5 && p.o === 1;
+        return eqChoice(U, L, q, prod, [prod + p.k, prod - p.k, prod + 1, prod - 1, p.k + p.f], turned ? tableHow(U, L, b, a, true) : tableHow(U, L, a, b), tablePraise(L, turned ? b : a), { min: 1 });
       }
     });
   }
@@ -1975,7 +1980,7 @@
     't45', 't46', 't47', 't48', 't49', 't51',
     't41', 't42', 't43', 't44',
     't18', 't08', 't11', 't50', 't34', 't09', 't10',
-    't12', 't17', 't54', 't13', 't35', 't53', 't16', 't55', 't19', 't14', 't15',
+    't12', 't17', 't54', 't13', 't35', 't53', 't55', 't19', 't14', 't15', 't16',
     't20', 't57', 't22', 't56', 't25', 't23', 't24',
     't26', 't21', 't27', 't28', 't29',
     't30', 't31', 't32', 't33'];

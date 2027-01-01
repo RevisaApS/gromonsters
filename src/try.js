@@ -188,6 +188,8 @@ window.G = window.G || {};
       grade: 1, tal: 't10', go: 'title' },
     'onboarding': { title: 'The welcome for the grown-up', look: 'The five steps before the first player: hello, the yes or no to play data, the camp, play time, all set. Nothing is saved or sent.',
       go: 'onboarding' },
+    'ipad-first': { title: 'The welcome on an iPad', look: 'The card that comes before the welcome on an iPad or iPhone in the browser: put the game on the home screen first. "Fortsæt i browseren" goes on to the welcome.',
+      go: 'onboarding', homeFirst: true },
     'new-starter': { title: 'Choosing the first one', look: 'Three stones, each in its own land. Tap one, then tap the gold button.',
       go: 'setup', step: 'starter' },
     'new-dex': { title: 'The Gromodex in the tree', look: 'Friends live in lit holes in the wood, the ones he only saw are grey, the rest are dark. Tap a friend, tap a dark one.',
@@ -496,7 +498,7 @@ window.G = window.G || {};
   }
 
   function open(part) {
-    if (part.go === 'onboarding') { G.go('onboarding'); return; }   // before any player, so none is made
+    if (part.go === 'onboarding') { G.go('onboarding', { homeFirst: !!part.homeFirst }); return; }   // before any player, so none is made
     // setup has no param to skip straight to starters; open from step 1 with no saved player
     if (part.go === 'setup') { G.go('setup', { step: part.step }); return; }
     if (part.grow) { openGrow(part); return; }

@@ -183,6 +183,8 @@ window.G = window.G || {};
   G.install.offline = function () { return { state: off.state, done: off.done, total: off.total }; };
   G.install.keepAll = keepAll;
   G.install.inApp = function () { return onSite && standalone(); };
+  // an iPad or iPhone still in the browser: the game on the home screen keeps its own save, so that comes first (screens/onboarding.js)
+  G.install.homeFirst = function () { return G.install.offered() && G.install.platform() === 'ios'; };
   // a network that comes back mid-visit finishes the job
   window.addEventListener('online', function () { if (onSite) setTimeout(keepAll, KEEP_AFTER); });
 })();

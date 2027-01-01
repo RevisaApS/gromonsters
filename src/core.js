@@ -114,9 +114,10 @@ window.G = window.G || {};
   // ---------- saved data ----------
   // playData starts false: nothing is sent before a grown-up turns "Send spilledata" on (src/playlog.js). A saved true is kept.
   // posthog starts false: optional EU mirror only enabled on Steve's own devices via ?posthog=1 (cleared by ?posthog=0, ?nolog=1 or turning play data off).
-  function defaults() { return { subject: '', lang: 'da', music: 0.6, musicOn: true, sfx: 0.8, voice: true, playData: false, posthog: false, consent: null, familyCode: null, onboard: null, chosen: 1, ambience: null, still: null, slips: null, finish: null, ask: null, lineTurns: null, guardian: null, tree: null, feedback: null, fireCamp: null }; }
+  function defaults() { return { subject: '', lang: 'da', music: 0.6, musicOn: true, sfx: 0.8, voice: true, playData: false, posthog: false, consent: null, familyCode: null, oldNames: [], oldNotes: false, onboard: null, chosen: 1, ambience: null, still: null, slips: null, finish: null, ask: null, lineTurns: null, guardian: null, tree: null, feedback: null, fireCamp: null }; }
   // consent: { v, at } once a grown-up said yes to play data, null again after a no. familyCode: made with the first yes and
-  // kept. onboard: { v, at } once the grown-up's welcome (src/screens/onboarding.js) has been gone through.
+  // kept. oldNames: what players here were called before a new name or a deletion, kept on this device only, so those names go
+  // out of what is sent too (G.Playlog.namesHere). oldNotes: the notes that lay here have been sent (src/feedback.js, sweep). onboard: { v, at } once the grown-up's welcome (src/screens/onboarding.js) has been gone through.
   // null: no choice is saved for this switch, so the game's own start decides (G.isOn, src/feedback.js). A save from
   // before 2026-12-28 (no `chosen`) holds a false for these five, touched or not: it counts as untouched.
   var FALSE_UNTOUCHED = ['ambience', 'still', 'slips', 'finish', 'ask'];
@@ -601,10 +602,17 @@ window.G = window.G || {};
     while (s.length < 12) { crypto.getRandomValues(b); if (b[0] < 248) s += CODE_SIGNS[b[0] % 31]; }   // 248 = 8 x 31: every sign equally often
     return s.replace(/(.{4})(?=.)/g, '$1-');
   }
-  var CONSENT_V = 1;   // the version of the text the grown-up says yes to: one up when it changes, and a yes counts as new
+  // which text a yes was given to, written down with it. It decides nothing: a yes to an older text stands and nobody is asked
+  // again (Steve, 2027-01-01: he told the families himself). 1 (2026-12-30): play data. 2 (2027-01-01): the children's notes too
+  var CONSENT_V = 2;
+  // a player gets another name, or is deleted: the one before is still a name to take out of a text
+  G.nameGone = function (name) {
+    var n = String(name || '').trim(), had = Array.isArray(G.settings.oldNames) ? G.settings.oldNames : [];
+    if (n && had.indexOf(n) < 0) G.settings.oldNames = had.concat(n).slice(-60);
+  };
   G.setPlayData = function (yes) {
     var s = G.settings;
-    if (yes && s.playData === true && s.consent && s.consent.v === CONSENT_V && s.familyCode) return;
+    if (yes && s.playData === true && s.consent && s.familyCode) return;
     if (!yes || s.playData !== true) s.posthog = false;   // a yes is a yes to play data only, never to the PostHog mirror
     s.playData = !!yes; s.consent = yes ? { v: CONSENT_V, at: Date.now() } : null;
     if (yes && !s.familyCode) s.familyCode = newCode();

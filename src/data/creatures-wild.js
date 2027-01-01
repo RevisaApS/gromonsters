@@ -96,8 +96,8 @@
     ['ankro', 'Ankoro', 'bay', 'water', 'tal', {kraft: 32, tier: 3, color: "#e65331", color2: "#64b9e6", appears: 64}],
     ['smeddi', 'Clanko', 'volcano', 'fire', 'logik', {kraft: 11, tier: 1, color: "#e6722d", color2: "#e69d36"}],
     ['batspider', 'Arako', 'cave', 'plain', 'logik', {kraft: 28, tier: 2, color: "#32e6a8", color2: "#5988e6"}],
-    ['bearcub', 'Bumbi', 'forest', 'leaf', 'ord', {kraft: 6, tier: 1, color: "#e6711e", color2: "#e6921c"}],
-    ['hamster', 'Nimbi', 'sky', 'plain', 'tal', {kraft: 13, tier: 1, color: "#e67e37", color2: "#e69e47", hover: true}],
-    ['mimic', 'Chesto', 'cave', 'plain', 'tal', {kraft: 29, tier: 2, color: "#e6682a", color2: "#e69935"}]
+    ['bearcub', 'Honbo', 'forest', 'leaf', 'ord', {kraft: 6, tier: 1, color: "#e6711e", color2: "#e6921c"}],
+    ['hamster', 'Hamzo', 'sky', 'plain', 'tal', {kraft: 13, tier: 1, color: "#e67e37", color2: "#e69e47", hover: true}],
+    ['mimic', 'Loota', 'cave', 'plain', 'tal', {kraft: 29, tier: 2, color: "#e6682a", color2: "#e69935"}]
   ]);
 })();

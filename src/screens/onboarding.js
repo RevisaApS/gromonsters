@@ -8,30 +8,32 @@
    the last button is Færdig and leads back there, and no player is made or changed. Step 2 then says what is chosen now:
    Fortsæt leaves it as it is, and the calm button under it changes it on the spot. ?try=onboarding shows it with
    nothing saved. The parent sets the pace: only a button moves on, never a clock.
+   On an iPad or iPhone in the browser one card comes before all this: put the game on the home screen and open it there, since
+   the two keep their saves apart. "Fortsæt i browseren" goes on, nothing is asked, saved or sent (?try=ipad-first shows it).
    What it saves: G.setPlayData (the yes or no), G.setVisitTimer (in memory only) and settings.onboard. */
 window.G = window.G || {};
 (function () {
   'use strict';
   var G = window.G;
   G.i18n.add({
-    da: { 'ob.on': 'Fortsæt', 'ob.next': 'Næste', 'ob.back': 'Tilbage', 'ob.shut': 'Luk',
+    da: { 'ob.home': 'Tryk på {icon}, vælg “Føj\u00a0til\u00a0hjemmeskærm”, og åbn spillet derfra.', 'ob.homeOn': 'Fortsæt i browseren', 'ob.share': 'Del', 'ob.on': 'Fortsæt', 'ob.next': 'Næste', 'ob.back': 'Tilbage', 'ob.shut': 'Luk',
       'ob.hi': 'Velkommen til GroMonsters', 'ob.hiText': 'Et eventyr, hvor børn i 0.⁠–⁠3. klasse lærer og får nye venner.',
       'ob.why1': 'Tal, dansk, mønstre og trivsel', 'ob.why2': 'Opgaver, der passer til dit barn', 'ob.why3': 'Du kan se, hvad dit barn lærer',
-      'ob.safe': 'Vi passer godt på jeres data', 'ob.safe1': 'Ingen reklamer eller chat', 'ob.safe2': 'Aldrig barnets navn eller skærmoptagelser', 'ob.safe3': 'Gemmes sikkert i EU og kan slettes igen',
-      'ob.ask': 'Vi vil sætte pris på jeres samtykke for at gøre spillet bedre', 'ob.yes': 'Ja, del spil- og læringsdata uden navn', 'ob.no': 'Nej tak', 'ob.none': 'Denne udgave sender ingen data',
-      'ob.nowOn': 'Valgt nu: Deler spil- og læringsdata uden navn', 'ob.nowOff': 'Valgt nu: Ingen data sendes', 'ob.stop': 'Slå deling fra',
+      'ob.safe': 'Vi passer godt på jeres data', 'ob.safe1': 'Ingen reklamer eller chat', 'ob.safe2': 'Spillernavne og skærmoptagelser sendes ikke', 'ob.safe3': 'Gemmes sikkert i EU og kan slettes igen',
+      'ob.ask': 'Må vi få spilledata og børnenes beskeder, så vi kan gøre spillet bedre?', 'ob.yes': 'Ja, del spilledata og børnenes beskeder', 'ob.no': 'Nej tak', 'ob.none': 'Denne udgave sender ingen data',
+      'ob.nowOn': 'Valgt nu: Deler spilledata og børnenes beskeder', 'ob.nowOff': 'Valgt nu: Ingen data sendes', 'ob.stop': 'Slå deling fra',
       'ob.read': 'Læs vilkår og privatliv', 'ob.legal': 'Vilkår og privatliv', 'ob.priv': 'Privatliv', 'ob.terms': 'Vilkår',
       'ob.round': 'Rundt i lejren', 'ob.gear': 'Indstillinger', 'ob.tent': 'Teltet', 'ob.map': 'Kortet',
       'ob.sayGear': 'Tryk på <b class="now">Indstillinger</b>.', 'ob.sayTent': 'I <b class="now">teltet</b> bor jeres GroMonsters og ting fra lejren.', 'ob.sayMap': 'Tryk på <b class="now">Kortet</b> for at finde nye GroMonsters.',
       'ob.music': 'Musik', 'ob.musicDoes': 'Tænd eller sluk', 'ob.fb': 'Feedback', 'ob.fbDoes': 'Giv os hurtig feedback', 'ob.adults': 'Voksne', 'ob.adultsDoes': 'Hold inde for Forældresiden',
       'ob.time': 'Spilletid i dag?', 'ob.noTimer': 'Ingen timer', 'ob.who': 'Hvem skal spille?', 'ob.name': 'Fornavn', 'ob.namePh': 'Fornavn (valgfrit)', 'ob.nameSafe': 'Navnet gemmes kun på enheden', 'ob.class': 'Hvilken klasse?', 'ob.turn': 'Nu er det {name} tur!', 'ob.give': 'Giv skærmen til dit barn', 'ob.go': 'Så begynder eventyret!',
       'ob.ready': 'Alt er klar!', 'ob.ready2': 'Nu er dit barn klar til at spille!', 'ob.start': 'Start eventyret', 'ob.done': 'Færdig' },
-    en: { 'ob.on': 'Continue', 'ob.next': 'Next', 'ob.back': 'Back', 'ob.shut': 'Close',
+    en: { 'ob.home': 'Tap {icon}, choose “Add to Home Screen”, and open the game from there.', 'ob.homeOn': 'Go on in the browser', 'ob.share': 'Share', 'ob.on': 'Continue', 'ob.next': 'Next', 'ob.back': 'Back', 'ob.shut': 'Close',
       'ob.hi': 'Welcome to GroMonsters', 'ob.hiText': 'An adventure where children in grades 0 to 3 learn and make new friends.',
       'ob.why1': 'Numbers, Danish, patterns and well-being', 'ob.why2': 'Tasks that fit your child', 'ob.why3': 'You can see what your child learns',
       'ob.safe': 'We take good care of your data', 'ob.safe1': 'No ads or chat', 'ob.safe2': 'Never the child\'s name or screen recordings', 'ob.safe3': 'Kept safely in the EU and can be deleted again',
-      'ob.ask': 'We would value your consent to make the game better', 'ob.yes': 'Yes, share play and learning data without a name', 'ob.no': 'No thanks', 'ob.none': 'This version sends no data',
-      'ob.nowOn': 'Chosen now: Sharing play and learning data without a name', 'ob.nowOff': 'Chosen now: No data is sent', 'ob.stop': 'Turn sharing off',
+      'ob.ask': 'May we have play data and the children\'s notes, to make the game better?', 'ob.yes': 'Yes, share play data and the children\'s notes', 'ob.no': 'No thanks', 'ob.none': 'This version sends no data',
+      'ob.nowOn': 'Chosen now: Sharing play data and the children\'s notes', 'ob.nowOff': 'Chosen now: No data is sent', 'ob.stop': 'Turn sharing off',
       'ob.read': 'Read terms and privacy', 'ob.legal': 'Terms and privacy', 'ob.priv': 'Privacy', 'ob.terms': 'Terms',
       'ob.round': 'Around the camp', 'ob.gear': 'Settings', 'ob.tent': 'The tent', 'ob.map': 'The map',
       'ob.sayGear': 'Tap <b class="now">Settings</b>.', 'ob.sayTent': 'Your GroMonsters and things from the camp live in <b class="now">the tent</b>.', 'ob.sayMap': 'Tap <b class="now">the map</b> to find new GroMonsters.',
@@ -44,7 +46,7 @@ window.G = window.G || {};
   var PRIV = '<h3>Hvem har ansvaret?</h3>' +
     '<p>Revisa ApS (CVR 39357755). Skriv til steven@revisa.dk, hvis I har spørgsmål om data.</p>' +
     '<h3>Hvis I ikke siger ja</h3>' +
-    '<p>Der sendes ingen spilledata. Navn, fremskridt og børnenes beskeder bliver på jeres enhed. Hele spillet virker på samme måde.</p>' +
+    '<p>Der sendes ingen spilledata eller beskeder. Navn, fremskridt og børnenes beskeder bliver på jeres enhed. Hele spillet virker på samme måde.</p>' +
     '<h3>Hvis I siger ja</h3>' +
     '<p>Når I trykker ja, bekræfter I, at I er barnets forælder eller værge.</p>' +
     '<p>Spillet sender:</p>' +
@@ -53,16 +55,19 @@ window.G = window.G || {};
     '<li>kampe, nye GroMonsters, klassetrin, spilletid og hvilke skærme der bruges</li>' +
     '<li>fejl i spillet, skærmens størrelse og spillets udgave</li>' +
     '<li>tilfældige numre for barnet, enheden og besøget, og jeres familiekode</li>' +
+    '<li>børnenes beskeder (tommel op eller ned og det, barnet har skrevet), sammen med det, der var på skærmen og skete der de sidste to minutter, det præcise tidspunkt, barnets tilfældige nummer og jeres familiekode</li>' +
     '<li>det, en voksen selv skriver til os, sammen med det, der skete på skærmen, hvis I giver tommel ned</li>' +
     '</ul>' +
-    '<p>Spillet sender aldrig barnets navn, lyd, billeder eller noget, barnet har skrevet.</p>' +
+    '<p>Spillet sender aldrig skærmoptagelser, lyd eller billeder, og spillernavne bliver på enheden. Skriver barnet et af navnene i en besked til os, fjernes det, før beskeden sendes. Andre navne, kælenavne og navne med stavefejl fanges ikke.</p>' +
     '<h3>Hvorfor?</h3>' +
-    '<p>Kun for at gøre opgaverne og spillet bedre. Data sælges aldrig, bruges aldrig til reklame og bruges aldrig til at træne AI.</p>' +
+    '<p>Kun for at gøre opgaverne og spillet bedre. Data sælges aldrig og bruges aldrig til reklame.</p>' +
+    '<h3>Hvem læser data?</h3>' +
+    '<p>Vi læser spilledata og beskeder med AI-værktøjerne Claude (Anthropic) og Gemini (Google). Hos dem kan data blive behandlet uden for EU. Vi bruger konti, hvor data ifølge vilkårene ikke bruges til at træne AI.</p>' +
     '<h3>Lovgrundlag</h3>' +
     '<p>Jeres samtykke (databeskyttelsesforordningen artikel 6 og 8). Når barnet er under 15 år, er det forælderen eller værgen, der giver det (databeskyttelsesloven § 6).</p>' +
     '<h3>Hvor ligger data?</h3>' +
     '<ul>' +
-    '<li>Spilledata gemmes hos Supabase på servere i Vesteuropa.</li>' +
+    '<li>Spilledata og børnenes beskeder gemmes hos Supabase på servere i Vesteuropa.</li>' +
     '<li>Selve spillet hentes fra GitHub Pages i USA. Når siden hentes, kan GitHub se jeres IP-adresse. Det sker, uanset om I siger ja til data.</li>' +
     '</ul>' +
     '<h3>Hvor længe?</h3>' +
@@ -122,6 +127,10 @@ window.G = window.G || {};
     '<p id="ob-say" aria-live="polite"></p>' +
     '<div class="ob-foot"><button class="ob-back" type="button" id="ob-tourBack" data-act="ob-back" aria-label="{back}"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="ob-dots" aria-hidden="true"><i></i><i></i><i></i></div><button class="ob-btn ob-gold" type="button" id="ob-next" data-act="ob-next">{next}</button></div>' +
     '</div>' +
+    '</section>' +
+    '<section class="ob-card ob-paper" id="ob-c0" inert>' +
+    '<h2 tabindex="-1">{home}</h2>' +
+    '<button class="ob-btn ob-calm" type="button" data-go="1" data-act="ob-without">{homeOn}</button>' +
     '</section>' +
     '<section class="ob-card ob-paper" id="ob-c1" inert>' +
     '<img class="ob-star" src="assets/creatures/3d/narli.webp" alt="" style="width:330px;left:-32px;top:-222px;animation-delay:-1s">' +
@@ -184,6 +193,7 @@ window.G = window.G || {};
     '</div>' +
     '</div>';
 
+  var SHARE = '<svg viewBox="0 0 24 24" role="img" aria-label="{share}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7.800 7L12 2.800 16.200 7"/><path d="M8 10.500H5.500V21h13V10.500H16"/></svg>';   // the sign on the Share button in Safari
   var FULL = ['1', '2', '3a', '3b', '3c', '4', '5'], FIRST = ['1', '2', '3a', '4', '5'];   // seen again, and the first time
   // the three places. on: what lights up. hit: where it can be tapped. spot: x, y, rx, ry of the light. at: the bubble's
   // left, top, width. line: the arrow, from the bubble (b) to the place
@@ -204,7 +214,7 @@ window.G = window.G || {};
     var who = !replay && params.who || null;   // back from the child's first choice: the answers stand there, to be put right
     var minutes = replay || who ? G.visitMinutes() : 0, picked = false, ORDER = replay ? FULL : FIRST, grade = who ? who.grade : null, leaving = false;
     root.classList.add('ob'); root.classList.toggle('is-first', !replay); root.dataset.step = '1';
-    root.innerHTML = PAGE.replace(/\{(\w+)\}/g, function (m, k) { return G.t('ob.' + k); }).replace('@PRIV@', PRIV).replace('@VILK@', VILK);
+    root.innerHTML = PAGE.replace(/\{(\w+)\}/g, function (m, k) { return G.t('ob.' + k); }).replace('{icon}', SHARE.replace('{share}', G.t('ob.share'))).replace('@PRIV@', PRIV).replace('@VILK@', VILK);
     function $(s) { return root.querySelector(s); }
     function all(s) { return [].slice.call(root.querySelectorAll(s)); }
     var dim = $('#ob-dim'), tour = $('#ob-tour'), bubble = $('#ob-bubble'), arrow = $('#ob-arrow'), drawer = $('#ob-drawer'), hit = $('#ob-hit'), gear = $('#ob-gear'), camp = $('#ob-camp'), over = $('#ob-over');
@@ -404,7 +414,7 @@ window.G = window.G || {};
 
     stop = function () { gone = true; quiet(); clocks.forEach(clearInterval); document.removeEventListener('keydown', key); };
     G.music('title');
-    go(who ? '4' : '1');
+    go(who ? '4' : !replay && (params.homeFirst != null ? params.homeFirst : G.install && G.install.homeFirst()) ? '0' : '1');
   }
 
   G.screens.onboarding = { enter: enter, exit: function () { if (stop) stop(); stop = null; } };

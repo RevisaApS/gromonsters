@@ -9,11 +9,13 @@
    (ring), and are gone as soon as another player is open or a player is deleted. Of a fault only that it happened. A thumb up keeps only the short line of where he was.
 
    Where a note goes depends on who gives it, and the card's `who` decides:
-     child   the note stays in this browser on this device (IndexedDB, `gromonsters-notes`). Nothing here sends it
-             anywhere: no server, no play data, no AI. A grown-up reads it and deletes it on the grown-ups' page,
-             tab "Beskeder". Deleting or resetting a player deletes that player's notes too.
+     child   the note is kept in this browser on this device (IndexedDB, `gromonsters-notes`). A grown-up reads it and deletes
+             it on the grown-ups' page, tab "Beskeder". Deleting or resetting a player deletes that player's notes too. Since
+             2027-01-01 (Steve) it also goes to us as one play data row of the kind `child_note` (sendChild), with
+             the same switch as the rest ("Send spilledata"): off, nothing goes. It goes when it is written. What already lay
+             on a device stays there, but for Steve's own two (sendOld).
      grown   the note is kept on this device in the same way, and its thumb, its typed text and (thumb down) those
-             details go to Steve as one play data row of the kind `feedback` (sendGrown, the only place here that sends):
+             details go to Steve as one play data row of the kind `feedback` (sendGrown):
              the same road as "Skriv til Steve" on the grown-ups' page, with the same switch ("Send spilledata"), and
              without the child's name or any id: only the day it was written (src/playlog.js). Where
              nothing can be sent, the card says that the note stays on this device.
@@ -38,7 +40,7 @@ window.G = window.G || {};
     da: { 'fbk.open': 'Sig hvad du synes', 'fbk.up': 'God', 'fbk.down': 'Ikke god', 'fbk.pen': 'Skriv', 'fbk.send': 'Gem', 'fbk.close': 'Luk',
       'fbk.play': 'Hør', 'fbk.thanks': 'Tak!', 'fbk.whoSteve': 'Steve', 'fbk.whoGrown': 'Voksen', 'fbk.stays': 'Beskeden bliver på denne enhed.', 'fbk.sends': 'Sendes til Steve.', 'fbk.sendsAll': 'Sendes til Steve med det, der skete på skærmen.',
       'fbk.fail': 'Ikke gemt. Prøv igen.', 'fbk.ph': 'Skriv her',
-      'gu.t.notes': 'Beskeder', 'gu.h.notes': 'Beskeder fra børnene', 'gu.h2.notes': 'Børnenes beskeder bliver på denne enhed.', 'fbk.none': 'Ingen beskeder endnu.', 'fbk.kids': 'Børnene',
+      'gu.t.notes': 'Beskeder', 'gu.h.notes': 'Beskeder fra børnene', 'gu.h2.notes': 'Børnenes beskeder bliver på denne enhed.', 'gu.h2.notesSend': 'Børnenes beskeder gemmes på denne enhed, og nye sendes også til os.', 'fbk.none': 'Ingen beskeder endnu.', 'fbk.kids': 'Børnene',
       'fbk.steveNote': 'Dine egne beskeder ligger på denne Mac.', 'fbk.del': 'Slet', 'fbk.delSure': 'Tryk igen', 'fbk.noName': 'Uden navn', 'fbk.broken': 'Beskederne kunne ikke hentes.',
       'fbk.done': 'Klaret', 'fbk.more': 'Det skete på skærmen', 'fbk.said': 'svarede {x}', 'fbk.wasRight': 'rigtigt svar: {x}', 'fbk.ok': 'rigtigt',
       'fbk.d.task': 'Opgaven', 'fbk.d.choices': 'Muligheder', 'fbk.d.last': 'Sidste svar', 'fbk.d.life': 'Liv', 'fbk.d.team': 'Hold', 'fbk.d.on': 'Slået til', 'fbk.d.secs': 'Tid på skærmen', 'fbk.d.events': 'Lige før', 'fbk.d.seen': 'Kunne trykkes på', 'fbk.d.version': 'Udgave',
@@ -46,12 +48,12 @@ window.G = window.G || {};
       'fbk.e.screen': 'åbnede {x}', 'fbk.e.tap': 'trykkede på {x}', 'fbk.e.idk': 'bad om hjælp', 'fbk.e.error': 'fejl i spillet', 'fbk.e.right': 'klarede en opgave', 'fbk.e.miss': 'ramte ved siden af',
       'fbk.a.home': 'Hjem', 'fbk.a.speak': 'Hør igen', 'fbk.a.idk': 'Hjælp', 'fbk.a.music': 'Musik', 'fbk.a.opt': 'svar {n}', 'fbk.a.tile': 'brik {n}', 'fbk.a.next': 'Videre',
       'fbk.sw': 'Knap til beskeder',
-      'fbk.at.title': 'Forsiden', 'fbk.at.setup': 'Ny spiller', 'fbk.at.onboarding': 'Velkomsten', 'fbk.at.camp': 'Lejren', 'fbk.at.map': 'Kortet', 'fbk.at.dex': 'Gromodex', 'fbk.at.parent': 'Voksensiden', 'fbk.at.battle': 'Kamp', 'fbk.at.levels': 'Level og stjerner', 'fbk.at.practice': 'Fem hurtige', 'fbk.at.guess': 'Hvem er det?', 'fbk.at.vippe': 'Vippen', 'fbk.at.navn': 'Stav ordet', 'fbk.at.maal': 'Kort til lang', 'fbk.at.mangler': 'Hvad mangler?', 'fbk.at.chest': 'Kisten', 'fbk.at.numline': 'Tallinjen',
+      'fbk.at.title': 'Forsiden', 'fbk.at.setup': 'Ny spiller', 'fbk.at.onboarding': 'Velkomsten', 'fbk.at.camp': 'Lejren', 'fbk.at.map': 'Kortet', 'fbk.at.dex': 'Gromodex', 'fbk.at.parent': 'Voksensiden', 'fbk.at.battle': 'Kamp', 'fbk.at.levels': 'Level og stjerner', 'fbk.at.practice': 'Fem hurtige', 'fbk.at.guess': 'Hvem er det?', 'fbk.at.vippe': 'Vippen', 'fbk.at.navn': 'Stav ordet', 'fbk.at.maal': 'Kort til lang', 'fbk.at.mangler': 'Hvad mangler?', 'fbk.at.chest': 'Kisten', 'fbk.at.numline': 'Tallinjen', 'fbk.at.waffle': 'Vaflen', 'fbk.at.bridge': 'Broen',
       'fbk.at.starter': 'Vælg GroMonster', 'fbk.at.friend': 'Ny ven', 'fbk.at.grow': 'Bliver stor', 'fbk.at.line': 'Tallinjen', 'fbk.at.other': 'I spillet' },
     en: { 'fbk.open': 'Say what you think', 'fbk.up': 'Good', 'fbk.down': 'Not good', 'fbk.pen': 'Type', 'fbk.send': 'Keep', 'fbk.close': 'Close',
       'fbk.play': 'Listen', 'fbk.thanks': 'Thanks!', 'fbk.whoSteve': 'Steve', 'fbk.whoGrown': 'Grown-up', 'fbk.stays': 'The note stays on this device.', 'fbk.sends': 'Sent to Steve.', 'fbk.sendsAll': 'Sent to Steve with what happened on the screen.',
       'fbk.fail': 'Not saved. Try again.', 'fbk.ph': 'Type here',
-      'gu.t.notes': 'Notes', 'gu.h.notes': 'Notes from the children', 'gu.h2.notes': 'The children\'s notes stay on this device.', 'fbk.none': 'No notes yet.', 'fbk.kids': 'The children',
+      'gu.t.notes': 'Notes', 'gu.h.notes': 'Notes from the children', 'gu.h2.notes': 'The children\'s notes stay on this device.', 'gu.h2.notesSend': 'The children\'s notes are kept on this device, and new ones are also sent to us.', 'fbk.none': 'No notes yet.', 'fbk.kids': 'The children',
       'fbk.steveNote': 'Your own notes are on this Mac.', 'fbk.del': 'Delete', 'fbk.delSure': 'Tap again', 'fbk.noName': 'No name', 'fbk.broken': 'The notes could not be read.',
       'fbk.done': 'Done', 'fbk.more': 'What happened on the screen', 'fbk.said': 'answered {x}', 'fbk.wasRight': 'right answer: {x}', 'fbk.ok': 'right',
       'fbk.d.task': 'The task', 'fbk.d.choices': 'Choices', 'fbk.d.last': 'Last answer', 'fbk.d.life': 'Life', 'fbk.d.team': 'Team', 'fbk.d.on': 'Turned on', 'fbk.d.secs': 'Time on the screen', 'fbk.d.events': 'Just before', 'fbk.d.seen': 'Could be tapped', 'fbk.d.version': 'Version',
@@ -59,7 +61,7 @@ window.G = window.G || {};
       'fbk.e.screen': 'opened {x}', 'fbk.e.tap': 'tapped {x}', 'fbk.e.idk': 'asked for help', 'fbk.e.error': 'a fault in the game', 'fbk.e.right': 'solved one', 'fbk.e.miss': 'missed',
       'fbk.a.home': 'Home', 'fbk.a.speak': 'Listen again', 'fbk.a.idk': 'Help', 'fbk.a.music': 'Music', 'fbk.a.opt': 'answer {n}', 'fbk.a.tile': 'tile {n}', 'fbk.a.next': 'Next',
       'fbk.sw': 'Notes button',
-      'fbk.at.title': 'Title', 'fbk.at.setup': 'New player', 'fbk.at.onboarding': 'The welcome', 'fbk.at.camp': 'Camp', 'fbk.at.map': 'Map', 'fbk.at.dex': 'Gromodex', 'fbk.at.parent': 'Grown-ups\' page', 'fbk.at.battle': 'Battle', 'fbk.at.levels': 'Level and stars', 'fbk.at.practice': 'Five quick ones', 'fbk.at.guess': 'Who is it?', 'fbk.at.vippe': 'The seesaw', 'fbk.at.navn': 'Spell the word', 'fbk.at.maal': 'Short to long', 'fbk.at.mangler': 'What is missing?', 'fbk.at.chest': 'The chest', 'fbk.at.numline': 'The number line',
+      'fbk.at.title': 'Title', 'fbk.at.setup': 'New player', 'fbk.at.onboarding': 'The welcome', 'fbk.at.camp': 'Camp', 'fbk.at.map': 'Map', 'fbk.at.dex': 'Gromodex', 'fbk.at.parent': 'Grown-ups\' page', 'fbk.at.battle': 'Battle', 'fbk.at.levels': 'Level and stars', 'fbk.at.practice': 'Five quick ones', 'fbk.at.guess': 'Who is it?', 'fbk.at.vippe': 'The seesaw', 'fbk.at.navn': 'Spell the word', 'fbk.at.maal': 'Short to long', 'fbk.at.mangler': 'What is missing?', 'fbk.at.chest': 'The chest', 'fbk.at.numline': 'The number line', 'fbk.at.waffle': 'The waffle', 'fbk.at.bridge': 'The bridge',
       'fbk.at.starter': 'Choosing a GroMonster', 'fbk.at.friend': 'New friend', 'fbk.at.grow': 'Growing up', 'fbk.at.line': 'The number line', 'fbk.at.other': 'In the game' }
   });
 
@@ -168,15 +170,16 @@ window.G = window.G || {};
 
   // ---------- what happened on the screen ----------
   // The last things that happened, newest last. In memory only: a reload empties it, and nothing here is ever saved by
-  // itself. It leaves this list only as part of a note with a thumb down. Another player starts with an empty one, also in the same place.
-  var RING = 15, ring = [], lastAnswer = null, since = 0, whose = null, version = null;
+  // itself. It leaves this list only as part of a note (save). Another player starts with an empty one, also in the same place.
+  // At least the last 15, and everything from the last two minutes, up to 60.
+  var RING = 15, RING_MAX = 60, RING_MS = 120000, ring = [], lastAnswer = null, since = 0, whose = null, version = null;
   var SMALL = ['vippe', 'navn', 'maal', 'chest', 'waffle', 'bridge', 'numline', 'story'];   // practice is not one: it shows the brain's tasks, as a battle does   // their screens hold only the game's own words
   function empty() { ring = []; lastAnswer = null; }
   function sameChild() { if (whose !== G.profile) { whose = G.profile; empty(); } }
   function saw(what, more) {
     sameChild();
     ring.push(Object.assign({ at: G.clock.now(), what: what }, more));
-    if (ring.length > RING) ring.shift();
+    while (ring.length > RING_MAX || (ring.length > RING && G.clock.now() - ring[0].at > RING_MS)) ring.shift();
   }
   // no child's name in any text that is kept: every name on this device is taken out (src/playlog.js)
   function noNames(v) { return G.Playlog.noNames(v, G.Playlog.namesHere()).replace(/\s+/g, ' ').trim(); }
@@ -197,8 +200,9 @@ window.G = window.G || {};
   function answered(task, value, right, ok) {
     var said = answerSaid(task, value), sol = answerSaid(task, right);
     sameChild();
-    lastAnswer = { id: task.id, step: task.step, text: noNames(task.prompt), given: said, right: sol, ok: !!ok };
-    saw(value == null ? 'idk' : 'answer', { given: said, right: sol, ok: !!ok });
+    var asked = noNames(task.prompt);
+    lastAnswer = { id: task.id, step: task.step, text: asked, given: said, right: sol, ok: !!ok };
+    saw(value == null ? 'idk' : 'answer', { step: task.step, text: asked, given: said, right: sol, ok: !!ok });
   }
   function textOf(sel) { return noNames([].map.call(document.querySelectorAll(sel), function (e) { return e.innerText || ''; }).join(' ')); }
   // the named things on the screen now, by the code's own names (data-act), never by their labels
@@ -219,7 +223,7 @@ window.G = window.G || {};
       team: G.profile ? (G.profile.team || []).filter(Boolean).map(function (id) { return G.formId(G.profile, id); }) : [],
       on: { slips: G.isOn('slips'), finish: G.isOn('finish'), ask: G.isOn('ask'), line_turns: G.isOn('lineTurns'), guardian: G.isOn('guardian'), tree: G.isOn('tree'),
         nature: G.isOn('ambience'), music: G.settings.musicOn !== false, voice: G.settings.voice !== false, still: document.documentElement.classList.contains('still') },
-      events: ring.map(function (e) { return { ago: Math.round((now - e.at) / 1000), what: e.what, name: e.name, given: e.given, right: e.right, ok: e.ok }; }) };
+      events: ring.map(function (e) { return { ago: Math.round((now - e.at) / 1000), what: e.what, name: e.name, step: e.step, text: e.text, given: e.given, right: e.right, ok: e.ok }; }) };
     if (w.screen === 'battle' && G.Battle && G.Battle.robot) { try { s = G.Battle.robot.state(); } catch (e) { s = null; } }
     if (s && s.phase !== 'none') {
       d.mode = s.mode;
@@ -362,7 +366,7 @@ window.G = window.G || {};
     P.root.dataset.thumb = P.thumb || '';
     ['up', 'down'].forEach(function (k, i) { P.thumbs[i].classList.toggle('on', P.thumb === k); P.thumbs[i].setAttribute('aria-pressed', String(P.thumb === k)); });
     P.send.classList.toggle('is-off', !go); P.send.setAttribute('aria-disabled', String(!go));
-    tell(P.failed ? 'fbk.fail' : P.who === 'child' ? 'fbk.stays' : P.who === 'steve' ? null : !canSend() ? 'fbk.stays' : P.thumb === 'down' ? 'fbk.sendsAll' : 'fbk.sends');
+    tell(P.failed ? 'fbk.fail' : P.who === 'child' ? (canSend() ? 'fbk.sends' : 'fbk.stays') : P.who === 'steve' ? null : !canSend() ? 'fbk.stays' : P.thumb === 'down' ? 'fbk.sendsAll' : 'fbk.sends');
   }
   function tell(line) { P.note.textContent = line ? G.t(line) : ''; }
   function later(fn, ms) { var p = P, t = R.setTimeout(function () { if (P === p) fn(); }, ms); p.timers.push(t); return t; }
@@ -373,6 +377,38 @@ window.G = window.G || {};
   function sendGrown(n) {
     if (n.who !== 'grown' || !canSend() || !(n.text || n.thumb)) return;
     try { G.playlog.log('feedback', { text: n.text, thumb: n.thumb, screen: n.where.screen, details: n.details }); G.playlog.flush(); } catch (e) { /* the log never breaks the game */ }
+  }
+
+  // a child's note to us: one row of its own kind, where play data is on. What went is marked, so a note is never sent twice.
+  // old: it was written before the children's notes went anywhere
+  // names: what the players were called when the notes were written, so an older name goes out too
+  function sendChild(n, old, names) {
+    if (n.who === 'grown' || n.who === 'steve' || n.sent || !(n.text || n.thumb) || !canSend()) return false;
+    try {
+      var p = ((G.data && G.data.profiles) || []).concat(G.profile || []).filter(function (x) { return x && n.owner && x.nid === n.owner; })[0];
+      if (!G.playlog.log('child_note', { text: n.text, thumb: n.thumb, screen: (n.where || {}).screen, details: n.details }, p ? G.Playlog.idFor(p) : '-', old ? n.at : undefined, [n.name].concat(names || []))) return false;
+      n.sent = Date.now(); store.put(n).catch(function (e) { console.warn('note not marked', e); });
+      return true;
+    } catch (e) { return false; }
+  }
+  // Steve's own two tablets send the notes that already lie there, once (Steve, 2027-01-01). They are the only ones with play data
+  // on and neither a yes nor a family code written down: it was turned on there before those were kept (2026-12-30), and every
+  // family has both. A family's old notes stay where they are. The names on all notes here go out of the text, whoever wrote it
+  var swept = false;
+  function sweep() {
+    var s = G.settings;
+    if (swept || G.trying || !canSend()) return;
+    swept = true;
+    store.all().then(function (a) {
+      var names = a.map(function (x) { return x.name; }), now = (G.data.profiles || []).map(function (p) { return p ? p.name : ''; }), n = 0;
+      // a name from before names were kept (G.nameGone): the notes know it
+      names.forEach(function (x) { if (x && now.indexOf(x) < 0) G.nameGone(x); });
+      var mine = !s.oldNotes && !s.consent && !s.familyCode;
+      if (mine) s.oldNotes = true;   // first, so a tablet that is shut here never sends them twice; the log keeps what waits
+      G.save();
+      if (mine) a.slice().reverse().forEach(function (x) { if (sendChild(x, true, names)) n++; });
+      if (n) G.playlog.flush();
+    }).catch(function () { swept = false; /* they stay where they are, and are looked for again */ });
   }
 
   // the way for a grown-up: a small lock. Two seconds of holding bring a question for grown-ups, and until it is right
@@ -429,7 +465,8 @@ window.G = window.G || {};
     P.busy = true; P.failed = false; paint();
     var p = P, pr = G.profile, kept;
     var n = { id: P.noteId || (P.noteId = uid()), at: Date.now(), thumb: P.thumb, who: P.who, text: text.slice(0, TEXT_MAX), where: P.where };
-    if (n.thumb === 'down' && P.details) n.details = P.details;   // a thumb up or words alone keep only where he was
+    // a thumb up keeps only where he was. A child's words alone keep it too: they are mostly about something that went wrong
+    if (P.details && (n.thumb === 'down' || (n.who === 'child' && !n.thumb))) n.details = P.details;
     if (n.who === 'steve') kept = sendToMac(n);
     else {
       if (pr && !pr.nid) { G.Playlog.idOf(pr); G.save(); }
@@ -438,7 +475,7 @@ window.G = window.G || {};
       // ask the browser not to clear them when the tablet runs low on room
       if (!MEMORY) try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {}); } catch (e) { /* not offered */ }
     }
-    kept.then(function () { sendGrown(n); if (P === p) thanks(); }, function (e) {
+    kept.then(function () { sendGrown(n); if (sendChild(n)) G.playlog.flush(); if (P === p) thanks(); }, function (e) {
       console.warn('note not saved', e);
       if (P !== p) return;
       P.busy = false; P.failed = true; nope(P.send); paint();
@@ -475,6 +512,7 @@ window.G = window.G || {};
   // called by G.go for every screen: each has its own free corner (css/feedback.css)
   function place(screen) {
     if (P) close();       // the game went on by itself: never leave a card over another screen
+    sweep();
     stopPlaying();
     // not on the grown-up's welcome, which shows the button itself. Not on the grown-ups' page: it is full to its corners, and a grown-up has "Skriv til Steve" there
     if (!on() || screen === 'try' || screen === 'parent' || screen === 'onboarding') { if (button) { button.remove(); button = null; } return; }
@@ -520,7 +558,7 @@ window.G = window.G || {};
       ['last', last ? [last.text, answerLine(last)].filter(Boolean).join(' · ') : ''],
       ['life', life ? creatureName(d.fighter) + ' ' + G.t('fbk.lifeOf', { a: life.mine, b: life.mine_max }) + ', ' + creatureName(d.wild) + ' ' + G.t('fbk.lifeOf', { a: life.wild, b: life.wild_max }) : ''],
       ['team', (d.team || []).map(creatureName).filter(Boolean).join(', ')], ['secs', howLong(d.secs || 0)],
-      ['events', (d.events || []).map(function (e) { return G.t('fbk.ago', { t: howLong(e.ago || 0), x: eventLine(e) }); }).join('\n')],
+      ['events', (d.events || []).slice(-15).map(function (e) { return G.t('fbk.ago', { t: howLong(e.ago || 0), x: eventLine(e) }); }).join('\n')],
       ['on', Object.keys(SWITCH).filter(function (k) { return on[k]; }).map(function (k) { return G.t(SWITCH[k]); }).join(', ')],
       ['seen', (d.seen || []).map(actName).join(', ')], ['version', d.version || '']
     ].forEach(function (r) { if (!r[1]) return; var a = G.el('dt'), c = G.el('dd'); a.textContent = G.t('fbk.d.' + r[0]); c.textContent = r[1]; list.appendChild(a); list.appendChild(c); });
@@ -577,6 +615,7 @@ window.G = window.G || {};
     }
     if (steve) head.appendChild(G.el('div', 'set-note', G.t('fbk.steveNote')));
     if (LOCAL) body.appendChild(head);
+    if (!steve) { var goes = document.querySelector('.gu-head .gu-h small'); if (goes) goes.textContent = G.t(canSend() ? 'gu.h2.notesSend' : 'gu.h2.notes'); }
     var list = G.el('div', 'fbn-list'); body.appendChild(list);
     var got = steve ? fetch('/__feedback-notes', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('serve.py answered ' + r.status); return r.json(); }).then(function (j) { return j.notes; }) : store.all();
     got.then(function (a) {
@@ -591,7 +630,7 @@ window.G = window.G || {};
     // the switch on the tab Tablet
     setOn: function (v) { touched = true; G.settings.feedback = !!v; G.save(); place(G.current()); },
     entered: function (name, params) { last = { name: name, params: params || null }; since = G.clock.now(); saw('screen', { name: name }); },
-    answered: answered, details: details,
+    answered: answered, details: details, sendsChild: canSend,
     // does the grown-ups' page show the tab: the button is on, or there are notes from when it was
     wanted: function () { return on() ? Promise.resolve(true) : store.all().then(function (a) { return a.length > 0; }, function () { return false; }); },
     // made-up notes for the try link: an old spoken one (a recorded game line stands in for the child's voice), one with a thumb

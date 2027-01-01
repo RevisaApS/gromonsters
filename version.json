@@ -1,11 +1,11 @@
 {
-  "version": "0.22.0",
+  "version": "0.22.1",
   "codename": "Navne",
-  "tag": "v0.22.0",
+  "tag": "v0.22.1",
   "channel": "prod",
-  "commit": "c798d525",
+  "commit": "85af8566",
   "branch": "main",
   "dirty": false,
-  "builtAt": "2027-01-01T14:23Z",
-  "token": "v0.22.0-navne+c798d525"
+  "builtAt": "2027-01-01T21:29Z",
+  "token": "v0.22.1-navne+85af8566"
 }

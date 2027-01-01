@@ -43,7 +43,7 @@
 #ob-camp .ob-face{opacity:0}
 #ob-camp .ob-mon.laugh .ob-face.l{opacity:1}
 #ob-camp .ob-mon.blink:not(.laugh) .ob-face.k{opacity:1}
-.ob[data-step="1"] .ob-mon,.ob[data-step="2"] .ob-mon{opacity:0}
+.ob[data-step="0"] .ob-mon,.ob[data-step="1"] .ob-mon,.ob[data-step="2"] .ob-mon{opacity:0}
 .ob-peek{position:absolute;left:512px;top:324px;width:112px;height:116px;overflow:hidden;pointer-events:none}
 #ob-camp .ob-peek img{left:-9px;top:8px;width:130px;height:130px;opacity:0;transform:translateY(80px)}
 .ob-fly{position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(closest-side,#fbffd0,#d5f56a 35%,transparent);opacity:0;animation:ob-fly 6.5s ease-in-out infinite;pointer-events:none}
@@ -54,7 +54,7 @@
   background:linear-gradient(180deg,#4a63c4,#2c3f86);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.18),0 7px 0 #101a40,0 12px 18px rgba(0,0,0,.35)}
 #ob-gear{position:absolute;right:22px;top:22px;width:64px;height:64px;transition:opacity .4s}
 #ob-gear svg{width:38px;height:38px}
-.ob[data-step="1"] #ob-gear,.ob[data-step="2"] #ob-gear,.ob[data-step="4"] #ob-gear,.ob[data-step="5"] #ob-gear{opacity:0}
+.ob[data-step="0"] #ob-gear,.ob[data-step="1"] #ob-gear,.ob[data-step="2"] #ob-gear,.ob[data-step="4"] #ob-gear,.ob[data-step="5"] #ob-gear{opacity:0}
 #ob-gear::after{content:"";position:absolute;inset:-12px;border-radius:50%;border:5px solid var(--gold);box-shadow:0 0 26px 8px rgba(255,190,70,.75),inset 0 0 14px rgba(255,190,70,.6);opacity:0;transition:opacity .3s}
 #ob-gear.lit{animation:ob-nudge 1.6s ease-in-out infinite}
 #ob-gear.lit::after{opacity:1}
@@ -228,3 +228,9 @@
 @keyframes ob-sun{0%{opacity:0;transform:scale(.2)}30%{opacity:.9}100%{opacity:1;transform:scale(11)}}
 /* nothing scrolls this screen, not even the browser bringing the name field into view when the keyboard opens */
 .screen.ob{overflow:clip}
+
+/* an iPad or iPhone in the browser: the home screen first */
+#ob-c0{left:290px;top:270px;width:700px;padding:52px 56px 44px}
+#ob-c0 h2{font-size:38px;line-height:1.5;text-wrap:balance}
+#ob-c0 h2 svg{display:inline-block;width:52px;height:52px;margin:0 4px;padding:6px;box-sizing:border-box;vertical-align:-12px;border-radius:14px;background:#fff;border:2px solid var(--rim);color:#0a7aff}
+#ob-c0 .ob-btn{margin-top:34px;min-width:300px;min-height:68px;font-size:25px}

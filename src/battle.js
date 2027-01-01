@@ -1988,6 +1988,7 @@ window.G = window.G || {};
     }
     async function quickSolve(task) {
       if (!task) return;
+      use(task);   // or the same question comes again later in the battle (the 30-day runs, 2027-01-01)
       clearTimeout(lineTimer); lineEl.classList.remove('is-on');   // his praise ends where its task begins
       var sol = solutionFor(task);
       S.task = task; S.solution = sol;
